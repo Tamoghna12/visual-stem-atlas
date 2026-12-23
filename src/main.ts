@@ -241,6 +241,7 @@ class PlatformApp {
     this.activeKeyHandler = null;
     this.hud.clearTransient();
     this.hud.setLandingVisible(true);
+    this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.remove('done');
     document.getElementById('hud')!.classList.add('off');
     this.landing.showReferenceView(view);
@@ -250,6 +251,7 @@ class PlatformApp {
 
   private async enterEmbed(chapterId: string): Promise<void> {
     this.embedActive = true;
+    this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.add('done');
     document.getElementById('hud')!.classList.add('off');
     const mod = await this.loadChapter(chapterId);
@@ -277,6 +279,7 @@ class PlatformApp {
     this.activeKeyHandler = null;
     this.hud.clearTransient();
     this.hud.setLandingVisible(true);
+    this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.add('done');
     document.getElementById('hud')!.classList.add('off');
     applyRouteToHistory({ mode: 'spark' }, true);
@@ -313,6 +316,7 @@ class PlatformApp {
     this.activeKeyHandler = null;
     this.hud.clearTransient();
     this.hud.setLandingVisible(true);
+    this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.remove('done');
     document.getElementById('hud')!.classList.add('off');
     this.landing.showHomeView();
@@ -335,6 +339,7 @@ class PlatformApp {
     this.activeKeyHandler = null;
     this.hud.clearTransient();
     this.hud.setLandingVisible(true);
+    this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.add('done');
     document.getElementById('hud')!.classList.add('off');
 
@@ -343,7 +348,7 @@ class PlatformApp {
 
     this.mapActive = true;
     this.mapViewMode = effectiveMode;
-    this.rig.setViewportInset({ left: 0, right: 0 });
+    this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     applyRouteToHistory({ mode: 'atlas', view: effectiveMode, focusChapterId }, true);
 
     if (effectiveMode === '2d') {
@@ -420,7 +425,7 @@ class PlatformApp {
     const soundEl = document.getElementById('landingSound') as HTMLInputElement | null;
     this.audio.enable(soundEl ? soundEl.checked : false);
     this.hud.setLandingVisible(false);
-    this.rig.setViewportInset({ left: 0, right: 0 });
+    this.rig.setViewportInset({ left: 0, right: 0, bottom: this.measureCaptionDockFrac() });
     await this.startEpisode(clampedIdx);
   }
 
@@ -441,6 +446,16 @@ class PlatformApp {
       return;
     }
     void this.startEpisode((this.currentEpIdx + 1) % this.activeChapter.episodes.length);
+  }
+
+  private measureCaptionDockFrac(): number {
+    const dock = document.getElementById('captionDock');
+    const h = window.innerHeight || 1;
+    if (!dock || dock.classList.contains('off')) return 0.18;
+    const rect = dock.getBoundingClientRect();
+    if (rect.height < 12) return 0.18;
+    // Include bottom margin gap (~20px) so the 3D scene clears the dock with breathing room
+    return Math.min(0.52, Math.max(0.16, (h - rect.top + 18) / h));
   }
 
   private syncUrlState(): void {
@@ -486,6 +501,15 @@ class PlatformApp {
 
     window.addEventListener('resize', syncSize);
     new ResizeObserver(syncSize).observe(document.getElementById('stage')!);
+
+    // Continuously reserve bottom viewport clearance whenever #captionDock grows/shrinks in episodes
+    const captionDockEl = document.getElementById('captionDock');
+    if (captionDockEl) {
+      new ResizeObserver(() => {
+        const hudOff = document.getElementById('hud')?.classList.contains('off');
+        this.rig.setViewportInset({ bottom: hudOff ? 0 : this.measureCaptionDockFrac() });
+      }).observe(captionDockEl);
+    }
 
     window.addEventListener('hashchange', () => {
       const next = parseRoute(location.href);

@@ -46,6 +46,8 @@ export class CameraRig {
   private zoomScaleTo = 1;
   private insetLeft = 0;
   private insetRight = 0;
+  private insetBottom = 0;
+  private insetBottomTo = 0;
   public onOrbitChange?: (isModified: boolean) => void;
 
   constructor(camera: THREE.PerspectiveCamera) {
@@ -96,26 +98,49 @@ export class CameraRig {
     return hi;
   }
 
+  private applyCameraViewOffset(bottomFrac: number): void {
+    const shift = Math.max(0, bottomFrac - 0.08) * 0.52;
+    if (shift < 0.005) {
+      this.cam.clearViewOffset();
+      return;
+    }
+    const vh = 1000;
+    const vw = Math.max(300, Math.round(vh * this.cam.aspect));
+    const offsetY = Math.round(vh * shift);
+    this.cam.setViewOffset(vw, vh, 0, offsetY, vw, vh);
+  }
+
   private resolve(def: ShotDefinition): ResolvedShot {
     const target = typeof def.target === 'function' ? def.target().clone() : def.target.clone();
     const pts = typeof def.pts === 'function' ? def.pts() : def.pts;
     const rawMargin = typeof def.margin === 'function' ? def.margin() : def.margin;
     const isPortrait = this.cam.aspect < 0.8;
     const isNarrow = this.cam.aspect < 1.1;
-    const baseL = rawMargin?.l ?? (isPortrait ? 0.06 : 0.08);
-    const baseR = rawMargin?.r ?? (isPortrait ? 0.06 : 0.08);
+    const baseL = rawMargin?.l ?? (isPortrait ? 0.08 : 0.1);
+    const baseR = rawMargin?.r ?? (isPortrait ? 0.08 : 0.1);
     const effectiveL = isPortrait ? 0 : this.insetLeft;
     const effectiveR = isPortrait ? 0 : this.insetRight;
+
+    // Reserve actual bottom HUD dock fraction (NDC spans [-1, +1] = height 2.0)
+    const activeBottomFrac = this.insetBottomTo;
+    this.applyCameraViewOffset(activeBottomFrac);
+    const ndcBottomMin = activeBottomFrac > 0.02 ? Math.min(1.16, activeBottomFrac * 2 + 0.08) : 0;
+
     const margin: Required<ShotMargin> = {
       l: Math.min(0.62, baseL + effectiveL),
       r: Math.min(0.62, baseR + effectiveR),
-      t: rawMargin?.t ?? (isPortrait ? 0.14 : isNarrow ? 0.14 : 0.16),
-      b: isPortrait
-        ? Math.max(0.42, rawMargin?.b ?? 0.44)
-        : rawMargin?.b ?? (isNarrow ? 0.34 : 0.24),
+      t: Math.max(rawMargin?.t ?? (isPortrait ? 0.16 : isNarrow ? 0.16 : 0.18), activeBottomFrac > 0.02 ? 0.2 : 0.14),
+      b: Math.max(
+        ndcBottomMin,
+        isPortrait
+          ? Math.max(0.42, rawMargin?.b ?? 0.44)
+          : rawMargin?.b ?? (isNarrow ? 0.34 : 0.24),
+      ),
     };
     const dir = def.dir.clone().normalize();
     const dist = this.solve(target, dir, pts, margin) * (def.pad ?? 1.04);
+    // Restore live smoothed view offset so transitions glide smoothly
+    this.applyCameraViewOffset(this.insetBottom);
     return { target, dir, dist };
   }
 
@@ -153,13 +178,25 @@ export class CameraRig {
     }
   }
 
-  public setViewportInset(inset: { left?: number; right?: number }): void {
-    const nextL = Math.max(0, Math.min(0.45, inset.left ?? 0));
-    const nextR = Math.max(0, Math.min(0.45, inset.right ?? 0));
-    if (Math.abs(nextL - this.insetLeft) < 0.002 && Math.abs(nextR - this.insetRight) < 0.002) return;
+  public setViewportInset(inset: { left?: number; right?: number; bottom?: number }): void {
+    const nextL = inset.left !== undefined ? Math.max(0, Math.min(0.45, inset.left)) : this.insetLeft;
+    const nextR = inset.right !== undefined ? Math.max(0, Math.min(0.45, inset.right)) : this.insetRight;
+    const nextB = inset.bottom !== undefined ? Math.max(0, Math.min(0.52, inset.bottom)) : this.insetBottomTo;
+    if (
+      Math.abs(nextL - this.insetLeft) < 0.004 &&
+      Math.abs(nextR - this.insetRight) < 0.004 &&
+      Math.abs(nextB - this.insetBottomTo) < 0.008
+    ) {
+      return;
+    }
     this.insetLeft = nextL;
     this.insetRight = nextR;
-    this.refit(0.28);
+    this.insetBottomTo = nextB;
+    if (nextB === 0) {
+      this.insetBottom = 0;
+      this.cam.clearViewOffset();
+    }
+    this.refit(0.32);
   }
 
   public setPointer(nx: number, ny: number): void {
@@ -193,12 +230,16 @@ export class CameraRig {
       this.cur.dist = this.from.dist + (this.to.dist - this.from.dist) * k;
     }
 
-    // Damped mouse parallax sway + user orbit/zoom
+    // Damped mouse parallax sway + user orbit/zoom + smooth bottom HUD clearance
     const damp = 1 - Math.exp(-dt * 6);
     this.sway.lerp(this.swayTo, 1 - Math.exp(-dt * 3.5));
     this.orbitYaw += (this.orbitYawTo - this.orbitYaw) * damp;
     this.orbitPitch += (this.orbitPitchTo - this.orbitPitch) * damp;
     this.zoomScale += (this.zoomScaleTo - this.zoomScale) * damp;
+    if (Math.abs(this.insetBottomTo - this.insetBottom) > 0.001) {
+      this.insetBottom += (this.insetBottomTo - this.insetBottom) * Math.min(1, dt * 7);
+      this.applyCameraViewOffset(this.insetBottom);
+    }
 
     const viewDir = this.cur.dir.clone();
     viewDir.applyAxisAngle(_up, -this.sway.x * 0.035 + this.orbitYaw);

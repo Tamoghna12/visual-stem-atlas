@@ -44,6 +44,18 @@ export class Label3DOverlay {
     const w = this.root.clientWidth || window.innerWidth;
     const h = this.root.clientHeight || window.innerHeight;
 
+    // Never let a 3D label paint over the bottom episode caption/choices dock
+    let maxAllowedY = h - 16;
+    if (this.root.id === 'labels3d') {
+      const dock = document.getElementById('captionDock');
+      if (dock && !dock.classList.contains('off')) {
+        const rect = dock.getBoundingClientRect();
+        if (rect.height > 10) {
+          maxAllowedY = Math.min(maxAllowedY, rect.top - 14);
+        }
+      }
+    }
+
     for (const { spec, el } of this.items) {
       if (typeof spec.text === 'function') {
         const next = spec.text();
@@ -58,6 +70,10 @@ export class Label3DOverlay {
       }
       const x = (_proj.x * 0.5 + 0.5) * w;
       const y = (-_proj.y * 0.5 + 0.5) * h;
+      if (y > maxAllowedY || y < 56) {
+        el.style.opacity = '0';
+        continue;
+      }
       el.style.opacity = '1';
       el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     }

@@ -623,13 +623,14 @@ export class HudController implements DirectorHudBridge {
 
   public showChoices(options: ChoiceOption[], onPick: (key: string, btn: HTMLButtonElement) => void): void {
     this.choicesEl.innerHTML = '';
-    for (const opt of options) {
+    options.forEach((opt, idx) => {
       const btn = document.createElement('button');
       btn.className = `ch${opt.mono ? ' mono' : ''}`;
-      btn.innerHTML = `<span class="kc" style="--kc:${opt.color ?? '#0f202e'}">${opt.key}</span><span class="tx">${this.escapeHtml(opt.label)}</span>`;
+      const badge = opt.key.length <= 2 ? opt.key : String.fromCharCode(65 + idx);
+      btn.innerHTML = `<span class="kc" style="--kc:${opt.color ?? '#0f202e'}">${this.escapeHtml(badge)}</span><span class="tx">${this.escapeHtml(opt.label)}</span>`;
       btn.addEventListener('click', () => onPick(opt.key, btn));
       this.choicesEl.appendChild(btn);
-    }
+    });
     this.choicesEl.classList.remove('off');
   }
 
