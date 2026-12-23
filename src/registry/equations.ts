@@ -1,0 +1,602 @@
+export interface EpisodeFormulaSpec {
+  formula: string;
+  variables: Array<{ sym: string; desc: string }>;
+  components: string[];
+}
+
+export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
+  // Biology: Central Dogma
+  'central-dogma/blueprint': {
+    formula: '%A = %T,  %C = %G   (2 H-bonds vs 3 H-bonds)',
+    variables: [
+      { sym: 'A ↔ T', desc: 'Adenine pairs with Thymine via 2 hydrogen bonds' },
+      { sym: 'C ↔ G', desc: 'Cytosine pairs with Guanine via 3 hydrogen bonds' },
+    ],
+    components: ['Sugar-phosphate helical backbones', 'Purine & pyrimidine base rungs', 'Hydrogen-bond bridge'],
+  },
+  'central-dogma/transcription': {
+    formula: "3'→5' DNA Template  ⇒  5'→3' pre-mRNA (T → U)",
+    variables: [
+      { sym: 'RNAP', desc: 'RNA polymerase unwinds DNA and synthesizes mRNA' },
+      { sym: 'U', desc: 'Uracil replaces Thymine to pair with Adenine' },
+    ],
+    components: ['Template DNA strand', 'RNA Polymerase clamp', 'Growing single-stranded mRNA'],
+  },
+  'central-dogma/splicing': {
+    formula: 'pre-mRNA (Exon₁ − Intron − Exon₂)  ⇒  Exon₁ + Exon₂',
+    variables: [
+      { sym: 'Exon', desc: 'Coding sequence retained in mature mRNA' },
+      { sym: 'Intron', desc: 'Non-coding lariat excised by the spliceosome' },
+    ],
+    components: ['Coding exon segments', 'Excised intron lariat', 'Spliced mature mRNA'],
+  },
+  'central-dogma/codons': {
+    formula: '4³ = 64 Codons  →  20 Amino Acids + 3 Stops',
+    variables: [
+      { sym: 'AUG', desc: 'Universal Start codon (Methionine)' },
+      { sym: 'UAA/UAG/UGA', desc: 'Release-factor Stop codons' },
+    ],
+    components: ['Non-overlapping 3-base reading frame', 'Start & Stop triplet markers'],
+  },
+  'central-dogma/translation': {
+    formula: 'mRNA Codon + tRNA Anticodon  ⇒  Peptide Bond (n − 1 H₂O)',
+    variables: [
+      { sym: 'tRNA', desc: 'Adaptor matching 3-base anticodon to specific amino acid' },
+      { sym: '60S + 40S', desc: 'Large & small ribosomal subunits catalyzing peptide bonds' },
+    ],
+    components: ['Ribosome A/P/E sites', 'Charged tRNA adaptors', 'Nascent polypeptide chain'],
+  },
+  'central-dogma/folding': {
+    formula: 'GAA (Glu, hydrophilic)  →  GUA (Val, hydrophobic)',
+    variables: [
+      { sym: 'ΔG < 0', desc: 'Spontaneous folding driven by hydrophobic core packing' },
+      { sym: 'Glu → Val', desc: 'Single-base missense swap altering surface polarity' },
+    ],
+    components: ['Folded 3D functional conformation', 'Point-mutated misfolded ribbon'],
+  },
+
+  // Biology: Action Potentials & Neurons (Tier 2 Mechanisms)
+  'action-potentials/resting-battery': {
+    formula: 'V_rest ≈ −70 mV   (Pump: 3 Na⁺ out, 2 K⁺ in per ATP)',
+    variables: [
+      { sym: 'ATPase', desc: 'Active pump maintaining steep Na⁺ outside / K⁺ inside gradients' },
+    ],
+    components: ['Phospholipid bilayer slab', 'Teal Na⁺/K⁺ pump', 'Ion pool gradients'],
+  },
+  'action-potentials/threshold-spike': {
+    formula: 'Vₘ ≥ −55 mV  ⇒  Na⁺ Influx  ⇒  Peak ≈ +35 mV',
+    variables: [
+      { sym: '−55 mV', desc: 'All-or-none threshold opening voltage-gated Na⁺ channels' },
+    ],
+    components: ['Amber voltage-gated Na⁺ channel', 'Synced Vₘ(t) spike curve'],
+  },
+  'action-potentials/repolarization': {
+    formula: 'K⁺ Efflux  ⇒  +35 mV → −85 mV (Refractory) → −70 mV',
+    variables: [
+      { sym: '−85 mV', desc: 'Brief hyperpolarization ensuring one-way signal travel' },
+    ],
+    components: ['Indigo voltage-gated K⁺ channel', 'Outward K⁺ ion flux'],
+  },
+  'action-potentials/myelin-leap': {
+    formula: 'v_myelin ≈ 100 m/s   vs.   v_bare ≈ 1–2 m/s',
+    variables: [
+      { sym: 'Nodes', desc: 'Exposed Nodes of Ranvier where Na⁺ channels regenerate the spike' },
+    ],
+    components: ['Myelinated golden-wrapped axon', 'Bare red comparison axon'],
+  },
+
+  // Biology: Epigenetics & Gene Circuits (Tier 3 Frontiers)
+  'epigenetics/chromatin-switch': {
+    formula: 'Histone⁺ + Acetyl⁻  ⇒  Open Euchromatin (TX ON)',
+    variables: [
+      { sym: 'Ac', desc: 'Acetyl marks neutralize positive histone charge so DNA loosens' },
+    ],
+    components: ['3 histone nucleosome spools', 'Green acetyl markers'],
+  },
+  'epigenetics/methylation': {
+    formula: 'CpG + SAM (–CH₃)  ⇒  Silenced Promoter (DNMT1 memory)',
+    variables: [
+      { sym: '–CH₃', desc: 'Methyl groups copied across replication to lock cell fate' },
+    ],
+    components: ['Red methyl octahedron locks', 'Compacted heterochromatin'],
+  },
+  'epigenetics/toggle-switch': {
+    formula: 'dA/dt = α/(1 + Bⁿ) − A,   dB/dt = α/(1 + Aⁿ) − B',
+    variables: [
+      { sym: 'n', desc: 'Hill cooperativity enabling sharp bistable switching' },
+    ],
+    components: ['Mutually repressing Gene A & B spheres'],
+  },
+  'epigenetics/repressilator': {
+    formula: 'A ⊣ B ⊣ C ⊣ A   (3-gene delayed negative loop)',
+    variables: [
+      { sym: '2π/3', desc: '120° phase shift between successive protein peaks' },
+    ],
+    components: ['3-node pulsing repressilator ring'],
+  },
+
+  // Biology: ATP Synthase & Cellular Respiration (Tier 4 Systems)
+  'atp-synthase/electron-chain': {
+    formula: 'NADH + ½O₂ + H⁺  ⇒  NAD⁺ + H₂O   (ΔG°′ ≈ −220 kJ/mol)',
+    variables: [
+      { sym: 'O₂', desc: 'Terminal electron acceptor at Complex IV keeping the ETC flowing' },
+      { sym: '10 H⁺', desc: 'Protons pumped across the inner membrane per NADH oxidized' },
+    ],
+    components: ['ETC Complexes I, III, IV', 'Electron carrier pulse stream', 'O₂ terminal acceptor orb'],
+  },
+  'atp-synthase/proton-dam': {
+    formula: 'Δp = Δψ − (2.3 RT / F)·ΔpH  ≈  180 – 220 mV',
+    variables: [
+      { sym: 'Δψ', desc: 'Electrical membrane voltage (~150–180 mV, matrix negative)' },
+      { sym: 'ΔpH', desc: 'Chemical acidity difference across the impermeable inner membrane' },
+    ],
+    components: ['Sealed inner mitochondrial bilayer', 'Intermembrane H⁺ reservoir', 'Alkaline matrix below'],
+  },
+  'atp-synthase/rotary-turbine': {
+    formula: '3 ADP + 3 Pᵢ + ~10 H⁺_out  ⇄  3 ATP + 3 H₂O + ~10 H⁺_in   (1 Rev = 360°)',
+    variables: [
+      { sym: 'F₀', desc: 'Membrane-embedded c-ring rotor spun by downhill H⁺ flow' },
+      { sym: 'F₁', desc: 'Catalytic α₃β₃ hexamer where γ-shaft torque drives Open→Loose→Tight ATP synthesis' },
+    ],
+    components: ['Spinning F₀ c-ring rotor', 'Asymmetric γ-cam shaft', 'Alternating α/β F₁ lobes & ATP bursts'],
+  },
+  'atp-synthase/uncouplers-heat': {
+    formula: 'ΔG(H⁺_out → H⁺_in)  --(UCP1 / DNP)-->  Thermal Energy (Heat)',
+    variables: [
+      { sym: 'UCP1', desc: 'Regulated brown-fat proton leak channel for non-shivering thermogenesis' },
+    ],
+    components: ['Crimson UCP1 proton bypass channel', 'Thermal dissipation glow', 'Stalled F₀F₁ turbine'],
+  },
+
+  // Biotechnology: PCR
+  'pcr-amplification/denaturation': {
+    formula: 'dsDNA + Heat (95°C)  ⇒  2 ssDNA   (ΔG_melt = ΔH − TΔS < 0)',
+    variables: [
+      { sym: '95°C', desc: 'Thermal energy breaks weak H-bonds without cleaving covalent backbones' },
+      { sym: "5'↔3'", desc: 'Antiparallel strands separate into accessible templates' },
+    ],
+    components: ['Peltier thermal block ring', 'Unzipping 3D double helix', 'Breaking H-bond bridges'],
+  },
+  'pcr-amplification/annealing': {
+    formula: 'T_anneal ≈ T_m − 5°C   (50°C – 60°C)',
+    variables: [
+      { sym: 'Fwd / Rev', desc: "18–24 nt primers flanking target 3' ends on opposite strands" },
+      { sym: 'T_m', desc: 'Primer melting temperature set by GC% and length' },
+    ],
+    components: ['Separated ssDNA templates', 'Forward & Reverse oligonucleotide primers'],
+  },
+  'pcr-amplification/extension': {
+    formula: "Primer-3'-OH + dNTPs  --(Taq, 72°C)-->  dsDNA + PPᵢ",
+    variables: [
+      { sym: 'Taq Pol', desc: 'Thermostable polymerase (~1,000 nt/min at 72°C)' },
+      { sym: 'dNTPs', desc: 'Free dATP, dTTP, dCTP, dGTP building blocks' },
+    ],
+    components: ['Thermostable Taq polymerase clamp', 'Ambient dNTP pool', 'Newly synthesized strands'],
+  },
+  'pcr-amplification/amplification': {
+    formula: 'N(n) = N₀ · 2ⁿ   (n = 30  ⇒  1,073,741,824×)',
+    variables: [
+      { sym: 'N₀', desc: 'Initial target DNA copies before cycling' },
+      { sym: 'n', desc: 'Number of completed thermal cycles (95°→55°→72°C)' },
+    ],
+    components: ['Doubling amplicon array', 'Live 2ⁿ exponential curve overlay'],
+  },
+
+  // Biotechnology: CRISPR-Cas9 (Tier 2 Mechanisms)
+  'crispr-cas9/pam-scan': {
+    formula: 'Cas9 + sgRNA + PAM (5′-NGG-3′)  ⇒  Target Lock',
+    variables: [
+      { sym: 'PAM', desc: '3-letter Protospacer Adjacent Motif required to initiate DNA unwinding' },
+      { sym: 'REC/NUC', desc: 'Bilobed recognition & nuclease architecture of SpCas9' },
+    ],
+    components: ['Bilobed translucent Cas9 complex', 'Amber 5′-NGG-3′ PAM beacon ring'],
+  },
+  'crispr-cas9/r-loop': {
+    formula: 'dsDNA + sgRNA(20 nt)  ⇒  RNA:DNA Hybrid + Displaced ssDNA',
+    variables: [
+      { sym: 'sgRNA', desc: 'Programmable 20-nucleotide guide sequence matching the target strand' },
+      { sym: 'Seed', desc: 'PAM-proximal bases where mismatches abort cleavage' },
+    ],
+    components: ['Unzipping R-loop bubble', 'Hybridizing teal sgRNA ribbon'],
+  },
+  'crispr-cas9/cleavage': {
+    formula: 'HNH(target) + RuvC(non-target)  ⇒  Blunt DSB (−3 bp from PAM)',
+    variables: [
+      { sym: 'HNH', desc: 'Catalytic lobe cleaving the DNA strand paired to sgRNA' },
+      { sym: 'RuvC', desc: 'Catalytic lobe cleaving the displaced non-target DNA strand' },
+    ],
+    components: ['Coral HNH nuclease lobe', 'Violet RuvC nuclease lobe', 'Separating DNA break ends'],
+  },
+  'crispr-cas9/repair': {
+    formula: 'DSB  ⇒  NHEJ (indel knockout)  |  HDR + Donor (precise edit)',
+    variables: [
+      { sym: 'NHEJ', desc: 'Fast error-prone end joining creating small insertions/deletions' },
+      { sym: 'HDR', desc: 'Template-guided repair copying a matching donor sequence' },
+    ],
+    components: ['NHEJ coral indel patch', 'HDR golden donor DNA template'],
+  },
+
+  // Biotechnology: mRNA Vaccines & LNP (Tier 3 Frontiers)
+  'mrna-vaccines/mrna-armor': {
+    formula: '5′-Cap + m¹Ψ Coding Region + Poly-A Tail  ⇒  High Translation',
+    variables: [
+      { sym: 'm¹Ψ', desc: 'N1-methylpseudouridine reduces innate immune sensor triggers' },
+    ],
+    components: ['Coiled mRNA ribbon', 'Amber 5′ cap & indigo poly-A tail'],
+  },
+  'mrna-vaccines/lnp-shell': {
+    formula: 'Ionizable Lipid + Cholesterol + DSPC + PEG-Lipid  ⇒  ~80 nm LNP',
+    variables: [
+      { sym: 'PEG', desc: 'Hydrophilic outer shield preventing particle aggregation' },
+    ],
+    components: ['Translucent LNP hemispheres', '16 ionizable lipid nodes'],
+  },
+  'mrna-vaccines/ph-escape': {
+    formula: 'pH 7.4 (neutral)  →  pH 5.5 (cationic +)  ⇒  Endosomal Escape',
+    variables: [
+      { sym: 'pKₐ ≈ 6.3', desc: 'Protonation switch triggering membrane fusion inside endosome' },
+    ],
+    components: ['pH-shifting color lipid nodes', 'Opening LNP shell'],
+  },
+  'mrna-vaccines/immune-memory': {
+    formula: 'mRNA → Ribosome → Antigen  ⇒  Memory B & T Cells',
+    variables: [
+      { sym: 'IgG', desc: 'High-affinity antibodies neutralizing future viral exposure' },
+    ],
+    components: ['Spike antigen crown', 'Green Y-shaped antibodies'],
+  },
+
+  // Biotechnology: DNA Sequencing & Gel Electrophoresis (Tier 4 Systems)
+  'dna-sequencing/gel-sieving': {
+    formula: 'F = qE  (PO₄⁻ → Anode +)   ·   v_mig ∝ 1 / log₁₀(bp)',
+    variables: [
+      { sym: 'q < 0', desc: 'Uniform negative phosphate charge pulls all DNA toward the red (+) anode' },
+      { sym: 'V', desc: 'Voltage (optimal ~90–130 V; >155 V causes Joule-heat band smearing)' },
+    ],
+    components: ['Agarose gel slab & 4 wells', 'Cathode (−) & Anode (+) bars', 'UV-fluorescent DNA bands'],
+  },
+  'dna-sequencing/band-sizing': {
+    formula: 'log₁₀(bp) = m · d + b   (Logarithmic Standard Curve)',
+    variables: [
+      { sym: 'bp', desc: 'Fragment length in base pairs calibrated against a known DNA ladder' },
+      { sym: 'd', desc: 'Migration distance from loading well toward the anode' },
+    ],
+    components: ['5-band DNA ladder (3000–100 bp)', 'Synced log₁₀(bp) calibration plot'],
+  },
+  'dna-sequencing/sanger-ddntp': {
+    formula: '3′-H (ddNTP)  ⇒  No Phosphodiester Bond  ⇒  Chain Termination',
+    variables: [
+      { sym: 'ddNTP', desc: 'Fluorescently tagged dideoxynucleotide halting extension at each base' },
+    ],
+    components: ['Capillary electrophoresis tube', '8 staggered color-coded DNA fragments', 'Laser fluorescence detector'],
+  },
+  'dna-sequencing/next-gen-illumina': {
+    formula: 'Add 1 Blocked Base → Image → Cleave 3′-Blocker → Repeat (10⁹ clusters)',
+    variables: [
+      { sym: '3′-Block', desc: 'Reversible terminator keeping all strands in a clonal cluster synchronized' },
+    ],
+    components: ['Glass flow-cell chip', '12 clonal DNA clusters flashing A/T/C/G per cycle'],
+  },
+
+  // Chemistry: Bonding & Polarity
+  'bonding-orbitals/valence': {
+    formula: 'Z_eff = Z − S   (Octet Target: ns² np⁶ = 8 e⁻)',
+    variables: [
+      { sym: 'e⁻_val', desc: 'Outermost shell electrons governing chemical reactivity' },
+      { sym: 'Z_eff', desc: 'Effective nuclear attraction felt by valence shell' },
+    ],
+    components: ['Proton/neutron nuclear clusters', 'Tilted 3D valence orbital shells', 'Valence electron'],
+  },
+  'bonding-orbitals/ionic': {
+    formula: 'F_coulomb = k · (q₁ · q₂) / r²   (Na + Cl → Na⁺ + Cl⁻)',
+    variables: [
+      { sym: 'ΔEN > 1.7', desc: 'Large electronegativity gap drives full electron transfer' },
+      { sym: 'r', desc: 'Internuclear distance between oppositely charged ions' },
+    ],
+    components: ['Sodium donor core (Na⁺)', 'Chlorine acceptor core (Cl⁻)', 'Transferred valence electron'],
+  },
+  'bonding-orbitals/covalent': {
+    formula: 'ψ_bond = c₁φ_A + c₂φ_B   (Shared Electron Pair)',
+    variables: [
+      { sym: 'φ_A, φ_B', desc: 'Overlapping atomic orbitals forming a bonding molecular orbital' },
+      { sym: 'r₀', desc: 'Equilibrium bond length balancing attraction & repulsion' },
+    ],
+    components: ['Overlapping valence shells', 'Shared electron pair', 'Bonding orbital density cloud'],
+  },
+  'bonding-orbitals/polarity': {
+    formula: 'μ = δ · d   (H₂O: ΔEN = 1.24,  ∠HOH = 104.5°)',
+    variables: [
+      { sym: 'δ⁻ / δ⁺', desc: 'Partial negative (Oxygen) and partial positive (Hydrogen) poles' },
+      { sym: 'μ', desc: 'Net molecular dipole moment vector' },
+    ],
+    components: ['104.5° bent H₂O geometry', 'Oxygen δ⁻ electron cloud', 'Hydrogen δ⁺ poles'],
+  },
+
+  // Chemistry: Enzyme Catalysis (Tier 2 Mechanisms)
+  'enzyme-catalysis/energy-hill': {
+    formula: 'k = A · e^(−Eₐ / RT)   (ΔG_rxn unchanged)',
+    variables: [
+      { sym: 'Eₐ', desc: 'Activation energy barrier lowered by transition-state stabilization' },
+      { sym: 'ΔG', desc: 'Overall free energy difference unaffected by catalysis' },
+    ],
+    components: ['Uncatalyzed red energy hill', 'Lowered green catalyzed hill'],
+  },
+  'enzyme-catalysis/induced-fit': {
+    formula: 'E + S  ⇄  ES  ⇄  ES‡  →  E + P',
+    variables: [
+      { sym: 'ES‡', desc: 'High-energy strained transition-state complex stabilized in cleft' },
+    ],
+    components: ['Hinged amber enzyme jaws', 'Cleavable two-lobe substrate dimer'],
+  },
+  'enzyme-catalysis/michaelis': {
+    formula: 'v = Vₘₐₓ · [S] / (Kₘ + [S])',
+    variables: [
+      { sym: 'Vₘₐₓ', desc: 'Ceiling velocity when 100% of enzyme active sites are saturated' },
+      { sym: 'Kₘ', desc: 'Substrate concentration giving half-maximal reaction speed' },
+    ],
+    components: ['Synced Michaelis-Menten hyperbola plot'],
+  },
+  'enzyme-catalysis/inhibition': {
+    formula: 'Kₘ,app = Kₘ · (1 + [I] / Kᵢ),   Vₘₐₓ unchanged',
+    variables: [
+      { sym: '[I]', desc: 'Competitive inhibitor concentration competing for active site' },
+    ],
+    components: ['Crimson competitive inhibitor pill blocking active site'],
+  },
+
+  // Chemistry: Molecular Orbitals & Chirality (Tier 3 Frontiers)
+  'orbitals-chirality/sigma-bonding': {
+    formula: 'ψ_MO = c₁φ₁ ± c₂φ₂   (BO = ½(N_b − N*))',
+    variables: [
+      { sym: 'σ / σ*', desc: 'In-phase constructive bond vs. out-of-phase nodal plane' },
+    ],
+    components: ['Overlapping teal clouds', 'Red σ* nodal divider'],
+  },
+  'orbitals-chirality/pi-overlap': {
+    formula: 'π Bond  =  Sideways p-Orbital Overlap (locks C=C)',
+    variables: [
+      { sym: 'π', desc: 'Electron density above and below the internuclear bond axis' },
+    ],
+    components: ['Upper & lower π phase lobes'],
+  },
+  'orbitals-chirality/enantiomers': {
+    formula: 'R / S Enantiomers  (4 distinct groups → non-superimposable)',
+    variables: [
+      { sym: 'Mirror', desc: 'Reflection swaps handedness; pure rotation never does' },
+    ],
+    components: ['Two tetrahedral enantiomers', 'Translucent mirror plane'],
+  },
+  'orbitals-chirality/receptor-lock': {
+    formula: '3-Point Binding  ⇒  Chiral Selectivity',
+    variables: [
+      { sym: 'Fit', desc: 'Matching R/S twin aligns 3/3 pharmacophore pads' },
+    ],
+    components: ['3-color chiral receptor tray', 'Docking enantiomer'],
+  },
+
+  // Chemistry: Chemical Equilibrium & Le Chatelier (Tier 4 Systems)
+  'chemical-equilibrium/dynamic-rates': {
+    formula: 'k_f [A] = k_r [B]   ⇒   K_eq = k_f / k_r = [B]_eq / [A]_eq',
+    variables: [
+      { sym: 'rate_f, rate_r', desc: 'Forward and reverse reaction speeds equalized at dynamic equilibrium' },
+      { sym: 'K_eq', desc: 'Equilibrium constant set by temperature, independent of starting amounts' },
+    ],
+    components: ['Closed reaction vessel', 'Forward cyan & reverse amber rate bars', 'Live rate-vs-composition plot'],
+  },
+  'chemical-equilibrium/le-chatelier': {
+    formula: 'N₂(g) + 3H₂(g)  ⇄  2NH₃(g)   (4 mol gas  ⇄  2 mol gas)',
+    variables: [
+      { sym: 'Δn_gas', desc: 'Change in gas moles (−2 here); high pressure shifts toward fewer moles' },
+    ],
+    components: ['Movable pressure piston cylinder', 'Reactant N₂/H₂ vs. amber NH₃ gas pool'],
+  },
+  'chemical-equilibrium/reaction-quotient': {
+    formula: 'ΔG = R·T·ln(Q / K)   (Q = K  ⇒  ΔG = 0)',
+    variables: [
+      { sym: 'Q', desc: 'Instantaneous product-to-reactant ratio; Q < K runs forward, Q > K reverses' },
+      { sym: 'ΔG', desc: 'Thermodynamic driving force rolling mixture into the equilibrium valley' },
+    ],
+    components: ['3D Gibbs free energy valley', 'Q-state marble', 'Synced ΔG = RT ln(Q/K) curve'],
+  },
+  'chemical-equilibrium/haber-bosch': {
+    formula: 'N₂ + 3H₂  ⇄  2NH₃ + 92 kJ/mol   (~450°C · ~200 atm · Fe)',
+    variables: [
+      { sym: 'ΔH < 0', desc: 'Exothermic release means excessive heat lowers equilibrium NH₃ yield' },
+      { sym: 'Fe', desc: 'Iron catalyst accelerates N≡N bond cleavage without shifting K' },
+    ],
+    components: ['Industrial catalytic converter column', 'Iron catalyst beds', 'Thermal glow core'],
+  },
+
+  // Physics: Waves & Optics
+  'waves-optics/wave-types': {
+    formula: 'v = f · λ   (Transverse: u ⊥ v,  Longitudinal: u ∥ v)',
+    variables: [
+      { sym: 'u(x,t)', desc: 'Local particle displacement around equilibrium' },
+      { sym: 'v', desc: 'Wave propagation speed set by medium elasticity & inertia' },
+    ],
+    components: ['Coupled medium oscillators', 'Amber single-particle tracker', 'Equilibrium axis'],
+  },
+  'waves-optics/wave-params': {
+    formula: 'y(x,t) = A sin(kx − ωt),   E ∝ A²,   k = 2π / λ',
+    variables: [
+      { sym: 'A', desc: 'Amplitude: peak displacement from equilibrium (E ∝ A²)' },
+      { sym: 'f, λ', desc: 'Frequency (Hz) & wavelength (m), linked by v = f·λ' },
+    ],
+    components: ['3D transverse wave lattice', 'Vertical displacement stems', 'Synced 2D y(x) plot'],
+  },
+  'waves-optics/superposition': {
+    formula: 'y_sum = 2A cos(Δφ / 2) · sin(kx − ωt + Δφ / 2)',
+    variables: [
+      { sym: 'Δφ = 0', desc: 'Constructive interference (peak amplitude = 2A)' },
+      { sym: 'Δφ = π', desc: 'Destructive cancellation (y_sum = 0 everywhere)' },
+    ],
+    components: ['Wave 1 & Wave 2 ghost curves', 'Resultant interference wave', 'Live superposition plot'],
+  },
+  'waves-optics/refraction': {
+    formula: 'n₁ sin θ₁ = n₂ sin θ₂,   n = c / v',
+    variables: [
+      { sym: 'n₁, n₂', desc: 'Refractive indices of incident air (1.0) and optical medium' },
+      { sym: 'θ₁, θ₂', desc: 'Angles of incidence and refraction measured from normal' },
+    ],
+    components: ['Optical medium slab', 'Vertical surface normal', 'Incident & refracted laser beams'],
+  },
+
+  // Physics: Quantum Wave-Particle Duality (Tier 2 Mechanisms)
+  'quantum-duality/double-slit': {
+    formula: 'P(x) = |ψ₁(x) + ψ₂(x)|²  =  |ψ₁|² + |ψ₂|² + 2Re(ψ₁*ψ₂)',
+    variables: [
+      { sym: 'ψ₁, ψ₂', desc: 'Complex probability amplitudes from slit 1 and slit 2' },
+      { sym: '2Re(ψ₁*ψ₂)', desc: 'Interference cross-term producing bright & dark fringes' },
+    ],
+    components: ['Double-slit barrier', 'Interfering probability waves', 'Born-rule screen hits'],
+  },
+  'quantum-duality/which-path': {
+    formula: 'Measured Path  ⇒  P(x) = |ψ₁(x)|² + |ψ₂(x)|²',
+    variables: [
+      { sym: 'Decoherence', desc: 'Which-path probing suppresses phase coherence between slits' },
+    ],
+    components: ['Red which-path detector beacon', 'Two-band particle distribution'],
+  },
+  'quantum-duality/wavepacket': {
+    formula: 'Δx · Δp ≥ ħ / 2   (p = ħk)',
+    variables: [
+      { sym: 'Δx', desc: 'Spatial spread of the localized wavepacket envelope' },
+      { sym: 'Δp', desc: 'Momentum uncertainty from summed wavenumber components k' },
+    ],
+    components: ['Localized Gaussian wavepacket', 'Synced Δx vs Δp hyperbola plot'],
+  },
+  'quantum-duality/tunneling': {
+    formula: 'T ≈ e^(−2κL),   κ = √(2m(V₀ − E)) / ħ',
+    variables: [
+      { sym: 'L', desc: 'Width of the classical potential barrier' },
+      { sym: 'κ', desc: 'Decay constant inside the classically forbidden region' },
+    ],
+    components: ['Amber potential barrier slab', 'Evanescent decaying wave & transmitted particle'],
+  },
+
+  // Physics: EM Induction & Fields (Tier 3 Frontiers)
+  'em-induction/flux-loop': {
+    formula: 'Φ_B = B · A · cos(θ)',
+    variables: [
+      { sym: 'θ', desc: 'Angle between loop area normal and uniform magnetic field B' },
+    ],
+    components: ['Uniform cyan B-field rods', 'Tiltable golden loop'],
+  },
+  'em-induction/faraday-coil': {
+    formula: 'ℰ = −N · dΦ_B / dt',
+    variables: [
+      { sym: 'N', desc: 'Number of copper solenoid coil turns' },
+    ],
+    components: ['Copper helical solenoid', 'Sliding red/blue bar magnet'],
+  },
+  'em-induction/lenz-law': {
+    formula: 'B_induced  opposes  ΔΦ_B / Δt   (energy conserved)',
+    variables: [
+      { sym: '−', desc: 'Negative sign enforcing resistive pushback against motion' },
+    ],
+    components: ['Glowing induced current ring'],
+  },
+  'em-induction/em-wave': {
+    formula: 'E ⊥ B ⊥ c,   c = 1 / √(μ₀ ε₀) ≈ 3 × 10⁸ m/s',
+    variables: [
+      { sym: 'E, B', desc: 'Orthogonal oscillating electric and magnetic field vectors' },
+    ],
+    components: ['Vertical indigo E-wave', 'Horizontal coral B-wave'],
+  },
+
+  // Mathematics: Vectors & Linear Transforms
+  'vectors-transforms/vectors': {
+    formula: 'v = x · î + y · ĵ,   ‖v‖ = √(x² + y²)',
+    variables: [
+      { sym: 'x, y', desc: 'Scalar coordinates scaling standard basis vectors' },
+      { sym: 'span{î, ĵ}', desc: 'All 2D vectors reachable via linear combinations' },
+    ],
+    components: ['î & ĵ basis arrows', 'Resultant vector v', 'Dashed parallelogram projection guides'],
+  },
+  'vectors-transforms/basis': {
+    formula: 'T(x·î + y·ĵ) = x · T(î) + y · T(ĵ)',
+    variables: [
+      { sym: 'T(î)', desc: 'Landing coordinates of red unit vector î = [a, c]ᵀ' },
+      { sym: 'T(ĵ)', desc: 'Landing coordinates of teal unit vector ĵ = [b, d]ᵀ' },
+    ],
+    components: ['Static ghost reference grid', 'Transformed coordinate grid', 'Locked linear combination v'],
+  },
+  'vectors-transforms/matrices': {
+    formula: '[a  b; c  d] · [x; y]  =  x·[a; c] + y·[b; d]',
+    variables: [
+      { sym: 'Col 1 [a,c]', desc: 'Transformed red basis vector î' },
+      { sym: 'Col 2 [b,d]', desc: 'Transformed teal basis vector ĵ' },
+    ],
+    components: ['Live 2×2 sheared/rotated grid', 'Transformed basis columns', 'Unit parallelogram'],
+  },
+  'vectors-transforms/determinant': {
+    formula: 'det(M) = a·d − b·c   (Signed Area Scale Factor)',
+    variables: [
+      { sym: 'det = 0', desc: 'Collinear basis squashes 2D plane onto a 1D line (non-invertible)' },
+      { sym: 'det < 0', desc: 'Negative determinant flips space orientation (coral-red)' },
+    ],
+    components: ['Orientation-colored unit area tile', 'Live det(M) 3D readout'],
+  },
+
+  // Mathematics: Eigenvalues & Eigenvectors (Tier 2 Mechanisms)
+  'eigenvalues/span-lock': {
+    formula: 'A·v = λ·v   (v ≠ 0 stays on its span line)',
+    variables: [
+      { sym: 'v', desc: 'Eigenvector whose direction remains invariant under transformation A' },
+      { sym: 'λ', desc: 'Eigenvalue scalar measuring stretch, shrink, or flip' },
+    ],
+    components: ['Amber input vector v', 'Coral/Emerald output Av', 'Transformed unit ellipse'],
+  },
+  'eigenvalues/eigenvalue': {
+    formula: 'det(A − λI) = 0,   λ₁ + λ₂ = tr(A),   λ₁·λ₂ = det(A)',
+    variables: [
+      { sym: 'tr(A)', desc: 'Sum of diagonal entries equals sum of eigenvalues' },
+      { sym: 'det(A)', desc: 'Signed area factor equals product of eigenvalues' },
+    ],
+    components: ['Emerald & cyan principal eigen-axes', 'Live λ readout'],
+  },
+  'eigenvalues/powers': {
+    formula: 'Aⁿ·v = c₁·λ₁ⁿ·v₁ + c₂·λ₂ⁿ·v₂',
+    variables: [
+      { sym: 'λ₁', desc: 'Dominant eigenvalue with largest |λ| governing long-term growth' },
+    ],
+    components: ['12 sample unit-circle vectors marching toward v₁'],
+  },
+  'eigenvalues/stability': {
+    formula: 'R(90°) = [0  −1; 1  0]   ⇒   λ² + 1 = 0   ⇒   λ = ±i',
+    variables: [
+      { sym: '±i', desc: 'Complex conjugate eigenvalues signaling pure rotation / oscillation' },
+    ],
+    components: ['Rotated unit circle & persistent 90° angle gap'],
+  },
+
+  // Mathematics: Fourier Transforms (Tier 3 Frontiers)
+  'fourier-transforms/winding-machine': {
+    formula: 'F(ω) = ∫ f(t) · e^(−iωt) dt',
+    variables: [
+      { sym: 'ω', desc: 'Angular winding frequency revealing constituent tones via resonance' },
+    ],
+    components: ['Polar wrapped curve', 'Center-of-mass resonance bead'],
+  },
+  'fourier-transforms/harmonics': {
+    formula: 'Sq(t) = (4/π) · Σ sin((2k+1)ωt) / (2k+1)',
+    variables: [
+      { sym: '2k+1', desc: 'Odd harmonic multipliers sharpening corners toward a square wave' },
+    ],
+    components: ['5 layered sine ribbons', 'Summed red composite waveform'],
+  },
+  'fourier-transforms/spectrum': {
+    formula: 'Time Domain f(t)   ⇄   Frequency Spectrum |F(ω)|',
+    variables: [
+      { sym: '|F(ω)|', desc: 'Amplitude strength of each pure tone frequency inside the signal' },
+    ],
+    components: ['12-band 3D spectrum equalizer bars'],
+  },
+  'fourier-transforms/filtering': {
+    formula: 'F_clean(ω) = F(ω) · H(ω)   (H = 0 for ω > ω_cut)',
+    variables: [
+      { sym: 'ω_cut', desc: 'Low-pass cutoff frequency silencing high-frequency static hiss' },
+    ],
+    components: ['Movable golden cutoff plane', 'Attenuated red noise bars'],
+  },
+};

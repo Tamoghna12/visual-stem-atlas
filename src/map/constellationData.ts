@@ -1,0 +1,313 @@
+import type { SubjectId } from '../chapters/types';
+import { CHAPTER_GUIDES } from '../registry/curriculumIndex';
+import { COURSE_TIERS, MASTERCLASS_COURSES, type CourseTierId } from '../registry/courseTiers';
+import { CHAPTER_HOOKS } from '../registry/hooks';
+import { CHAPTER_CATALOG, SUBJECT_MAP } from '../registry/subjects';
+
+export interface DisciplinePillar {
+  subject: SubjectId;
+  order: string;
+  name: string;
+  color: string;
+  x: number;
+}
+
+export interface AtlasCluster {
+  chapterId: string;
+  subject: SubjectId;
+  subjectName: string;
+  tier: CourseTierId;
+  tierBadge: string;
+  tierLabel: string;
+  title: string;
+  hook: string;
+  color: string;
+  episodeCount: number;
+  minutes: number;
+  center: [number, number, number];
+  ringRadius: number;
+}
+
+export interface ConstellationNode {
+  id: string; // `${chapterId}/${episodeId}`
+  subject: SubjectId;
+  chapterId: string;
+  tier: CourseTierId;
+  episodeId: string;
+  episodeIndex: number;
+  episodeNumber: number;
+  title: string;
+  pos: [number, number, number];
+}
+
+export interface ConstellationEdge {
+  id: string;
+  from: string; // nodeId or chapterId
+  to: string; // nodeId or chapterId
+  fromChapterId: string;
+  toChapterId: string;
+  kind: 'sequence' | 'bridge';
+  title?: string;
+  explanation?: string;
+}
+
+export const DISCIPLINE_PILLARS: DisciplinePillar[] = [
+  { subject: 'maths', order: '01', name: 'Mathematics', color: '#ef4444', x: -5.2 },
+  { subject: 'physics', order: '02', name: 'Physics', color: '#6366f1', x: -2.6 },
+  { subject: 'chemistry', order: '03', name: 'Chemistry', color: '#f59e0b', x: 0.0 },
+  { subject: 'biology', order: '04', name: 'Biology', color: '#14b8a6', x: 2.6 },
+  { subject: 'biotech', order: '05', name: 'Biotechnology', color: '#0ea5e9', x: 5.2 },
+];
+
+/** Backward-compatible alias for the 5 discipline columns */
+export const CONSTELLATION_CLUSTERS = DISCIPLINE_PILLARS;
+
+const PILLAR_X = new Map<SubjectId, number>(DISCIPLINE_PILLARS.map((p) => [p.subject, p.x]));
+const TIER_Y: Record<CourseTierId, number> = {
+  foundations: -1.45,
+  mechanisms: 0.15,
+  frontiers: 1.75,
+  systems: 3.25,
+};
+const TIER_Z: Record<CourseTierId, number> = {
+  foundations: 0.45,
+  mechanisms: -0.25,
+  frontiers: 0.35,
+  systems: -0.15,
+};
+
+function formatEpisodeLabel(episodeId: string, num: number): string {
+  const words = episodeId
+    .split('-')
+    .map((w) => (w.length <= 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)));
+  return `Ep ${String(num).padStart(2, '0')} · ${words.join(' ')}`;
+}
+
+/** Data-driven 15 chapter clusters (5 disciplines × 3 tiers) */
+export const ATLAS_CLUSTERS: AtlasCluster[] = MASTERCLASS_COURSES.flatMap((mc) => {
+  const chId = mc.liveChapterId;
+  if (!chId) return [];
+  const cat = CHAPTER_CATALOG.find((c) => c.id === chId);
+  if (!cat) return [];
+  const subj = SUBJECT_MAP[cat.subject];
+  const tierMeta = COURSE_TIERS.find((t) => t.id === mc.tier)!;
+  const x = PILLAR_X.get(cat.subject) ?? 0;
+  const zOffset = (DISCIPLINE_PILLARS.findIndex((p) => p.subject === cat.subject) % 2 === 0 ? 1 : -1) * 0.28;
+  return [
+    {
+      chapterId: cat.id,
+      subject: cat.subject,
+      subjectName: subj.name,
+      tier: mc.tier,
+      tierBadge: tierMeta.badge,
+      tierLabel: tierMeta.label,
+      title: cat.title,
+      hook: CHAPTER_HOOKS[cat.id]?.headline ?? mc.hook,
+      color: subj.color,
+      episodeCount: cat.episodeCount,
+      minutes: cat.minutes,
+      center: [x, TIER_Y[mc.tier], TIER_Z[mc.tier] + zOffset],
+      ringRadius: cat.episodeCount >= 6 ? 1.15 : 0.98,
+    },
+  ];
+});
+
+const CLUSTER_BY_CHAPTER = new Map<string, AtlasCluster>(ATLAS_CLUSTERS.map((c) => [c.chapterId, c]));
+
+/** Data-driven 62 orbital episode stars across all 15 live chapters */
+export const CONSTELLATION_NODES: ConstellationNode[] = ATLAS_CLUSTERS.flatMap((cl) => {
+  const guide = CHAPTER_GUIDES[cl.chapterId];
+  if (!guide) return [];
+  const count = guide.episodes.length;
+  return guide.episodes.map((ep, idx) => {
+    const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
+    const r = cl.ringRadius;
+    const px = cl.center[0] + Math.cos(angle) * r;
+    const py = cl.center[1] + Math.sin(angle) * r * 0.62;
+    const pz = cl.center[2] + Math.sin(angle) * 0.42;
+    return {
+      id: `${cl.chapterId}/${ep.episodeId}`,
+      subject: cl.subject,
+      chapterId: cl.chapterId,
+      tier: cl.tier,
+      episodeId: ep.episodeId,
+      episodeIndex: idx,
+      episodeNumber: idx + 1,
+      title: formatEpisodeLabel(ep.episodeId, idx + 1),
+      pos: [px, py, pz],
+    };
+  });
+});
+
+export const ATLAS_EPISODE_NODES = CONSTELLATION_NODES;
+
+export function getClusterByChapterId(chapterId: string): AtlasCluster | undefined {
+  return CLUSTER_BY_CHAPTER.get(chapterId);
+}
+
+export function getNodesForChapter(chapterId: string): ConstellationNode[] {
+  return CONSTELLATION_NODES.filter((n) => n.chapterId === chapterId);
+}
+
+const SEQUENCE_EDGES: ConstellationEdge[] = ATLAS_CLUSTERS.flatMap((cl) => {
+  const nodes = getNodesForChapter(cl.chapterId);
+  const edges: ConstellationEdge[] = [];
+  for (let i = 0; i < nodes.length - 1; i++) {
+    edges.push({
+      id: `seq-${cl.chapterId}-${i}`,
+      from: nodes[i].id,
+      to: nodes[i + 1].id,
+      fromChapterId: cl.chapterId,
+      toChapterId: cl.chapterId,
+      kind: 'sequence',
+    });
+  }
+  return edges;
+});
+
+/** Curated cross-subject causal bridges linking all 5 disciplines & tiers */
+const CAUSAL_BRIDGES: ConstellationEdge[] = [
+  {
+    id: 'bridge-vec-wave',
+    from: 'vectors-transforms/vectors',
+    to: 'waves-optics/wave-types',
+    fromChapterId: 'vectors-transforms',
+    toChapterId: 'waves-optics',
+    kind: 'bridge',
+    title: 'Components → Oscillation Axes',
+    explanation: 'Decomposing displacement into perpendicular and parallel vector components separates transverse light waves from longitudinal sound waves.',
+  },
+  {
+    id: 'bridge-mat-super',
+    from: 'vectors-transforms/matrices',
+    to: 'waves-optics/superposition',
+    fromChapterId: 'vectors-transforms',
+    toChapterId: 'waves-optics',
+    kind: 'bridge',
+    title: 'Linearity → Wave Superposition',
+    explanation: 'Because linear systems obey addition, two waves crossing in space simply add together—powering noise cancellation and Fourier analysis.',
+  },
+  {
+    id: 'bridge-eigen-quantum',
+    from: 'eigenvalues/span-lock',
+    to: 'quantum-duality/wavepacket',
+    fromChapterId: 'eigenvalues',
+    toChapterId: 'quantum-duality',
+    kind: 'bridge',
+    title: 'Eigenstates → Quantum Observables',
+    explanation: 'Measured energies and momenta in quantum mechanics are eigenvalues of linear operators acting on wavefunctions.',
+  },
+  {
+    id: 'bridge-fourier-em',
+    from: 'fourier-transforms/spectrum',
+    to: 'em-induction/em-wave',
+    fromChapterId: 'fourier-transforms',
+    toChapterId: 'em-induction',
+    kind: 'bridge',
+    title: 'Frequency Prism → EM Spectrum',
+    explanation: 'Fourier transforms decompose complex radio, Wi-Fi, and optical electromagnetic waves into pure frequency channels.',
+  },
+  {
+    id: 'bridge-wave-valence',
+    from: 'waves-optics/wave-params',
+    to: 'bonding-orbitals/valence',
+    fromChapterId: 'waves-optics',
+    toChapterId: 'bonding-orbitals',
+    kind: 'bridge',
+    title: 'Standing Waves → Electron Shells',
+    explanation: 'Quantum mechanics treats electrons as standing probability waves; higher-energy wave patterns occupy outer valence shells.',
+  },
+  {
+    id: 'bridge-quantum-orbitals',
+    from: 'quantum-duality/double-slit',
+    to: 'orbitals-chirality/sigma-bonding',
+    fromChapterId: 'quantum-duality',
+    toChapterId: 'orbitals-chirality',
+    kind: 'bridge',
+    title: 'Wave Interference → Molecular Orbitals',
+    explanation: 'In-phase electron wave interference builds bonding σ clouds, while destructive interference creates antibonding σ* nodal planes.',
+  },
+  {
+    id: 'bridge-atp-neuron',
+    from: 'atp-synthase/rotary-turbine',
+    to: 'action-potentials/resting-battery',
+    fromChapterId: 'atp-synthase',
+    toChapterId: 'action-potentials',
+    kind: 'bridge',
+    title: 'ATP Turbine → Neuron Na⁺/K⁺ Battery',
+    explanation: 'Up to 40% of the ATP minted by mitochondrial F₀F₁ rotary motors in your brain goes directly to powering Na⁺/K⁺ pumps that keep neurons ready to fire.',
+  },
+  {
+    id: 'bridge-pcr-seq',
+    from: 'pcr-amplification/extension',
+    to: 'dna-sequencing/gel-sieving',
+    fromChapterId: 'pcr-amplification',
+    toChapterId: 'dna-sequencing',
+    kind: 'bridge',
+    title: 'PCR Amplicons → Gel & Sequencing',
+    explanation: 'After PCR amplifies a gene to billions of copies, agarose gel electrophoresis verifies the exact amplicon length and Sanger/Illumina sequencing reads every base.',
+  },
+  {
+    id: 'bridge-enzyme-equil',
+    from: 'enzyme-catalysis/energy-hill',
+    to: 'chemical-equilibrium/reaction-quotient',
+    fromChapterId: 'enzyme-catalysis',
+    toChapterId: 'chemical-equilibrium',
+    kind: 'bridge',
+    title: 'Catalysts → Faster Approach, Same K',
+    explanation: 'Lowering the activation energy hill speeds up forward and reverse reactions equally — reaching the Q = K Gibbs free-energy valley faster without changing final equilibrium yield.',
+  },
+  {
+    id: 'bridge-pol-dna',
+    from: 'bonding-orbitals/polarity',
+    to: 'central-dogma/blueprint',
+    fromChapterId: 'bonding-orbitals',
+    toChapterId: 'central-dogma',
+    kind: 'bridge',
+    title: 'Hydrogen Bonds → Unzippable Helix',
+    explanation: 'Weak δ⁺/δ⁻ hydrogen bonds link A–T and C–G across the helix—strong enough to stay zipped, weak enough for cells to read.',
+  },
+  {
+    id: 'bridge-enzyme-neuron',
+    from: 'enzyme-catalysis/induced-fit',
+    to: 'action-potentials/resting-battery',
+    fromChapterId: 'enzyme-catalysis',
+    toChapterId: 'action-potentials',
+    kind: 'bridge',
+    title: 'ATPase Catalysis → −70 mV Battery',
+    explanation: 'Conformation-shifting ATPase enzymes pump 3 Na⁺ out and 2 K⁺ in to charge every resting neuron membrane.',
+  },
+  {
+    id: 'bridge-dna-pcr',
+    from: 'central-dogma/blueprint',
+    to: 'pcr-amplification/denaturation',
+    fromChapterId: 'central-dogma',
+    toChapterId: 'pcr-amplification',
+    kind: 'bridge',
+    title: 'H-Bond Strength → 95°C Melting',
+    explanation: 'PCR replaces cellular helicase with pure heat: 95°C snaps weak hydrogen bonds while covalent rails survive intact.',
+  },
+  {
+    id: 'bridge-dna-crispr',
+    from: 'central-dogma/transcription',
+    to: 'crispr-cas9/r-loop',
+    fromChapterId: 'central-dogma',
+    toChapterId: 'crispr-cas9',
+    kind: 'bridge',
+    title: 'Base Pairing → Programmable Cas9',
+    explanation: 'CRISPR redirects the same Cas9 enzyme to any genomic address using a 20-nucleotide guide RNA pairing inside an R-loop bubble.',
+  },
+  {
+    id: 'bridge-epi-mrna',
+    from: 'epigenetics/chromatin-switch',
+    to: 'mrna-vaccines/mrna-armor',
+    fromChapterId: 'epigenetics',
+    toChapterId: 'mrna-vaccines',
+    kind: 'bridge',
+    title: 'Transient Messages → Safe Delivery',
+    explanation: 'Delivering modified mRNA directly to cytoplasm bypasses nuclear chromatin completely, producing temporary antigens without altering DNA.',
+  },
+];
+
+export const CONSTELLATION_EDGES: ConstellationEdge[] = [...SEQUENCE_EDGES, ...CAUSAL_BRIDGES];
+export const ATLAS_CAUSAL_BRIDGES = CAUSAL_BRIDGES;

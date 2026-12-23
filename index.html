@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Visual STEM Atlas · Interactive 3D Science &amp; Maths</title>
+    <meta
+      name="description"
+      content="Explore 15 interactive 3D chapters and 62 hands-on STEM experiments across Biology, Biotechnology, Chemistry, Physics, and Mathematics — free, client-side, with failure-state labs and classroom proof cards."
+    />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Visual STEM Atlas (stem·3d)" />
+    <meta property="og:title" content="Visual STEM Atlas · Interactive 3D Science &amp; Maths" />
+    <meta
+      property="og:description"
+      content="Touch, drag, and test 62 interactive 3D simulations across Biology, Biotechnology, Chemistry, Physics, and Mathematics."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Visual STEM Atlas · Interactive 3D Science &amp; Maths" />
+    <meta
+      name="twitter:description"
+      content="15 interactive 3D chapters, 62 hands-on experiments, and 100 plain-English STEM glossary terms — 100% free &amp; client-side."
+    />
+    <link rel="alternate" type="text/markdown" title="LLMs Index" href="/llms.txt" />
+    <link rel="alternate" type="application/json" title="STEM Curriculum Catalog API" href="/api/catalog.json" />
+    <!--GEO_HEAD-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Full-bleed live 3D canvas -->
+    <div id="stage"></div>
+
+    <!-- Platform Shell: tile rail + framed hash-routed multi-page panel -->
+    <div id="landing">
+      <nav id="rail" aria-label="Walkthrough and Navigation">
+        <!-- Studio Header -->
+        <div class="rail-top">
+          <a class="rail-logo" href="#/home">
+            <svg viewBox="0 0 24 24" class="rail-logo-svg" aria-hidden="true">
+              <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+              <path d="M3 7l9 5 9-5M12 22V12" />
+            </svg>
+            <div class="rail-logo-txt">
+              <span class="tile-brand">stem<i>·</i>3d</span>
+              <span class="tile-brand-sub">Visual STEM Atlas</span>
+            </div>
+          </a>
+          <a class="rail-engine-tag" href="#/map" title="Open 3D Knowledge Map">3D Map ↗</a>
+        </div>
+
+        <!-- Study Platform & Reference Navigation -->
+        <div class="rail-nav-list">
+          <div class="rail-sec-head"><span>Study Platform</span></div>
+          <a class="tile active" href="#/home" data-route="home" style="--tc:#0e7490">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+            <span class="tile-label">Home</span>
+          </a>
+          <a class="tile" href="#/subjects" data-route="subjects" style="--tc:#0e7490">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="tile-label">All Courses</span>
+            <span class="tile-n" data-count="courses">18</span>
+          </a>
+          <a class="tile" href="#/map" data-route="map" style="--tc:#38bdf8">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="19" cy="14" r="2.5"/><path d="M7 15.2l3.4-6M13.8 8.8l3.5 3.4M7.5 16.5l9-2"/></svg>
+            <span class="tile-label">3D Map</span>
+            <span class="tile-n" data-count="map">18</span>
+          </a>
+          <a class="tile" href="#/spark" data-route="spark" style="--tc:#f59e0b">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+            <span class="tile-label">Daily Spark</span>
+            <span class="tile-n" data-spark-badge>60s</span>
+          </a>
+          <div class="rail-sec-head"><span>Reference &amp; Tools</span></div>
+          <a class="tile" href="#/episodes" data-route="episodes" style="--tc:#6366f1">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+            <span class="tile-label">Syllabus</span>
+            <span class="tile-n" data-count="episodes">4</span>
+          </a>
+          <a class="tile" href="#/learn" data-route="learn" style="--tc:#14b8a6">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="tile-label">Objectives</span>
+            <span class="tile-n" data-count="objectives">74</span>
+          </a>
+          <a class="tile" href="#/glossary" data-route="glossary" style="--tc:#f59e0b">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span class="tile-label">Glossary</span>
+            <span class="tile-n" data-count="terms">115</span>
+          </a>
+          <a class="tile" href="#/teach" data-route="teach" style="--tc:#ef4444">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><path d="M2 3h20v14H2z"/><path d="M8 21h8M12 17v4"/></svg>
+            <span class="tile-label">Educators</span>
+          </a>
+          <a class="tile" href="#/about" data-route="about" style="--tc:#475569">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span class="tile-label">Scope</span>
+          </a>
+        </div>
+
+        <!-- Telemetry & Audio Synth Switch -->
+        <div class="rail-foot">
+          <div class="rail-mastery">
+            <div class="rm-top">
+              <span>Mastery</span>
+              <strong id="railMasteryText">0 / 62</strong>
+            </div>
+            <div class="rm-bar"><div id="railMasteryFill"></div></div>
+          </div>
+
+          <label class="rail-sound" title="Play procedural sound effects in 3D episodes">
+            <span>Audio synth</span>
+            <span class="rail-switch">
+              <input id="landingSound" type="checkbox" checked />
+              <span class="rail-switch-ui" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+      </nav>
+
+      <main id="panel" aria-live="polite">
+        <!-- Sticky Global Search & Utility Header -->
+        <header id="portalBar" class="portal-bar">
+          <div class="portal-search-wrap">
+            <svg viewBox="0 0 24 24" class="search-ic" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input
+              id="globalSearch"
+              class="portal-search"
+              type="search"
+              placeholder="Search 18 courses, 74 labs &amp; formulas (e.g. Equilibrium, CRISPR, ATP, Fourier)…"
+              aria-label="Search lessons and glossary"
+            />
+            <div id="globalSearchResults" class="portal-search-results" hidden></div>
+          </div>
+          <div class="portal-bar-right">
+            <span id="portalProgressPill" class="portal-stat-pill">0 / 74 Completed</span>
+            <a class="portal-link-btn" href="#/map">3D Map</a>
+            <a class="portal-link-btn" href="#/teach">Educator Kit</a>
+          </div>
+        </header>
+
+        <!-- HOME: Calm, Editorial STEM 3D Study Platform -->
+        <section class="page" data-page="home">
+          <!-- Hero Showcase Window (generous breathing room for live 3D stage) -->
+          <div class="home-hero-card">
+            <div class="home-main">
+              <div class="home-copy">
+                <a class="home-pill" href="#/subjects">
+                  <span class="home-pill-badge" id="homeHeroBadge">18 COURSES</span>
+                  <span id="homeHeroMeta">5 Disciplines · 4 Tiers · 74 3D Labs →</span>
+                </a>
+                <h1>Master STEM<br />Through 3D Labs</h1>
+                <p class="home-lead">
+                  Manipulate live 3D simulations across Maths, Physics, Chemistry, Biology, and Biotechnology. Test hypotheses, explore failure states, and build lasting intuition.
+                </p>
+                <div class="home-trust-row">
+                  <span>100% Free</span>
+                  <span>Zero Sign-Up</span>
+                  <span>High School · AP · Intro College</span>
+                </div>
+                <div id="homeTryWidget" class="home-try-widget" aria-label="Interactive 3D preview control"></div>
+                <div class="home-cta">
+                  <button id="startChapterBtn" class="btn-ink">Begin Biology: From DNA to Protein →</button>
+                  <button id="resumeBtn" class="btn-line" hidden></button>
+                  <a class="btn-line" href="#/map">3D Knowledge Map →</a>
+                </div>
+              </div>
+              <aside id="homeInspector" class="home-inspector" aria-label="Course episodes quick-launch"></aside>
+            </div>
+            <div id="homeStrip" class="home-strip" aria-label="Preview 3D subject stage"></div>
+          </div>
+
+          <!-- Interactive Subject & Tier Study Catalog -->
+          <div class="home-section">
+            <div class="home-sec-head">
+              <div>
+                <span class="pg-kicker">Interactive Study Library</span>
+                <h2>Five Disciplines, Four Depths</h2>
+              </div>
+              <div class="home-tier-actions">
+                <div id="homeTierTabs" class="home-tier-tabs" role="tablist" aria-label="Filter courses by tier"></div>
+                <a class="btn-line sm" data-home-all-courses href="#/subjects">All 18 →</a>
+              </div>
+            </div>
+            <div id="homeSubjectTabs" class="chips home-subj-chips" role="tablist" aria-label="Filter courses by subject"></div>
+            <div id="homeCoursesGrid" class="ep-grid home-courses-5"></div>
+          </div>
+
+          <!-- Daily Spark & 3D Observatory -->
+          <div class="home-section home-section-tight">
+            <div class="home-feature-row">
+              <a class="map-banner" href="#/map">
+                <div class="mb-copy">
+                  <span class="mb-kicker">Interactive 3D Observatory · Connected Pillars</span>
+                  <h3>Explore the Tree of Science</h3>
+                  <p>Fly through how Mathematics, Physics, Chemistry, Biology &amp; Biotech link in 3D space.</p>
+                </div>
+                <div class="mb-cta">
+                  <span class="mb-stat" data-map-stars>0 / 62 lit</span>
+                  <span class="mb-go">Open Map →</span>
+                </div>
+              </a>
+              <a class="spark-banner" href="#/spark">
+                <div class="sb-copy">
+                  <span class="sb-kicker" id="homeSparkKicker">⚡ Daily 60s 3D Spark</span>
+                  <h3 id="homeSparkTitle">Today’s Science Puzzle</h3>
+                  <p id="homeSparkSub">Tune the live 3D simulation to hit the real-world target and share your score.</p>
+                </div>
+                <span class="sb-go" id="homeSparkCta">Play Challenge →</span>
+              </a>
+            </div>
+            <div class="toolkit-grid">
+              <a class="toolkit-card" href="#/learn">
+                <span class="tk-badge" style="--c:#14b8a6">Students</span>
+                <h3><span data-home-obj-count>62</span> Learning Objectives</h3>
+                <p>Measurable outcomes and direct jump-links organized by subject.</p>
+                <span class="tk-go">Study guide →</span>
+              </a>
+              <a class="toolkit-card" href="#/glossary">
+                <span class="tk-badge" style="--c:#f59e0b">Reference</span>
+                <h3><span data-home-term-count>100</span>-Term Glossary</h3>
+                <p>Plain-English definitions across all 5 subjects with 1-click 3D links.</p>
+                <span class="tk-go">Search glossary →</span>
+              </a>
+              <a class="toolkit-card" href="#/teach">
+                <span class="tk-badge" style="--c:#ef4444">Educators</span>
+                <h3>Classroom &amp; Embed Kit</h3>
+                <p>Projector demos, misconception guides, CSV export, and iframe embeds.</p>
+                <span class="tk-go">Educator kit →</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- SUBJECTS CATALOG & CROSS-SUBJECT PATHWAYS -->
+        <section class="page" data-page="subjects">
+          <header class="pg-head pg-head-row">
+            <div>
+              <span class="pg-kicker">STEM Curriculum Library · 15 Live Chapters · 62 Episodes</span>
+              <h2>Courses &amp; Pathways</h2>
+              <p>Browse all 15 live chapters across Foundations, Mechanisms, and Frontiers, or return to the interactive 3D Atlas.</p>
+            </div>
+            <div class="subj-head-actions">
+              <span id="subjProgress" class="subj-progress"></span>
+              <button id="exportCsvBtn" class="btn-line sm" title="Download completion &amp; quiz scores as CSV">Export CSV</button>
+            </div>
+          </header>
+          <div id="subjFilters" class="chips" role="tablist"></div>
+          <div id="subjGrid" class="ep-grid"></div>
+          <a class="map-banner compact" href="#/map" style="margin-top:1.75rem">
+            <div class="mb-copy">
+              <span class="mb-kicker">Interactive 3D Observatory</span>
+              <h3>View All 15 Chapters &amp; 62 Episodes in the 3D Atlas</h3>
+            </div>
+            <div class="mb-cta">
+              <span class="mb-stat" data-map-stars>0 / 62 lit</span>
+              <span class="mb-go">Open 3D Atlas →</span>
+            </div>
+          </a>
+          <h3 class="sub">Cross-subject learning pathways</h3>
+          <div id="pathwayGrid" class="pathway-grid"></div>
+        </section>
+
+        <!-- EPISODES (Current Chapter) -->
+        <section class="page" data-page="episodes">
+          <header class="pg-head">
+            <span class="pg-kicker" id="epChapterKicker">Biology · Watch · Try · Check</span>
+            <h2 id="epChapterTitle">Episodes</h2>
+            <p id="epChapterSub">Each episode opens full screen with a guided 3D animation, a hands-on step and a quick check.</p>
+          </header>
+          <div id="epFilters" class="chips" role="tablist"></div>
+          <div id="epGrid" class="ep-grid"></div>
+        </section>
+
+        <!-- LEARN (Objectives) -->
+        <section class="page" data-page="learn">
+          <header class="pg-head pg-head-row">
+            <div>
+              <span class="pg-kicker">For students · All 5 Subjects</span>
+              <h2>Learning objectives</h2>
+              <p>What you should be able to do after each episode across every subject, with key terms and direct episode links.</p>
+            </div>
+            <button id="printLearnBtn" class="btn-line">Print study sheet</button>
+          </header>
+          <div id="learnFilters" class="chips" role="tablist"></div>
+          <div id="rsObjectives" class="obj-list"></div>
+        </section>
+
+        <!-- GLOSSARY -->
+        <section class="page" data-page="glossary">
+          <header class="pg-head">
+            <span class="pg-kicker">Reference · All 5 Subjects</span>
+            <h2>Glossary</h2>
+            <p>Every key term across Maths, Physics, Biology, Chemistry, and Biotechnology, in plain words.</p>
+          </header>
+          <div id="glossFilters" class="chips" role="tablist"></div>
+          <input id="glossSearch" class="search" type="search" placeholder="Search terms across all 5 subjects…" aria-label="Search glossary" />
+          <dl id="rsGlossary" class="gloss-grid"></dl>
+          <p id="glossEmpty" class="empty" hidden>No terms match that search.</p>
+        </section>
+
+        <!-- TEACH -->
+        <section class="page" data-page="teach">
+          <header class="pg-head pg-head-row">
+            <div>
+              <span class="pg-kicker">For educators · 100% Client-Side</span>
+              <h2>Classroom Teaching Kit</h2>
+              <p>Build distraction-free assignment links, verify student Proof Cards locally, and embed interactive 3D models.</p>
+            </div>
+            <button id="printGuide" class="btn-line">Print teaching kit</button>
+          </header>
+
+          <div class="teach-tools-grid">
+            <div id="teachAssignBuilder" class="teach-tool-card"></div>
+            <div id="teachVerifyBox" class="teach-tool-card"></div>
+          </div>
+
+          <h3 class="sub">Suggested classroom use</h3>
+          <div id="rsClassroom" class="use-grid"></div>
+          <h3 class="sub">Common misconceptions</h3>
+          <div id="rsMyths" class="myth-list"></div>
+          <h3 class="sub">Embed in Canvas, Notion, or Blogs</h3>
+          <div id="teachEmbedBox" class="embed-kit-box"></div>
+        </section>
+
+        <!-- ABOUT -->
+        <section class="page" data-page="about">
+          <header class="pg-head">
+            <span class="pg-kicker">Scope &amp; limits</span>
+            <h2>About this resource</h2>
+            <p>Who it is for, what it covers, and where the model simplifies real science.</p>
+          </header>
+          <dl id="rsFacts" class="fact-grid"></dl>
+          <h3 class="sub">What the model simplifies</h3>
+          <ol id="rsSimplify" class="simp-list"></ol>
+          <p class="kbd-line">
+            In an episode: <kbd>Space</kbd> pause · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>L</kbd> episode list · <kbd>H</kbd> back here · <kbd>M</kbd> mute · <kbd>A</kbd> <kbd>T</kbd> <kbd>U</kbd> <kbd>C</kbd> <kbd>G</kbd> answer
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <!-- Minimal 4-Control HUD shown during 3D episodes -->
+    <div id="hud" class="off">
+      <header id="topbar">
+        <div class="top-left">
+          <button id="homeBtn" class="icon-btn" title="Back to 3D Atlas (H)" aria-label="Back to 3D Atlas">
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="17" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="19" cy="14" r="2.5"/><path d="M7 15.2l3.4-6M13.8 8.8l3.5 3.4M7.5 16.5l9-2"/></svg>
+          </button>
+          <nav id="journeyCrumb" class="journey-crumb" aria-label="Lesson navigation breadcrumb">
+            <button id="playlistBtn" class="glass-pill" title="Open chapter episodes (L)">
+              <span class="dot-live"></span>
+              <span id="crumbPlaylist">01 · Chapter</span>
+              <span class="sep">›</span>
+              <span id="crumbSheet">Episode</span>
+              <svg viewBox="0 0 24 24" class="chev"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </nav>
+        </div>
+
+        <div class="top-controls">
+          <button id="pauseBtn" class="icon-btn" title="Pause / Resume (Space)" aria-label="Pause or Resume">
+            <svg viewBox="0 0 24 24" class="ic-pause"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+            <svg viewBox="0 0 24 24" class="ic-play" style="display:none"><polygon points="7,5 19,12 7,19"/></svg>
+          </button>
+          <button id="soundBtn" class="icon-btn muted" title="Toggle Sound (M)" aria-label="Toggle Sound">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 9v6h4l5 4V5L9 9H5z"/>
+              <path class="wave" d="M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11"/>
+              <path class="x" d="M17 9l4 6M21 9l-4 6"/>
+            </svg>
+          </button>
+          <div class="tools-menu-wrap">
+            <button id="toolsBtn" class="glass-pill sm" type="button" aria-expanded="false" aria-controls="toolsPopover">Tools ▾</button>
+            <div id="toolsPopover" class="tools-popover off" role="menu">
+              <button id="eqToggleBtn" class="tp-item is-on" type="button">Equations <kbd>E</kbd></button>
+              <button id="lblToggleBtn" class="tp-item is-on" type="button">3D Labels</button>
+              <button id="narrateBtn" class="tp-item" type="button">Voice <kbd>V</kbd></button>
+              <button id="narrateRateBtn" class="tp-item off" type="button">Speed: 1.0×</button>
+              <button id="transcriptBtn" class="tp-item" type="button">Live Transcript</button>
+              <button id="resetViewBtn" class="tp-item off" type="button">Reset 3D View</button>
+              <hr class="tp-sep" />
+              <button id="shareLinkBtn" class="tp-item" type="button">Copy Share Link</button>
+              <button id="embedBtn" class="tp-item" type="button">Copy Embed Code</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Docked Walkthrough, Equations & Component Inspector Drawer (llm-visualized + bbycroft style) -->
+      <aside id="playlistDrawer" class="off" aria-label="Walkthrough and Inspector">
+        <div class="drawer-head">
+          <div>
+            <div class="drawer-kicker">3D Inspector &amp; Walkthrough</div>
+            <h2 id="drawerChapterTitle">Walkthrough</h2>
+          </div>
+          <button id="closeDrawer" class="icon-btn sm" title="Collapse panel (Esc)" aria-label="Close walkthrough panel">✕</button>
+        </div>
+        <div id="hudModelPills" class="rail-model-pills hud-models" role="group" aria-label="Switch 3D model"></div>
+        <div id="hudEquationBox" class="hud-eq-box"></div>
+        <div id="playlistBody"></div>
+        <div id="hudComponentsBox" class="hud-comp-box"></div>
+        <div class="hud-kbd-foot">
+          <span><kbd>Space</kbd> Play</span>
+          <span><kbd>←</kbd><kbd>→</kbd> Step</span>
+          <span><kbd>WASD</kbd> Orbit</span>
+          <span><kbd>+</kbd><kbd>−</kbd> Zoom</span>
+          <span><kbd>Esc</kbd> Panel</span>
+        </div>
+      </aside>
+
+      <!-- Synchronized Live Transcript Drawer -->
+      <aside id="transcriptDrawer" class="off" aria-label="Live Narration Transcript">
+        <div class="td-head">
+          <div>
+            <div class="drawer-kicker">Synced Narration &amp; Notes</div>
+            <h3>Live Transcript</h3>
+          </div>
+          <div class="td-actions">
+            <button id="copyTranscriptBtn" class="glass-pill sm" title="Copy transcript text">Copy</button>
+            <button id="closeTranscriptBtn" class="icon-btn sm" title="Close transcript" aria-label="Close transcript">✕</button>
+          </div>
+        </div>
+        <p class="td-sub" id="transcriptStatus">Enable <strong>Voice</strong> in the top bar for synced read-aloud, or click any line to hear it.</p>
+        <div id="transcriptBody" class="td-body"></div>
+      </aside>
+
+      <!-- 3D Projected Labels -->
+      <div id="labels3d" class="off" aria-hidden="true"></div>
+
+      <!-- Synchronized 2D Plot Overlay -->
+      <aside id="graphOverlay" class="off" aria-label="Live graph"></aside>
+
+      <!-- Live Stage Caption & Progress -->
+      <div id="captionDock" class="off" aria-live="polite">
+        <div id="hintBadge" class="hint-badge off"></div>
+        <div id="experimentDock" class="experiment-dock off"></div>
+        <div id="paramDock" class="off"></div>
+        <div id="captionCard">
+          <div class="caption-meta">
+            <button id="stepBackBtn" class="step-back-btn" title="Previous step (←)" disabled>← Back</button>
+            <span id="beatPill" class="beat-pill"></span>
+            <button id="stepNextBtn" class="step-back-btn" title="Skip wait / Next step (→)">Next →</button>
+          </div>
+          <div id="captionText"></div>
+          <div class="progress-track"><div id="progressFill"></div></div>
+        </div>
+        <div id="choices" class="off"></div>
+        <div id="offerRow" class="off">
+          <button id="againBtn" class="btn-secondary">Replay</button>
+          <button id="nextBtn" class="btn-primary sm">Next Episode →</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Legend (populated by active ChapterModule) -->
+      <div id="legend"></div>
+
+      <!-- Classroom Completion Proof Card Modal -->
+      <div id="proofCardModal" class="proof-modal off" role="dialog" aria-modal="true" aria-label="Assignment Completion Proof Card"></div>
+    </div>
+
+    <!-- 15-Cluster 3D Atlas & 2D Fallback Overlay (Default Landing /) -->
+    <div id="mapHud" class="off" aria-label="Visual STEM Atlas">
+      <header id="mapTopbar">
+        <div class="map-top-left">
+          <button id="mapHomeBtn" class="map-pill-btn" type="button" title="Back to Study Platform Home">← Home</button>
+          <span class="map-brand"><i class="map-dot"></i>stem·3d</span>
+          <span id="mapMasteryPill" class="map-stat-pill">0 / 74 Completed</span>
+        </div>
+        <div id="mapFocusPills" class="map-focus-pills" role="group" aria-label="Focus discipline pillar"></div>
+        <div class="map-top-right">
+          <button id="atlasViewToggleBtn" class="map-pill-btn" type="button" title="Toggle keyboard-accessible 2D Atlas list">2D List</button>
+          <button id="mapBridgesBtn" class="map-pill-btn is-on" type="button">Bridges</button>
+          <button id="mapResetBtn" class="map-pill-btn" type="button">Reset</button>
+          <button class="map-pill-btn" type="button" data-atlas-nav="spark">⚡ Spark</button>
+          <button class="map-pill-btn" type="button" data-atlas-nav="glossary">Glossary</button>
+          <button class="map-pill-btn" type="button" data-atlas-nav="teach">Educators</button>
+        </div>
+      </header>
+      <div id="atlasNotice" class="atlas-notice" hidden></div>
+      <div id="reviewBanner" class="review-banner" hidden></div>
+      <div id="mapLabels3d" class="off" aria-hidden="true"></div>
+      <div id="atlas2dView" class="atlas-2d off" aria-label="2D Accessible Atlas List"></div>
+      <aside id="mapInspector" class="map-inspector" aria-live="polite"></aside>
+    </div>
+
+    <!-- Daily 60-Second 3D Spark Overlay (#/spark) -->
+    <div id="sparkHud" class="off" aria-label="Daily 60-Second 3D Science Spark">
+      <header class="spark-topbar">
+        <button id="sparkBackBtn" class="glass-pill sm" type="button">← Portal</button>
+        <div class="spark-top-meta">
+          <span id="sparkBadge" class="spark-top-badge">Daily Spark #1</span>
+          <span id="sparkStreak" class="spark-top-streak">60s 3D Challenge</span>
+        </div>
+      </header>
+      <div id="sparkCard" class="spark-card" aria-live="polite"></div>
+    </div>
+
+    <!-- Clean Iframe Embed Overlay (?embed=1&model=...) -->
+    <div id="embedHud" class="off" aria-label="Embedded 3D simulation">
+      <div class="embed-top">
+        <span class="embed-brand">stem<i>·</i>3d</span>
+        <span id="embedTitle" class="embed-title"></span>
+      </div>
+      <div class="embed-bottom">
+        <div id="embedControl" class="embed-ctrl"></div>
+        <a id="embedFullLink" class="embed-cta" href="/" target="_blank" rel="noopener">Explore full walkthrough ↗</a>
+      </div>
+    </div>
+
+    <!--GEO_BODY-->
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
