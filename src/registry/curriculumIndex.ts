@@ -11,11 +11,13 @@ import { CHEM_GUIDE } from '../chapters/chemistry/bonding-orbitals/curriculum';
 import { EQUILIBRIUM_GUIDE } from '../chapters/chemistry/chemical-equilibrium/curriculum';
 import { ENZYME_GUIDE } from '../chapters/chemistry/enzyme-catalysis/curriculum';
 import { ORBITALS_GUIDE } from '../chapters/chemistry/orbitals-chirality/curriculum';
+import { CALCULUS_GUIDE } from '../chapters/maths/calculus-gradient/curriculum';
 import { EIGENVALUES_GUIDE } from '../chapters/maths/eigenvalues/curriculum';
 import { FOURIER_GUIDE } from '../chapters/maths/fourier-transforms/curriculum';
 import { MATHS_GUIDE } from '../chapters/maths/vectors-transforms/curriculum';
 import { EM_GUIDE } from '../chapters/physics/em-induction/curriculum';
 import { QUANTUM_GUIDE } from '../chapters/physics/quantum-duality/curriculum';
+import { THERMO_GUIDE } from '../chapters/physics/thermodynamics-entropy/curriculum';
 import { PHYSICS_GUIDE } from '../chapters/physics/waves-optics/curriculum';
 import { CHAPTER_CATALOG, SUBJECT_MAP } from './subjects';
 
@@ -35,9 +37,11 @@ export const CHAPTER_GUIDES: Record<string, ChapterGuide> = {
   'waves-optics': PHYSICS_GUIDE,
   'quantum-duality': QUANTUM_GUIDE,
   'em-induction': EM_GUIDE,
+  'thermodynamics-entropy': THERMO_GUIDE,
   'vectors-transforms': MATHS_GUIDE,
   'eigenvalues': EIGENVALUES_GUIDE,
   'fourier-transforms': FOURIER_GUIDE,
+  'calculus-gradient': CALCULUS_GUIDE,
 };
 
 export interface GlobalGlossaryEntry {

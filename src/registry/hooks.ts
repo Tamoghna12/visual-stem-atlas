@@ -81,6 +81,11 @@ export const CHAPTER_HOOKS: Record<string, RealWorldHook> = {
     headline: 'How Spinning Magnets Power Cities—and Regenerate Light Itself',
     application: 'Powers generators, wireless chargers, EV regenerative braking, and radio/Wi-Fi.',
   },
+  'thermodynamics-entropy': {
+    badge: 'Tier 4 · Energy & Time',
+    headline: 'Why Time Flows One Way—and Why Heat Pumps Beat Space Heaters by 4×',
+    application: 'Governs power plants, jet turbines, refrigerators, climate heat pumps, and biological metabolism.',
+  },
   'vectors-transforms': {
     badge: '3D Engines & AI',
     headline: 'How 4 Numbers Rotate, Shear & Project Entire 3D Worlds',
@@ -95,6 +100,11 @@ export const CHAPTER_HOOKS: Record<string, RealWorldHook> = {
     badge: 'Tier 3 · Signal Prism',
     headline: 'How Your Phone Unmixes a Messy Sound Chord Back Into Pure Notes',
     application: 'Powers MP3/JPEG compression, Shazam, Wi-Fi/5G, noise filtering, and MRI brain scans.',
+  },
+  'calculus-gradient': {
+    badge: 'Tier 4 · Change & AI',
+    headline: 'How Slopes, Infinite Slices, and 3D Downhill Steps Train Modern AI',
+    application: 'Drives rocket trajectories, neural network backpropagation, economics, and physics engines.',
   },
 };
 
@@ -440,6 +450,28 @@ export const EPISODE_HOOKS: Record<string, RealWorldHook> = {
     application: 'Connects electricity, magnetism, Wi-Fi, visible color, and X-rays.',
   },
 
+  // Physics: Thermodynamics, Heat Engines & Entropy
+  'thermodynamics-entropy/microstate-entropy': {
+    badge: 'Arrow of Time',
+    headline: 'Perfume never un-mixes into the bottle purely because disorder has trillions more ways to happen',
+    application: 'Explains irreversibility, ice melting, diffusion, and why living cells must export heat.',
+  },
+  'thermodynamics-entropy/pv-heat-engine': {
+    badge: 'Heat to Motion',
+    headline: 'Compress gas cold, expand it hot — the area inside the PV loop is pure mechanical work',
+    application: 'Powers steam turbines, internal combustion engines, and Stirling generators.',
+  },
+  'thermodynamics-entropy/carnot-limit': {
+    badge: 'Cosmic Ceiling',
+    headline: 'Why even a frictionless engine can never hit 100% efficiency without an absolute-zero sink',
+    application: 'Sets the theoretical efficiency ceiling of nuclear, solar-thermal, and jet engines.',
+  },
+  'thermodynamics-entropy/heat-pump-cop': {
+    badge: '400% Heating',
+    headline: 'Run an engine backwards to move 4 units of outdoor heat indoors per 1 unit of electricity',
+    application: 'Powers home air conditioners, refrigerators, EV cabin heaters, and low-carbon building heating.',
+  },
+
   // Mathematics
   'vectors-transforms/vectors': {
     badge: 'Spatial Coordinates',
@@ -504,5 +536,27 @@ export const EPISODE_HOOKS: Record<string, RealWorldHook> = {
     badge: 'Compression Magic',
     headline: 'Drop tiny high-frequency noise bars to clean audio & shrink files 10×',
     application: 'Core engine behind MP3 audio, JPEG images, and medical MRI denoising.',
+  },
+
+  // Mathematics: Calculus, Integrals & Gradient Descent
+  'calculus-gradient/derivative-tangent': {
+    badge: 'Instant Slope',
+    headline: 'Zoom in until a curved mountain looks flat — catching f′(x) = 0 finds every peak and valley',
+    application: 'Used in orbital mechanics, speedometer calculus, economics, and structural optimization.',
+  },
+  'calculus-gradient/riemann-integral': {
+    badge: 'Infinite Slices',
+    headline: 'Slice any messy curve into thinner and thinner bars until stair-step error disappears',
+    application: 'Computes rocket distance from velocity, battery charge, probability, and 3D volumes.',
+  },
+  'calculus-gradient/fundamental-theorem': {
+    badge: 'The Grand Link',
+    headline: 'Total accumulated area keeps rising until the rate curve crosses zero — differentiation undoes integration',
+    application: 'Unifies differential equations across fluid dynamics, electromagnetism, and pharmacokinetics.',
+  },
+  'calculus-gradient/gradient-descent': {
+    badge: 'How AI Learns',
+    headline: 'Step downhill along −α∇L to train billion-parameter AI models — without exploding to NaN',
+    application: 'Core optimization engine behind ChatGPT, AlphaFold, robotics, and modern deep learning.',
   },
 };

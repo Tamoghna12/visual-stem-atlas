@@ -64,7 +64,7 @@ Object.defineProperty(globalThis, 'localStorage', {
 describe('Platform Curriculum & Registry Integrity', () => {
   it('covers all 5 STEM subjects with live chapters and hooks', () => {
     expect(SUBJECTS).toHaveLength(5);
-    expect(CHAPTER_CATALOG).toHaveLength(18);
+    expect(CHAPTER_CATALOG).toHaveLength(20);
     for (const ch of CHAPTER_CATALOG) {
       expect(ch.status).toBe('live');
       expect(typeof ch.load).toBe('function');
@@ -76,7 +76,7 @@ describe('Platform Curriculum & Registry Integrity', () => {
 
   it('registers equations and real-world hooks for every single episode across all chapters', () => {
     expect(ALL_LEARNING_OBJECTIVES).toHaveLength(TOTAL_EPISODES_COUNT);
-    expect(TOTAL_EPISODES_COUNT).toBe(74);
+    expect(TOTAL_EPISODES_COUNT).toBe(82);
     for (const obj of ALL_LEARNING_OBJECTIVES) {
       const key = `${obj.chapterId}/${obj.episodeId}`;
       expect(EPISODE_EQUATIONS[key], `Missing equation for ${key}`).toBeDefined();
@@ -138,12 +138,12 @@ describe('SheetRunner', () => {
 describe('Tree of Science Constellation', () => {
   it('maps all 15 clusters and 62 constellation nodes 1-to-1 with real curriculum episodes', () => {
     expect(CONSTELLATION_CLUSTERS).toHaveLength(5);
-    expect(ATLAS_CLUSTERS).toHaveLength(18);
-    expect(CONSTELLATION_NODES).toHaveLength(74);
+    expect(ATLAS_CLUSTERS).toHaveLength(20);
+    expect(CONSTELLATION_NODES).toHaveLength(82);
 
     const epIds = new Set(ALL_LEARNING_OBJECTIVES.map((o) => `${o.chapterId}/${o.episodeId}`));
     const nodeIds = new Set(CONSTELLATION_NODES.map((n) => n.id));
-    expect(nodeIds.size).toBe(74);
+    expect(nodeIds.size).toBe(82);
     for (const id of nodeIds) {
       expect(epIds.has(id), `Node ${id} does not match any curriculum episode`).toBe(true);
     }
@@ -256,7 +256,7 @@ describe('Phase C: Daily Spark & Embed Utilities', () => {
 describe('Phase D: Multi-Tier Masterclass Courses & Narration', () => {
   it('defines Foundations, Mechanisms, and Frontiers tiers for all 5 subjects', () => {
     expect(COURSE_TIERS).toHaveLength(4);
-    expect(MASTERCLASS_COURSES).toHaveLength(18);
+    expect(MASTERCLASS_COURSES).toHaveLength(20);
     const liveIds = new Set(CHAPTER_CATALOG.map((c) => c.id));
 
     for (const subj of SUBJECTS) {
@@ -271,6 +271,7 @@ describe('Phase D: Multi-Tier Masterclass Courses & Narration', () => {
     expect(getCoursesByTier('foundations')).toHaveLength(5);
     expect(getCoursesByTier('mechanisms')).toHaveLength(5);
     expect(getCoursesByTier('frontiers')).toHaveLength(5);
+    expect(getCoursesByTier('systems')).toHaveLength(5);
 
     for (const course of MASTERCLASS_COURSES) {
       expect(course.hook.length).toBeGreaterThan(15);
@@ -529,7 +530,7 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
 
   it('covers all 15 live chapters in Daily Spark without leaking target numbers in prompts', () => {
     const sparkChapters = new Set(DAILY_SPARKS.map((s) => s.chapterId));
-    expect(sparkChapters.size).toBe(18);
+    expect(sparkChapters.size).toBe(20);
     for (const spark of DAILY_SPARKS) {
       const targetToken = `${spark.targetValue}${spark.unit}`;
       expect(spark.title.includes(targetToken), `Spark title leaks target: ${spark.id}`).toBe(false);

@@ -504,6 +504,37 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
     components: ['Vertical indigo E-wave', 'Horizontal coral B-wave'],
   },
 
+  // Physics: Thermodynamics, Heat Engines & Entropy (Tier 4 Systems)
+  'thermodynamics-entropy/microstate-entropy': {
+    formula: 'S = k_B · ln(Ω),   ΔS_universe ≥ 0',
+    variables: [
+      { sym: 'Ω', desc: 'Number of microscopic particle arrangements yielding the same macrostate' },
+      { sym: 'k_B', desc: 'Boltzmann constant (1.38 × 10⁻²³ J/K)' },
+    ],
+    components: ['Partitioned glass chamber', '28 kinetic gas molecules', 'Liftable divider'],
+  },
+  'thermodynamics-entropy/pv-heat-engine': {
+    formula: 'W_net = ∮ P dV = Q_hot − Q_cold   (ΔU_cycle = 0)',
+    variables: [
+      { sym: '∮ P dV', desc: 'Enclosed clockwise loop area on the Pressure–Volume diagram' },
+    ],
+    components: ['Reciprocating power piston', 'Heat burner flame', 'Synced PV loop plot'],
+  },
+  'thermodynamics-entropy/carnot-limit': {
+    formula: 'η_max = 1 − T_cold / T_hot   (T in Kelvin)',
+    variables: [
+      { sym: 'T_h, T_c', desc: 'Absolute Kelvin temperatures of hot boiler and cold sink' },
+    ],
+    components: ['Red hot reservoir', 'Cyan cold sink', 'Spinning amber Carnot flywheel'],
+  },
+  'thermodynamics-entropy/heat-pump-cop': {
+    formula: 'COP_heat = Q_h / W ≤ T_h / (T_h − T_c)   (Q_h = Q_c + W)',
+    variables: [
+      { sym: 'COP', desc: 'Coefficient of Performance: units of heat moved indoors per unit electrical work' },
+    ],
+    components: ['Cold outdoor evaporator coil', 'Green compressor rotor', 'Warm indoor condenser coil'],
+  },
+
   // Mathematics: Vectors & Linear Transforms
   'vectors-transforms/vectors': {
     formula: 'v = x · î + y · ĵ,   ‖v‖ = √(x² + y²)',
@@ -598,5 +629,37 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
       { sym: 'ω_cut', desc: 'Low-pass cutoff frequency silencing high-frequency static hiss' },
     ],
     components: ['Movable golden cutoff plane', 'Attenuated red noise bars'],
+  },
+
+  // Mathematics: Calculus, Integrals & Gradient Descent (Tier 4 Systems)
+  'calculus-gradient/derivative-tangent': {
+    formula: 'f′(x) = lim_(h→0) [f(x + h) − f(x)] / h',
+    variables: [
+      { sym: 'h', desc: 'Step width shrinking a two-point secant line into an exact tangent' },
+      { sym: 'f′=0', desc: 'Horizontal tangent locating stationary maxima and minima' },
+    ],
+    components: ['3D cubic curve', 'Sliding emerald tangent marker & slope beam'],
+  },
+  'calculus-gradient/riemann-integral': {
+    formula: '∫ₐᵇ f(x) dx = lim_(N→∞) Σ f(xᵢ) · Δx',
+    variables: [
+      { sym: 'N, Δx', desc: 'Number and width of rectangular slices approximating curved area' },
+    ],
+    components: ['Smooth parabolic arch', 'Up to 32 extruded 3D Riemann slices'],
+  },
+  'calculus-gradient/fundamental-theorem': {
+    formula: 'd/dx ∫ₐˣ f(t) dt = f(x)   (F′(x) = f(x))',
+    variables: [
+      { sym: 'F(x)', desc: 'Accumulated signed area peaking where rate curve f(x) crosses zero' },
+    ],
+    components: ['Oscillating rate curve f(x)', 'Coupled cumulative area tower F(x)'],
+  },
+  'calculus-gradient/gradient-descent': {
+    formula: 'θ_(t+1) = θ_t − α · ∇L(θ_t)',
+    variables: [
+      { sym: '∇L', desc: 'Gradient vector pointing steepest uphill on the loss landscape' },
+      { sym: 'α', desc: 'Learning rate controlling step size (too small crawls; too large explodes)' },
+    ],
+    components: ['3D paraboloid loss bowl', 'Optimization ball & golden descent trail'],
   },
 };

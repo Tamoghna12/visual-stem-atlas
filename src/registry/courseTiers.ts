@@ -313,6 +313,23 @@ export const MASTERCLASS_COURSES: MasterclassCourseSpec[] = [
       { title: 'Self-Sustaining Light Waves', summary: 'Changing E creates B, and changing B creates E.' },
     ],
   },
+  {
+    id: 'phys-systems',
+    subject: 'physics',
+    tier: 'systems',
+    title: 'Thermodynamics, Heat Engines & Entropy',
+    status: 'live',
+    liveChapterId: 'thermodynamics-entropy',
+    prerequisiteChapterId: 'waves-optics',
+    minutes: 28,
+    hook: 'Why can no engine reach 100% efficiency—yet a heat pump delivers 400% heat per Watt?',
+    equationPreview: 'S = k_B ln Ω  ·  η ≤ 1 − T_c/T_h',
+    episodePreviews: [
+      { title: 'Entropy & Arrow of Time', summary: 'Counting microstates explains why gas never un-mixes.' },
+      { title: 'Carnot Efficiency Ceiling', summary: 'Why absolute Kelvin ratios cap every power plant.' },
+      { title: 'Heat Pumps & Refrigerators', summary: 'Pumping thermal energy uphill at COP > 4.' },
+    ],
+  },
 
   // Mathematics
   {
@@ -363,6 +380,23 @@ export const MASTERCLASS_COURSES: MasterclassCourseSpec[] = [
       { title: 'Winding Signals on a Circle', summary: 'Center of mass spikes when winding matches frequency.' },
       { title: 'Decomposing Square Waves', summary: 'Stacking pure sine harmonics into sharp corners.' },
       { title: 'Compression & Noise Filtering', summary: 'Dropping tiny frequencies keeps audio crisp.' },
+    ],
+  },
+  {
+    id: 'math-systems',
+    subject: 'maths',
+    tier: 'systems',
+    title: 'Calculus: Derivatives, Integrals & Gradient Descent',
+    status: 'live',
+    liveChapterId: 'calculus-gradient',
+    prerequisiteChapterId: 'vectors-transforms',
+    minutes: 28,
+    hook: 'How do instantaneous slopes and 3D downhill steps train every modern AI neural network?',
+    equationPreview: 'd/dx ∫ f(t)dt = f(x)  ·  θ ← θ − α∇L',
+    episodePreviews: [
+      { title: 'Instantaneous Slope & Derivatives', summary: 'Shrinking secant step h → 0 catches flat turning points.' },
+      { title: 'Riemann Sums & Integrals', summary: 'Refining N slices converges to exact curved area.' },
+      { title: '3D Loss & Gradient Descent', summary: 'Tuning learning rate α without exploding into chaos.' },
     ],
   },
 ];
