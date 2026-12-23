@@ -8,6 +8,7 @@ import {
   TOTAL_EPISODES_COUNT,
 } from '../src/registry/curriculumIndex';
 import { EPISODE_EQUATIONS } from '../src/registry/equations';
+import { DEBUG_AI_CASES } from '../src/debugAi/debugAiData';
 import { CHAPTER_CATALOG, CROSS_SUBJECT_PATHWAYS, SUBJECT_MAP, SUBJECTS } from '../src/registry/subjects';
 
 function escHtml(str: string): string {
@@ -158,7 +159,7 @@ export function geoStaticPlugin(): Plugin {
               name: 'Visual STEM Atlas (stem·3d)',
               url: homeUrl,
               description:
-                'Interactive 3D STEM learning atlas with 15 chapters, 62 hands-on failure-state simulations, 100 glossary terms, and stateless classroom proof cards.',
+                `Interactive 3D STEM learning atlas with ${liveChapters.length} chapters, ${TOTAL_EPISODES_COUNT} hands-on failure-state simulations, ${ALL_GLOSSARY_TERMS.length} glossary terms, ${DEBUG_AI_CASES.length} anti-sycophancy Debug-the-AI labs, and stateless classroom proof cards.`,
               inLanguage: 'en',
             },
             {
@@ -571,7 +572,7 @@ export function geoStaticPlugin(): Plugin {
         renderHtmlPage(baseTemplate, {
           title: 'Daily 60-Second 3D Science Spark · Visual STEM Atlas',
           description:
-            'A daily 60-second interactive 3D STEM tuning puzzle rotating across all 15 chapters.',
+            `A daily 60-second interactive 3D STEM tuning puzzle rotating across all ${liveChapters.length} chapters.`,
           canonicalUrl: sparkUrl,
           jsonLd: [
             {
@@ -587,25 +588,61 @@ export function geoStaticPlugin(): Plugin {
       );
       htmlPagesCount++;
 
+      const debugAiUrl = `${siteUrl}/debug-ai/`;
+      sitemapUrls.push({ loc: debugAiUrl, priority: '0.8' });
+      writeOut(
+        path.join(distDir, 'debug-ai', 'index.html'),
+        renderHtmlPage(baseTemplate, {
+          title: 'Debug the AI Tutor · Anti-Sycophancy 3D STEM Labs',
+          description:
+            `Expose ${DEBUG_AI_CASES.length} confident-sounding AI physics, chemistry, biology, biotech, and math hallucinations using live interactive 3D simulations.`,
+          canonicalUrl: debugAiUrl,
+          jsonLd: [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'LearningResource',
+              name: 'Debug the AI Tutor — Anti-Sycophancy & AI Literacy STEM Challenges',
+              url: debugAiUrl,
+              interactivityType: 'active',
+              educationalUse: 'Critical thinking, AI literacy, misconception repair',
+            },
+          ],
+          bodyHtml: `
+      <h1>Debug the AI Tutor — ${DEBUG_AI_CASES.length} Anti-Sycophancy 3D Labs</h1>
+      <p>Challenge realistic, confident-sounding AI tutor hallucinations and sycophancy traps across Mathematics, Physics, Chemistry, Biology, and Biotechnology using live 3D evidence.</p>
+      <ul>
+        ${DEBUG_AI_CASES.map(
+          (c) => `<li><strong>${escHtml(c.title)}</strong> (${escHtml(SUBJECT_MAP[c.subject].name)} · ${escHtml(c.trapType)}) — Student: ${escHtml(c.studentPrompt)} | Suspicious AI Claim: ${escHtml(c.aiClaim)} | Governing Law: <code>${escHtml(c.equation)}</code> | <a href="/chapters/${c.chapterId}/">Open 3D Lab</a></li>`,
+        ).join('\n        ')}
+      </ul>`,
+        }),
+      );
+      htmlPagesCount++;
+
       // 4. Static JSON API (/api/catalog.json & /api/glossary.json)
       writeOut(
         path.join(distDir, 'api', 'catalog.json'),
         JSON.stringify(
           {
             name: 'Visual STEM Atlas (stem·3d)',
-            version: '2.0.0',
+            version: '2.1.0',
             generatedAt: buildDate,
             siteUrl,
+            debugAiUrl,
             stats: {
               subjects: SUBJECTS.length,
               chapters: liveChapters.length,
               episodes: TOTAL_EPISODES_COUNT,
               glossaryTerms: ALL_GLOSSARY_TERMS.length,
+              debugAiCases: DEBUG_AI_CASES.length,
             },
             deepLinkSpec: {
               chapterPage: `${siteUrl}/chapters/{chapterId}/`,
               episodePage: `${siteUrl}/chapters/{chapterId}/{episodeId}/`,
               interactiveDirect: `${siteUrl}/?model={chapterId}&ep={1..N}`,
+              formulaSandbox: `${siteUrl}/?sandbox=1&model={chapterId}`,
+              debugAiLab: `${siteUrl}/debug-ai/`,
+              dailySpark: `${siteUrl}/spark/`,
               iframeEmbed: `${siteUrl}/?embed=1&model={chapterId}`,
               classroomFocus: `${siteUrl}/?assign=v1.{base64urlJsonPayload}`,
             },
@@ -622,6 +659,7 @@ export function geoStaticPlugin(): Plugin {
               canonicalUrl: `${siteUrl}/chapters/${ch.id}/`,
               apiUrl: `${siteUrl}/api/chapters/${ch.id}.json`,
               interactiveUrl: `${siteUrl}/?model=${encodeURIComponent(ch.id)}&ep=1`,
+              sandboxUrl: `${siteUrl}/?sandbox=1&model=${encodeURIComponent(ch.id)}`,
               embedUrl: `${siteUrl}/?embed=1&model=${encodeURIComponent(ch.id)}`,
               episodeIds: (CHAPTER_GUIDES[ch.id]?.episodes ?? []).map((e) => e.episodeId),
             })),
@@ -652,23 +690,25 @@ export function geoStaticPlugin(): Plugin {
       const llmsTxt = [
         '# Visual STEM Atlas (stem·3d)',
         '',
-        '> Free, 100% client-side interactive 3D STEM learning atlas covering 15 chapters, 62 hands-on failure-state simulations, 100 plain-English glossary definitions, and stateless classroom assignments across Biology, Biotechnology, Chemistry, Physics, and Mathematics.',
+        `> Free, 100% client-side interactive 3D STEM learning atlas covering ${liveChapters.length} chapters, ${TOTAL_EPISODES_COUNT} hands-on failure-state simulations, ${ALL_GLOSSARY_TERMS.length} plain-English glossary definitions, ${DEBUG_AI_CASES.length} anti-sycophancy Debug-the-AI labs, and stateless classroom assignments across Biology, Biotechnology, Chemistry, Physics, and Mathematics.`,
         '',
         '## Machine-Readable Endpoints',
-        `- [Full Curriculum Compendium (Markdown)](${siteUrl}/llms-full.txt): Complete text of all 15 chapters, 62 episode objectives, equations, 100 glossary terms, and misconceptions.`,
+        `- [Full Curriculum Compendium (Markdown)](${siteUrl}/llms-full.txt): Complete text of all ${liveChapters.length} chapters, ${TOTAL_EPISODES_COUNT} episode objectives, equations, ${ALL_GLOSSARY_TERMS.length} glossary terms, misconceptions, and ${DEBUG_AI_CASES.length} Debug-the-AI cases.`,
         `- [Catalog JSON API](${siteUrl}/api/catalog.json): Structured index of all subjects, chapters, episode IDs, and deep-link templates.`,
         `- [Glossary JSON API](${siteUrl}/api/glossary.json): All ${ALL_GLOSSARY_TERMS.length} STEM glossary terms with chapter links.`,
         '',
         '## Deep-Link Protocol for AI Tutors & Search Citations',
-        `- Open a specific 3D chapter: \`${siteUrl}/chapters/{chapterId}/\``,
-        `- Open a specific 3D episode: \`${siteUrl}/chapters/{chapterId}/{episodeId}/\` or \`${siteUrl}/?model={chapterId}&ep={1..N}\``,
-        `- Embed a clean interactive 3D model: \`${siteUrl}/?embed=1&model={chapterId}\``,
-        `- Launch Classroom Focus Mode: \`${siteUrl}/?assign=v1.{base64urlPayload}\``,
+        `- Guided 3D Episode: \`${siteUrl}/chapters/{chapterId}/{episodeId}/\` or \`${siteUrl}/?model={chapterId}&ep={1..N}\``,
+        `- Instant 3D Formula Sandbox (homework sanity-checker): \`${siteUrl}/?sandbox=1&model={chapterId}\``,
+        `- Anti-Sycophancy Debug-the-AI Lab: \`${siteUrl}/debug-ai/\``,
+        `- Daily 60-Second 3D Spark: \`${siteUrl}/spark/\``,
+        `- Clean Iframe Embed: \`${siteUrl}/?embed=1&model={chapterId}\``,
+        `- Stateless Classroom Assignment: \`${siteUrl}/?assign=v1.{base64urlPayload}\``,
         '',
-        '## Interactive 3D Chapters (15 Live)',
+        `## Interactive 3D Chapters (${liveChapters.length} Live)`,
         ...liveChapters.map(
           (ch) =>
-            `- [${ch.title}](${siteUrl}/chapters/${ch.id}/) (${SUBJECT_MAP[ch.subject].name} · ${ch.level} · ${ch.episodeCount} episodes): ${ch.subtitle}`,
+            `- [${ch.title}](${siteUrl}/chapters/${ch.id}/) (${SUBJECT_MAP[ch.subject].name} · ${ch.level} · ${ch.episodeCount} episodes): ${ch.subtitle} [Sandbox](${siteUrl}/?sandbox=1&model=${ch.id})`,
         ),
         '',
         '## Reference Pages',
@@ -676,6 +716,7 @@ export function geoStaticPlugin(): Plugin {
         `- [STEM Glossary (${ALL_GLOSSARY_TERMS.length} Terms)](${siteUrl}/glossary/)`,
         `- [Learning Objectives (${ALL_LEARNING_OBJECTIVES.length} Episodes)](${siteUrl}/learn/)`,
         `- [Educator Kit & Misconceptions](${siteUrl}/teach/)`,
+        `- [Debug the AI Tutor (${DEBUG_AI_CASES.length} Cases)](${siteUrl}/debug-ai/)`,
         `- [Daily 60-Second 3D Spark](${siteUrl}/spark/)`,
         `- [About & Model Simplifications](${siteUrl}/about/)`,
         '',
@@ -719,6 +760,14 @@ export function geoStaticPlugin(): Plugin {
         }
         llmsFullLines.push('');
       }
+
+      llmsFullLines.push(`## Debug the AI (${DEBUG_AI_CASES.length} Anti-Sycophancy Cases)`);
+      for (const c of DEBUG_AI_CASES) {
+        llmsFullLines.push(
+          `- **${c.title}** (${SUBJECT_MAP[c.subject].name} · ${c.trapType}): Student asked ${c.studentPrompt} | Suspicious AI Claim: ${c.aiClaim} | Equation: \`${c.equation}\` | Sandbox: ${siteUrl}/?sandbox=1&model=${c.chapterId}`,
+        );
+      }
+      llmsFullLines.push('');
 
       llmsFullLines.push('## Complete STEM Glossary');
       for (const g of ALL_GLOSSARY_TERMS) {

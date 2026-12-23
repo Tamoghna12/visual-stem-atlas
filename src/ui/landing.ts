@@ -62,6 +62,7 @@ export class Landing {
   public onEnterMap?: () => void;
   public onEnterSpark?: () => void;
   public onEnterDebugAi?: () => void;
+  public onOpenSandbox?: (chapterId: string) => void;
 
   constructor(
     private progress: ProgressTracker,
@@ -702,12 +703,13 @@ export class Landing {
       </div>
       ${
         isLive
-          ? `<div class="ep-card-actions"><button class="ep-open">Start Lesson 01 →</button><a class="ep-browse" href="#/episodes">Syllabus (${entry.episodeCount})</a></div>`
+          ? `<div class="ep-card-actions"><button class="ep-open">Start Lesson 01 →</button><button type="button" class="ep-sandbox">Sandbox</button><a class="ep-browse" href="#/episodes">Syllabus (${entry.episodeCount})</a></div>`
           : `<span class="ep-soon">Planned in roadmap (${esc(entry.phaseLabel ?? 'Upcoming')})</span>`
       }
     `;
     if (isLive) {
       card.querySelector('.ep-open')!.addEventListener('click', () => this.onOpenChapterEpisode(entry.id, 0));
+      card.querySelector('.ep-sandbox')?.addEventListener('click', () => this.onOpenSandbox?.(entry.id));
       card.querySelector('.ep-browse')!.addEventListener('click', (e) => {
         e.preventDefault();
         if (this.onBrowseChapter) this.onBrowseChapter(entry.id);
@@ -1027,6 +1029,13 @@ export class Landing {
             <span>Assignment Label</span>
             <input id="abTitleInput" type="text" maxlength="60" value="${esc(chEntry.title)} Lab" />
           </label>
+          <label class="tt-field">
+            <span>Variant Seed (optional — prevents copying across sections)</span>
+            <div class="ab-seed-row">
+              <input id="abSeedInput" type="text" maxlength="16" placeholder="e.g. P3-A" />
+              <button id="abRandSeedBtn" class="btn-line sm" type="button">Randomize</button>
+            </div>
+          </label>
           <div class="tt-field">
             <span>Episodes to Assign</span>
             <div class="ab-eps">
@@ -1040,6 +1049,8 @@ export class Landing {
         `;
         const sel = assignBox.querySelector<HTMLSelectElement>('#abChapterSelect')!;
         const titleIn = assignBox.querySelector<HTMLInputElement>('#abTitleInput')!;
+        const seedIn = assignBox.querySelector<HTMLInputElement>('#abSeedInput')!;
+        const randBtn = assignBox.querySelector<HTMLButtonElement>('#abRandSeedBtn')!;
         const urlOut = assignBox.querySelector<HTMLElement>('#abUrlOut')!;
         const copyBtn = assignBox.querySelector<HTMLButtonElement>('#abCopyBtn')!;
 
@@ -1054,6 +1065,7 @@ export class Landing {
             title: titleIn.value.trim() || chEntry.title,
             chapterId: selectedChId,
             episodes: eps,
+            ...(seedIn.value.trim() ? { variantSeed: seedIn.value.trim() } : {}),
           });
           urlOut.textContent = `${location.origin}${location.pathname}?assign=${encodeURIComponent(token)}`;
         };
@@ -1063,6 +1075,12 @@ export class Landing {
           renderBuilder();
         };
         titleIn.oninput = rebuildUrl;
+        seedIn.oninput = rebuildUrl;
+        randBtn.onclick = () => {
+          const code = Math.random().toString(36).slice(2, 6).toUpperCase();
+          seedIn.value = `S-${code}`;
+          rebuildUrl();
+        };
         assignBox.querySelectorAll<HTMLInputElement>('.ab-ep-chk input').forEach((chk) => {
           chk.onchange = rebuildUrl;
         });
@@ -1098,7 +1116,9 @@ export class Landing {
         const res = verifyProofCardText(area.value);
         if (res.valid && res.parsed) {
           resEl.className = 'tt-verify-res is-valid';
-          resEl.textContent = `✓ Valid Checksum · ${res.parsed.studentName} · Score ${res.parsed.firstTry}/${res.parsed.totalChecks} · ${res.parsed.failureStatesCount} failure states tested`;
+          const seedTxt = res.parsed.variantSeed ? ` · Seed ${res.parsed.variantSeed}` : '';
+          const expTxt = res.parsed.explainBack ? ` — “${res.parsed.explainBack}”` : '';
+          resEl.textContent = `✓ Valid Checksum · ${res.parsed.studentName}${seedTxt} · Score ${res.parsed.firstTry}/${res.parsed.totalChecks} · ${res.parsed.failureStatesCount} failure states tested${expTxt}`;
         } else {
           resEl.className = 'tt-verify-res is-bad';
           resEl.textContent = `✕ ${res.reason ?? 'Invalid Proof Card'}`;

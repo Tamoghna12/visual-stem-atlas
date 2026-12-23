@@ -6,6 +6,7 @@ export type ReferenceViewName = 'subjects' | 'episodes' | 'learn' | 'glossary' |
 
 export type AppRoute =
   | { mode: 'embed'; chapterId: string }
+  | { mode: 'sandbox'; chapterId: string }
   | { mode: 'assign'; assignment: AssignmentSpec; rawToken: string; episodeIndex: number }
   | { mode: 'episode'; chapterId: string; episodeIndex: number; eq?: boolean; labels?: boolean }
   | { mode: 'spark' }
@@ -68,6 +69,13 @@ export function parseRoute(urlStr: string): AppRoute {
     return { mode: 'embed', chapterId };
   }
 
+  // 1b. Direct 3D Formula Sandbox (homework sanity-check mode)
+  if (sp.get('sandbox') === '1') {
+    const model = sp.get('model');
+    const chapterId = isValidChapterId(model) ? model : 'central-dogma';
+    return { mode: 'sandbox', chapterId };
+  }
+
   // 2. Stateless Classroom Focus Mode (?assign=v1.<payload>)
   const assignRaw = sp.get('assign');
   if (assignRaw) {
@@ -96,6 +104,10 @@ export function parseRoute(urlStr: string): AppRoute {
     const epToken = hashParts[2]?.toLowerCase() === 'ep' ? hashParts[3] : hashParts[2];
     const epIdx = resolveEpisodeIndex(hashParts[1], epToken);
     return { mode: 'episode', chapterId: hashParts[1], episodeIndex: epIdx };
+  }
+
+  if (hashParts[0]?.toLowerCase() === 'sandbox' && isValidChapterId(hashParts[1])) {
+    return { mode: 'sandbox', chapterId: hashParts[1] };
   }
 
   // 4. Hash-based Spark, Debug-AI & Reference views
@@ -171,6 +183,8 @@ export function serializeRoute(route: AppRoute, pathname = '/'): string {
   switch (route.mode) {
     case 'embed':
       return `${base}?embed=1&model=${encodeURIComponent(route.chapterId)}`;
+    case 'sandbox':
+      return `${base}?sandbox=1&model=${encodeURIComponent(route.chapterId)}`;
     case 'assign': {
       const token = route.rawToken || encodeAssignment(route.assignment);
       const ep = route.episodeIndex > 0 ? `&ep=${route.episodeIndex + 1}` : '';

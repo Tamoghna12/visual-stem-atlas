@@ -18,6 +18,7 @@ import { DebugAiHudController } from './debugAi/debugAiView';
 import { EmbedHudController } from './ui/embedView';
 import { HudController } from './ui/hud';
 import { Landing } from './ui/landing';
+import { SandboxHudController } from './ui/sandboxView';
 
 class PlatformApp {
   private renderer: THREE.WebGLRenderer | null = null;
@@ -32,6 +33,7 @@ class PlatformApp {
   private mapHud: MapHudController;
   private sparkHud: SparkHudController;
   private debugAiHud: DebugAiHudController;
+  private sandboxHud: SandboxHudController;
   private embedHud: EmbedHudController;
   private landing: Landing;
 
@@ -45,6 +47,7 @@ class PlatformApp {
   private mapViewMode: '3d' | '2d' = '3d';
   private sparkActive = false;
   private debugAiActive = false;
+  private sandboxActive = false;
   private embedActive = false;
   private currentEpIdx = 0;
   private currentStepIdx = 0;
@@ -85,6 +88,7 @@ class PlatformApp {
     this.mapHud = new MapHudController(this.progress);
     this.sparkHud = new SparkHudController(this.progress);
     this.debugAiHud = new DebugAiHudController(this.progress);
+    this.sandboxHud = new SandboxHudController();
     this.embedHud = new EmbedHudController();
     this.landing = new Landing(
       this.progress,
@@ -96,6 +100,14 @@ class PlatformApp {
     this.landing.onEnterMap = () => void this.enterAtlas(this.webglFailed ? '2d' : this.mapViewMode);
     this.landing.onEnterSpark = () => void this.enterSpark();
     this.landing.onEnterDebugAi = () => void this.enterDebugAi();
+    this.landing.onOpenSandbox = (chId) => void this.enterSandbox(chId);
+
+    this.sandboxHud.onExit = () => void this.enterHome();
+    this.sandboxHud.onOpenGuided = (chId) => {
+      this.sandboxActive = false;
+      this.sandboxHud.hide();
+      void this.launchChapterEpisode(chId, 0);
+    };
 
     this.sparkHud.onExitSpark = () => void this.enterHome();
     this.sparkHud.onOpenFullCourse = (chId) => {
@@ -197,6 +209,9 @@ class PlatformApp {
       case 'embed':
         await this.enterEmbed(route.chapterId);
         return;
+      case 'sandbox':
+        await this.enterSandbox(route.chapterId);
+        return;
       case 'assign':
         this.assignmentSession = new AssignmentSession(route.assignment);
         this.assignRawToken = route.rawToken;
@@ -256,6 +271,8 @@ class PlatformApp {
     this.sparkHud.hide();
     this.debugAiActive = false;
     this.debugAiHud.hide();
+    this.sandboxActive = false;
+    this.sandboxHud.hide();
     this.runner.nextToken();
     this.activeKeyHandler = null;
     this.hud.clearTransient();
@@ -295,6 +312,8 @@ class PlatformApp {
     this.clearAssignmentMode();
     this.debugAiActive = false;
     this.debugAiHud.hide();
+    this.sandboxActive = false;
+    this.sandboxHud.hide();
     this.sparkActive = true;
     this.runner.nextToken();
     this.activeKeyHandler = null;
@@ -328,11 +347,46 @@ class PlatformApp {
     await this.enterAtlas(this.webglFailed ? '2d' : this.mapViewMode);
   }
 
+  private async enterSandbox(chapterId: string): Promise<void> {
+    this.unmountMap();
+    this.clearAssignmentMode();
+    this.sparkActive = false;
+    this.sparkHud.hide();
+    this.debugAiActive = false;
+    this.debugAiHud.hide();
+    this.sandboxActive = true;
+    this.runner.nextToken();
+    this.activeKeyHandler = null;
+    this.hud.clearTransient();
+    this.hud.setLandingVisible(true);
+    this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
+    document.getElementById('landing')!.classList.add('done');
+    document.getElementById('hud')!.classList.add('off');
+    applyRouteToHistory({ mode: 'sandbox', chapterId }, true);
+
+    const mod = await this.loadChapter(chapterId);
+    if (!this.sandboxActive || !mod || !this.mountedChapter) return;
+    this.mountedChapter.showLandingPreview(this.rig, true);
+    this.rig.shot(
+      {
+        target: new THREE.Vector3(0.28, 0.12, 0),
+        dir: new THREE.Vector3(0.08, 0.16, 0.98),
+        pts: [new THREE.Vector3(-1.25, -0.65, -0.7), new THREE.Vector3(1.25, 0.8, 0.7)],
+        margin: { l: 0.08, r: 0.38, t: 0.16, b: 0.14 },
+        pad: 1.08,
+      },
+      0,
+    );
+    this.sandboxHud.show(mod, this.mountedChapter.landingControl);
+  }
+
   private async enterDebugAi(caseSpec?: DebugAiCase): Promise<void> {
     this.unmountMap();
     this.clearAssignmentMode();
     this.sparkActive = false;
     this.sparkHud.hide();
+    this.sandboxActive = false;
+    this.sandboxHud.hide();
     this.debugAiActive = true;
     this.runner.nextToken();
     this.activeKeyHandler = null;
@@ -367,6 +421,8 @@ class PlatformApp {
     this.sparkHud.hide();
     this.debugAiActive = false;
     this.debugAiHud.hide();
+    this.sandboxActive = false;
+    this.sandboxHud.hide();
     this.runner.nextToken();
     this.activeKeyHandler = null;
     this.hud.clearTransient();
@@ -392,6 +448,8 @@ class PlatformApp {
     this.sparkHud.hide();
     this.debugAiActive = false;
     this.debugAiHud.hide();
+    this.sandboxActive = false;
+    this.sandboxHud.hide();
     this.runner.nextToken();
     this.activeKeyHandler = null;
     this.hud.clearTransient();

@@ -7,6 +7,8 @@ export interface AssignmentSpec {
   chapterId: string;
   /** 1-based episode numbers assigned from chapterId */
   episodes: number[];
+  /** Optional teacher-generated variant seed for individualized classroom sessions */
+  variantSeed?: string;
 }
 
 export interface AssignmentSessionState {
@@ -30,6 +32,8 @@ export interface ProofCardData {
   firstTry: number;
   totalChecks: number;
   activeMinutes: number;
+  variantSeed?: string;
+  explainBack?: string;
   checksum: string;
 }
 
@@ -78,13 +82,16 @@ export function generateAssignmentId(chapterId: string, episodes: number[]): str
 }
 
 export function encodeAssignment(spec: AssignmentSpec): string {
-  const compact = {
+  const compact: { v: 1; id: string; t: string; c: string; e: number[]; s?: string } = {
     v: 1,
     id: spec.id.trim().slice(0, 24) || 'LAB-01',
     t: spec.title.trim().slice(0, 64) || 'Assigned Lab',
     c: spec.chapterId,
     e: [...new Set(spec.episodes.filter((n) => Number.isInteger(n) && n >= 1))].sort((a, b) => a - b),
   };
+  if (spec.variantSeed?.trim()) {
+    compact.s = spec.variantSeed.trim().slice(0, 16);
+  }
   return `v1.${toBase64Url(JSON.stringify(compact))}`;
 }
 
@@ -93,7 +100,7 @@ export function decodeAssignment(raw: string): AssignmentSpec | null {
     const trimmed = raw.trim();
     if (!trimmed.startsWith('v1.')) return null;
     const json = fromBase64Url(trimmed.slice(3));
-    const parsed = JSON.parse(json) as { v?: number; id?: string; t?: string; c?: string; e?: number[] };
+    const parsed = JSON.parse(json) as { v?: number; id?: string; t?: string; c?: string; e?: number[]; s?: string };
     if (parsed.v !== 1 || typeof parsed.c !== 'string' || !Array.isArray(parsed.e)) return null;
 
     const ch = CHAPTER_CATALOG.find((c) => c.id === parsed.c && c.status === 'live');
@@ -104,13 +111,17 @@ export function decodeAssignment(raw: string): AssignmentSpec | null {
     );
     if (validEps.length === 0) return null;
 
-    return {
+    const spec: AssignmentSpec = {
       v: 1,
       id: String(parsed.id || 'LAB-01').slice(0, 24),
       title: String(parsed.t || ch.title).slice(0, 64),
       chapterId: ch.id,
       episodes: validEps,
     };
+    if (typeof parsed.s === 'string' && parsed.s.trim()) {
+      spec.variantSeed = parsed.s.trim().slice(0, 16);
+    }
+    return spec;
   } catch {
     return null;
   }
@@ -119,7 +130,7 @@ export function decodeAssignment(raw: string): AssignmentSpec | null {
 export function computeProofChecksum(card: Omit<ProofCardData, 'checksum'>): string {
   const cleanName = card.studentName.trim().toLowerCase().replace(/\s+/g, ' ');
   const eps = [...new Set(card.episodesDone)].sort((a, b) => a - b).join(',');
-  const canonical = [
+  const parts = [
     'v1',
     card.assignmentId.trim().toUpperCase(),
     cleanName,
@@ -128,17 +139,25 @@ export function computeProofChecksum(card: Omit<ProofCardData, 'checksum'>): str
     String(Math.max(0, Math.round(card.failureStatesCount))),
     `${Math.max(0, Math.round(card.firstTry))}/${Math.max(0, Math.round(card.totalChecks))}`,
     String(Math.max(1, Math.round(card.activeMinutes))),
-    APP_SALT,
-  ].join('|');
-  return `STEM-${hashToBase32Six(canonical)}`;
+  ];
+  if (card.variantSeed?.trim()) {
+    parts.push(`seed:${card.variantSeed.trim().toUpperCase()}`);
+  }
+  if (card.explainBack?.trim()) {
+    parts.push(`exp:${card.explainBack.trim().toLowerCase().replace(/\s+/g, ' ')}`);
+  }
+  parts.push(APP_SALT);
+  return `STEM-${hashToBase32Six(parts.join('|'))}`;
 }
 
 export function buildProofCard(
   spec: AssignmentSpec,
   session: AssignmentSessionState,
   studentName: string,
+  explainBack?: string,
 ): ProofCardData {
   const cleanStudent = studentName.trim().slice(0, 48) || 'Student';
+  const cleanExplain = explainBack ? explainBack.replace(/[\r\n]+/g, ' ').trim().slice(0, 220) : undefined;
   const base: Omit<ProofCardData, 'checksum'> = {
     assignmentId: spec.id,
     title: spec.title,
@@ -149,6 +168,8 @@ export function buildProofCard(
     firstTry: session.firstTry,
     totalChecks: session.totalChecks,
     activeMinutes: Math.max(1, Math.round(session.activeSeconds / 60)),
+    ...(spec.variantSeed ? { variantSeed: spec.variantSeed } : {}),
+    ...(cleanExplain ? { explainBack: cleanExplain } : {}),
   };
   return {
     ...base,
@@ -157,7 +178,7 @@ export function buildProofCard(
 }
 
 export function formatProofCardText(card: ProofCardData): string {
-  return [
+  const lines = [
     '=== stem·3d Completion Proof Card ===',
     `Assignment: ${card.title} (${card.assignmentId})`,
     `Student: ${card.studentName}`,
@@ -166,8 +187,11 @@ export function formatProofCardText(card: ProofCardData): string {
     `Failure States Tested: ${card.failureStatesCount}`,
     `Transfer Score: ${card.firstTry}/${card.totalChecks}`,
     `Active Time: ${card.activeMinutes} min`,
-    `Code: ${card.checksum}`,
-  ].join('\n');
+  ];
+  if (card.variantSeed) lines.push(`Variant Seed: ${card.variantSeed}`);
+  if (card.explainBack) lines.push(`Explain-Back: ${card.explainBack}`);
+  lines.push(`Code: ${card.checksum}`);
+  return lines.join('\n');
 }
 
 export function verifyProofCardText(rawText: string): {
@@ -192,6 +216,8 @@ export function verifyProofCardText(rawText: string): {
   const failRaw = pick('Failure States Tested:');
   const scoreRaw = pick('Transfer Score:');
   const timeRaw = pick('Active Time:');
+  const variantSeed = pick('Variant Seed:') ?? undefined;
+  const explainBack = pick('Explain-Back:') ?? undefined;
   const code = pick('Code:');
 
   if (!assignLine || !studentName || !chapterId || !epsRaw || !failRaw || !scoreRaw || !timeRaw || !code) {
@@ -223,6 +249,8 @@ export function verifyProofCardText(rawText: string): {
     firstTry: Number(scoreMatch[1]),
     totalChecks: Number(scoreMatch[2]),
     activeMinutes: Number(timeMatch[1]),
+    ...(variantSeed ? { variantSeed } : {}),
+    ...(explainBack ? { explainBack } : {}),
     checksum: code.toUpperCase(),
   };
 

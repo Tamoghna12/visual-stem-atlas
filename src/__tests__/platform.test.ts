@@ -396,6 +396,33 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
     const badCheck = verifyProofCardText(tampered);
     expect(badCheck.valid).toBe(false);
     expect(badCheck.reason).toContain('Checksum mismatch');
+
+    // Upgrades 2 & 3: variantSeed + causal explainBack round-trip & tamper detection
+    const seededSpec = { ...spec, variantSeed: 'P3-A' };
+    const seededToken = encodeAssignment(seededSpec);
+    expect(decodeAssignment(seededToken)).toEqual(seededSpec);
+
+    const explainCard = buildProofCard(
+      seededSpec,
+      session.state,
+      'Alex R.',
+      'Heating past 95C denatures enzyme; 55C lets primers anneal cleanly.',
+    );
+    expect(explainCard.variantSeed).toBe('P3-A');
+    const explainText = formatProofCardText(explainCard);
+    expect(explainText).toContain('Variant Seed: P3-A');
+    expect(explainText).toContain('Explain-Back: Heating past 95C');
+
+    const explainVerified = verifyProofCardText(explainText);
+    expect(explainVerified.valid).toBe(true);
+    expect(explainVerified.parsed?.variantSeed).toBe('P3-A');
+    expect(explainVerified.parsed?.explainBack).toBe(
+      'Heating past 95C denatures enzyme; 55C lets primers anneal cleanly.',
+    );
+
+    // Tampering with Explain-Back invalidates checksum
+    const tamperedExplain = explainText.replace('55C lets primers anneal cleanly.', 'Copied from friend.');
+    expect(verifyProofCardText(tamperedExplain).valid).toBe(false);
   });
 
   it('migrates ProgressTracker v1 -> v2 non-destructively and schedules 1d/3d/7d/21d spaced review', () => {
@@ -565,6 +592,17 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
     expect(parseRoute('https://visual-stem-atlas.org/#/debug-ai')).toEqual({
       mode: 'debug-ai',
     });
+    expect(parseRoute('https://visual-stem-atlas.org/?sandbox=1&model=chemical-equilibrium')).toEqual({
+      mode: 'sandbox',
+      chapterId: 'chemical-equilibrium',
+    });
+    expect(parseRoute('https://visual-stem-atlas.org/#/sandbox/calculus-gradient')).toEqual({
+      mode: 'sandbox',
+      chapterId: 'calculus-gradient',
+    });
+    expect(serializeRoute({ mode: 'sandbox', chapterId: 'chemical-equilibrium' })).toBe(
+      '/?sandbox=1&model=chemical-equilibrium',
+    );
     expect(serializeRoute({ mode: 'episode', chapterId: 'pcr-amplification', episodeIndex: 1 }, '/chapters/crispr-cas9/')).toBe(
       '/?model=pcr-amplification&ep=2',
     );

@@ -187,21 +187,26 @@ export class HudController implements DirectorHudBridge {
   public showProofCardModal(session: AssignmentSession, onUnlockAtlas: () => void): void {
     const spec = session.spec;
     let studentName = '';
+    let explainBack = '';
     const render = () => {
-      const card = buildProofCard(spec, session.state, studentName || 'Student');
+      const card = buildProofCard(spec, session.state, studentName || 'Student', explainBack);
       const cardText = formatProofCardText(card);
       this.proofCardModal.innerHTML = `
         <div class="proof-card-box">
           <div class="pc-head">
             <div>
               <span class="pc-kicker">Classroom Completion Receipt · 100% Client-Side</span>
-              <h3>${this.escapeHtml(spec.title)}</h3>
+              <h3>${this.escapeHtml(spec.title)}${spec.variantSeed ? ` · Seed ${this.escapeHtml(spec.variantSeed)}` : ''}</h3>
             </div>
             <button type="button" class="icon-btn sm" id="pcCloseBtn" aria-label="Close proof card">✕</button>
           </div>
           <label class="pc-name-row">
             <span>Student Name / Initials (local only, never uploaded)</span>
             <input id="pcNameInput" type="text" maxlength="48" value="${this.escapeHtml(studentName)}" placeholder="e.g. Alex R." />
+          </label>
+          <label class="pc-name-row">
+            <span>Causal Explain-Back (1–2 sentences in your own words: what failed &amp; why did the fix work?)</span>
+            <textarea id="pcExplainInput" rows="2" maxlength="220" placeholder="e.g. Raising voltage above 155 V overheated the gel; 110 V resolved all 5 bands cleanly.">${this.escapeHtml(explainBack)}</textarea>
           </label>
           <pre class="pc-pre" id="pcPre">${this.escapeHtml(cardText)}</pre>
           <div class="pc-actions">
@@ -212,11 +217,19 @@ export class HudController implements DirectorHudBridge {
         </div>
       `;
       const nameInput = this.proofCardModal.querySelector<HTMLInputElement>('#pcNameInput')!;
+      const explainInput = this.proofCardModal.querySelector<HTMLTextAreaElement>('#pcExplainInput')!;
       const pre = this.proofCardModal.querySelector<HTMLElement>('#pcPre')!;
+      const syncPre = () => {
+        const nextCard = buildProofCard(spec, session.state, studentName || 'Student', explainBack);
+        pre.textContent = formatProofCardText(nextCard);
+      };
       nameInput.addEventListener('input', () => {
         studentName = nameInput.value;
-        const nextCard = buildProofCard(spec, session.state, studentName || 'Student');
-        pre.textContent = formatProofCardText(nextCard);
+        syncPre();
+      });
+      explainInput.addEventListener('input', () => {
+        explainBack = explainInput.value;
+        syncPre();
       });
       this.proofCardModal.querySelector('#pcCopyBtn')!.addEventListener('click', (e) => {
         void navigator.clipboard?.writeText(pre.textContent ?? '');
