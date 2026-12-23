@@ -5621,3 +5621,257 @@ body {
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   Upgrade 1: Debug the AI Misconception Challenges (#debugAiHud & Banner)
+   ========================================================================== */
+.debug-ai-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #0f202e;
+  background: linear-gradient(135deg, rgba(254, 242, 242, 0.96), rgba(255, 255, 255, 0.94));
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.06);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.debug-ai-banner:hover {
+  transform: translateY(-2px);
+  border-color: rgba(239, 68, 68, 0.45);
+  box-shadow: 0 14px 32px rgba(239, 68, 68, 0.12);
+}
+
+.debug-ai-banner .sb-kicker {
+  color: #dc2626;
+}
+
+.debug-ai-banner .sb-go {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+#debugAiHud {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s;
+}
+
+#debugAiHud.off {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.da-card {
+  width: min(460px, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.da-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.da-trap-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  font: 700 11px/1.2 "JetBrains Mono", monospace;
+  letter-spacing: 0.02em;
+}
+
+.da-subj {
+  font: 700 11.5px/1 "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.da-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.7rem 0;
+}
+
+.da-msg {
+  padding: 0.68rem 0.85rem;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.da-msg p {
+  margin: 0.2rem 0 0;
+}
+
+.da-role {
+  display: block;
+  font: 700 10.5px/1.2 "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.da-student {
+  background: rgba(15, 32, 46, 0.05);
+  border: 1px solid rgba(15, 32, 46, 0.08);
+  color: var(--ink);
+}
+
+.da-student .da-role {
+  color: var(--ink-muted);
+}
+
+.da-ai {
+  background: rgba(254, 242, 242, 0.92);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  color: #450a0a;
+}
+
+.da-ai .da-role {
+  color: #dc2626;
+}
+
+.da-ai .da-role i {
+  font-style: normal;
+  opacity: 0.85;
+}
+
+.da-sim-box {
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(14, 116, 144, 0.06);
+  border: 1px solid rgba(14, 116, 144, 0.16);
+  margin-bottom: 0.65rem;
+}
+
+.da-sim-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font: 600 12px/1.2 "JetBrains Mono", monospace;
+  color: var(--ink);
+  margin-bottom: 0.35rem;
+}
+
+.da-sim-box input[type="range"] {
+  width: 100%;
+  accent-color: var(--c, #0e7490);
+}
+
+.da-prompt {
+  margin: 0 0 0.65rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.da-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.da-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.62rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.65rem 0.78rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid rgba(15, 32, 46, 0.14);
+  color: var(--ink);
+  font: 500 12.8px/1.4 "Plus Jakarta Sans", sans-serif;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.da-opt:hover {
+  border-color: var(--c, #0e7490);
+  background: rgba(15, 32, 46, 0.025);
+  transform: translateY(-1px);
+}
+
+.da-opt-letter {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 11.5px/1 "JetBrains Mono", monospace;
+}
+
+.da-solved-box {
+  padding: 0.85rem 0.95rem;
+  border-radius: 14px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.da-solved-head {
+  font: 700 13.5px/1.2 "Plus Jakarta Sans", sans-serif;
+  color: #047857;
+  margin-bottom: 0.4rem;
+}
+
+.da-exp,
+.da-take {
+  margin: 0 0 0.5rem;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.da-take {
+  font-weight: 600;
+}
+
+.da-eq {
+  display: block;
+  padding: 0.48rem 0.68rem;
+  border-radius: 8px;
+  background: rgba(15, 32, 46, 0.06);
+  font: 600 12px/1.4 "JetBrains Mono", monospace;
+  color: var(--ink);
+  margin: 0.45rem 0 0.55rem;
+}
+
+.da-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+@media (max-width: 768px) {
+  .da-card {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    top: auto !important;
+    transform: none !important;
+    width: auto !important;
+    max-height: 62dvh !important;
+  }
+}

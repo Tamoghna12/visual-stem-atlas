@@ -15,6 +15,7 @@ import {
 } from '../registry/courseTiers';
 import { CHAPTER_HOOKS } from '../registry/hooks';
 import { buildEmbedSnippet, getDailySpark } from '../spark/dailySparkData';
+import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
 import {
   ALL_GLOSSARY_TERMS,
   ALL_LEARNING_OBJECTIVES,
@@ -60,6 +61,7 @@ export class Landing {
   public onEnterHome?: () => void;
   public onEnterMap?: () => void;
   public onEnterSpark?: () => void;
+  public onEnterDebugAi?: () => void;
 
   constructor(
     private progress: ProgressTracker,
@@ -428,6 +430,13 @@ export class Landing {
     if (tEl) tEl.textContent = daily.spec.title;
     if (sEl) sEl.textContent = daily.spec.mystery;
     if (cEl) cEl.textContent = solved ? `Solved (${solved.attempts} ${solved.attempts === 1 ? 'try' : 'tries'}) · Share →` : 'Play 60s Challenge →';
+
+    const bugsCaught = this.progress.getDebugAiSolvedCount();
+    const totalBugs = DEBUG_AI_CASES.length;
+    const daBadge = document.querySelector('[data-debug-ai-badge]');
+    const daCta = document.getElementById('homeDebugAiCta');
+    if (daBadge) daBadge.textContent = `${bugsCaught}/${totalBugs}`;
+    if (daCta) daCta.textContent = bugsCaught > 0 ? `Debug AI (${bugsCaught}/${totalBugs} caught) →` : `Catch AI Bugs (0/${totalBugs}) →`;
   }
 
   private current(): Route {
@@ -443,6 +452,10 @@ export class Landing {
     }
     if (raw === 'spark') {
       this.onEnterSpark?.();
+      return;
+    }
+    if (raw === 'debug-ai') {
+      this.onEnterDebugAi?.();
       return;
     }
     if (!raw || raw === 'home') {

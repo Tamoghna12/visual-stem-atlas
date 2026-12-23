@@ -9,6 +9,7 @@ export type AppRoute =
   | { mode: 'assign'; assignment: AssignmentSpec; rawToken: string; episodeIndex: number }
   | { mode: 'episode'; chapterId: string; episodeIndex: number; eq?: boolean; labels?: boolean }
   | { mode: 'spark' }
+  | { mode: 'debug-ai' }
   | { mode: 'reference'; view: ReferenceViewName }
   | { mode: 'home'; notice?: string }
   | { mode: 'atlas'; view: '3d' | '2d'; focusChapterId?: string; notice?: string };
@@ -97,9 +98,12 @@ export function parseRoute(urlStr: string): AppRoute {
     return { mode: 'episode', chapterId: hashParts[1], episodeIndex: epIdx };
   }
 
-  // 4. Hash-based Spark & Reference views (checked before pathname fallback so in-app hash links always win)
+  // 4. Hash-based Spark, Debug-AI & Reference views
   if (hashParts[0]?.toLowerCase() === 'spark') {
     return { mode: 'spark' };
+  }
+  if (hashParts[0]?.toLowerCase() === 'debug-ai') {
+    return { mode: 'debug-ai' };
   }
 
   const firstHash = hashParts[0]?.toLowerCase() as ReferenceViewName | undefined;
@@ -116,6 +120,9 @@ export function parseRoute(urlStr: string): AppRoute {
     }
     if (p0 === 'spark') {
       return { mode: 'spark' };
+    }
+    if (p0 === 'debug-ai') {
+      return { mode: 'debug-ai' };
     }
     if (REFERENCE_VIEWS.has(p0 as ReferenceViewName)) {
       return { mode: 'reference', view: p0 as ReferenceViewName };
@@ -150,6 +157,7 @@ function normalizeRootBase(pathname = '/'): string {
     first === 'chapters' ||
     first === 'chapter' ||
     first === 'spark' ||
+    first === 'debug-ai' ||
     (first && REFERENCE_VIEWS.has(first as ReferenceViewName))
   ) {
     return '/';
@@ -178,6 +186,8 @@ export function serializeRoute(route: AppRoute, pathname = '/'): string {
     }
     case 'spark':
       return `${base}#/spark`;
+    case 'debug-ai':
+      return `${base}#/debug-ai`;
     case 'reference':
       return `${base}#/${route.view}`;
     case 'home':

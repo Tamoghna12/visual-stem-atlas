@@ -33,6 +33,7 @@ import {
   getDailySpark,
   getDayKey,
 } from '../spark/dailySparkData';
+import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
 import {
   ALL_GLOSSARY_TERMS,
   ALL_LEARNING_OBJECTIVES,
@@ -561,8 +562,34 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
     expect(parseRoute('https://visual-stem-atlas.org/spark/')).toEqual({
       mode: 'spark',
     });
+    expect(parseRoute('https://visual-stem-atlas.org/#/debug-ai')).toEqual({
+      mode: 'debug-ai',
+    });
     expect(serializeRoute({ mode: 'episode', chapterId: 'pcr-amplification', episodeIndex: 1 }, '/chapters/crispr-cas9/')).toBe(
       '/?model=pcr-amplification&ep=2',
     );
+  });
+
+  it('validates all 10 Debug-the-AI cases across all 5 subjects and persists solved counts', () => {
+    expect(DEBUG_AI_CASES).toHaveLength(10);
+    const liveIds = new Set(CHAPTER_CATALOG.map((c) => c.id));
+    const subjects = new Set(DEBUG_AI_CASES.map((c) => c.subject));
+    expect(subjects.size).toBe(5);
+
+    const ids = new Set<string>();
+    for (const item of DEBUG_AI_CASES) {
+      expect(ids.has(item.id)).toBe(false);
+      ids.add(item.id);
+      expect(liveIds.has(item.chapterId), `Invalid chapterId in Debug AI: ${item.chapterId}`).toBe(true);
+      expect(item.options.some((o) => o.key === item.answerKey), `Missing answerKey in ${item.id}`).toBe(true);
+      expect(item.aiClaim.length).toBeGreaterThan(20);
+    }
+
+    const tracker = new ProgressTracker();
+    expect(tracker.getDebugAiSolvedCount()).toBe(0);
+    tracker.recordDebugAiSolved(DEBUG_AI_CASES[0].id);
+    const reloaded = new ProgressTracker();
+    expect(reloaded.isDebugAiSolved(DEBUG_AI_CASES[0].id)).toBe(true);
+    expect(reloaded.getDebugAiSolvedCount()).toBe(1);
   });
 });

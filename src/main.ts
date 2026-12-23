@@ -13,6 +13,8 @@ import { MapHudController } from './map/mapView';
 import { CHAPTER_CATALOG } from './registry/subjects';
 import { buildEmbedSnippet, getDailySpark } from './spark/dailySparkData';
 import { SparkHudController } from './spark/sparkView';
+import { DEBUG_AI_CASES, type DebugAiCase } from './debugAi/debugAiData';
+import { DebugAiHudController } from './debugAi/debugAiView';
 import { EmbedHudController } from './ui/embedView';
 import { HudController } from './ui/hud';
 import { Landing } from './ui/landing';
@@ -29,6 +31,7 @@ class PlatformApp {
   private hud: HudController;
   private mapHud: MapHudController;
   private sparkHud: SparkHudController;
+  private debugAiHud: DebugAiHudController;
   private embedHud: EmbedHudController;
   private landing: Landing;
 
@@ -41,6 +44,7 @@ class PlatformApp {
   private mapActive = false;
   private mapViewMode: '3d' | '2d' = '3d';
   private sparkActive = false;
+  private debugAiActive = false;
   private embedActive = false;
   private currentEpIdx = 0;
   private currentStepIdx = 0;
@@ -80,6 +84,7 @@ class PlatformApp {
     this.hud = new HudController(this.progress);
     this.mapHud = new MapHudController(this.progress);
     this.sparkHud = new SparkHudController(this.progress);
+    this.debugAiHud = new DebugAiHudController(this.progress);
     this.embedHud = new EmbedHudController();
     this.landing = new Landing(
       this.progress,
@@ -90,12 +95,21 @@ class PlatformApp {
     this.landing.onEnterHome = () => void this.enterHome();
     this.landing.onEnterMap = () => void this.enterAtlas(this.webglFailed ? '2d' : this.mapViewMode);
     this.landing.onEnterSpark = () => void this.enterSpark();
+    this.landing.onEnterDebugAi = () => void this.enterDebugAi();
 
     this.sparkHud.onExitSpark = () => void this.enterHome();
     this.sparkHud.onOpenFullCourse = (chId) => {
       this.sparkActive = false;
       this.sparkHud.hide();
       void this.launchChapterEpisode(chId, 0);
+    };
+
+    this.debugAiHud.onExit = () => void this.enterHome();
+    this.debugAiHud.onSelectCase = (spec) => void this.enterDebugAi(spec);
+    this.debugAiHud.onOpenFullLab = (chId, epIdx) => {
+      this.debugAiActive = false;
+      this.debugAiHud.hide();
+      void this.launchChapterEpisode(chId, epIdx);
     };
 
     this.mapHud.onLaunchLesson = (chId, epIdx) => {
@@ -200,6 +214,9 @@ class PlatformApp {
       case 'spark':
         await this.enterSpark();
         return;
+      case 'debug-ai':
+        await this.enterDebugAi();
+        return;
       case 'reference':
         await this.ensureFallbackChapterLoaded();
         this.openReferenceView(route.view);
@@ -237,6 +254,8 @@ class PlatformApp {
     this.unmountMap();
     this.sparkActive = false;
     this.sparkHud.hide();
+    this.debugAiActive = false;
+    this.debugAiHud.hide();
     this.runner.nextToken();
     this.activeKeyHandler = null;
     this.hud.clearTransient();
@@ -274,6 +293,8 @@ class PlatformApp {
     if (this.sparkActive) return;
     this.unmountMap();
     this.clearAssignmentMode();
+    this.debugAiActive = false;
+    this.debugAiHud.hide();
     this.sparkActive = true;
     this.runner.nextToken();
     this.activeKeyHandler = null;
@@ -307,11 +328,45 @@ class PlatformApp {
     await this.enterAtlas(this.webglFailed ? '2d' : this.mapViewMode);
   }
 
+  private async enterDebugAi(caseSpec?: DebugAiCase): Promise<void> {
+    this.unmountMap();
+    this.clearAssignmentMode();
+    this.sparkActive = false;
+    this.sparkHud.hide();
+    this.debugAiActive = true;
+    this.runner.nextToken();
+    this.activeKeyHandler = null;
+    this.hud.clearTransient();
+    this.hud.setLandingVisible(true);
+    this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
+    document.getElementById('landing')!.classList.add('done');
+    document.getElementById('hud')!.classList.add('off');
+    applyRouteToHistory({ mode: 'debug-ai' }, true);
+
+    const spec = caseSpec ?? this.debugAiHud.getCurrentCase() ?? DEBUG_AI_CASES[0];
+    await this.loadChapter(spec.chapterId);
+    if (!this.debugAiActive || !this.mountedChapter) return;
+    this.mountedChapter.showLandingPreview(this.rig, true);
+    this.rig.shot(
+      {
+        target: new THREE.Vector3(0.28, 0.12, 0),
+        dir: new THREE.Vector3(0.08, 0.16, 0.98),
+        pts: [new THREE.Vector3(-1.25, -0.65, -0.7), new THREE.Vector3(1.25, 0.8, 0.7)],
+        margin: { l: 0.08, r: 0.38, t: 0.16, b: 0.14 },
+        pad: 1.08,
+      },
+      0,
+    );
+    this.debugAiHud.show(spec, this.mountedChapter.landingControl);
+  }
+
   private async enterHome(): Promise<void> {
     this.unmountMap();
     this.clearAssignmentMode();
     this.sparkActive = false;
     this.sparkHud.hide();
+    this.debugAiActive = false;
+    this.debugAiHud.hide();
     this.runner.nextToken();
     this.activeKeyHandler = null;
     this.hud.clearTransient();
@@ -335,6 +390,8 @@ class PlatformApp {
     this.clearAssignmentMode();
     this.sparkActive = false;
     this.sparkHud.hide();
+    this.debugAiActive = false;
+    this.debugAiHud.hide();
     this.runner.nextToken();
     this.activeKeyHandler = null;
     this.hud.clearTransient();
@@ -515,6 +572,7 @@ class PlatformApp {
       const next = parseRoute(location.href);
       if (next.mode === 'atlas' && this.mapActive) return;
       if (next.mode === 'spark' && this.sparkActive) return;
+      if (next.mode === 'debug-ai' && this.debugAiActive) return;
       void this.bootFromRoute(next);
     });
 

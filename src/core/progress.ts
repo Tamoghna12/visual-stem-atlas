@@ -26,6 +26,7 @@ interface ProgressStateV2 {
   episodeRecords: Record<string, EpisodeProgressRecord>;
   quizScores: Record<string, { firstTry: number; total: number }>;
   dailySparks: Record<string, { attempts: number; solvedAt: string }>;
+  debugAiSolved?: Record<string, boolean>;
   lastVisited?: { chapterId: string; episodeId: string };
 }
 
@@ -57,6 +58,7 @@ export class ProgressTracker {
           episodeRecords: parsed.episodeRecords ?? {},
           quizScores: parsed.quizScores ?? {},
           dailySparks: parsed.dailySparks ?? {},
+          debugAiSolved: parsed.debugAiSolved ?? {},
           lastVisited: parsed.lastVisited,
         };
       }
@@ -179,6 +181,20 @@ export class ProgressTracker {
 
   public getEpisodeRecord(chapterId: string, episodeId: string): EpisodeProgressRecord | undefined {
     return this.state.episodeRecords[`${chapterId}/${episodeId}`];
+  }
+
+  public recordDebugAiSolved(caseId: string): void {
+    if (!this.state.debugAiSolved) this.state.debugAiSolved = {};
+    this.state.debugAiSolved[caseId] = true;
+    this.save();
+  }
+
+  public isDebugAiSolved(caseId: string): boolean {
+    return Boolean(this.state.debugAiSolved?.[caseId]);
+  }
+
+  public getDebugAiSolvedCount(): number {
+    return Object.values(this.state.debugAiSolved ?? {}).filter(Boolean).length;
   }
 
   public isCompleted(chapterId: string, episodeId: string): boolean {
