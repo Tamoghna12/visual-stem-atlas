@@ -1,11 +1,62 @@
 import { next, rewrite } from '@vercel/functions';
-import { VALID_API_PATHS, VALID_STATIC_PATHS } from './src/registry/routeManifest';
 
 export const config = {
   matcher: [
     '/((?!assets/|favicon\\.svg|og-image\\.png|robots\\.txt|sitemap\\.xml|openapi\\.json|llms\\.txt|llms-full\\.txt|\\.well-known/|google[a-z0-9]+\\.html).*)',
   ],
 };
+
+const STATIC_PAGE_PATHS: readonly string[] = [
+  '/',
+  '/map',
+  '/subjects',
+  '/glossary',
+  '/learn',
+  '/teach',
+  '/about',
+  '/spark',
+  '/debug-ai',
+  '/docs',
+  '/privacy',
+  '/contact',
+];
+
+const CHAPTER_EPISODE_MANIFEST: Readonly<Record<string, readonly string[]>> = {
+  'central-dogma': ['blueprint', 'transcription', 'splicing', 'codons', 'translation', 'folding'],
+  'action-potentials': ['resting-battery', 'threshold-spike', 'repolarization', 'myelin-leap'],
+  epigenetics: ['chromatin-switch', 'methylation', 'toggle-switch', 'repressilator'],
+  'atp-synthase': ['electron-chain', 'proton-dam', 'rotary-turbine', 'uncouplers-heat'],
+  'pcr-amplification': ['denaturation', 'annealing', 'extension', 'amplification'],
+  'crispr-cas9': ['pam-scan', 'r-loop', 'cleavage', 'repair'],
+  'mrna-vaccines': ['mrna-armor', 'lnp-shell', 'ph-escape', 'immune-memory'],
+  'dna-sequencing': ['gel-sieving', 'band-sizing', 'sanger-ddntp', 'next-gen-illumina'],
+  'bonding-orbitals': ['valence', 'ionic', 'covalent', 'polarity'],
+  'enzyme-catalysis': ['energy-hill', 'induced-fit', 'michaelis', 'inhibition'],
+  'orbitals-chirality': ['sigma-bonding', 'pi-overlap', 'enantiomers', 'receptor-lock'],
+  'chemical-equilibrium': ['dynamic-rates', 'le-chatelier', 'reaction-quotient', 'haber-bosch'],
+  'waves-optics': ['wave-types', 'wave-params', 'superposition', 'refraction'],
+  'quantum-duality': ['double-slit', 'which-path', 'wavepacket', 'tunneling'],
+  'em-induction': ['flux-loop', 'faraday-coil', 'lenz-law', 'em-wave'],
+  'thermodynamics-entropy': ['microstate-entropy', 'pv-heat-engine', 'carnot-limit', 'heat-pump-cop'],
+  'vectors-transforms': ['vectors', 'basis', 'matrices', 'determinant'],
+  eigenvalues: ['span-lock', 'eigenvalue', 'powers', 'stability'],
+  'fourier-transforms': ['winding-machine', 'harmonics', 'spectrum', 'filtering'],
+  'calculus-gradient': ['derivative-tangent', 'riemann-integral', 'fundamental-theorem', 'gradient-descent'],
+};
+
+const VALID_STATIC_PATHS = new Set<string>([
+  ...STATIC_PAGE_PATHS,
+  ...Object.entries(CHAPTER_EPISODE_MANIFEST).flatMap(([chId, eps]) => [
+    `/chapters/${chId}`,
+    ...eps.map((epId) => `/chapters/${chId}/${epId}`),
+  ]),
+]);
+
+const VALID_API_PATHS = new Set<string>([
+  '/api/catalog.json',
+  '/api/glossary.json',
+  ...Object.keys(CHAPTER_EPISODE_MANIFEST).map((chId) => `/api/chapters/${chId}.json`),
+]);
 
 function prefersMarkdown(acceptHeader: string | null): boolean {
   if (!acceptHeader) return false;
