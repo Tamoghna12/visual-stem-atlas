@@ -62,6 +62,7 @@ export class Landing {
   public onEnterMap?: () => void;
   public onEnterSpark?: () => void;
   public onEnterDebugAi?: () => void;
+  public onOpenDebugAiChapter?: (chapterId: string) => void;
   public onOpenSandbox?: (chapterId: string) => void;
 
   constructor(
@@ -703,13 +704,14 @@ export class Landing {
       </div>
       ${
         isLive
-          ? `<div class="ep-card-actions"><button class="ep-open">Start Lesson 01 →</button><button type="button" class="ep-sandbox">Sandbox</button><a class="ep-browse" href="#/episodes">Syllabus (${entry.episodeCount})</a></div>`
+          ? `<div class="ep-card-actions"><button class="ep-open">Start Lesson 01 →</button><button type="button" class="ep-sandbox">Sandbox</button><button type="button" class="ep-debug-btn">Debug AI</button><a class="ep-browse" href="#/episodes">Syllabus (${entry.episodeCount})</a></div>`
           : `<span class="ep-soon">Planned in roadmap (${esc(entry.phaseLabel ?? 'Upcoming')})</span>`
       }
     `;
     if (isLive) {
       card.querySelector('.ep-open')!.addEventListener('click', () => this.onOpenChapterEpisode(entry.id, 0));
       card.querySelector('.ep-sandbox')?.addEventListener('click', () => this.onOpenSandbox?.(entry.id));
+      card.querySelector('.ep-debug-btn')?.addEventListener('click', () => this.onOpenDebugAiChapter?.(entry.id));
       card.querySelector('.ep-browse')!.addEventListener('click', (e) => {
         e.preventDefault();
         if (this.onBrowseChapter) this.onBrowseChapter(entry.id);
@@ -988,23 +990,58 @@ export class Landing {
   private renderTeach(): void {
     const use = document.getElementById('rsClassroom')!;
     const myths = document.getElementById('rsMyths')!;
-    use.innerHTML = '';
-    myths.innerHTML = '';
     if (!this.activeChapter) return;
 
-    this.activeChapter.guide.classroomUse.forEach((c, i) => {
-      const d = document.createElement('div');
-      d.className = 'use-item';
-      d.innerHTML = `<span class="use-n">${i + 1}</span><h4>${esc(c.when)}</h4><p>${esc(c.what)}</p>`;
-      use.appendChild(d);
-    });
-
-    for (const m of this.activeChapter.guide.misconceptions) {
-      const d = document.createElement('div');
-      d.className = 'myth';
-      d.innerHTML = `<p class="m"><span>Misconception</span>${esc(m.myth)}</p><p class="f"><span>Actually</span>${esc(m.fact)}</p>`;
-      myths.appendChild(d);
+    // 20-chapter + "All 20 Chapters" browser for Classroom Use & Common Misconceptions
+    let teachSelected = 'all';
+    const existingPicker = document.getElementById('teachChapterPicker');
+    const picker = existingPicker ?? document.createElement('div');
+    picker.id = 'teachChapterPicker';
+    picker.className = 'teach-ch-picker';
+    if (!existingPicker) {
+      use.parentElement?.insertBefore(picker, use.previousElementSibling ?? use);
     }
+
+    const renderTeachLists = () => {
+      use.innerHTML = '';
+      myths.innerHTML = '';
+      const targets =
+        teachSelected === 'all'
+          ? CHAPTER_CATALOG.filter((c) => CHAPTER_GUIDES[c.id])
+          : CHAPTER_CATALOG.filter((c) => c.id === teachSelected && CHAPTER_GUIDES[c.id]);
+
+      let idx = 1;
+      for (const chEntry of targets) {
+        const guide = CHAPTER_GUIDES[chEntry.id];
+        if (!guide) continue;
+        for (const c of guide.classroomUse) {
+          const d = document.createElement('div');
+          d.className = 'use-item';
+          d.innerHTML = `<span class="use-n">${idx++}</span>${teachSelected === 'all' ? `<span class="use-ch-tag">${esc(SUBJECT_MAP[chEntry.subject].name)} · ${esc(chEntry.title)}</span>` : ''}<h4>${esc(c.when)}</h4><p>${esc(c.what)}</p>`;
+          use.appendChild(d);
+        }
+        for (const m of guide.misconceptions) {
+          const d = document.createElement('div');
+          d.className = 'myth';
+          d.innerHTML = `${teachSelected === 'all' ? `<span class="myth-ch-tag">${esc(SUBJECT_MAP[chEntry.subject].name)} · ${esc(chEntry.title)}</span>` : ''}<p class="m"><span>Misconception</span>${esc(m.myth)}</p><p class="f"><span>Actually</span>${esc(m.fact)}</p>`;
+          myths.appendChild(d);
+        }
+      }
+    };
+
+    picker.innerHTML = `
+      <label for="teachChSelect">Filter Classroom Tips &amp; Misconceptions</label>
+      <select id="teachChSelect">
+        <option value="all">All ${CHAPTER_CATALOG.length} Chapters (${SUBJECTS.length} Subjects)</option>
+        ${CHAPTER_CATALOG.map((c) => `<option value="${esc(c.id)}">${esc(SUBJECT_MAP[c.subject].name)} · ${esc(c.title)}</option>`).join('')}
+      </select>
+    `;
+    const teachSel = picker.querySelector<HTMLSelectElement>('#teachChSelect')!;
+    teachSel.onchange = () => {
+      teachSelected = teachSel.value;
+      renderTeachLists();
+    };
+    renderTeachLists();
 
     document.getElementById('printGuide')!.onclick = () => window.print();
 
@@ -1163,28 +1200,81 @@ export class Landing {
   private renderAbout(): void {
     const facts = document.getElementById('rsFacts')!;
     const simp = document.getElementById('rsSimplify')!;
-    facts.innerHTML = '';
-    simp.innerHTML = '';
     if (!this.activeChapter) return;
-    const g = this.activeChapter.guide;
 
-    const rows = [
-      { k: 'Audience', v: g.audience },
-      { k: 'Total time', v: `About ${g.totalMinutes} minutes. Each episode stands on its own.` },
-      { k: 'Prerequisites', v: g.prerequisites },
-      { k: 'Standards', v: g.standards },
-      { k: 'Requirements', v: g.requirements },
-    ];
-    for (const f of rows) {
-      const d = document.createElement('div');
-      d.className = 'fact';
-      d.innerHTML = `<dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd>`;
-      facts.appendChild(d);
+    let aboutSelected = 'all';
+    const existingPicker = document.getElementById('aboutChapterPicker');
+    const picker = existingPicker ?? document.createElement('div');
+    picker.id = 'aboutChapterPicker';
+    picker.className = 'teach-ch-picker';
+    if (!existingPicker) {
+      facts.parentElement?.insertBefore(picker, facts);
     }
-    for (const s of g.simplifications) {
-      const li = document.createElement('li');
-      li.textContent = s;
-      simp.appendChild(li);
-    }
+
+    const renderAboutBody = () => {
+      facts.innerHTML = '';
+      simp.innerHTML = '';
+
+      if (aboutSelected === 'all') {
+        const totalMin = CHAPTER_CATALOG.reduce((s, c) => s + c.minutes, 0);
+        const rows = [
+          { k: 'Scope', v: `${CHAPTER_CATALOG.length} interactive 3D chapters (${TOTAL_EPISODES_COUNT} labs) across ${SUBJECTS.length} disciplines × 4 mastery tiers.` },
+          { k: 'Total runtime', v: `~${totalMin} minutes (~${Math.round(totalMin / 60)} hours) of self-paced active learning.` },
+          { k: 'Audience', v: 'High school, AP/IB, JEE/NEET, pre-med, and introductory university STEM learners.' },
+          { k: 'Privacy & Architecture', v: '100% client-side, zero user accounts, zero tracking cookies, offline-capable local mastery.' },
+          { k: 'Public API & Agents', v: 'OpenAPI 3.1 (/openapi.json), JSON catalog (/api/catalog.json), Markdown negotiation, and /llms.txt.' },
+        ];
+        for (const f of rows) {
+          const d = document.createElement('div');
+          d.className = 'fact';
+          d.innerHTML = `<dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd>`;
+          facts.appendChild(d);
+        }
+        for (const chEntry of CHAPTER_CATALOG) {
+          const g = CHAPTER_GUIDES[chEntry.id];
+          if (!g) continue;
+          for (const s of g.simplifications) {
+            const li = document.createElement('li');
+            li.innerHTML = `<strong>${esc(chEntry.title)}:</strong> ${esc(s)}`;
+            simp.appendChild(li);
+          }
+        }
+      } else {
+        const g = CHAPTER_GUIDES[aboutSelected];
+        if (!g) return;
+        const rows = [
+          { k: 'Audience', v: g.audience },
+          { k: 'Total time', v: `About ${g.totalMinutes} minutes. Each episode stands on its own.` },
+          { k: 'Prerequisites', v: g.prerequisites },
+          { k: 'Standards', v: g.standards },
+          { k: 'Requirements', v: g.requirements },
+        ];
+        for (const f of rows) {
+          const d = document.createElement('div');
+          d.className = 'fact';
+          d.innerHTML = `<dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd>`;
+          facts.appendChild(d);
+        }
+        for (const s of g.simplifications) {
+          const li = document.createElement('li');
+          li.textContent = s;
+          simp.appendChild(li);
+        }
+      }
+    };
+
+    picker.innerHTML = `
+      <label for="aboutChSelect">Inspect Chapter Scope &amp; Simplifications</label>
+      <select id="aboutChSelect">
+        <option value="all">Platform Overview &amp; All ${CHAPTER_CATALOG.length} Chapters</option>
+        ${CHAPTER_CATALOG.map((c) => `<option value="${esc(c.id)}">${esc(SUBJECT_MAP[c.subject].name)} · ${esc(c.title)}</option>`).join('')}
+      </select>
+    `;
+    const aboutSel = picker.querySelector<HTMLSelectElement>('#aboutChSelect')!;
+    aboutSel.onchange = () => {
+      aboutSelected = aboutSel.value;
+      renderAboutBody();
+    };
+    renderAboutBody();
   }
 }

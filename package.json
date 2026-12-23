@@ -1,7 +1,7 @@
 {
-  "name": "central-dogma-3d",
+  "name": "visual-stem-atlas",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.7",
     "three": "^0.175.0"
   },
   "devDependencies": {

@@ -20,6 +20,14 @@ export class DebugAiHudController {
   public onSelectCase?: (spec: DebugAiCase) => void;
   public onOpenFullLab?: (chapterId: string, episodeIndex: number) => void;
 
+  public selectCaseByChapter(chapterId: string): DebugAiCase | undefined {
+    const idx = DEBUG_AI_CASES.findIndex((c) => c.chapterId === chapterId);
+    if (idx < 0) return undefined;
+    this.currentIdx = idx;
+    this.wrongFeedback = '';
+    return DEBUG_AI_CASES[idx];
+  }
+
   constructor(private progress: ProgressTracker) {
     document.getElementById('debugAiBackBtn')?.addEventListener('click', () => this.onExit?.());
     document.getElementById('debugAiPrevBtn')?.addEventListener('click', () => {

@@ -42,7 +42,8 @@ import {
 } from '../registry/curriculumIndex';
 import { EPISODE_EQUATIONS } from '../registry/equations';
 import { CHAPTER_HOOKS, EPISODE_HOOKS } from '../registry/hooks';
-import { CHAPTER_CATALOG, SUBJECTS } from '../registry/subjects';
+import { CHAPTER_CATALOG, CROSS_SUBJECT_PATHWAYS, SUBJECTS } from '../registry/subjects';
+import { CHAPTER_EPISODE_MANIFEST, VALID_API_PATHS, VALID_STATIC_PATHS } from '../registry/routeManifest';
 
 // Minimal in-memory localStorage mock for Node test environment
 const memStore = new Map<string, string>();
@@ -608,11 +609,13 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
     );
   });
 
-  it('validates all 10 Debug-the-AI cases across all 5 subjects and persists solved counts', () => {
-    expect(DEBUG_AI_CASES).toHaveLength(10);
+  it('validates all 20 Debug-the-AI cases across all 20 chapters and persists solved counts', () => {
+    expect(DEBUG_AI_CASES).toHaveLength(20);
     const liveIds = new Set(CHAPTER_CATALOG.map((c) => c.id));
     const subjects = new Set(DEBUG_AI_CASES.map((c) => c.subject));
+    const chaptersCovered = new Set(DEBUG_AI_CASES.map((c) => c.chapterId));
     expect(subjects.size).toBe(5);
+    expect(chaptersCovered.size).toBe(20);
 
     const ids = new Set<string>();
     for (const item of DEBUG_AI_CASES) {
@@ -629,5 +632,42 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
     const reloaded = new ProgressTracker();
     expect(reloaded.isDebugAiSolved(DEBUG_AI_CASES[0].id)).toBe(true);
     expect(reloaded.getDebugAiSolvedCount()).toBe(1);
+  });
+
+  it('validates 5 cross-subject pathways, routeManifest parity, and seeded option shuffling', () => {
+    const liveIds = new Set(CHAPTER_CATALOG.map((c) => c.id));
+    expect(CROSS_SUBJECT_PATHWAYS).toHaveLength(5);
+    for (const pw of CROSS_SUBJECT_PATHWAYS) {
+      expect(pw.steps.length).toBeGreaterThanOrEqual(3);
+      for (const st of pw.steps) {
+        expect(liveIds.has(st.chapterId), `Invalid pathway chapterId: ${st.chapterId}`).toBe(true);
+      }
+    }
+
+    // routeManifest parity with CHAPTER_CATALOG & CHAPTER_GUIDES (prevents middleware 404 drift)
+    expect(Object.keys(CHAPTER_EPISODE_MANIFEST)).toHaveLength(CHAPTER_CATALOG.length);
+    for (const ch of CHAPTER_CATALOG) {
+      expect(VALID_STATIC_PATHS.has(`/chapters/${ch.id}`), `Missing static route for ${ch.id}`).toBe(true);
+      expect(VALID_API_PATHS.has(`/api/chapters/${ch.id}.json`), `Missing API route for ${ch.id}`).toBe(true);
+      const manifestEps = CHAPTER_EPISODE_MANIFEST[ch.id] ?? [];
+      const guideEps = CHAPTER_GUIDES[ch.id].episodes.map((e) => e.episodeId);
+      expect(manifestEps).toEqual(guideEps);
+    }
+    expect(VALID_STATIC_PATHS.has('/docs')).toBe(true);
+    expect(VALID_STATIC_PATHS.has('/privacy')).toBe(true);
+    expect(VALID_STATIC_PATHS.has('/contact')).toBe(true);
+    expect(VALID_STATIC_PATHS.has('/debug-ai')).toBe(true);
+
+    // Different variantSeeds deterministically produce distinct orderings
+    const opts = [
+      { key: 'A', label: 'A' },
+      { key: 'B', label: 'B' },
+      { key: 'C', label: 'C' },
+      { key: 'D', label: 'D' },
+    ];
+    const order1 = shuffleOptions(opts, 'ch/ep/transfer/1/P1-A').map((o) => o.key).join('');
+    const order2 = shuffleOptions(opts, 'ch/ep/transfer/1/P2-B').map((o) => o.key).join('');
+    expect(order1).toBe(shuffleOptions(opts, 'ch/ep/transfer/1/P1-A').map((o) => o.key).join(''));
+    expect(order1).not.toBe(order2);
   });
 });

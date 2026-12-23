@@ -114,7 +114,8 @@ export function parseRoute(urlStr: string): AppRoute {
   if (hashParts[0]?.toLowerCase() === 'spark') {
     return { mode: 'spark' };
   }
-  if (hashParts[0]?.toLowerCase() === 'debug-ai') {
+  const debugHash = hashParts[0]?.toLowerCase().split('?')[0];
+  if (debugHash === 'debug-ai') {
     return { mode: 'debug-ai' };
   }
 
@@ -135,6 +136,12 @@ export function parseRoute(urlStr: string): AppRoute {
     }
     if (p0 === 'debug-ai') {
       return { mode: 'debug-ai' };
+    }
+    if (p0 === 'privacy' || p0 === 'contact') {
+      return { mode: 'reference', view: 'about' };
+    }
+    if (p0 === 'docs') {
+      return { mode: 'reference', view: 'teach' };
     }
     if (REFERENCE_VIEWS.has(p0 as ReferenceViewName)) {
       return { mode: 'reference', view: p0 as ReferenceViewName };
@@ -170,6 +177,10 @@ function normalizeRootBase(pathname = '/'): string {
     first === 'chapter' ||
     first === 'spark' ||
     first === 'debug-ai' ||
+    first === 'docs' ||
+    first === 'privacy' ||
+    first === 'contact' ||
+    first === 'map' ||
     (first && REFERENCE_VIEWS.has(first as ReferenceViewName))
   ) {
     return '/';

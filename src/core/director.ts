@@ -45,6 +45,7 @@ export interface DirectorContext {
   chapterId: string;
   episodeId: string;
   targetStep: number;
+  variantSeed?: string;
   runner: SheetRunner;
   audio: ProceduralAudio;
   rig: CameraRig;
@@ -138,6 +139,10 @@ export function createDirectorHelpers(ctx: DirectorContext): DirectorHelpers {
       ensureAlive();
       if (fastForward) return true;
 
+      const displayOptions = ctx.variantSeed
+        ? shuffleOptions(options, `${ctx.chapterId}/${ctx.episodeId}/predict/${ctx.variantSeed}`)
+        : options;
+
       await hud.setCaption(prompt);
       hud.setHint('Make a quick prediction — no penalty for guessing!');
 
@@ -152,7 +157,7 @@ export function createDirectorHelpers(ctx: DirectorContext): DirectorHelpers {
           hud.hideChoices();
           reject(new CancelledError());
         });
-        hud.showChoices(options, (key, btn) => {
+        hud.showChoices(displayOptions, (key, btn) => {
           if (runner.isStale(tok)) return;
           unsub();
           const ok = key === expectedKey;
@@ -290,7 +295,7 @@ export function createDirectorHelpers(ctx: DirectorContext): DirectorHelpers {
       ensureAlive();
       if (fastForward) return { firstTry: true };
 
-      const seed = `${ctx.chapterId}/${ctx.episodeId}/transfer/${++quizSeedCounter}`;
+      const seed = `${ctx.chapterId}/${ctx.episodeId}/transfer/${++quizSeedCounter}${ctx.variantSeed ? `/${ctx.variantSeed}` : ''}`;
       const shuffled = shuffleOptions(spec.options, seed);
 
       await hud.setCaption(`${spec.scenario} — ${spec.prompt}`, 4, 5);

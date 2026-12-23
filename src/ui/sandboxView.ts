@@ -1,115 +1,212 @@
 import type { ChapterModule, LandingControlSpec } from '../chapters/types';
+import type { CameraRig } from '../core/cameraRig';
+import { probeEpisodeLab, type ProbedSandboxLab } from '../core/sandboxProbe';
+import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
 import { EPISODE_EQUATIONS } from '../registry/equations';
 import { SUBJECT_MAP } from '../registry/subjects';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
- * Direct 3D Formula Sandbox overlay (?sandbox=1&model=<id> or #/sandbox/<id>).
- * Lets students visually sanity-check homework values or AI-generated answers against
- * the live 3D simulation and every governing equation in the chapter.
+ * Multi-Mode 3D Formula Sandbox overlay (?sandbox=1&model=<id> or #/sandbox/<id>).
+ * Lets students switch across ALL episode 3D modes in a chapter, manipulate ALL sliders
+ * with live physics diagnostics, sanity-check homework equations, or jump to that chapter's
+ * Debug-the-AI anti-sycophancy challenge.
  */
 export class SandboxHudController {
   private root = document.getElementById('sandboxHud')!;
   private card = document.getElementById('sandboxCard')!;
   private titleEl = document.getElementById('sandboxTitle')!;
 
-  private activeChapterId = '';
+  private activeChapter: ChapterModule<any> | null = null;
+  private activeActors: any = null;
+  private activeRig: CameraRig | null = null;
+  private fallbackControl: LandingControlSpec | undefined;
+  private activeEpIdx = 0;
 
   public onExit?: () => void;
-  public onOpenGuided?: (chapterId: string) => void;
+  public onOpenGuided?: (chapterId: string, episodeIndex: number) => void;
+  public onOpenDebugAi?: (chapterId: string) => void;
 
   constructor() {
     document.getElementById('sandboxBackBtn')?.addEventListener('click', () => this.onExit?.());
   }
 
-  public show(chapter: ChapterModule<any>, landingControl: LandingControlSpec | undefined): void {
-    this.activeChapterId = chapter.id;
+  public show(
+    chapter: ChapterModule<any>,
+    landingControl: LandingControlSpec | undefined,
+    actors?: any,
+    rig?: CameraRig,
+  ): void {
+    this.activeChapter = chapter;
+    this.fallbackControl = landingControl;
+    this.activeActors = actors ?? null;
+    this.activeRig = rig ?? null;
+    this.activeEpIdx = 0;
+
     const subj = SUBJECT_MAP[chapter.subject];
-    this.titleEl.textContent = `${subj.name} · Formula Sandbox`;
+    this.titleEl.textContent = `${subj.name} · Multi-Mode Sandbox`;
     this.card.style.setProperty('--c', subj.color);
+    this.root.classList.remove('off');
 
-    const equations = Object.entries(EPISODE_EQUATIONS)
-      .filter(([key]) => key.startsWith(`${chapter.id}/`))
-      .map(([key, spec]) => {
-        const epSlug = key.split('/')[1] ?? '';
-        const ep = chapter.episodes.find((e) => e.id === epSlug);
-        return {
-          title: ep ? `Ep ${ep.number} · ${ep.title}` : epSlug,
-          spec,
-        };
-      });
+    void this.loadEpisodeMode(0);
+  }
 
-    const fmt = (v: number) => `${Number(v.toFixed(2))}${landingControl?.unit ?? ''}`;
+  private async loadEpisodeMode(epIdx: number): Promise<void> {
+    const chapter = this.activeChapter;
+    if (!chapter) return;
+    this.activeEpIdx = Math.max(0, Math.min(chapter.episodes.length - 1, epIdx));
+    const ep = chapter.episodes[this.activeEpIdx];
+    let probed: ProbedSandboxLab | null = null;
+
+    if (this.activeActors && this.activeRig && ep) {
+      probed = await probeEpisodeLab(ep, this.activeActors, this.activeRig);
+      // Re-frame with right-side drawer margin so the 3D scene stays crisp beside the card
+      if (probed.shot) {
+        this.activeRig.shot(
+          {
+            ...probed.shot,
+            margin: { l: 0.08, r: 0.38, t: 0.16, b: 0.14 },
+          },
+          0,
+        );
+      }
+    }
+
+    this.render(probed);
+  }
+
+  private render(probed: ProbedSandboxLab | null): void {
+    const chapter = this.activeChapter;
+    if (!chapter) return;
+    const subj = SUBJECT_MAP[chapter.subject];
+    const ep = chapter.episodes[this.activeEpIdx];
+    const eqSpec = ep ? EPISODE_EQUATIONS[`${chapter.id}/${ep.id}`] : undefined;
+    const hasDebugAi = DEBUG_AI_CASES.some((c) => c.chapterId === chapter.id);
+
+    // Prefer probed multi-slider controls; fall back to chapter landingControl
+    const sliders =
+      probed && probed.sliders.length > 0
+        ? probed.sliders
+        : this.fallbackControl
+          ? [
+              {
+                id: 'primary',
+                label: this.fallbackControl.label,
+                min: this.fallbackControl.min,
+                max: this.fallbackControl.max,
+                step: this.fallbackControl.step,
+                value: this.fallbackControl.value,
+                unit: this.fallbackControl.unit,
+                onChange: this.fallbackControl.onChange,
+              },
+            ]
+          : [];
+
+    const values: Record<string, number> = {};
+    for (const s of sliders) values[s.id] = s.value;
+
     const shareUrl = `${location.origin}${location.pathname}?sandbox=1&model=${encodeURIComponent(chapter.id)}`;
 
     this.card.innerHTML = `
       <div class="da-head">
-        <span class="da-trap-badge" style="background:rgba(14,116,144,0.12);color:#0e7490">Formula Sandbox</span>
+        <span class="da-trap-badge" style="background:rgba(14,116,144,0.12);color:#0e7490">Multi-Mode Sandbox</span>
         <span class="da-subj" style="color:${subj.color}">${esc(subj.name)}</span>
       </div>
       <h2>${esc(chapter.title)}</h2>
-      <p class="da-prompt" style="font-weight:400;color:var(--ink-muted)">${esc(chapter.subtitle)}</p>
 
-      ${
-        landingControl
-          ? `<div class="da-sim-box">
-              <div class="da-sim-top">
-                <span>Live 3D Control · ${esc(landingControl.label)}</span>
-                <output id="sbxSliderOut">${esc(fmt(landingControl.value))}</output>
-              </div>
-              <input id="sbxSlider" type="range" min="${landingControl.min}" max="${landingControl.max}" step="${landingControl.step}" value="${landingControl.value}" aria-label="${esc(landingControl.label)}" />
-            </div>`
-          : ''
-      }
-
-      <div class="sbx-eq-list">
-        ${equations
+      <div class="sbx-mode-tabs" role="tablist" aria-label="Choose 3D simulation mode">
+        ${chapter.episodes
           .map(
-            (item) => `
-          <div class="sbx-eq-item">
-            <span class="sbx-eq-ep">${esc(item.title)}</span>
-            <code class="da-eq">${esc(item.spec.formula)}</code>
-            <div class="sbx-vars">
-              ${item.spec.variables
-                .map((v) => `<span><b>${esc(v.sym)}</b> ${esc(v.desc)}</span>`)
-                .join('')}
-            </div>
-          </div>`,
+            (e, i) => `<button type="button" class="sbx-mode-pill${i === this.activeEpIdx ? ' is-active' : ''}" data-ep-idx="${i}" title="${esc(e.title)}">Ep ${e.number}</button>`,
           )
           .join('')}
       </div>
 
+      ${ep ? `<div class="sbx-ep-head"><strong>Ep ${ep.number} · ${esc(ep.title)}</strong><span>${esc(ep.subtitle)}</span></div>` : ''}
+
+      <div id="sbxSlidersBox" class="sbx-sliders"></div>
+      <div id="sbxDiagBox" class="exp-diag off"></div>
+
+      ${
+        eqSpec
+          ? `<div class="sbx-eq-item">
+              <span class="sbx-eq-ep">Governing Law</span>
+              <code class="da-eq">${esc(eqSpec.formula)}</code>
+              <div class="sbx-vars">
+                ${eqSpec.variables.map((v) => `<span><b>${esc(v.sym)}</b> ${esc(v.desc)}</span>`).join('')}
+              </div>
+            </div>`
+          : ''
+      }
+
       <div class="da-actions">
-        <button id="sbxGuidedBtn" class="sk-btn-primary" type="button">Start Guided 3D Lab →</button>
-        <button id="sbxCopyBtn" class="sk-btn-line" type="button">Copy Sandbox Link</button>
+        <button id="sbxGuidedBtn" class="sk-btn-primary" type="button">Guided Ep ${ep?.number ?? 1} →</button>
+        ${hasDebugAi ? '<button id="sbxDebugBtn" class="sk-btn-line" type="button">Debug AI 🛡</button>' : ''}
+        <button id="sbxCopyBtn" class="sk-btn-line" type="button">Copy Link</button>
       </div>
     `;
 
-    const slider = this.card.querySelector<HTMLInputElement>('#sbxSlider');
-    const out = this.card.querySelector<HTMLOutputElement>('#sbxSliderOut');
-    if (slider && out && landingControl) {
-      slider.addEventListener('input', () => {
-        const val = Number(slider.value);
-        out.textContent = fmt(val);
-        landingControl.onChange(val);
+    // Wire episode mode tabs
+    this.card.querySelectorAll<HTMLButtonElement>('.sbx-mode-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        void this.loadEpisodeMode(Number(btn.dataset.epIdx));
       });
-    }
-
-    this.card.querySelector('#sbxGuidedBtn')?.addEventListener('click', () => {
-      this.onOpenGuided?.(this.activeChapterId);
     });
 
+    // Wire all sliders + live evaluate() diagnostics
+    const slidersBox = this.card.querySelector('#sbxSlidersBox')!;
+    const diagBox = this.card.querySelector<HTMLElement>('#sbxDiagBox')!;
+    const updateDiag = () => {
+      if (!probed?.evaluate) {
+        diagBox.classList.add('off');
+        diagBox.hidden = true;
+        return;
+      }
+      const res = probed.evaluate(values);
+      diagBox.hidden = false;
+      diagBox.className = `exp-diag is-${res.status}`;
+      diagBox.innerHTML = `<strong>${esc(res.headline)}</strong><span>${esc(res.detail)}</span>`;
+    };
+
+    for (const s of sliders) {
+      const fmt = (v: number) => `${Number(v.toFixed(2))}${s.unit ?? ''}`;
+      const row = document.createElement('label');
+      row.className = 'da-sim-box sbx-slider-row';
+      row.innerHTML = `
+        <div class="da-sim-top">
+          <span>${esc(s.label)}</span>
+          <output>${esc(fmt(s.value))}</output>
+        </div>
+        <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.value}" aria-label="${esc(s.label)}" />
+      `;
+      const input = row.querySelector('input')!;
+      const out = row.querySelector('output')!;
+      input.addEventListener('input', () => {
+        const val = Number(input.value);
+        values[s.id] = val;
+        out.textContent = fmt(val);
+        s.onChange(val);
+        updateDiag();
+      });
+      slidersBox.appendChild(row);
+    }
+    updateDiag();
+
+    this.card.querySelector('#sbxGuidedBtn')?.addEventListener('click', () => {
+      this.onOpenGuided?.(chapter.id, this.activeEpIdx);
+    });
+    this.card.querySelector('#sbxDebugBtn')?.addEventListener('click', () => {
+      this.onOpenDebugAi?.(chapter.id);
+    });
     this.card.querySelector('#sbxCopyBtn')?.addEventListener('click', (e) => {
       void navigator.clipboard?.writeText(shareUrl);
       const btn = e.currentTarget as HTMLButtonElement;
       btn.textContent = 'Copied ✓';
       setTimeout(() => {
-        btn.textContent = 'Copy Sandbox Link';
+        btn.textContent = 'Copy Link';
       }, 1600);
     });
-
-    this.root.classList.remove('off');
   }
 
   public hide(): void {

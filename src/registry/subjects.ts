@@ -309,22 +309,60 @@ export interface PathwayDef {
 
 export const CROSS_SUBJECT_PATHWAYS: PathwayDef[] = [
   {
-    id: 'molecular-life',
-    title: 'From Chemical Bonds to Biotechnology',
-    summary: 'See how atomic polarity drives protein folding, and how cells and labs copy DNA.',
+    id: 'ai-math-foundations',
+    title: 'How Modern AI Actually Learns',
+    summary: 'Follow the exact mathematical pipeline behind 3D engines, signal processing, and neural-network training.',
     steps: [
-      { subject: 'chemistry', chapterId: 'bonding-orbitals', note: 'Why hydrogen bonds & polarity hold helices and fold proteins' },
-      { subject: 'biology', chapterId: 'central-dogma', note: 'How cells store, transcribe, and translate genetic code' },
-      { subject: 'biotech', chapterId: 'pcr-amplification', note: 'How engineers amplify specific genes outside the cell' },
+      { subject: 'maths', chapterId: 'vectors-transforms', note: 'Basis vectors, 2×2 matrix warps, and determinant area' },
+      { subject: 'maths', chapterId: 'eigenvalues', note: 'Principal axes, matrix powers, and curvature stability' },
+      { subject: 'maths', chapterId: 'fourier-transforms', note: 'Frequency decomposition, harmonics, and denoising' },
+      { subject: 'maths', chapterId: 'calculus-gradient', note: 'Derivatives, integrals, and 3D gradient descent' },
     ],
   },
   {
-    id: 'math-to-physics',
-    title: 'From Vectors to Waves & Fields',
-    summary: 'Connect geometric transformations directly to physical oscillations and wave interference.',
+    id: 'genetic-medicine',
+    title: 'From DNA Code to Genetic Medicine',
+    summary: 'Trace how living cells store genetic code — and how modern biotech copies, edits, reads, and delivers it.',
     steps: [
-      { subject: 'maths', chapterId: 'vectors-transforms', note: 'Space, direction, rotation matrices and scaling' },
-      { subject: 'physics', chapterId: 'waves-optics', note: 'Oscillations, phase shifts, and wave superposition' },
+      { subject: 'biology', chapterId: 'central-dogma', note: 'How cells store, transcribe, and translate genetic code' },
+      { subject: 'biotech', chapterId: 'pcr-amplification', note: 'Thermal cycling to amplify a target gene 1-billion-fold' },
+      { subject: 'biotech', chapterId: 'crispr-cas9', note: 'PAM scanning, R-loop pairing, and programmable editing' },
+      { subject: 'biotech', chapterId: 'dna-sequencing', note: 'Gel sizing, Sanger ddNTPs, and Illumina parallel reads' },
+      { subject: 'biotech', chapterId: 'mrna-vaccines', note: 'pH-responsive lipid nanoparticles and immune memory' },
+    ],
+  },
+  {
+    id: 'engines-of-life',
+    title: 'Thermodynamics & Bioenergetics of Life',
+    summary: 'Connect atomic polarity, entropy, and equilibrium directly to cellular ATP motors and firing neurons.',
+    steps: [
+      { subject: 'chemistry', chapterId: 'bonding-orbitals', note: 'Electronegativity, polarity, and hydrogen bonds' },
+      { subject: 'physics', chapterId: 'thermodynamics-entropy', note: 'Second Law microstates, Carnot ceilings, and heat pumps' },
+      { subject: 'chemistry', chapterId: 'chemical-equilibrium', note: 'Le Chatelier shifts, Q vs K, and Haber-Bosch trade-offs' },
+      { subject: 'chemistry', chapterId: 'enzyme-catalysis', note: 'Lowering activation barriers without altering ΔG or K' },
+      { subject: 'biology', chapterId: 'atp-synthase', note: '9,000 RPM proton-driven rotary ATP synthesis' },
+      { subject: 'biology', chapterId: 'action-potentials', note: 'ATP-powered Na⁺/K⁺ pumps firing −70 → +35 mV spikes' },
+    ],
+  },
+  {
+    id: 'waves-to-quantum-chem',
+    title: 'Waves, Fields & Quantum Matter',
+    summary: 'See how classical wave interference evolves into electromagnetism, quantum duality, and chiral molecules.',
+    steps: [
+      { subject: 'physics', chapterId: 'waves-optics', note: 'Oscillations, 180° cancellation, and Snell’s Law bending' },
+      { subject: 'physics', chapterId: 'em-induction', note: 'Faraday’s Law, Lenz opposition, and E ⊥ B light waves' },
+      { subject: 'physics', chapterId: 'quantum-duality', note: 'Double-slit probability waves, uncertainty, and tunneling' },
+      { subject: 'chemistry', chapterId: 'orbitals-chirality', note: 'σ/σ* orbital nodes and mirror-image enantiomer docking' },
+    ],
+  },
+  {
+    id: 'living-circuits',
+    title: 'Synthetic Biology & Neural Circuits',
+    summary: 'Bridge genetic blueprints to epigenetic memory switches and fast electrical signaling in the brain.',
+    steps: [
+      { subject: 'biology', chapterId: 'central-dogma', note: 'Reading DNA into functional folded proteins' },
+      { subject: 'biology', chapterId: 'epigenetics', note: 'Chromatin dimmer switches, toggle memory, and bio clocks' },
+      { subject: 'biology', chapterId: 'action-potentials', note: 'All-or-none neuron spikes and myelinated leaps' },
     ],
   },
 ];

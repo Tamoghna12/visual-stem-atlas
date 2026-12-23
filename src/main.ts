@@ -100,13 +100,23 @@ class PlatformApp {
     this.landing.onEnterMap = () => void this.enterAtlas(this.webglFailed ? '2d' : this.mapViewMode);
     this.landing.onEnterSpark = () => void this.enterSpark();
     this.landing.onEnterDebugAi = () => void this.enterDebugAi();
+    this.landing.onOpenDebugAiChapter = (chId) => {
+      const target = this.debugAiHud.selectCaseByChapter(chId);
+      void this.enterDebugAi(target);
+    };
     this.landing.onOpenSandbox = (chId) => void this.enterSandbox(chId);
 
     this.sandboxHud.onExit = () => void this.enterHome();
-    this.sandboxHud.onOpenGuided = (chId) => {
+    this.sandboxHud.onOpenGuided = (chId, epIdx) => {
       this.sandboxActive = false;
       this.sandboxHud.hide();
-      void this.launchChapterEpisode(chId, 0);
+      void this.launchChapterEpisode(chId, epIdx);
+    };
+    this.sandboxHud.onOpenDebugAi = (chId) => {
+      this.sandboxActive = false;
+      this.sandboxHud.hide();
+      const target = this.debugAiHud.selectCaseByChapter(chId);
+      void this.enterDebugAi(target);
     };
 
     this.sparkHud.onExitSpark = () => void this.enterHome();
@@ -377,7 +387,7 @@ class PlatformApp {
       },
       0,
     );
-    this.sandboxHud.show(mod, this.mountedChapter.landingControl);
+    this.sandboxHud.show(mod, this.mountedChapter.landingControl, this.mountedChapter.actors, this.rig);
   }
 
   private async enterDebugAi(caseSpec?: DebugAiCase): Promise<void> {
@@ -830,6 +840,7 @@ class PlatformApp {
       chapterId: chapter.id,
       episodeId: ep.id,
       targetStep,
+      variantSeed: this.assignmentSession?.spec.variantSeed,
       runner: this.runner,
       audio: this.audio,
       rig: this.rig,
