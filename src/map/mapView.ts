@@ -23,7 +23,7 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'
 export class MapHudController {
   private root = document.getElementById('mapHud')!;
   private focusBar = document.getElementById('mapFocusPills')!;
-  private masteryEl = document.getElementById('mapMasteryPill')!;
+  private masteryEl = document.getElementById('mapMasteryPill');
   private bridgesBtn = document.getElementById('mapBridgesBtn')!;
   private viewToggleBtn = document.getElementById('atlasViewToggleBtn')!;
   private reviewBanner = document.getElementById('reviewBanner')!;
@@ -214,7 +214,7 @@ export class MapHudController {
 
   private updateMastery(): void {
     const done = this.progress.getTotalCompletedCount();
-    this.masteryEl.textContent = `${done} / ${TOTAL_EPISODES_COUNT} Completed`;
+    if (this.masteryEl) this.masteryEl.textContent = `${done} / ${TOTAL_EPISODES_COUNT} Completed`;
   }
 
   private renderReviewBanner(): void {
@@ -310,7 +310,7 @@ export class MapHudController {
       this.focusBar.appendChild(btn);
     };
 
-    mk('all', 'All 5 Pillars');
+    mk('all', 'All 5 Subjects');
     for (const p of DISCIPLINE_PILLARS) {
       mk(p.subject, p.name, p.color);
     }
@@ -424,24 +424,23 @@ export class MapHudController {
     this.inspector.classList.add('is-overview');
     const done = this.progress.getTotalCompletedCount();
     this.inspector.innerHTML = `
-      <div class="mi-mobile-hint">Tap any glowing star to zoom · ${ATLAS_CLUSTERS.length} Chapters · ${TOTAL_EPISODES_COUNT} Labs</div>
+      <div class="mi-mobile-hint">Tap any topic sphere to zoom · ${ATLAS_CLUSTERS.length} Courses · ${TOTAL_EPISODES_COUNT} Labs</div>
       <div class="mi-overview-body">
-        <div class="mi-kicker">Visual STEM Atlas · ${ATLAS_CLUSTERS.length} Courses · ${TOTAL_EPISODES_COUNT} Episodes</div>
-        <h3>Navigate Science Like a Map</h3>
-        <p class="mi-sub">5 discipline pillars rise from <strong>Tier 1 Foundations</strong> to <strong>Tier 4 Systems</strong>. Click any glowing chapter cluster to zoom into its orbital episodes.</p>
+        <h3>3D Knowledge Map</h3>
+        <p class="mi-sub">All 5 subjects rise from <strong>Beginner</strong> at the bottom to <strong>Mastery</strong> at the top. Click any sphere to zoom into its lessons, or click a connecting line to see how two fields link.</p>
         <div class="mi-stats">
           <div><strong>${done}/${TOTAL_EPISODES_COUNT}</strong><span>Completed</span></div>
-          <div><strong>${ATLAS_CLUSTERS.length}</strong><span>3D Chapters</span></div>
-          <div><strong>${ATLAS_CAUSAL_BRIDGES.length}</strong><span>Causal Bridges</span></div>
+          <div><strong>${ATLAS_CLUSTERS.length}</strong><span>Courses</span></div>
+          <div><strong>${ATLAS_CAUSAL_BRIDGES.length}</strong><span>Connections</span></div>
         </div>
         <div class="mi-quick-links">
-          <button type="button" class="btn-primary sm" id="miQuickStart">Start Flagship: PCR Lab →</button>
-          <button type="button" class="btn-line sm" id="miSparkBtn">⚡ Daily 60s Spark</button>
+          <button type="button" class="btn-ink sm" id="miQuickStart">Start Lesson 1: PCR Lab →</button>
+          <button type="button" class="btn-line sm" id="miSparkBtn">Play Daily 60s Spark</button>
         </div>
         <div class="mi-tips">
-          <span><b>Click cluster</b> Zoom into episodes</span>
+          <span><b>Click sphere</b> Zoom into lessons</span>
           <span><b>Drag / Scroll</b> Orbit &amp; zoom 3D</span>
-          <span><b>2D List</b> Keyboard-accessible Atlas</span>
+          <span><b>2D List</b> Keyboard-friendly view</span>
         </div>
       </div>
     `;
@@ -565,7 +564,7 @@ export class MapHudController {
                 <header class="a2d-col-head">
                   <span class="a2d-dot" style="background:${pillar.color}"></span>
                   <h2>${esc(pillar.name)}</h2>
-                  <span>3 Tiers</span>
+                  <span>4 Levels</span>
                 </header>
                 ${chapters
                   .map((cl) => {

@@ -10,6 +10,7 @@ import { EPISODE_EQUATIONS } from '../registry/equations';
 import {
   COURSE_TIERS,
   MASTERCLASS_COURSES,
+  getCoursesBySubject,
   getCoursesByTier,
   type CourseTierId,
 } from '../registry/courseTiers';
@@ -313,13 +314,9 @@ export class Landing {
 
   public setChapter(chapter: ChapterModule<any>, landingControl?: LandingControlSpec): void {
     this.activeChapter = chapter;
-    const startBtn = document.getElementById('startChapterBtn');
-    if (startBtn) {
-      const subj = SUBJECT_MAP[chapter.subject];
-      startBtn.textContent = `Begin ${subj?.name ?? chapter.subject}: ${chapter.title} →`;
-    }
     this.renderHomeHookAndSlider(chapter, landingControl);
     this.updateCounts();
+    this.updateNextCard();
     this.renderRailDeck();
     this.renderHomeStrip();
     this.renderHomeInspector();
@@ -347,31 +344,70 @@ export class Landing {
     });
     this.updateCounts();
     this.updateResumeButton();
+    this.updateNextCard();
     this.renderRailDeck();
     this.renderHomeInspector();
     this.renderHomePortalSections();
     this.renderSubjectsPage();
   }
 
+  private updateNextCard(): void {
+    const statusEl = document.getElementById('homeNextStatus');
+    const metaEl = document.getElementById('homeNextMeta');
+    const titleEl = document.getElementById('homeNextTitle');
+    const subEl = document.getElementById('homeNextSub');
+    const startBtn = document.getElementById('startChapterBtn') as HTMLButtonElement | null;
+    const cardEl = document.getElementById('homeNextCard');
+    if (!titleEl || !startBtn) return;
+
+    const tierLabel: Record<CourseTierId, string> = {
+      foundations: 'Beginner',
+      mechanisms: 'Intermediate',
+      frontiers: 'Advanced',
+      systems: 'Mastery',
+    };
+
+    const last = this.progress.getLastVisited();
+    const lastCh = last ? CHAPTER_CATALOG.find((c) => c.id === last.chapterId) : undefined;
+    const lastGuide = last ? CHAPTER_GUIDES[last.chapterId] : undefined;
+    const lastEpIdx = last && lastGuide ? lastGuide.episodes.findIndex((e) => e.episodeId === last.episodeId) : -1;
+
+    if (lastCh && lastEpIdx >= 0) {
+      const subj = SUBJECT_MAP[lastCh.subject];
+      const spec = MASTERCLASS_COURSES.find((m) => m.liveChapterId === lastCh.id);
+      const levelStr = spec ? tierLabel[spec.tier] : lastCh.level;
+      if (cardEl) cardEl.style.setProperty('--c', subj.color);
+      if (statusEl) statusEl.textContent = 'Continue where you left off';
+      if (metaEl) metaEl.textContent = `${subj.name} · ${levelStr} · Lesson ${lastEpIdx + 1} of ${lastCh.episodeCount}`;
+      titleEl.textContent = lastCh.title;
+      if (subEl) subEl.textContent = lastCh.subtitle;
+      startBtn.textContent = `Continue Lesson ${lastEpIdx + 1} →`;
+      startBtn.onclick = () => this.onOpenChapterEpisode(lastCh.id, lastEpIdx);
+      return;
+    }
+
+    const ch = this.activeChapter;
+    const fallbackEntry =
+      (ch ? CHAPTER_CATALOG.find((c) => c.id === ch.id) : undefined) ??
+      CHAPTER_CATALOG.find((c) => c.id === 'central-dogma') ??
+      CHAPTER_CATALOG[0];
+    if (!fallbackEntry) return;
+    const subj = SUBJECT_MAP[fallbackEntry.subject];
+    const spec = MASTERCLASS_COURSES.find((m) => m.liveChapterId === fallbackEntry.id);
+    const levelStr = spec ? tierLabel[spec.tier] : 'Beginner';
+    if (cardEl) cardEl.style.setProperty('--c', subj.color);
+    if (statusEl) statusEl.textContent = 'Recommended first lesson';
+    if (metaEl) metaEl.textContent = `${subj.name} · ${levelStr} · ${fallbackEntry.episodeCount} lessons · ${fallbackEntry.minutes} min`;
+    titleEl.textContent = fallbackEntry.title;
+    if (subEl) subEl.textContent = fallbackEntry.subtitle;
+    startBtn.textContent = 'Start Lesson 1 →';
+    startBtn.onclick = () => this.onOpenChapterEpisode(fallbackEntry.id, 0);
+  }
+
   private updateResumeButton(): void {
     const btn = document.getElementById('resumeBtn') as HTMLButtonElement | null;
     if (!btn) return;
-    const last = this.progress.getLastVisited();
-    if (!last) {
-      btn.hidden = true;
-      return;
-    }
-    const ch = CHAPTER_CATALOG.find((c) => c.id === last.chapterId);
-    const guide = CHAPTER_GUIDES[last.chapterId];
-    const epIdx = guide?.episodes.findIndex((e) => e.episodeId === last.episodeId) ?? -1;
-    if (!ch || epIdx < 0) {
-      btn.hidden = true;
-      return;
-    }
-    const subj = SUBJECT_MAP[ch.subject];
-    btn.hidden = false;
-    btn.textContent = `Resume ${subj.name} · Ep 0${epIdx + 1} →`;
-    btn.onclick = () => this.onOpenChapterEpisode(ch.id, epIdx);
+    btn.hidden = true;
   }
 
   private updateCounts(): void {
@@ -389,7 +425,7 @@ export class Landing {
       el.textContent = String(CHAPTER_CATALOG.length);
     });
     document.querySelectorAll<HTMLElement>('[data-home-all-courses]').forEach((el) => {
-      el.textContent = `All ${CHAPTER_CATALOG.length} →`;
+      el.textContent = `Browse All ${CHAPTER_CATALOG.length} →`;
     });
     document.querySelectorAll<HTMLElement>('[data-home-obj-count]').forEach((el) => {
       el.textContent = String(ALL_LEARNING_OBJECTIVES.length);
@@ -428,7 +464,7 @@ export class Landing {
     const sEl = document.getElementById('homeSparkSub');
     const cEl = document.getElementById('homeSparkCta');
     if (sparkBadge) sparkBadge.textContent = solved ? '✓' : '60s';
-    if (kEl) kEl.textContent = `⚡ Daily Spark #${daily.number} · ${SUBJECT_MAP[daily.spec.subject].name}`;
+    if (kEl) kEl.textContent = `Daily Spark #${daily.number} · ${SUBJECT_MAP[daily.spec.subject].name}`;
     if (tEl) tEl.textContent = daily.spec.title;
     if (sEl) sEl.textContent = daily.spec.mystery;
     if (cEl) cEl.textContent = solved ? `Solved (${solved.attempts} ${solved.attempts === 1 ? 'try' : 'tries'}) · Share →` : 'Play 60s Challenge →';
@@ -520,7 +556,8 @@ export class Landing {
   }
 
   private renderHomeStrip(): void {
-    const strip = document.getElementById('homeStrip')!;
+    const strip = document.getElementById('homeStrip');
+    if (!strip) return;
     strip.innerHTML = '';
 
     SUBJECTS.forEach((subj, idx) => {
@@ -570,10 +607,10 @@ export class Landing {
     el.innerHTML = `
       <div class="hi-head">
         <div class="hi-head-top">
-          <span class="hi-kicker"><i style="background:${subj.color}"></i>${esc(subj.name)} · ${ch.episodes.length} eps</span>
+          <h3>${esc(ch.title)}</h3>
           <div class="hi-tiers"></div>
         </div>
-        <h3>${esc(ch.title)}</h3>
+        <span class="hi-kicker"><i style="background:${subj.color}"></i>${esc(subj.name)} · ${ch.episodes.length} episodes</span>
       </div>
       <div class="hi-list"></div>
       <div class="hi-foot">
@@ -693,8 +730,8 @@ export class Landing {
       </div>
       <div class="ep-art">${artHtml(entry.artPreview)}</div>
       <div class="ep-body">
-        ${hook ? `<div class="ep-hook-line">★ ${esc(hook.headline)}</div>` : ''}
         <h3>${esc(entry.title)}</h3>
+        ${hook ? `<div class="ep-hook-line">${esc(hook.headline)}</div>` : ''}
         <p>${esc(entry.subtitle)}</p>
         <div class="ep-tags">${entry.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
       </div>
@@ -745,6 +782,88 @@ export class Landing {
   }
 
   private renderHomePortalSections(): void {
+    const pathsGrid = document.getElementById('homeSubjectPaths');
+    if (pathsGrid) {
+      const levelNames: Record<CourseTierId, string> = {
+        foundations: 'Beginner',
+        mechanisms: 'Intermediate',
+        frontiers: 'Advanced',
+        systems: 'Mastery',
+      };
+      pathsGrid.innerHTML = '';
+
+      for (const subj of SUBJECTS) {
+        const tracks = getCoursesBySubject(subj.id).filter((t) => t.liveChapterId);
+        let subjDone = 0;
+        let subjTotal = 0;
+        let firstUnfinished: { chapterId: string; epIdx: number } | null = null;
+
+        const rowsHtml = tracks
+          .map((track, idx) => {
+            const chId = track.liveChapterId!;
+            const entry = CHAPTER_CATALOG.find((c) => c.id === chId);
+            const guide = CHAPTER_GUIDES[chId];
+            const epIds = guide?.episodes.map((e) => e.episodeId) ?? [];
+            const done = this.progress.getChapterCompletedCount(chId, epIds);
+            const total = entry?.episodeCount ?? epIds.length;
+            subjDone += done;
+            subjTotal += total;
+            if (!firstUnfinished && done < total) {
+              const nextEpIdx = Math.max(
+                0,
+                epIds.findIndex((id) => !this.progress.isCompleted(chId, id)),
+              );
+              firstUnfinished = { chapterId: chId, epIdx: nextEpIdx };
+            }
+            const isComplete = total > 0 && done >= total;
+            return `
+              <button type="button" class="sp-row${isComplete ? ' is-done' : ''}" data-ch="${esc(chId)}">
+                <span class="sp-step">${isComplete ? '✓' : idx + 1}</span>
+                <span class="sp-main">
+                  <span class="sp-title">${esc(track.title)}</span>
+                  <span class="sp-level">${esc(levelNames[track.tier])} · ${total} labs · ${track.minutes}m</span>
+                </span>
+                <span class="sp-status">${done > 0 ? `${done}/${total}` : 'Start →'}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        const pct = Math.round((subjDone / Math.max(1, subjTotal)) * 100);
+        const startTarget = firstUnfinished ?? { chapterId: tracks[0]?.liveChapterId ?? 'central-dogma', epIdx: 0 };
+        const card = document.createElement('article');
+        card.className = 'subject-path-card';
+        card.style.setProperty('--c', subj.color);
+        card.innerHTML = `
+          <div class="sp-head">
+            <div class="sp-head-left">
+              <span class="sp-dot" style="background:${subj.color}" aria-hidden="true"></span>
+              <h3>${esc(subj.name)}</h3>
+            </div>
+            <span class="sp-prog-txt">${subjDone}/${subjTotal} labs</span>
+          </div>
+          <div class="sp-prog-bar" aria-hidden="true"><div style="width:${pct}%"></div></div>
+          <div class="sp-list">${rowsHtml}</div>
+          <div class="sp-foot">
+            <button type="button" class="sp-cta">${subjDone > 0 ? `Continue ${esc(subj.name)} →` : `Start ${esc(subj.name)} →`}</button>
+          </div>
+        `;
+
+        card.querySelectorAll<HTMLButtonElement>('.sp-row').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chId = btn.dataset.ch;
+            if (chId) this.onOpenChapterEpisode(chId, 0);
+          });
+        });
+        card.querySelector<HTMLButtonElement>('.sp-cta')?.addEventListener('click', () => {
+          this.onOpenChapterEpisode(startTarget.chapterId, startTarget.epIdx);
+        });
+
+        pathsGrid.appendChild(card);
+      }
+      return;
+    }
+
     const tabsEl = document.getElementById('homeTierTabs');
     const subjEl = document.getElementById('homeSubjectTabs');
     const cGrid = document.getElementById('homeCoursesGrid');

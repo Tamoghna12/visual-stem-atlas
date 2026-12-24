@@ -85,30 +85,29 @@ export class ConstellationStage {
     this.prevBg = scene.background;
     this.prevFog = scene.fog;
 
-    const bgColor = new THREE.Color('#09101d');
+    const bgColor = new THREE.Color('#ebf2f5');
     scene.background = bgColor;
-    scene.fog = new THREE.FogExp2('#09101d', 0.032);
+    scene.fog = new THREE.FogExp2('#ebf2f5', 0.018);
 
-    const ambient = new THREE.AmbientLight('#c7d9f2', 0.72);
-    const keyLight = new THREE.PointLight('#e0f2fe', 20, 32, 1.2);
-    keyLight.position.set(2, 6, 9);
-    const rimLight = new THREE.PointLight('#6366f1', 12, 28, 1.2);
-    rimLight.position.set(-7, -3, -6);
+    const ambient = new THREE.AmbientLight('#ffffff', 1.15);
+    const keyLight = new THREE.DirectionalLight('#ffffff', 1.1);
+    keyLight.position.set(4, 8, 10);
+    const rimLight = new THREE.PointLight('#bae6fd', 10, 30, 1.2);
+    rimLight.position.set(-7, -3, -5);
     this.root.add(ambient, keyLight, rimLight);
 
-    // Lightweight background starfield
-    const starCount = 280;
+    // Subtle architectural studio dust points
+    const starCount = 160;
     const positions = new Float32Array(starCount * 3);
     const colors = new Float32Array(starCount * 3);
-    const cTmp = new THREE.Color();
+    const cTmp = new THREE.Color('#94a3b8');
     for (let i = 0; i < starCount; i++) {
-      const r = 11 + Math.random() * 16;
+      const r = 10 + Math.random() * 14;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.cos(phi) * 0.65;
       positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-      cTmp.setHSL(0.56 + Math.random() * 0.14, 0.35, 0.72 + Math.random() * 0.25);
       colors[i * 3] = cTmp.r;
       colors[i * 3 + 1] = cTmp.g;
       colors[i * 3 + 2] = cTmp.b;
@@ -119,23 +118,23 @@ export class ConstellationStage {
     this.starField = new THREE.Points(
       starGeo,
       new THREE.PointsMaterial({
-        size: 0.06,
+        size: 0.055,
         vertexColors: true,
         transparent: true,
-        opacity: 0.6,
+        opacity: 0.24,
         depthWrite: false,
       }),
     );
     this.root.add(this.starField);
 
-    // Vertical discipline pillar spines (Foundations -> Mechanisms -> Frontiers)
+    // Vertical discipline pillar spines (Foundations -> Systems)
     for (const pillar of DISCIPLINE_PILLARS) {
       const colChapters = ATLAS_CLUSTERS.filter((c) => c.subject === pillar.subject);
       if (colChapters.length >= 2) {
         const pts = colChapters.map((c) => new THREE.Vector3(...c.center));
         const spine = new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.02, 8, false),
-          new THREE.MeshBasicMaterial({ color: pillar.color, transparent: true, opacity: 0.32 }),
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.022, 8, false),
+          new THREE.MeshBasicMaterial({ color: pillar.color, transparent: true, opacity: 0.42 }),
         );
         this.root.add(spine);
       }
@@ -158,9 +157,9 @@ export class ConstellationStage {
         new THREE.MeshStandardMaterial({
           color: col,
           emissive: col,
-          emissiveIntensity: 0.72,
-          roughness: 0.24,
-          metalness: 0.16,
+          emissiveIntensity: 0.18,
+          roughness: 0.28,
+          metalness: 0.08,
         }),
       );
       core.userData = { kind: 'cluster', id: cl.chapterId } satisfies PickHit;
@@ -170,15 +169,14 @@ export class ConstellationStage {
         new THREE.MeshBasicMaterial({
           color: col,
           transparent: true,
-          opacity: 0.16,
-          blending: THREE.AdditiveBlending,
+          opacity: 0.14,
           depthWrite: false,
         }),
       );
 
       const progressRing = new THREE.Mesh(
         progRingGeo,
-        new THREE.MeshBasicMaterial({ color: '#cbd5e1', transparent: true, opacity: 0.28 }),
+        new THREE.MeshBasicMaterial({ color: '#94a3b8', transparent: true, opacity: 0.42 }),
       );
       progressRing.rotation.x = Math.PI * 0.35;
 
@@ -222,18 +220,17 @@ export class ConstellationStage {
       const curve = new THREE.CatmullRomCurve3([a.basePos, mid, b.basePos]);
 
       const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 28, 0.02, 8, false),
-        new THREE.MeshBasicMaterial({ color: '#94a3b8', transparent: true, opacity: 0.28 }),
+        new THREE.TubeGeometry(curve, 28, 0.022, 8, false),
+        new THREE.MeshBasicMaterial({ color: '#64748b', transparent: true, opacity: 0.36 }),
       );
       tube.userData = { kind: 'edge', id: edge.id } satisfies PickHit;
 
       const pulse = new THREE.Mesh(
         pulseGeo,
         new THREE.MeshBasicMaterial({
-          color: '#f8fafc',
+          color: '#0f202e',
           transparent: true,
-          opacity: 0.78,
-          blending: THREE.AdditiveBlending,
+          opacity: 0.82,
           depthWrite: false,
         }),
       );
@@ -340,14 +337,14 @@ export class ConstellationStage {
       cv.doneRatio = eps.length > 0 ? doneCount / eps.length : 0;
       const ringMat = cv.progressRing.material as THREE.MeshBasicMaterial;
       if (cv.doneRatio >= 1) {
-        ringMat.color.set('#34d399');
-        ringMat.opacity = 0.92;
+        ringMat.color.set('#059669');
+        ringMat.opacity = 0.88;
       } else if (cv.doneRatio > 0) {
-        ringMat.color.set('#38bdf8');
-        ringMat.opacity = 0.72;
+        ringMat.color.set('#0e7490');
+        ringMat.opacity = 0.74;
       } else {
-        ringMat.color.set('#cbd5e1');
-        ringMat.opacity = 0.25;
+        ringMat.color.set('#94a3b8');
+        ringMat.opacity = 0.4;
       }
 
       if (dueChapterIds) {
@@ -427,21 +424,25 @@ export class ConstellationStage {
   }
 
   public getOverviewShot(): ShotDefinition {
+    const isWide = typeof window !== 'undefined' && window.innerWidth > 900;
     return {
-      target: new THREE.Vector3(0, 0.15, 0.1),
-      dir: new THREE.Vector3(0.05, 0.24, 0.97).normalize(),
+      target: new THREE.Vector3(isWide ? 0.65 : 0, 0.15, 0.1),
+      dir: new THREE.Vector3(0.05, 0.22, 0.97).normalize(),
       pts: [
-        new THREE.Vector3(-6.2, -2.1, -0.8),
-        new THREE.Vector3(6.2, 2.4, 1.2),
+        new THREE.Vector3(-6.4, -2.1, -0.8),
+        new THREE.Vector3(6.4, 2.4, 1.2),
       ],
-      margin: { l: 0.06, r: 0.26, t: 0.15, b: 0.1 },
-      pad: 1.08,
+      margin: isWide
+        ? { l: 0.22, r: 0.31, t: 0.16, b: 0.1 }
+        : { l: 0.06, r: 0.06, t: 0.16, b: 0.34 },
+      pad: isWide ? 1.24 : 1.14,
     };
   }
 
   public getClusterShot(subject: SubjectId): ShotDefinition {
     const pillar = DISCIPLINE_PILLARS.find((p) => p.subject === subject);
     if (!pillar) return this.getOverviewShot();
+    const isWide = typeof window !== 'undefined' && window.innerWidth > 900;
     return {
       target: new THREE.Vector3(pillar.x, 0.15, 0.2),
       dir: new THREE.Vector3(0.1, 0.22, 0.97).normalize(),
@@ -449,7 +450,9 @@ export class ConstellationStage {
         new THREE.Vector3(pillar.x - 1.5, -2.1, -0.8),
         new THREE.Vector3(pillar.x + 1.5, 2.4, 1.2),
       ],
-      margin: { l: 0.08, r: 0.28, t: 0.16, b: 0.12 },
+      margin: isWide
+        ? { l: 0.21, r: 0.29, t: 0.16, b: 0.12 }
+        : { l: 0.08, r: 0.08, t: 0.16, b: 0.36 },
       pad: 1.12,
     };
   }
@@ -459,6 +462,7 @@ export class ConstellationStage {
     if (!cl) return this.getOverviewShot();
     const [x, y, z] = cl.center;
     const r = cl.ringRadius + 0.35;
+    const isWide = typeof window !== 'undefined' && window.innerWidth > 900;
     return {
       target: new THREE.Vector3(x, y, z),
       dir: new THREE.Vector3(0.12, 0.26, 0.96).normalize(),
@@ -466,7 +470,9 @@ export class ConstellationStage {
         new THREE.Vector3(x - r, y - r * 0.8, z - 0.7),
         new THREE.Vector3(x + r, y + r * 0.8, z + 0.7),
       ],
-      margin: { l: 0.08, r: 0.3, t: 0.16, b: 0.12 },
+      margin: isWide
+        ? { l: 0.21, r: 0.3, t: 0.16, b: 0.12 }
+        : { l: 0.08, r: 0.08, t: 0.16, b: 0.36 },
       pad: 1.14,
     };
   }
@@ -487,7 +493,7 @@ export class ConstellationStage {
       cv.core.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), k);
       cv.halo.scale.lerp(new THREE.Vector3(targetScale * 1.12, targetScale * 1.12, targetScale * 1.12), k);
       (cv.core.material as THREE.MeshStandardMaterial).emissiveIntensity =
-        isZoomed || isSel ? 1.55 : isHov ? 1.2 : 0.72;
+        isZoomed || isSel ? 0.5 : isHov ? 0.35 : 0.18;
 
       if (cv.reviewDue) {
         const pulse = 0.5 + 0.5 * Math.sin(this.clock * 4.2 + cv.phase);

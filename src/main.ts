@@ -288,7 +288,7 @@ class PlatformApp {
     this.hud.clearTransient();
     this.hud.setLandingVisible(true);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
-    document.getElementById('landing')!.classList.remove('done');
+    document.getElementById('landing')!.classList.remove('done', 'is-map-mode');
     document.getElementById('hud')!.classList.add('off');
     this.landing.showReferenceView(view);
     this.landing.refreshProgress();
@@ -438,7 +438,7 @@ class PlatformApp {
     this.hud.clearTransient();
     this.hud.setLandingVisible(true);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
-    document.getElementById('landing')!.classList.remove('done');
+    document.getElementById('landing')!.classList.remove('done', 'is-map-mode');
     document.getElementById('hud')!.classList.add('off');
     this.landing.showHomeView();
     this.landing.refreshProgress();
@@ -465,7 +465,15 @@ class PlatformApp {
     this.hud.clearTransient();
     this.hud.setLandingVisible(true);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
-    document.getElementById('landing')!.classList.add('done');
+    const landingEl = document.getElementById('landing')!;
+    landingEl.classList.remove('done');
+    landingEl.classList.add('is-map-mode');
+    document.querySelectorAll<HTMLElement>('#rail .tile').forEach((t) => {
+      const on = t.dataset.route === 'map';
+      t.classList.toggle('active', on);
+      if (on) t.setAttribute('aria-current', 'page');
+      else t.removeAttribute('aria-current');
+    });
     document.getElementById('hud')!.classList.add('off');
 
     this.mountedChapter?.dispose();
@@ -502,6 +510,7 @@ class PlatformApp {
   }
 
   private unmountMap(): void {
+    document.getElementById('landing')?.classList.remove('is-map-mode');
     if (!this.mapActive && !this.mapStage) return;
     this.mapActive = false;
     this.mapHud.setVisible(false, null, this.mapViewMode);

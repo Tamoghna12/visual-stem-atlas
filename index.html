@@ -57,12 +57,11 @@
               <span class="tile-brand-sub">Visual STEM Atlas</span>
             </div>
           </a>
-          <a class="rail-engine-tag" href="#/map" title="Open 3D Knowledge Map">3D Map ↗</a>
         </div>
 
-        <!-- Study Platform & Reference Navigation -->
+        <!-- Student-First Navigation -->
         <div class="rail-nav-list">
-          <div class="rail-sec-head"><span>Study Platform</span></div>
+          <div class="rail-sec-head"><span>Learn</span></div>
           <a class="tile active" href="#/home" data-route="home" style="--tc:#0e7490">
             <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
             <span class="tile-label">Home</span>
@@ -70,13 +69,13 @@
           <a class="tile" href="#/subjects" data-route="subjects" style="--tc:#0e7490">
             <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
             <span class="tile-label">All Courses</span>
-            <span class="tile-n" data-count="courses">18</span>
+            <span class="tile-n" data-count="courses">20</span>
           </a>
           <a class="tile" href="#/map" data-route="map" style="--tc:#38bdf8">
             <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="19" cy="14" r="2.5"/><path d="M7 15.2l3.4-6M13.8 8.8l3.5 3.4M7.5 16.5l9-2"/></svg>
             <span class="tile-label">3D Map</span>
-            <span class="tile-n" data-count="map">18</span>
           </a>
+          <div class="rail-sec-head"><span>Practice</span></div>
           <a class="tile" href="#/spark" data-route="spark" style="--tc:#f59e0b">
             <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
             <span class="tile-label">Daily Spark</span>
@@ -87,54 +86,46 @@
             <span class="tile-label">Debug the AI</span>
             <span class="tile-n" data-debug-ai-badge>0/20</span>
           </a>
-          <div class="rail-sec-head"><span>Reference &amp; Tools</span></div>
-          <a class="tile" href="#/episodes" data-route="episodes" style="--tc:#6366f1">
-            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
-            <span class="tile-label">Syllabus</span>
-            <span class="tile-n" data-count="episodes">4</span>
-          </a>
-          <a class="tile" href="#/learn" data-route="learn" style="--tc:#14b8a6">
-            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span class="tile-label">Objectives</span>
-            <span class="tile-n" data-count="objectives">74</span>
-          </a>
+          <div class="rail-sec-head"><span>Study Tools</span></div>
           <a class="tile" href="#/glossary" data-route="glossary" style="--tc:#f59e0b">
             <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span class="tile-label">Glossary</span>
-            <span class="tile-n" data-count="terms">115</span>
+            <span class="tile-n" data-count="terms">123</span>
           </a>
-          <a class="tile" href="#/teach" data-route="teach" style="--tc:#ef4444">
-            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><path d="M2 3h20v14H2z"/><path d="M8 21h8M12 17v4"/></svg>
-            <span class="tile-label">Educators</span>
-          </a>
-          <a class="tile" href="#/about" data-route="about" style="--tc:#475569">
-            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
-            <span class="tile-label">Scope</span>
+          <a class="tile" href="#/learn" data-route="learn" style="--tc:#14b8a6">
+            <svg viewBox="0 0 24 24" class="tile-ic" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="tile-label">Study Guide</span>
           </a>
         </div>
 
-        <!-- Telemetry & Audio Synth Switch -->
+        <!-- Progress, Audio & Quiet Meta Links -->
         <div class="rail-foot">
           <div class="rail-mastery">
             <div class="rm-top">
-              <span>Mastery</span>
-              <strong id="railMasteryText">0 / 62</strong>
+              <span>Your Progress</span>
+              <strong id="railMasteryText">0 / 82</strong>
             </div>
             <div class="rm-bar"><div id="railMasteryFill"></div></div>
           </div>
 
-          <label class="rail-sound" title="Play procedural sound effects in 3D episodes">
-            <span>Audio synth</span>
+          <label class="rail-sound" title="Play procedural sound effects in 3D labs">
+            <span>Lab sound</span>
             <span class="rail-switch">
               <input id="landingSound" type="checkbox" checked />
               <span class="rail-switch-ui" aria-hidden="true"></span>
             </span>
           </label>
+
+          <div class="rail-meta-links">
+            <a href="#/teach" data-route="teach">For Teachers</a>
+            <span aria-hidden="true">·</span>
+            <a href="#/about" data-route="about">About</a>
+          </div>
         </div>
       </nav>
 
       <main id="panel" aria-live="polite">
-        <!-- Sticky Global Search & Utility Header -->
+        <!-- Clean Search Bar (zero duplicate nav pills) -->
         <header id="portalBar" class="portal-bar">
           <div class="portal-search-wrap">
             <svg viewBox="0 0 24 24" class="search-ic" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -142,114 +133,90 @@
               id="globalSearch"
               class="portal-search"
               type="search"
-              placeholder="Search 18 courses, 74 labs &amp; formulas (e.g. Equilibrium, CRISPR, ATP, Fourier)…"
+              placeholder="Search any topic, lab, or formula (e.g. DNA, CRISPR, Equilibrium, Fourier)…"
               aria-label="Search lessons and glossary"
             />
             <div id="globalSearchResults" class="portal-search-results" hidden></div>
           </div>
-          <div class="portal-bar-right">
-            <span id="portalProgressPill" class="portal-stat-pill">0 / 74 Completed</span>
-            <a class="portal-link-btn" href="#/map">3D Map</a>
-            <a class="portal-link-btn" href="#/teach">Educator Kit</a>
-          </div>
         </header>
 
-        <!-- HOME: Calm, Editorial STEM 3D Study Platform -->
+        <!-- HOME: Khan-Style Student Learning Dashboard -->
         <section class="page" data-page="home">
-          <!-- Hero Showcase Window (generous breathing room for live 3D stage) -->
-          <div class="home-hero-card">
-            <div class="home-main">
-              <div class="home-copy">
-                <a class="home-pill" href="#/subjects">
-                  <span class="home-pill-badge" id="homeHeroBadge">18 COURSES</span>
-                  <span id="homeHeroMeta">5 Disciplines · 4 Tiers · 74 3D Labs →</span>
-                </a>
-                <h1>Master STEM<br />Through 3D Labs</h1>
-                <p class="home-lead">
-                  Manipulate live 3D simulations across Maths, Physics, Chemistry, Biology, and Biotechnology. Test hypotheses, explore failure states, and build lasting intuition.
-                </p>
-                <div class="home-trust-row">
-                  <span>100% Free</span>
-                  <span>Zero Sign-Up</span>
-                  <span>High School · AP · Intro College</span>
+          <!-- Single Guided Start / Continue Hero -->
+          <div class="home-hero-card home-dashboard-hero">
+            <div class="home-dash-copy">
+              <h1>Learn STEM by<br />Testing It in 3D</h1>
+              <p class="home-lead">
+                Pick a subject, experiment with live 3D models, and build lasting intuition — 100% free with zero sign-up.
+              </p>
+
+              <!-- Single Focused Start / Continue Card -->
+              <div id="homeNextCard" class="home-next-card">
+                <div class="hnc-top">
+                  <span id="homeNextStatus" class="hnc-status">Recommended first lesson</span>
+                  <span id="homeNextMeta" class="hnc-meta">Biology · Beginner · 39 min</span>
                 </div>
+                <h2 id="homeNextTitle" class="hnc-title">From DNA to Protein</h2>
+                <p id="homeNextSub" class="hnc-sub">Start with the double helix, transcription, and how cells build proteins in 3D.</p>
                 <div id="homeTryWidget" class="home-try-widget" aria-label="Interactive 3D preview control"></div>
-                <div class="home-cta">
-                  <button id="startChapterBtn" class="btn-ink">Begin Biology: From DNA to Protein →</button>
-                  <button id="resumeBtn" class="btn-line" hidden></button>
-                  <a class="btn-line" href="#/map">3D Knowledge Map →</a>
+                <div class="hnc-actions">
+                  <button id="startChapterBtn" class="btn-ink" type="button">Start Lesson 1 →</button>
+                  <button id="resumeBtn" class="btn-line" type="button" hidden></button>
                 </div>
               </div>
-              <aside id="homeInspector" class="home-inspector" aria-label="Course episodes quick-launch"></aside>
             </div>
-            <div id="homeStrip" class="home-strip" aria-label="Preview 3D subject stage"></div>
           </div>
 
-          <!-- Interactive Subject & Tier Study Catalog -->
+          <!-- 5-Subject Beginner-to-Advanced Learning Paths -->
           <div class="home-section">
             <div class="home-sec-head">
               <div>
-                <span class="pg-kicker">Interactive Study Library</span>
-                <h2>Five Disciplines, Four Depths</h2>
+                <h2>Choose a Subject</h2>
+                <p class="home-sec-sub">Every subject guides you step by step from Beginner to Mastery. Click any course to begin.</p>
               </div>
-              <div class="home-tier-actions">
-                <div id="homeTierTabs" class="home-tier-tabs" role="tablist" aria-label="Filter courses by tier"></div>
-                <a class="btn-line sm" data-home-all-courses href="#/subjects">All 18 →</a>
-              </div>
+              <a class="btn-line sm" data-home-all-courses href="#/subjects">Browse All 20 →</a>
             </div>
-            <div id="homeSubjectTabs" class="chips home-subj-chips" role="tablist" aria-label="Filter courses by subject"></div>
-            <div id="homeCoursesGrid" class="ep-grid home-courses-5"></div>
+            <div id="homeSubjectPaths" class="subject-paths-grid"></div>
           </div>
 
-          <!-- Daily Spark & 3D Observatory -->
+          <!-- Practice & Explore (3 Clear Destinations) -->
           <div class="home-section home-section-tight">
-            <div class="home-feature-row">
-              <a class="map-banner" href="#/map">
-                <div class="mb-copy">
-                  <span class="mb-kicker">Interactive 3D Observatory · Connected Pillars</span>
-                  <h3>Explore the Tree of Science</h3>
-                  <p>Fly through how Mathematics, Physics, Chemistry, Biology &amp; Biotech link in 3D space.</p>
-                </div>
-                <div class="mb-cta">
-                  <span class="mb-stat" data-map-stars>0 / 62 lit</span>
-                  <span class="mb-go">Open Map →</span>
-                </div>
-              </a>
+            <div class="home-sec-head">
+              <div>
+                <h2>Practice &amp; Explore</h2>
+                <p class="home-sec-sub">Quick challenges and the full 3D map once you want to test yourself.</p>
+              </div>
+            </div>
+            <div class="home-practice-grid">
               <a class="spark-banner" href="#/spark">
                 <div class="sb-copy">
-                  <span class="sb-kicker" id="homeSparkKicker">⚡ Daily 60s 3D Spark</span>
-                  <h3 id="homeSparkTitle">Today’s Science Puzzle</h3>
-                  <p id="homeSparkSub">Tune the live 3D simulation to hit the real-world target and share your score.</p>
+                  <h3 id="homeSparkTitle">Today’s 60-Second Puzzle</h3>
+                  <p id="homeSparkSub">Tune a live 3D simulation to hit today’s real-world science target.</p>
                 </div>
-                <span class="sb-go" id="homeSparkCta">Play Challenge →</span>
+                <div class="sb-foot">
+                  <span class="sb-go" id="homeSparkCta">Play 60s Puzzle →</span>
+                  <span class="sb-meta" id="homeSparkKicker">Daily Spark</span>
+                </div>
               </a>
               <a class="debug-ai-banner" href="#/debug-ai">
                 <div class="sb-copy">
-                  <span class="sb-kicker">🛡 Anti-Sycophancy · AI Literacy</span>
                   <h3>Debug the AI Tutor</h3>
-                  <p>Expose 20 confident-sounding AI physics, chemistry &amp; math hallucinations using live 3D evidence.</p>
+                  <p>Catch 20 confident AI mistakes in physics, chemistry, biology, and math using 3D evidence.</p>
                 </div>
-                <span class="sb-go" id="homeDebugAiCta">Catch AI Bugs (0/20) →</span>
+                <div class="sb-foot">
+                  <span class="sb-go" id="homeDebugAiCta">Catch AI Bugs (0/20) →</span>
+                  <span class="sb-meta">20 Challenges</span>
+                </div>
               </a>
-            </div>
-            <div class="toolkit-grid">
-              <a class="toolkit-card" href="#/learn">
-                <span class="tk-badge" style="--c:#14b8a6">Students</span>
-                <h3><span data-home-obj-count>62</span> Learning Objectives</h3>
-                <p>Measurable outcomes and direct jump-links organized by subject.</p>
-                <span class="tk-go">Study guide →</span>
-              </a>
-              <a class="toolkit-card" href="#/glossary">
-                <span class="tk-badge" style="--c:#f59e0b">Reference</span>
-                <h3><span data-home-term-count>100</span>-Term Glossary</h3>
-                <p>Plain-English definitions across all 5 subjects with 1-click 3D links.</p>
-                <span class="tk-go">Search glossary →</span>
-              </a>
-              <a class="toolkit-card" href="#/teach">
-                <span class="tk-badge" style="--c:#ef4444">Educators</span>
-                <h3>Classroom &amp; Embed Kit</h3>
-                <p>Projector demos, misconception guides, CSV export, and iframe embeds.</p>
-                <span class="tk-go">Educator kit →</span>
+              <a class="map-banner map-banner-card" href="#/map">
+                <div class="mb-copy">
+                  <h3>3D Knowledge Map</h3>
+                  <p>Fly through how all 20 STEM topics connect across disciplines in 3D space.</p>
+                </div>
+                <div class="mb-card-foot">
+                  <span class="mb-go">Open 3D Map →</span>
+                  <span class="mb-stat" data-map-stars>0 / 82 lit</span>
+                </div>
               </a>
             </div>
           </div>
@@ -482,28 +449,20 @@
       <div id="proofCardModal" class="proof-modal off" role="dialog" aria-modal="true" aria-label="Assignment Completion Proof Card"></div>
     </div>
 
-    <!-- 15-Cluster 3D Atlas & 2D Fallback Overlay (Default Landing /) -->
-    <div id="mapHud" class="off" aria-label="Visual STEM Atlas">
+    <!-- 3D Knowledge Map & 2D Fallback Overlay (Shares Left #rail) -->
+    <div id="mapHud" class="off" aria-label="3D Knowledge Map">
       <header id="mapTopbar">
-        <div class="map-top-left">
-          <button id="mapHomeBtn" class="map-pill-btn" type="button" title="Back to Study Platform Home">← Home</button>
-          <span class="map-brand"><i class="map-dot"></i>stem·3d</span>
-          <span id="mapMasteryPill" class="map-stat-pill">0 / 74 Completed</span>
-        </div>
-        <div id="mapFocusPills" class="map-focus-pills" role="group" aria-label="Focus discipline pillar"></div>
+        <div id="mapFocusPills" class="map-focus-pills" role="group" aria-label="Filter by subject"></div>
         <div class="map-top-right">
-          <button id="atlasViewToggleBtn" class="map-pill-btn" type="button" title="Toggle keyboard-accessible 2D Atlas list">2D List</button>
-          <button id="mapBridgesBtn" class="map-pill-btn is-on" type="button">Bridges</button>
-          <button id="mapResetBtn" class="map-pill-btn" type="button">Reset</button>
-          <button class="map-pill-btn" type="button" data-atlas-nav="spark">⚡ Spark</button>
-          <button class="map-pill-btn" type="button" data-atlas-nav="glossary">Glossary</button>
-          <button class="map-pill-btn" type="button" data-atlas-nav="teach">Educators</button>
+          <button id="atlasViewToggleBtn" class="map-pill-btn" type="button" title="Switch to keyboard-accessible 2D list">2D List</button>
+          <button id="mapBridgesBtn" class="map-pill-btn is-on" type="button">Connections</button>
+          <button id="mapResetBtn" class="map-pill-btn" type="button">Reset View</button>
         </div>
       </header>
       <div id="atlasNotice" class="atlas-notice" hidden></div>
       <div id="reviewBanner" class="review-banner" hidden></div>
       <div id="mapLabels3d" class="off" aria-hidden="true"></div>
-      <div id="atlas2dView" class="atlas-2d off" aria-label="2D Accessible Atlas List"></div>
+      <div id="atlas2dView" class="atlas-2d off" aria-label="2D Accessible Course List"></div>
       <aside id="mapInspector" class="map-inspector" aria-live="polite"></aside>
     </div>
 
