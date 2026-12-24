@@ -106,6 +106,26 @@ export const CHAPTER_HOOKS: Record<string, RealWorldHook> = {
     headline: 'How Slopes, Infinite Slices, and 3D Downhill Steps Train Modern AI',
     application: 'Drives rocket trajectories, neural network backpropagation, economics, and physics engines.',
   },
+  'sampling-pvalues': {
+    badge: 'PhD Bio Core',
+    headline: 'Why Underpowered Mouse Studies Produce Dramatic Hits That Vanish on Replication',
+    application: 'Foundation for experimental design, grant power calculations, RNA-seq, and reproducible life sciences.',
+  },
+  'linear-models-design': {
+    badge: 'Tier 2 · Design',
+    headline: 'Why Pooling 300 Cells From 3 Mice Invents Fake Hits—and How Mixed Models Fix It',
+    application: 'Essential for electrophysiology, imaging, animal cohorts, and multi-batch omics experiments.',
+  },
+  'high-dim-fdr-pca': {
+    badge: 'Tier 3 · Omics & Bayes',
+    headline: 'Why 20,000 Gene Tests Mint 1,000 Fake Hits—and Why 95%-Accurate Rare Tests Miss',
+    application: 'Core intuition behind DESeq2 volcano plots, single-cell PCA, GWAS, and clinical diagnostics.',
+  },
+  'survival-causal-bio': {
+    badge: 'Tier 4 · Real-World Bio',
+    headline: 'Right-Censored Mice, Binary GLMs, Non-Normal Bootstraps & Causal DAG Traps',
+    application: 'Powers oncology survival curves, sepsis models, nonparametric CIs, and observational medicine.',
+  },
 };
 
 /** Episode-level real-world hooks surfaced in Inspector, Home Quick-Launch & Episode Cards */
@@ -558,5 +578,93 @@ export const EPISODE_HOOKS: Record<string, RealWorldHook> = {
     badge: 'How AI Learns',
     headline: 'Step downhill along −α∇L to train billion-parameter AI models — without exploding to NaN',
     application: 'Core optimization engine behind ChatGPT, AlphaFold, robotics, and modern deep learning.',
+  },
+
+  // Biostatistics: Sampling, Uncertainty & p-Values
+  'sampling-pvalues/clt-sampling': {
+    badge: 'Taming Skew',
+    headline: 'Even wildly skewed single-cell counts average into a tight bell curve as n grows',
+    application: 'Explains why sample means follow Gaussian math in flow cytometry, qPCR, and clinical trials.',
+  },
+  'sampling-pvalues/pvalues-phacking': {
+    badge: 'Optional Stopping',
+    headline: 'Peeking at p after every new mouse silently turns a 5% error rate into ~20%',
+    application: 'Drives pre-registration, clinical stopping boundaries, and NIH rigor guidelines.',
+  },
+  'sampling-pvalues/sd-sem-ci': {
+    badge: 'Error Bar Trap',
+    headline: 'Adding more replicates shrinks SEM bars to near zero while biological spread stays huge',
+    application: 'Essential for reading Nature/Cell figures without mistaking precision of the mean for uniform cells.',
+  },
+  'sampling-pvalues/power-winners-curse': {
+    badge: 'Replication Crisis',
+    headline: 'Low-power pilot hits systematically exaggerate true drug effects by 2× or more',
+    application: 'Prevents wasted follow-up PhD years chasing noise-inflated preliminary results.',
+  },
+
+  // Biostatistics: Linear Models, ANOVA & Experimental Design
+  'linear-models-design/linear-model-springs': {
+    badge: 'One Unifying Law',
+    headline: 't-tests, ANOVA, and regression are all the exact same residual-spring machine',
+    application: 'Replaces memorized test flowcharts with y = Xβ + ε across R, Python, and Prism.',
+  },
+  'linear-models-design/anova-f-ratio': {
+    badge: 'Signal / Noise',
+    headline: 'One F-ratio shields multi-dose screens from 40% false-positive explosion',
+    application: 'Standard gatekeeper before Tukey HSD comparisons in drug and dose-response studies.',
+  },
+  'linear-models-design/pseudoreplication-mixed': {
+    badge: '#1 Bio PhD Trap',
+    headline: 'Treating nested cells as independent mice pushes false positives past 40%',
+    application: 'Drives superplots, lme4 random intercepts, and NIH-compliant animal statistics.',
+  },
+  'linear-models-design/confounding-simpson': {
+    badge: '3D Reversal',
+    headline: 'Rotate one hidden batch axis and a “toxic” drug flips into a lifesaver',
+    application: 'Motivates blocking and randomization across sequencing lanes, gels, and cages.',
+  },
+
+  // Biostatistics: Multiple Testing, FDR, PCA & Bayes
+  'high-dim-fdr-pca/multiple-testing-wall': {
+    badge: 'Noise Wall',
+    headline: 'Testing 1,000 null genes at p < 0.05 lights up ~50 fake hits automatically',
+    application: 'Explains GWAS thresholds (5×10⁻⁸) and multiple-testing correction in genomics.',
+  },
+  'high-dim-fdr-pca/fdr-volcano-plot': {
+    badge: 'RNA-seq Core',
+    headline: 'Slide one FDR plane to keep real hits while starving false discoveries',
+    application: 'Standard decision plot across DESeq2, proteomics, and CRISPR screens.',
+  },
+  'high-dim-fdr-pca/pca-cloud-rotation': {
+    badge: 'Eigen-Axis',
+    headline: 'One unscaled housekeeping gene hijacks PC1 until you Z-score standardize',
+    application: 'Prevents misleading clustering in single-cell RNA-seq and metabolomics.',
+  },
+  'high-dim-fdr-pca/bayes-base-rate': {
+    badge: 'Base-Rate Trap',
+    headline: 'At 1% prevalence, a 90%-specific test flags mostly healthy people',
+    application: 'Essential for cancer biomarker screening and sequential confirmatory testing.',
+  },
+
+  // Biostatistics: Survival Analysis, GLMs & Causal DAGs
+  'survival-causal-bio/kaplan-meier-censoring': {
+    badge: 'Survival Analysis',
+    headline: 'Deleting alive study-end mice makes your drug look dramatically worse',
+    application: 'Core method for oncology progression-free survival and preclinical trials.',
+  },
+  'survival-causal-bio/logistic-glm-curve': {
+    badge: 'Binary GLMs',
+    headline: 'Straight lines predict impossible −20% and +130% probabilities',
+    application: 'Foundation for clinical risk models, odds ratios, and count GLMs (DESeq2).',
+  },
+  'survival-causal-bio/bootstrap-permutation': {
+    badge: 'Assumption-Free',
+    headline: 'Build honest CIs from bimodal biology with zero bell-curve assumptions',
+    application: 'Works for medians, fold-change ratios, hazard ratios, and custom metrics.',
+  },
+  'survival-causal-bio/causal-dags-collider': {
+    badge: 'Causal Trap',
+    headline: 'Controlling for a collider invents fake correlations out of thin air',
+    application: 'Prevents Berkson’s paradox and over-adjustment in clinical cohort research.',
   },
 };

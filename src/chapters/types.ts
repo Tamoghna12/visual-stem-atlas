@@ -5,7 +5,7 @@ import type { SliderSpec } from '../kit/controls';
 import type { PlotConfig } from '../kit/graphOverlay';
 import type { Label3DSpec } from '../kit/labels3d';
 
-export type SubjectId = 'maths' | 'physics' | 'biology' | 'chemistry' | 'biotech';
+export type SubjectId = 'maths' | 'physics' | 'biology' | 'chemistry' | 'biotech' | 'biostats';
 export type DifficultyLevel = 'Fundamental' | 'Intermediate' | 'Advanced';
 
 export interface SubjectMeta {

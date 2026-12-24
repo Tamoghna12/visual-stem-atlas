@@ -64,9 +64,9 @@ Object.defineProperty(globalThis, 'localStorage', {
 });
 
 describe('Platform Curriculum & Registry Integrity', () => {
-  it('covers all 5 STEM subjects with live chapters and hooks', () => {
-    expect(SUBJECTS).toHaveLength(5);
-    expect(CHAPTER_CATALOG).toHaveLength(20);
+  it('covers all 6 STEM subjects with live chapters and hooks', () => {
+    expect(SUBJECTS).toHaveLength(6);
+    expect(CHAPTER_CATALOG).toHaveLength(24);
     for (const ch of CHAPTER_CATALOG) {
       expect(ch.status).toBe('live');
       expect(typeof ch.load).toBe('function');
@@ -78,7 +78,7 @@ describe('Platform Curriculum & Registry Integrity', () => {
 
   it('registers equations and real-world hooks for every single episode across all chapters', () => {
     expect(ALL_LEARNING_OBJECTIVES).toHaveLength(TOTAL_EPISODES_COUNT);
-    expect(TOTAL_EPISODES_COUNT).toBe(82);
+    expect(TOTAL_EPISODES_COUNT).toBe(98);
     for (const obj of ALL_LEARNING_OBJECTIVES) {
       const key = `${obj.chapterId}/${obj.episodeId}`;
       expect(EPISODE_EQUATIONS[key], `Missing equation for ${key}`).toBeDefined();
@@ -91,7 +91,7 @@ describe('Platform Curriculum & Registry Integrity', () => {
   it('aggregates cross-subject glossary terms cleanly', () => {
     expect(ALL_GLOSSARY_TERMS.length).toBeGreaterThanOrEqual(40);
     const subjectsPresent = new Set(ALL_GLOSSARY_TERMS.map((t) => t.subject));
-    expect(subjectsPresent.size).toBe(5);
+    expect(subjectsPresent.size).toBe(6);
   });
 });
 
@@ -122,10 +122,18 @@ describe('ProgressTracker', () => {
 });
 
 describe('SheetRunner', () => {
-  it('invalidates stale tokens and supports pause/resume', () => {
+  it('invalidates stale tokens, defaults autoplay off, preserves autoplay preference, and supports pause/resume', () => {
     const runner = new SheetRunner();
+    const events: boolean[] = [];
+    runner.onAutoplayChange = (on) => events.push(on);
+
+    expect(runner.autoplay).toBe(false);
+    expect(runner.toggleAutoplay()).toBe(true);
+    expect(events).toEqual([true]);
+
     const t1 = runner.nextToken();
     expect(runner.isStale(t1)).toBe(false);
+    expect(runner.autoplay).toBe(true);
 
     runner.togglePause();
     expect(runner.paused).toBe(true);
@@ -134,18 +142,23 @@ describe('SheetRunner', () => {
     expect(runner.isStale(t1)).toBe(true);
     expect(runner.isStale(t2)).toBe(false);
     expect(runner.paused).toBe(false);
+    expect(runner.autoplay).toBe(true);
+
+    runner.setAutoplay(false);
+    expect(runner.autoplay).toBe(false);
+    expect(events).toEqual([true, false]);
   });
 });
 
 describe('Tree of Science Constellation', () => {
-  it('maps all 15 clusters and 62 constellation nodes 1-to-1 with real curriculum episodes', () => {
-    expect(CONSTELLATION_CLUSTERS).toHaveLength(5);
-    expect(ATLAS_CLUSTERS).toHaveLength(20);
-    expect(CONSTELLATION_NODES).toHaveLength(82);
+  it('maps all 24 clusters and 98 constellation nodes 1-to-1 with real curriculum episodes', () => {
+    expect(CONSTELLATION_CLUSTERS).toHaveLength(6);
+    expect(ATLAS_CLUSTERS).toHaveLength(24);
+    expect(CONSTELLATION_NODES).toHaveLength(98);
 
     const epIds = new Set(ALL_LEARNING_OBJECTIVES.map((o) => `${o.chapterId}/${o.episodeId}`));
     const nodeIds = new Set(CONSTELLATION_NODES.map((n) => n.id));
-    expect(nodeIds.size).toBe(82);
+    expect(nodeIds.size).toBe(98);
     for (const id of nodeIds) {
       expect(epIds.has(id), `Node ${id} does not match any curriculum episode`).toBe(true);
     }
@@ -172,11 +185,11 @@ describe('Phase C: Daily Spark & Embed Utilities', () => {
     memStore.clear();
   });
 
-  it('defines at least 10 valid daily sparks covering all 5 subjects', () => {
+  it('defines at least 10 valid daily sparks covering all 6 subjects', () => {
     expect(DAILY_SPARKS.length).toBeGreaterThanOrEqual(10);
     const chapterIds = new Set(CHAPTER_CATALOG.map((c) => c.id));
     const subjects = new Set(DAILY_SPARKS.map((s) => s.subject));
-    expect(subjects.size).toBe(5);
+    expect(subjects.size).toBe(6);
 
     const ids = new Set<string>();
     for (const spark of DAILY_SPARKS) {
@@ -256,9 +269,9 @@ describe('Phase C: Daily Spark & Embed Utilities', () => {
 });
 
 describe('Phase D: Multi-Tier Masterclass Courses & Narration', () => {
-  it('defines Foundations, Mechanisms, and Frontiers tiers for all 5 subjects', () => {
+  it('defines Foundations, Mechanisms, and Frontiers tiers for all 6 subjects', () => {
     expect(COURSE_TIERS).toHaveLength(4);
-    expect(MASTERCLASS_COURSES).toHaveLength(20);
+    expect(MASTERCLASS_COURSES).toHaveLength(24);
     const liveIds = new Set(CHAPTER_CATALOG.map((c) => c.id));
 
     for (const subj of SUBJECTS) {
@@ -270,10 +283,10 @@ describe('Phase D: Multi-Tier Masterclass Courses & Narration', () => {
       expect(tiers.has('frontiers')).toBe(true);
     }
 
-    expect(getCoursesByTier('foundations')).toHaveLength(5);
-    expect(getCoursesByTier('mechanisms')).toHaveLength(5);
-    expect(getCoursesByTier('frontiers')).toHaveLength(5);
-    expect(getCoursesByTier('systems')).toHaveLength(5);
+    expect(getCoursesByTier('foundations')).toHaveLength(6);
+    expect(getCoursesByTier('mechanisms')).toHaveLength(6);
+    expect(getCoursesByTier('frontiers')).toHaveLength(6);
+    expect(getCoursesByTier('systems')).toHaveLength(6);
 
     for (const course of MASTERCLASS_COURSES) {
       expect(course.hook.length).toBeGreaterThan(15);
@@ -557,9 +570,9 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
     await expect(pendingExp).rejects.toBeInstanceOf(CancelledError);
   });
 
-  it('covers all 15 live chapters in Daily Spark without leaking target numbers in prompts', () => {
+  it('covers all 24 live chapters in Daily Spark without leaking target numbers in prompts', () => {
     const sparkChapters = new Set(DAILY_SPARKS.map((s) => s.chapterId));
-    expect(sparkChapters.size).toBe(20);
+    expect(sparkChapters.size).toBe(24);
     for (const spark of DAILY_SPARKS) {
       const targetToken = `${spark.targetValue}${spark.unit}`;
       expect(spark.title.includes(targetToken), `Spark title leaks target: ${spark.id}`).toBe(false);
@@ -609,13 +622,13 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
     );
   });
 
-  it('validates all 20 Debug-the-AI cases across all 20 chapters and persists solved counts', () => {
-    expect(DEBUG_AI_CASES).toHaveLength(20);
+  it('validates all 24 Debug-the-AI cases across all 24 chapters and persists solved counts', () => {
+    expect(DEBUG_AI_CASES).toHaveLength(24);
     const liveIds = new Set(CHAPTER_CATALOG.map((c) => c.id));
     const subjects = new Set(DEBUG_AI_CASES.map((c) => c.subject));
     const chaptersCovered = new Set(DEBUG_AI_CASES.map((c) => c.chapterId));
-    expect(subjects.size).toBe(5);
-    expect(chaptersCovered.size).toBe(20);
+    expect(subjects.size).toBe(6);
+    expect(chaptersCovered.size).toBe(24);
 
     const ids = new Set<string>();
     for (const item of DEBUG_AI_CASES) {
@@ -634,9 +647,9 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
     expect(reloaded.getDebugAiSolvedCount()).toBe(1);
   });
 
-  it('validates 5 cross-subject pathways, routeManifest parity, and seeded option shuffling', () => {
+  it('validates 6 cross-subject pathways, routeManifest parity, and seeded option shuffling', () => {
     const liveIds = new Set(CHAPTER_CATALOG.map((c) => c.id));
-    expect(CROSS_SUBJECT_PATHWAYS).toHaveLength(5);
+    expect(CROSS_SUBJECT_PATHWAYS).toHaveLength(6);
     for (const pw of CROSS_SUBJECT_PATHWAYS) {
       expect(pw.steps.length).toBeGreaterThanOrEqual(3);
       for (const st of pw.steps) {

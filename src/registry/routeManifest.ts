@@ -40,6 +40,10 @@ export const CHAPTER_EPISODE_MANIFEST: Readonly<Record<string, readonly string[]
   eigenvalues: ['span-lock', 'eigenvalue', 'powers', 'stability'],
   'fourier-transforms': ['winding-machine', 'harmonics', 'spectrum', 'filtering'],
   'calculus-gradient': ['derivative-tangent', 'riemann-integral', 'fundamental-theorem', 'gradient-descent'],
+  'sampling-pvalues': ['clt-sampling', 'pvalues-phacking', 'sd-sem-ci', 'power-winners-curse'],
+  'linear-models-design': ['linear-model-springs', 'anova-f-ratio', 'pseudoreplication-mixed', 'confounding-simpson'],
+  'high-dim-fdr-pca': ['multiple-testing-wall', 'fdr-volcano-plot', 'pca-cloud-rotation', 'bayes-base-rate'],
+  'survival-causal-bio': ['kaplan-meier-censoring', 'logistic-glm-curve', 'bootstrap-permutation', 'causal-dags-collider'],
 };
 
 export const VALID_STATIC_PATHS: ReadonlySet<string> = new Set([

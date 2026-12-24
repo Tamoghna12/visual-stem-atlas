@@ -33,6 +33,7 @@ export class HudController implements DirectorHudBridge {
   private closeDrawerBtn = document.getElementById('closeDrawer')!;
   private playlistBody = document.getElementById('playlistBody')!;
   private pauseBtn = document.getElementById('pauseBtn')!;
+  private autoplayBtn = document.getElementById('autoplayBtn') as HTMLButtonElement | null;
   private icPause = this.pauseBtn.querySelector('.ic-pause') as SVGElement;
   private icPlay = this.pauseBtn.querySelector('.ic-play') as SVGElement;
   private soundBtn = document.getElementById('soundBtn')!;
@@ -79,6 +80,7 @@ export class HudController implements DirectorHudBridge {
   public narrator = new NarrationController(() => this.renderTranscript());
 
   public onTogglePause?: () => void;
+  public onToggleAutoplay?: () => void;
   public onToggleSound?: () => void;
   public onSelectEpisode?: (index: number) => void;
   public onSelectModel?: (chapterId: string) => void;
@@ -103,6 +105,7 @@ export class HudController implements DirectorHudBridge {
     this.playlistBtn.addEventListener('click', () => this.toggleDrawer());
     this.closeDrawerBtn.addEventListener('click', () => this.setDrawerOpen(false));
     this.pauseBtn.addEventListener('click', () => this.onTogglePause?.());
+    this.autoplayBtn?.addEventListener('click', () => this.onToggleAutoplay?.());
     this.soundBtn.addEventListener('click', () => this.onToggleSound?.());
     this.againBtn.addEventListener('click', () => this.onReplay?.());
     this.nextBtn.addEventListener('click', () => this.onNext?.());
@@ -572,6 +575,18 @@ export class HudController implements DirectorHudBridge {
     this.icPause.style.display = paused ? 'none' : '';
     this.icPlay.style.display = paused ? '' : 'none';
     if (paused) this.narrator.stop();
+  }
+
+  public setAutoplay(enabled: boolean): void {
+    if (!this.autoplayBtn) return;
+    this.autoplayBtn.textContent = enabled ? 'Autoplay: On' : 'Autoplay: Off';
+    this.autoplayBtn.classList.toggle('is-on', enabled);
+    this.autoplayBtn.setAttribute('aria-pressed', String(enabled));
+  }
+
+  public setWaitingForNext(waiting: boolean): void {
+    this.stepNextBtn.classList.toggle('is-ready', waiting);
+    this.stepNextBtn.textContent = waiting ? 'Next Step →' : 'Next →';
   }
 
   public setMuted(muted: boolean): void {

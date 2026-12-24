@@ -310,7 +310,7 @@ export class MapHudController {
       this.focusBar.appendChild(btn);
     };
 
-    mk('all', 'All 5 Subjects');
+    mk('all', 'All 6 Subjects');
     for (const p of DISCIPLINE_PILLARS) {
       mk(p.subject, p.name, p.color);
     }
@@ -427,7 +427,7 @@ export class MapHudController {
       <div class="mi-mobile-hint">Tap any topic sphere to zoom · ${ATLAS_CLUSTERS.length} Courses · ${TOTAL_EPISODES_COUNT} Labs</div>
       <div class="mi-overview-body">
         <h3>3D Knowledge Map</h3>
-        <p class="mi-sub">All 5 subjects rise from <strong>Beginner</strong> at the bottom to <strong>Mastery</strong> at the top. Click any sphere to zoom into its lessons, or click a connecting line to see how two fields link.</p>
+        <p class="mi-sub">All 6 subjects rise from <strong>Beginner</strong> at the bottom to <strong>Mastery</strong> at the top. Click any sphere to zoom into its lessons, or click a connecting line to see how two fields link.</p>
         <div class="mi-stats">
           <div><strong>${done}/${TOTAL_EPISODES_COUNT}</strong><span>Completed</span></div>
           <div><strong>${ATLAS_CLUSTERS.length}</strong><span>Courses</span></div>

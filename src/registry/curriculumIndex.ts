@@ -15,6 +15,10 @@ import { CALCULUS_GUIDE } from '../chapters/maths/calculus-gradient/curriculum';
 import { EIGENVALUES_GUIDE } from '../chapters/maths/eigenvalues/curriculum';
 import { FOURIER_GUIDE } from '../chapters/maths/fourier-transforms/curriculum';
 import { MATHS_GUIDE } from '../chapters/maths/vectors-transforms/curriculum';
+import { SAMPLING_PVALUES_GUIDE } from '../chapters/biostats/sampling-pvalues/curriculum';
+import { LINEAR_MODELS_GUIDE } from '../chapters/biostats/linear-models-design/curriculum';
+import { HIGH_DIM_GUIDE } from '../chapters/biostats/high-dim-fdr-pca/curriculum';
+import { SURVIVAL_CAUSAL_GUIDE } from '../chapters/biostats/survival-causal-bio/curriculum';
 import { EM_GUIDE } from '../chapters/physics/em-induction/curriculum';
 import { QUANTUM_GUIDE } from '../chapters/physics/quantum-duality/curriculum';
 import { THERMO_GUIDE } from '../chapters/physics/thermodynamics-entropy/curriculum';
@@ -42,6 +46,10 @@ export const CHAPTER_GUIDES: Record<string, ChapterGuide> = {
   'eigenvalues': EIGENVALUES_GUIDE,
   'fourier-transforms': FOURIER_GUIDE,
   'calculus-gradient': CALCULUS_GUIDE,
+  'sampling-pvalues': SAMPLING_PVALUES_GUIDE,
+  'linear-models-design': LINEAR_MODELS_GUIDE,
+  'high-dim-fdr-pca': HIGH_DIM_GUIDE,
+  'survival-causal-bio': SURVIVAL_CAUSAL_GUIDE,
 };
 
 export interface GlobalGlossaryEntry {

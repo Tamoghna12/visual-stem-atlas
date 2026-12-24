@@ -8,11 +8,14 @@ export class CancelledError extends Error {
 export class SheetRunner {
   private token = 0;
   public paused = false;
+  public autoplay = false;
   private frameHooks: Array<(dt: number, elapsed: number) => void> = [];
   private elapsed = 0;
   private waitResolvers = new Set<() => void>();
   private abortHooks = new Set<() => void>();
   public onPauseChange?: (paused: boolean) => void;
+  public onAutoplayChange?: (autoplay: boolean) => void;
+  public onWaitingChange?: (waiting: boolean) => void;
 
   public nextToken(): number {
     this.token += 1;
@@ -29,6 +32,7 @@ export class SheetRunner {
     }
     this.paused = false;
     this.onPauseChange?.(false);
+    this.onWaitingChange?.(false);
     return this.token;
   }
 
@@ -47,6 +51,7 @@ export class SheetRunner {
   public skipWait(): void {
     for (const r of this.waitResolvers) r();
     this.waitResolvers.clear();
+    this.onWaitingChange?.(false);
   }
 
   public isStale(tok: number): boolean {
@@ -63,6 +68,17 @@ export class SheetRunner {
     this.onPauseChange?.(this.paused);
   }
 
+  public toggleAutoplay(): boolean {
+    this.autoplay = !this.autoplay;
+    this.onAutoplayChange?.(this.autoplay);
+    return this.autoplay;
+  }
+
+  public setAutoplay(enabled: boolean): void {
+    this.autoplay = enabled;
+    this.onAutoplayChange?.(this.autoplay);
+  }
+
   public addFrameHook(tok: number, fn: (dt: number, elapsed: number) => void): void {
     if (tok !== this.token) return;
     this.frameHooks.push(fn);
@@ -76,7 +92,7 @@ export class SheetRunner {
     }
   }
 
-  /** Pausable, cancellable, skippable delay in seconds */
+  /** Pausable, cancellable, skippable delay in seconds. When autoplay is false, waits until student clicks Next or turns autoplay on. */
   public wait(tok: number, seconds: number): Promise<void> {
     return new Promise((resolve, reject) => {
       let rem = seconds;
@@ -86,19 +102,26 @@ export class SheetRunner {
         if (done) return;
         done = true;
         this.waitResolvers.delete(finish);
+        if (this.waitResolvers.size === 0) {
+          this.onWaitingChange?.(false);
+        }
         resolve();
       };
       this.waitResolvers.add(finish);
+      this.onWaitingChange?.(true);
       const step = (now: number) => {
         if (done) return;
         if (tok !== this.token) {
           this.waitResolvers.delete(finish);
+          if (this.waitResolvers.size === 0) {
+            this.onWaitingChange?.(false);
+          }
           reject(new CancelledError());
           return;
         }
         const dt = Math.min(0.1, (now - last) / 1000);
         last = now;
-        if (!this.paused) {
+        if (!this.paused && this.autoplay) {
           rem -= dt;
         }
         if (rem <= 0) {

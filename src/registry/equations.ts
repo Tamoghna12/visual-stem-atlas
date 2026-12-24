@@ -662,4 +662,135 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
     ],
     components: ['3D paraboloid loss bowl', 'Optimization ball & golden descent trail'],
   },
+
+  // Biostatistics: Sampling, Uncertainty & p-Values (Tier 1 Foundations)
+  'sampling-pvalues/clt-sampling': {
+    formula: 'SE(x̄) = σ / √n   (x̄ → N(μ, σ²/n) as n grows)',
+    variables: [
+      { sym: 'σ', desc: 'True biological variability of individual cells or organisms' },
+      { sym: '√n', desc: 'Sample-size factor; quadrupling n halves standard error' },
+    ],
+    components: ['Gray skewed single-cell population', 'Foreground Gaussian sampling-mean bars'],
+  },
+  'sampling-pvalues/pvalues-phacking': {
+    formula: 'p = P(T ≥ t_obs | H₀)   (NOT P(H₀ | data))',
+    variables: [
+      { sym: 'H₀', desc: 'Null hypothesis assuming zero true biological effect' },
+      { sym: 'Peeks', desc: 'Repeated optional stopping inflates Type I false positives well above 5%' },
+    ],
+    components: ['3D null distribution mountain', 'Decision wall |z|', 'False-Positive Rate cylinder tower'],
+  },
+  'sampling-pvalues/sd-sem-ci': {
+    formula: 'SEM = SD / √n   ·   95% CI ≈ x̄ ± 1.96 · SEM',
+    variables: [
+      { sym: 'SD', desc: 'Spread of individual biological observations (stays constant as n grows)' },
+      { sym: 'SEM', desc: 'Uncertainty in the estimated mean (collapses toward 0 as n grows)' },
+    ],
+    components: ['Deterministic cell point cloud', 'Amber SD cage', 'Violet SEM pillar', 'Emerald 95% CI bar'],
+  },
+  'sampling-pvalues/power-winners-curse': {
+    formula: 'Power = 1 − β = P(p < α | d, n) ≥ 0.80',
+    variables: [
+      { sym: 'd', desc: 'Standardized effect size (Cohen’s d = Δμ / σ)' },
+      { sym: 'β', desc: 'Type II error rate (probability of missing a true biological effect)' },
+    ],
+    components: ['Overlapping H₀ & H₁ distributions', 'Red α = 0.05 wall', 'Emerald Power vs. Amber β zones'],
+  },
+
+  // Biostatistics: Linear Models, ANOVA & Experimental Design (Tier 2 Mechanisms)
+  'linear-models-design/linear-model-springs': {
+    formula: 'y = Xβ + ε   ·   min Σ (yᵢ − ŷᵢ)²',
+    variables: [
+      { sym: 'β₀, β₁', desc: 'Intercept and slope minimizing squared vertical residual energy' },
+      { sym: 'ε', desc: 'Residual gap between observed biological data and fitted model' },
+    ],
+    components: ['16 dose-response spheres', 'Residual spring cylinders', 'Tilted regression beam & SSE bar'],
+  },
+  'linear-models-design/anova-f-ratio': {
+    formula: 'F = MS_between / MS_within',
+    variables: [
+      { sym: 'MS_between', desc: 'Variance explained by differences among treatment group means' },
+      { sym: 'MS_within', desc: 'Unexplained biological scatter inside each treatment group' },
+    ],
+    components: ['3 treatment point clouds', 'Group mean pedestals', 'Live F-ratio signal/noise tower'],
+  },
+  'linear-models-design/pseudoreplication-mixed': {
+    formula: 'y = Xβ + Zb_mouse + ε   ·   ICC = σ²_mouse / (σ²_mouse + σ²_cell)',
+    variables: [
+      { sym: 'b_mouse', desc: 'Random intercept capturing shared baseline shifts per animal or cage' },
+      { sym: 'ICC', desc: 'Fraction of total variance driven by clustering across biological units' },
+    ],
+    components: ['6 host mice enclosing 10 cells each', 'Naive vs. mixed-effects FPR tower'],
+  },
+  'linear-models-design/confounding-simpson': {
+    formula: 'y ~ dose + batch   (prevents confounded pooled reversal)',
+    variables: [
+      { sym: 'Batch', desc: 'Hidden run/day/cage confounder shifting group baselines along the 3rd axis' },
+    ],
+    components: ['3 color-coded batch cohorts in 3D', 'Pooled red line vs. parallel emerald within-batch lines'],
+  },
+
+  // Biostatistics: Multiple Testing, FDR, PCA & Bayes (Tier 3 Frontiers)
+  'high-dim-fdr-pca/multiple-testing-wall': {
+    formula: 'E[FP] = m · α   ·   α_Bonf = α / m',
+    variables: [
+      { sym: 'm', desc: 'Number of simultaneous statistical tests (e.g., genes in RNA-seq)' },
+      { sym: 'α_Bonf', desc: 'Bonferroni-adjusted cutoff controlling family-wise error rate' },
+    ],
+    components: ['10×10 3D gene tile wall', 'Expected False Positives tower'],
+  },
+  'high-dim-fdr-pca/fdr-volcano-plot': {
+    formula: 'q_i = p_i · (m / rank_i)   (Benjamini–Hochberg FDR)',
+    variables: [
+      { sym: 'q', desc: 'Expected fraction of false positives among called discoveries' },
+      { sym: 'log₂FC', desc: 'Biological magnitude separating robust DEGs from tiny-effect noise' },
+    ],
+    components: ['60 3D gene spheres', 'Movable FDR q-plane', 'Vertical |log₂FC| walls'],
+  },
+  'high-dim-fdr-pca/pca-cloud-rotation': {
+    formula: 'z = (x − μ) / σ   ·   PC1 = argmax Var(Xw)',
+    variables: [
+      { sym: 'z', desc: 'Z-score scaling preventing high-abundance genes from hijacking PC1' },
+      { sym: 'PC1', desc: 'Leading orthogonal eigenvector capturing maximal cloud variance' },
+    ],
+    components: ['36 single-cell spheres', 'Rotatable emerald PC1 & violet PC2 rods', 'Variance tower'],
+  },
+  'high-dim-fdr-pca/bayes-base-rate': {
+    formula: 'PPV = TP / (TP + FP) = P(disease | test+)',
+    variables: [
+      { sym: 'Prior', desc: 'Population prevalence before running the diagnostic assay' },
+      { sym: 'Specificity', desc: 'True-negative rate keeping false positives small in large healthy cohorts' },
+    ],
+    components: ['10×10 100-person population grid', 'Live PPV tower'],
+  },
+
+  // Biostatistics: Survival Analysis, GLMs & Causal DAGs (Tier 4 Systems)
+  'survival-causal-bio/kaplan-meier-censoring': {
+    formula: 'S(t) = ∏ (1 − dᵢ / nᵢ)   (right-censored kept at risk until t)',
+    variables: [
+      { sym: 'dᵢ / nᵢ', desc: 'Fraction of remaining at-risk subjects experiencing the event at time tᵢ' },
+    ],
+    components: ['Control & Drug survival staircases', 'Amber right-censoring tick markers'],
+  },
+  'survival-causal-bio/logistic-glm-curve': {
+    formula: 'logit(p) = ln(p / (1 − p)) = β₀ + β₁x',
+    variables: [
+      { sym: 'p', desc: 'Predicted probability strictly bounded inside (0, 1) by the sigmoid link' },
+    ],
+    components: ['20 binary 0/1 outcome spheres', 'Broken red OLS line vs. emerald sigmoid'],
+  },
+  'survival-causal-bio/bootstrap-permutation': {
+    formula: 'SE_boot = sd(θ*₁, …, θ*_B)   (sampling WITH replacement)',
+    variables: [
+      { sym: 'B', desc: 'Number of bootstrap resamples stabilizing empirical confidence bounds' },
+    ],
+    components: ['Bimodal raw data points', '26 foreground bootstrap distribution bars'],
+  },
+  'survival-causal-bio/causal-dags-collider': {
+    formula: 'Confounder: X ← [Z] → Y   ·   Collider: X → Z ← Y (do NOT adjust Z)',
+    variables: [
+      { sym: 'Z', desc: 'Conditioning on a confounder closes bias; conditioning on a collider opens bias' },
+    ],
+    components: ['3D X/Y/Z causal nodes', 'Conditioning ring', 'Pulsing spurious red arc'],
+  },
 };

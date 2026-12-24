@@ -128,6 +128,7 @@ export class Landing {
       chemistry: 'Chem',
       physics: 'Phys',
       maths: 'Maths',
+      biostats: 'Stats',
     };
 
     const currentSubj = this.activeChapter?.subject ?? 'biology';
@@ -793,14 +794,29 @@ export class Landing {
       pathsGrid.innerHTML = '';
 
       for (const subj of SUBJECTS) {
-        const tracks = getCoursesBySubject(subj.id).filter((t) => t.liveChapterId);
+        const tracks = getCoursesBySubject(subj.id);
+        const liveTracks = tracks.filter((t) => t.liveChapterId);
         let subjDone = 0;
         let subjTotal = 0;
         let firstUnfinished: { chapterId: string; epIdx: number } | null = null;
 
+        const waveLabel = (tier: CourseTierId) => (tier === 'mechanisms' ? 'Wave 2' : 'Wave 3');
+
         const rowsHtml = tracks
           .map((track, idx) => {
-            const chId = track.liveChapterId!;
+            if (!track.liveChapterId) {
+              return `
+                <div class="sp-row is-planned" aria-disabled="true">
+                  <span class="sp-step">${idx + 1}</span>
+                  <span class="sp-main">
+                    <span class="sp-title">${esc(track.title)}</span>
+                    <span class="sp-level">${esc(levelNames[track.tier])} · Planned · ${track.minutes}m</span>
+                  </span>
+                  <span class="sp-status sp-soon">${waveLabel(track.tier)}</span>
+                </div>
+              `;
+            }
+            const chId = track.liveChapterId;
             const entry = CHAPTER_CATALOG.find((c) => c.id === chId);
             const guide = CHAPTER_GUIDES[chId];
             const epIds = guide?.episodes.map((e) => e.episodeId) ?? [];
@@ -830,7 +846,7 @@ export class Landing {
           .join('');
 
         const pct = Math.round((subjDone / Math.max(1, subjTotal)) * 100);
-        const startTarget = firstUnfinished ?? { chapterId: tracks[0]?.liveChapterId ?? 'central-dogma', epIdx: 0 };
+        const startTarget = firstUnfinished ?? { chapterId: liveTracks[0]?.liveChapterId ?? 'central-dogma', epIdx: 0 };
         const card = document.createElement('article');
         card.className = 'subject-path-card';
         card.style.setProperty('--c', subj.color);

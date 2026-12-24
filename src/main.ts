@@ -19,6 +19,7 @@ import { EmbedHudController } from './ui/embedView';
 import { HudController } from './ui/hud';
 import { Landing } from './ui/landing';
 import { SandboxHudController } from './ui/sandboxView';
+import { GuidedTour } from './ui/tour';
 
 class PlatformApp {
   private renderer: THREE.WebGLRenderer | null = null;
@@ -36,6 +37,7 @@ class PlatformApp {
   private sandboxHud: SandboxHudController;
   private embedHud: EmbedHudController;
   private landing: Landing;
+  private tour: GuidedTour;
 
   private activeChapter: ChapterModule<any> | null = null;
   private mountedChapter: MountedChapter<any> | null = null;
@@ -90,6 +92,7 @@ class PlatformApp {
     this.debugAiHud = new DebugAiHudController(this.progress);
     this.sandboxHud = new SandboxHudController();
     this.embedHud = new EmbedHudController();
+    this.tour = new GuidedTour();
     this.landing = new Landing(
       this.progress,
       (chId, epIdx) => void this.launchChapterEpisode(chId, epIdx),
@@ -164,9 +167,16 @@ class PlatformApp {
 
     this.audio.onChange = (muted) => this.hud.setMuted(muted);
     this.runner.onPauseChange = (paused) => this.hud.setPaused(paused);
+    this.runner.onAutoplayChange = (enabled) => this.hud.setAutoplay(enabled);
+    this.runner.onWaitingChange = (waiting) => this.hud.setWaitingForNext(waiting);
 
     this.hud.onTogglePause = () => this.runner.togglePause();
+    this.hud.onToggleAutoplay = () => this.runner.toggleAutoplay();
+    this.hud.setAutoplay(this.runner.autoplay);
     this.hud.onToggleSound = () => this.audio.toggle();
+    document.getElementById('startTourBtn')?.addEventListener('click', () => {
+      void this.enterHome().then(() => this.tour.start(true));
+    });
     this.hud.onSelectEpisode = (idx) => {
       if (this.activeChapter) void this.startEpisode(idx);
     };
@@ -318,6 +328,7 @@ class PlatformApp {
 
   private async enterSpark(): Promise<void> {
     if (this.sparkActive) return;
+    this.tour.close(false);
     this.unmountMap();
     this.clearAssignmentMode();
     this.debugAiActive = false;
@@ -358,6 +369,7 @@ class PlatformApp {
   }
 
   private async enterSandbox(chapterId: string): Promise<void> {
+    this.tour.close(false);
     this.unmountMap();
     this.clearAssignmentMode();
     this.sparkActive = false;
@@ -391,6 +403,7 @@ class PlatformApp {
   }
 
   private async enterDebugAi(caseSpec?: DebugAiCase): Promise<void> {
+    this.tour.close(false);
     this.unmountMap();
     this.clearAssignmentMode();
     this.sparkActive = false;
@@ -449,9 +462,21 @@ class PlatformApp {
     if (mod && this.mountedChapter && !this.mapActive && !this.sparkActive) {
       this.mountedChapter.showLandingPreview(this.rig, true);
     }
+    if (
+      !this.mapActive &&
+      !this.sparkActive &&
+      !this.debugAiActive &&
+      !this.sandboxActive &&
+      !this.embedActive &&
+      document.getElementById('hud')?.classList.contains('off') &&
+      this.tour.shouldAutoStart()
+    ) {
+      requestAnimationFrame(() => this.tour.start(false));
+    }
   }
 
   private async enterAtlas(mode: '3d' | '2d' = '3d', focusChapterId?: string, notice?: string): Promise<void> {
+    this.tour.close(false);
     const effectiveMode = this.webglFailed ? '2d' : mode;
     this.clearAssignmentMode();
     this.sparkActive = false;
@@ -553,6 +578,7 @@ class PlatformApp {
   }
 
   private async launchChapterEpisode(chapterId: string, episodeIndex: number): Promise<void> {
+    this.tour.close(false);
     const mod = await this.loadChapter(chapterId);
     if (!mod) return;
     const clampedIdx = Math.max(0, Math.min(mod.episodes.length - 1, episodeIndex));

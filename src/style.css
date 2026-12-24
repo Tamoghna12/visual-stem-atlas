@@ -6579,7 +6579,11 @@ a {
   color: var(--ink-muted);
 }
 
-.rail-meta-links a {
+.rail-meta-links a,
+.rail-tour-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
   color: var(--ink-muted);
   text-decoration: none;
   padding: 2px 4px;
@@ -6587,12 +6591,14 @@ a {
   transition: color 0.15s ease;
 }
 
-.rail-meta-links a:hover {
+.rail-meta-links a:hover,
+.rail-tour-btn:hover {
   color: var(--ink);
   text-decoration: underline;
 }
 
-.rail-meta-links a:focus-visible {
+.rail-meta-links a:focus-visible,
+.rail-tour-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -6707,15 +6713,14 @@ a {
   color: var(--ink-muted);
 }
 
-/* 5-Subject Beginner-to-Mastery Learning Paths Grid (balanced 3 + 2 layout, zero orphan) */
+/* 6-Subject Beginner-to-Mastery Learning Paths Grid (symmetrical 3 + 3 layout) */
 .subject-paths-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.15rem;
 }
 
 .subject-path-card {
-  grid-column: span 2;
   display: flex;
   flex-direction: column;
   padding: 1.15rem;
@@ -6724,11 +6729,6 @@ a {
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-sm);
   gap: 0.75rem;
-}
-
-.subject-path-card:nth-child(4),
-.subject-path-card:nth-child(5) {
-  grid-column: span 3;
 }
 
 .sp-head {
@@ -6829,6 +6829,31 @@ a {
   color: #fff;
 }
 
+.sp-row.is-planned {
+  cursor: default;
+  background: transparent;
+  border: 1px dashed var(--rule);
+  opacity: 0.78;
+}
+
+.sp-row.is-planned:hover {
+  background: transparent;
+  border-color: var(--rule);
+}
+
+.sp-row.is-planned .sp-step {
+  background: #f1f5f9;
+  color: var(--ink-muted);
+}
+
+.sp-status.sp-soon {
+  font: 600 0.7rem/1 "JetBrains Mono", monospace;
+  color: var(--ink-muted);
+  background: #f1f5f9;
+  padding: 3px 7px;
+  border-radius: 999px;
+}
+
 .sp-main {
   min-width: 0;
   display: flex;
@@ -6912,18 +6937,6 @@ a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .subject-path-card {
-    grid-column: auto;
-  }
-
-  .subject-path-card:nth-child(4) {
-    grid-column: auto;
-  }
-
-  .subject-path-card:nth-child(5) {
-    grid-column: 1 / -1;
-  }
-
   .home-practice-grid {
     grid-template-columns: 1fr;
   }
@@ -6950,12 +6963,6 @@ a {
 
   .subject-paths-grid {
     grid-template-columns: 1fr;
-  }
-
-  .subject-path-card,
-  .subject-path-card:nth-child(4),
-  .subject-path-card:nth-child(5) {
-    grid-column: auto;
   }
 }
 
@@ -7320,5 +7327,192 @@ a {
     bottom: 10px !important;
     width: auto !important;
     max-height: 44dvh !important;
+  }
+}
+
+/* ==========================================================================
+   Manual Autoplay Toggle, Ready Next-Step Cue & First-Time Guided Tour
+   ========================================================================== */
+.autoplay-pill {
+  font: 600 0.76rem/1 "JetBrains Mono", monospace;
+  color: var(--ink-muted);
+  border-color: var(--rule);
+  background: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+
+.autoplay-pill.is-on {
+  background: rgba(14, 116, 144, 0.12);
+  border-color: rgba(14, 116, 144, 0.45);
+  color: #0e7490;
+}
+
+.step-back-btn.is-ready {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  padding-inline: 0.75rem;
+  box-shadow: 0 4px 12px rgba(15, 32, 46, 0.18);
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.step-back-btn.is-ready:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* First-Time Guided Spotlight Tour */
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  pointer-events: auto;
+}
+
+.tour-overlay.off {
+  display: none;
+}
+
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: 251;
+}
+
+.tour-spotlight {
+  position: fixed;
+  z-index: 252;
+  border-radius: 14px;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 9999px rgba(15, 32, 46, 0.44);
+  pointer-events: none;
+  transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tour-card {
+  position: fixed;
+  z-index: 253;
+  width: min(360px, calc(100vw - 24px));
+  padding: 1.15rem 1.2rem;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--rule);
+  box-shadow: 0 22px 54px rgba(15, 32, 46, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.tour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tour-count {
+  font: 700 0.72rem/1 "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.tour-skip {
+  all: unset;
+  cursor: pointer;
+  font: 600 0.78rem/1 "Plus Jakarta Sans", sans-serif;
+  color: var(--ink-muted);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.tour-skip:hover {
+  color: var(--ink);
+  background: rgba(15, 32, 46, 0.06);
+}
+
+.tour-skip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tour-title {
+  margin: 0;
+  font: 700 1.08rem/1.25 "Plus Jakarta Sans", sans-serif;
+  color: var(--ink);
+}
+
+.tour-body {
+  margin: 0;
+  font: 400 0.88rem/1.5 "Plus Jakarta Sans", sans-serif;
+  color: var(--ink-muted);
+}
+
+.tour-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 0.1rem;
+}
+
+.tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.tour-dot.is-done {
+  background: color-mix(in srgb, var(--accent) 55%, #fff);
+}
+
+.tour-dot.is-active {
+  width: 20px;
+  background: var(--accent);
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.tour-actions .btn-line,
+.tour-actions .btn-ink {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.84rem;
+  line-height: 1.2;
+}
+
+.tour-actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 768px) {
+  .tour-card {
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+  }
+
+  .autoplay-pill {
+    font-size: 0.7rem;
+    padding: 0.36rem 0.62rem;
   }
 }
