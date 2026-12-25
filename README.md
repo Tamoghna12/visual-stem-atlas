@@ -10,7 +10,7 @@ An interactive **3D STEM learning atlas & AI-agent lab harness** covering **26 c
 - **Debug the AI Tutor:** [https://visual-stem-atlas.vercel.app/debug-ai/](https://visual-stem-atlas.vercel.app/debug-ai/)
 - **Developer & AI Agent API Docs:** [https://visual-stem-atlas.vercel.app/docs/](https://visual-stem-atlas.vercel.app/docs/)
 - **OpenAPI 3.1 Spec:** [`/openapi.json`](https://visual-stem-atlas.vercel.app/openapi.json) · **LLM Discovery Index:** [`/llms.txt`](https://visual-stem-atlas.vercel.app/llms.txt)
-- **Agent Skill:** [`skills/visual-stem-atlas/SKILL.md`](skills/visual-stem-atlas/SKILL.md)
+- **AI Agent Guide:** [`AGENTS.md`](AGENTS.md) · **Agent Skill:** [`skills/visual-stem-atlas/SKILL.md`](skills/visual-stem-atlas/SKILL.md)
 
 ---
 
@@ -36,6 +36,8 @@ Text-based AI agents solve homework effortlessly while silently eroding spatial 
 
 Visual STEM Atlas exposes a stateless Streamable HTTP **MCP Server** (`JSON-RPC 2.0`, protocol `2025-03-26`, zero API key required):
 
+**Claude Desktop / Cursor / Antigravity / Windsurf (`mcpServers`):**
+
 ```json
 {
   "mcpServers": {
@@ -45,6 +47,27 @@ Visual STEM Atlas exposes a stateless Streamable HTTP **MCP Server** (`JSON-RPC 
   }
 }
 ```
+
+**VS Code / GitHub Copilot (`.vscode/mcp.json`):**
+
+```json
+{
+  "servers": {
+    "visual-stem-atlas": {
+      "type": "http",
+      "url": "https://visual-stem-atlas.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+**Install the Agent Skill:**
+
+```bash
+npx skills add Tamoghna12/visual-stem-atlas
+```
+
+See [`AGENTS.md`](AGENTS.md) for the full intent-to-tool decision matrix, guardrails, and contributor invariants.
 
 ### MCP Tools (9)
 
@@ -60,11 +83,22 @@ Visual STEM Atlas exposes a stateless Streamable HTTP **MCP Server** (`JSON-RPC 
 | `atlas_diagnose_gaps` | Run the adaptive 5-min STEM & Bio-AI diagnostic (starter questions or scored prescription report with blindspots & `&goal=` links) |
 | `atlas_create_assignment` | Generate a zero-login Classroom Focus Mode `?assign=v1.*` link + LMS Markdown rubric for any chapter |
 
-**Quick `curl` test:**
+**Quick `curl` tests:**
 
 ```bash
+# 1. Step a 3D lab in failure mode with a contextual &goal= handoff banner
 curl -sS -X POST -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"atlas_step_lab","arguments":{"chapterId":"ml-leakage-overfitting","episodeId":"donor-cell-leakage","params":{"split":0,"effect":0.8}}}}' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"atlas_step_lab","arguments":{"chapterId":"ml-leakage-overfitting","episodeId":"donor-cell-leakage","params":{"split":0,"effect":0.8},"goal":"Watch donor memorization collapse on unseen patients"}}}' \
+  https://visual-stem-atlas.vercel.app/api/mcp
+
+# 2. Fetch starter questions for the 5-min PhD Bio-AI diagnostic
+curl -sS -X POST -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"atlas_diagnose_gaps","arguments":{"track":"phd-bio-ai"}}}' \
+  https://visual-stem-atlas.vercel.app/api/mcp
+
+# 3. Generate a zero-login Classroom Focus Mode assignment link + LMS rubric
+curl -sS -X POST -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"atlas_create_assignment","arguments":{"chapterId":"ml-leakage-overfitting","episodes":[1,2],"variantSeed":"BIO-26"}}}' \
   https://visual-stem-atlas.vercel.app/api/mcp
 ```
 
@@ -115,12 +149,16 @@ Also exposes 5 MCP Resources (`atlas://catalog`, `atlas://glossary`, `atlas://pa
 | `/` (`Accept: text/markdown`) | Markdown | Content-negotiated agent index with `Vary: Accept` |
 
 ### Parameterized Deep-Link Templates
-- Parameterized 3D Formula Sandbox: `/?sandbox=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}`
-- Parameterized Iframe Embed: `/?embed=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}`
+- Parameterized 3D Formula Sandbox: `/?sandbox=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}&goal={text}`
+- Parameterized Iframe Embed: `/?embed=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}&goal={text}`
 - Guided Episode: `/?model={chapterId}&ep={1..N}` or `/chapters/{chapterId}/{episodeId}/`
+- BYO-Data Exact Calculators (100% local CSV): `/#/tools?tool={power|volcano|km|auroc|leakage}`
+- Adaptive 5-Min Diagnostic: `/#/diagnostic?track={full-stem|phd-bio-ai|subject}` or `/#/diagnostic?report=d1.{payload}`
+- Educator Studio & Custom Lab Authoring: `/#/teach?tab={assign|grader|author|guides}` or `/#/teach?tab=author&lab=c1.{payload}`
 - Debug the AI Lab: `/debug-ai/` or `/#/debug-ai?case={caseId}`
 - Daily 60-Second 3D Spark: `/spark/`
 - Classroom Focus Mode: `/?assign=v1.{base64urlPayload}`
+- Portable Learning Passport Sync: `/?passport=p1.{base64urlPayload}`
 
 ---
 
@@ -131,7 +169,7 @@ npm install
 npm run dev        # Start local Vite dev server
 npm run typecheck  # TypeScript check (tsc --noEmit)
 npm test           # Run Vitest suite (platform integrity + all 106 labs headlessly + MCP + STEM-Lab-Bench)
-npm run build      # Build app + 144 static GEO pages + OpenAPI 3.1 + bundled api/mcp.js
+npm run build      # Build app + 146 static GEO pages + OpenAPI 3.1 + bundled api/mcp.js
 ```
 
 ## STEM-Lab-Bench (Eval & RL Gym)
@@ -150,12 +188,14 @@ Measured reference baselines (`seed=42`): `random-baseline` **57.3 / 100** · `h
 
 ## Architecture
 
+- **`AGENTS.md` / `CLAUDE.md` / `.github/copilot-instructions.md` / `skills/visual-stem-atlas/SKILL.md`** — Canonical instructions, decision matrices, and contributor invariants for AI agents.
 - **`src/chapters/<subject>/<chapterId>/`** — Modular 3D stage (`stage.ts`), interactive episodes (`episodes.ts`), curriculum metadata (`curriculum.ts`), and chapter registration (`index.ts`).
-- **`src/harness/`** — Zero-DOM headless simulation engine (`headlessRunner.ts`), compact URL parameter codec (`deepLinks.ts`), transport-agnostic MCP JSON-RPC 2.0 server (`mcpServer.ts`), and Vercel Fetch entry (`mcpEntry.ts`).
+- **`src/harness/`** — Zero-DOM headless simulation engine (`headlessRunner.ts`), compact URL parameter codec (`deepLinks.ts`), transport-agnostic MCP JSON-RPC 2.0 server (`mcpServer.ts`), SEP-1865 MCP App (`mcpAppClient.ts`), and Vercel Fetch entry (`mcpEntry.ts`).
 - **`api/mcp.js`** — Self-contained ESM Vercel Node.js Function bundled via `scripts/buildMcpFunction.mjs` (`esbuild`).
+- **`src/calculators/` & `src/diagnostic/`** — Pure zero-DOM exact statistical calculators (`statsEngine.ts`, `svgCharts.ts`) and 28-item 1PL adaptive diagnostic (`diagnosticEngine.ts`).
 - **`src/registry/`** — Single source of truth for subjects, chapters, tiers, equations, hooks, pathways, curriculum index, and dependency-free `routeManifest.ts`.
-- **`src/core/`** — `CameraRig`, `SheetRunner` (Autoplay Off by default), `DirectorHelpers`, `AssignmentSession`, `ProgressTracker`, `SpacedReview`, `Router`, and `sandboxProbe`.
-- **`src/ui/` & `src/debugAi/` & `src/spark/` & `src/map/`** — Study Platform homepage, Guided Tour, 3D Knowledge Map (`#/map`), Multi-Mode Formula Sandbox (`?sandbox=1`), Debug-the-AI (`#/debug-ai`), Daily Spark (`#/spark`).
+- **`src/core/`** — `CameraRig`, `SheetRunner` (Autoplay Off by default), `DirectorHelpers`, `AssignmentSession`, `ProgressTracker`, `passport.ts`, `educatorKit.ts`, `authorKit.ts` (zero-`eval()` formula parser), `SpacedReview`, `Router`, and `sandboxProbe`.
+- **`src/ui/` & `src/debugAi/` & `src/spark/` & `src/map/`** — Study Platform homepage, Guided Tour, 3D Knowledge Map (`#/map`), Multi-Mode Formula Sandbox (`?sandbox=1`), Debug-the-AI (`#/debug-ai`), Daily Spark (`#/spark`), `calculatorsView.ts`, `diagnosticView.ts`, `educatorStudio.ts`, and `passportModal.ts`.
 - **`scripts/geoPlugin.ts`** — Vite build plugin generating pre-rendered static HTML, `Schema.org` JSON-LD, OpenAPI 3.1, static JSON APIs, `llms.txt`, `llms-full.txt`, `sitemap.xml`, and `robots.txt`.
 - **`middleware.ts`** — Vercel Routing Middleware providing real HTTP `404` responses (RFC 9457 `application/problem+json` for `/api/*`, Markdown for agents, HTML for browsers) and `Accept: text/markdown` negotiation with `Vary: Accept`.
 

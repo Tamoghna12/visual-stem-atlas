@@ -692,7 +692,7 @@ export function geoStaticPlugin(): Plugin {
         JSON.stringify(
           {
             name: 'Visual STEM Atlas (stem·3d)',
-            version: '2.1.0',
+            version: '2.5.0',
             generatedAt: buildDate,
             siteUrl,
             debugAiUrl,
@@ -708,10 +708,16 @@ export function geoStaticPlugin(): Plugin {
               episodePage: `${siteUrl}/chapters/{chapterId}/{episodeId}/`,
               interactiveDirect: `${siteUrl}/?model={chapterId}&ep={1..N}`,
               formulaSandbox: `${siteUrl}/?sandbox=1&model={chapterId}`,
+              formulaSandboxParameterized: `${siteUrl}/?sandbox=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}&goal={text}`,
               debugAiLab: `${siteUrl}/debug-ai/`,
               dailySpark: `${siteUrl}/spark/`,
+              calculators: `${siteUrl}/#/tools?tool={power|volcano|km|auroc|leakage}`,
+              diagnostic: `${siteUrl}/#/diagnostic?track={full-stem|phd-bio-ai|subject}`,
+              educatorStudio: `${siteUrl}/#/teach?tab={assign|grader|author|guides}`,
+              customLabAuthor: `${siteUrl}/#/teach?tab=author&lab=c1.{base64urlPayload}`,
               iframeEmbed: `${siteUrl}/?embed=1&model={chapterId}`,
               classroomFocus: `${siteUrl}/?assign=v1.{base64urlJsonPayload}`,
+              learningPassport: `${siteUrl}/?passport=p1.{base64urlJsonPayload}`,
             },
             subjects: SUBJECTS,
             pathways: CROSS_SUBJECT_PATHWAYS,
@@ -808,12 +814,16 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
       <h2>Interactive Deep-Link Protocol</h2>
       <ul>
         <li>Guided 3D Episode: <code>${escHtml(siteUrl)}/?model={chapterId}&amp;ep={1..N}</code></li>
-        <li>Parameterized 3D Formula Sandbox: <code>${escHtml(siteUrl)}/?sandbox=1&amp;model={chapterId}&amp;ep={episodeId}&amp;params={k:v,k2:v2}</code></li>
+        <li>Parameterized 3D Formula Sandbox: <code>${escHtml(siteUrl)}/?sandbox=1&amp;model={chapterId}&amp;ep={episodeId}&amp;params={k:v,k2:v2}&amp;goal={text}</code></li>
+        <li>BYO-Data Exact Calculators (100% local CSV): <code>${escHtml(siteUrl)}/#/tools?tool={power|volcano|km|auroc|leakage}</code></li>
+        <li>Adaptive 5-Min Diagnostic: <code>${escHtml(siteUrl)}/#/diagnostic?track={full-stem|phd-bio-ai|subject}</code></li>
+        <li>Educator Studio &amp; Custom Lab Authoring Kit: <code>${escHtml(siteUrl)}/#/teach?tab={assign|grader|author|guides}</code></li>
         <li>Anti-Sycophancy Debug the AI: <code>${escHtml(siteUrl)}/debug-ai/</code></li>
-        <li>Parameterized Iframe Embed: <code>${escHtml(siteUrl)}/?embed=1&amp;model={chapterId}&amp;ep={episodeId}&amp;params={k:v,k2:v2}</code></li>
+        <li>Parameterized Iframe Embed: <code>${escHtml(siteUrl)}/?embed=1&amp;model={chapterId}&amp;ep={episodeId}&amp;params={k:v,k2:v2}&amp;goal={text}</code></li>
         <li>Stateless Classroom Assignment: <code>${escHtml(siteUrl)}/?assign=v1.{base64urlPayload}</code></li>
+        <li>Portable Learning Passport Sync: <code>${escHtml(siteUrl)}/?passport=p1.{base64urlPayload}</code></li>
       </ul>
-      <p>Source code &amp; issues: <a href="https://github.com/Tamoghna12/visual-stem-atlas">github.com/Tamoghna12/visual-stem-atlas</a></p>`,
+      <p>AI Agent Guide: <a href="https://github.com/Tamoghna12/visual-stem-atlas/blob/main/AGENTS.md">AGENTS.md</a> · Agent Skill: <a href="https://github.com/Tamoghna12/visual-stem-atlas/blob/main/skills/visual-stem-atlas/SKILL.md">SKILL.md</a> · Source &amp; issues: <a href="https://github.com/Tamoghna12/visual-stem-atlas">github.com/Tamoghna12/visual-stem-atlas</a></p>`,
         }),
       );
       htmlPagesCount++;
@@ -933,7 +943,7 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         openapi: '3.1.0',
         info: {
           title: 'Visual STEM Atlas Public Curriculum & MCP API',
-          version: '2.3.0',
+          version: '2.5.0',
           summary: 'Read-only, zero-auth STEM curriculum, headless simulation MCP server, equations, glossary, and deep-link metadata API.',
           description: `Public JSON API & Streamable HTTP MCP server backing Visual STEM Atlas (stem·3d): ${SUBJECTS.length} subjects, ${liveChapters.length} live 3D chapters, ${TOTAL_EPISODES_COUNT} interactive labs, ${ALL_GLOSSARY_TERMS.length} glossary terms, and ${DEBUG_AI_CASES.length} anti-sycophancy Debug-the-AI challenges.`,
           contact: {
@@ -959,7 +969,7 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
             post: {
               operationId: 'callMcpJsonRpc',
               summary: 'Invoke Visual STEM Atlas MCP server (JSON-RPC 2.0)',
-              description: 'Supports initialize, ping, tools/list, tools/call (atlas_search, atlas_get_lab, atlas_step_lab, atlas_get_debug_ai_case, atlas_get_pathway, atlas_build_embed), resources/list, resources/templates/list, resources/read, prompts/list, and prompts/get.',
+              description: 'Supports initialize, ping, tools/list, tools/call (atlas_search, atlas_get_lab, atlas_step_lab, atlas_get_debug_ai_case, atlas_get_pathway, atlas_build_embed, atlas_open_calculator, atlas_diagnose_gaps, atlas_create_assignment), resources/list, resources/templates/list, resources/read (incl. SEP-1865 MCP App ui://visual-stem-atlas/lab.html), prompts/list, and prompts/get.',
               requestBody: {
                 required: true,
                 content: {
@@ -1165,6 +1175,8 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         `- [Educator Studio & Authoring Kit](${siteUrl}/teach/): Zero-login Assignment Builder, 6 curated Course Packs, local Batch Proof Card Grader (CSV export), and zero-eval Custom Lab Authoring Kit.`,
         `- [BYO-Data Exact Statistical Calculators](${siteUrl}/tools/): 5 client-side in-browser calculators (Power & Sample Size, Volcano & BH-FDR, Kaplan-Meier, AUROC/AUPRC & ECE, Donor Leakage Auditor) — raw CSV never leaves the browser.`,
         `- [Remote MCP Server (Streamable HTTP)](${siteUrl}/api/mcp): Stateless zero-auth JSON-RPC 2.0 MCP endpoint with 9 tools (\`atlas_search\`, \`atlas_get_lab\`, \`atlas_step_lab\`, \`atlas_get_debug_ai_case\`, \`atlas_get_pathway\`, \`atlas_build_embed\`, \`atlas_open_calculator\`, \`atlas_diagnose_gaps\`, \`atlas_create_assignment\`).`,
+        `- [AI Agent Guide (AGENTS.md)](https://github.com/Tamoghna12/visual-stem-atlas/blob/main/AGENTS.md): Complete tool decision matrix, guardrails, deep-link protocol, and contributor invariants.`,
+        `- [Installable Agent Skill (SKILL.md)](https://github.com/Tamoghna12/visual-stem-atlas/blob/main/skills/visual-stem-atlas/SKILL.md): Ready-to-install skill workflows for MCP clients.`,
         `- [OpenAPI 3.1 Specification](${siteUrl}/openapi.json): Typed schema of all public JSON endpoints and \`/api/mcp\`.`,
         `- [Developer & AI Agent API Docs](${siteUrl}/docs/): Human-readable API guide, MCP quickstart, and RFC 9457 error format.`,
         `- [Full Curriculum Compendium (Markdown)](${siteUrl}/llms-full.txt): Complete text of all ${liveChapters.length} chapters, ${TOTAL_EPISODES_COUNT} episode objectives, equations, ${ALL_GLOSSARY_TERMS.length} glossary terms, misconceptions, and ${DEBUG_AI_CASES.length} Debug-the-AI cases.`,
@@ -1173,11 +1185,15 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         '',
         '## Deep-Link Protocol for AI Tutors & Search Citations',
         `- Guided 3D Episode: \`${siteUrl}/chapters/{chapterId}/{episodeId}/\` or \`${siteUrl}/?model={chapterId}&ep={1..N}\``,
-        `- Parameterized 3D Formula Sandbox: \`${siteUrl}/?sandbox=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}\``,
+        `- Parameterized 3D Formula Sandbox: \`${siteUrl}/?sandbox=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}&goal={text}\``,
+        `- BYO-Data Exact Calculators (100% local CSV): \`${siteUrl}/#/tools?tool={power|volcano|km|auroc|leakage}\``,
+        `- Adaptive 5-Min Diagnostic: \`${siteUrl}/#/diagnostic?track={full-stem|phd-bio-ai|subject}\``,
+        `- Educator Studio & Custom Lab Authoring: \`${siteUrl}/#/teach?tab={assign|grader|author|guides}\``,
         `- Anti-Sycophancy Debug-the-AI Lab: \`${siteUrl}/debug-ai/\``,
         `- Daily 60-Second 3D Spark: \`${siteUrl}/spark/\``,
-        `- Parameterized Iframe Embed: \`${siteUrl}/?embed=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}\``,
+        `- Parameterized Iframe Embed: \`${siteUrl}/?embed=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}&goal={text}\``,
         `- Stateless Classroom Assignment: \`${siteUrl}/?assign=v1.{base64urlPayload}\``,
+        `- Portable Learning Passport Sync: \`${siteUrl}/?passport=p1.{base64urlPayload}\``,
         '',
         `## Interactive 3D Chapters (${liveChapters.length} Live)`,
         ...liveChapters.map(

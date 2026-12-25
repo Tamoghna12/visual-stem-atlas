@@ -41,7 +41,7 @@ export const MCP_APP_URI = 'ui://visual-stem-atlas/lab.html';
 
 export const MCP_SERVER_INFO = {
   name: 'visual-stem-atlas',
-  version: '2.3.0',
+  version: '2.5.0',
 } as const;
 
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'] as const;
@@ -1005,7 +1005,7 @@ export async function handleMcpMessage(
             },
             serverInfo: MCP_SERVER_INFO,
             instructions:
-              'Visual STEM Atlas exposes 26 live interactive 3D STEM courses (106 labs, 165 glossary terms, 26 Debug-the-AI traps) as pedagogical simulations. Always call atlas_step_lab to show the failure state first, then the fix, cite model simplifications, and share the returned deepLinks.sandboxUrl so learners can manipulate the 3D scene directly.',
+              'Visual STEM Atlas (v2.5.0) exposes 26 live interactive 3D STEM courses (106 labs, 165 glossary terms, 26 Debug-the-AI traps) plus 5 client-side CSV calculators, a 28-item adaptive diagnostic, and zero-login classroom assignments. Keep includeAnswers/includeAnswer=false while tutoring. Use atlas_step_lab (with optional goal) to show a failure state first before the fix, cite model simplifications, and share deepLinks.sandboxUrl (or render the inline MCP App UI ui://visual-stem-atlas/lab.html). Route real user CSV/statistical sizing to atlas_open_calculator (scope: exact_calculator — never upload raw CSVs). Use atlas_diagnose_gaps for 5-min placement/blindspot detection and atlas_create_assignment for ?assign=v1.* classroom links.',
           },
         };
       }
