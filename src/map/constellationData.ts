@@ -52,12 +52,13 @@ export interface ConstellationEdge {
 }
 
 export const DISCIPLINE_PILLARS: DisciplinePillar[] = [
-  { subject: 'maths', order: '01', name: 'Mathematics', color: '#ef4444', x: -6.0 },
-  { subject: 'physics', order: '02', name: 'Physics', color: '#6366f1', x: -3.6 },
-  { subject: 'chemistry', order: '03', name: 'Chemistry', color: '#f59e0b', x: -1.2 },
-  { subject: 'biology', order: '04', name: 'Biology', color: '#14b8a6', x: 1.2 },
-  { subject: 'biotech', order: '05', name: 'Biotechnology', color: '#0ea5e9', x: 3.6 },
-  { subject: 'biostats', order: '06', name: 'Biostatistics', color: '#8b5cf6', x: 6.0 },
+  { subject: 'maths', order: '01', name: 'Mathematics', color: '#ef4444', x: -6.6 },
+  { subject: 'physics', order: '02', name: 'Physics', color: '#6366f1', x: -4.4 },
+  { subject: 'chemistry', order: '03', name: 'Chemistry', color: '#f59e0b', x: -2.2 },
+  { subject: 'biology', order: '04', name: 'Biology', color: '#14b8a6', x: 0.0 },
+  { subject: 'biotech', order: '05', name: 'Biotechnology', color: '#0ea5e9', x: 2.2 },
+  { subject: 'biostats', order: '06', name: 'Biostatistics', color: '#8b5cf6', x: 4.4 },
+  { subject: 'bio-ai', order: '07', name: 'ML & AI for Bio', color: '#ea580c', x: 6.6 },
 ];
 
 /** Backward-compatible alias for the 5 discipline columns */
@@ -387,6 +388,46 @@ const CAUSAL_BRIDGES: ConstellationEdge[] = [
     kind: 'bridge',
     title: 'Gradient Descent → Logistic GLM Fitting',
     explanation: 'Maximum-likelihood logistic regression optimizes log-odds weights (β₀, β₁) by stepping downhill on negative log-likelihood via gradient updates.',
+  },
+  {
+    id: 'bridge-mixed-donor-leak',
+    from: 'linear-models-design/pseudoreplication-mixed',
+    to: 'ml-leakage-overfitting/donor-cell-leakage',
+    fromChapterId: 'linear-models-design',
+    toChapterId: 'ml-leakage-overfitting',
+    kind: 'bridge',
+    title: 'Pseudoreplication → Biological Data Leakage',
+    explanation: 'Treating nested cells from the same mouse as independent inflates p-values in statistics—and creates fake 98% accuracy when splitting cells randomly in ML.',
+  },
+  {
+    id: 'bridge-simpson-shortcut',
+    from: 'linear-models-design/confounding-simpson',
+    to: 'ml-leakage-overfitting/shortcut-batch-artifacts',
+    fromChapterId: 'linear-models-design',
+    toChapterId: 'ml-leakage-overfitting',
+    kind: 'bridge',
+    title: 'Confounding → Shortcut Learning',
+    explanation: 'When batch or hospital site correlates with disease label, linear regression suffers Simpson’s Paradox while deep neural networks latch onto scanner shortcuts.',
+  },
+  {
+    id: 'bridge-bayes-auprc',
+    from: 'high-dim-fdr-pca/bayes-base-rate',
+    to: 'ml-metrics-calibration/auroc-vs-auprc',
+    fromChapterId: 'high-dim-fdr-pca',
+    toChapterId: 'ml-metrics-calibration',
+    kind: 'bridge',
+    title: 'Base-Rate Fallacy → Rare-Event AUPRC',
+    explanation: 'Just as rare disease prevalence crushes PPV in Bayes’ rule, rare-variant imbalance causes AUPRC to collapse even when AUROC stays frozen near 0.96.',
+  },
+  {
+    id: 'bridge-logit-calib',
+    from: 'survival-causal-bio/logistic-glm-curve',
+    to: 'ml-metrics-calibration/softmax-calibration-temp',
+    fromChapterId: 'survival-causal-bio',
+    toChapterId: 'ml-metrics-calibration',
+    kind: 'bridge',
+    title: 'Logistic Log-Odds → Softmax Calibration',
+    explanation: 'Temperature scaling divides neural logits by T inside the same sigmoid/softmax link so predicted probabilities match true empirical hit rates.',
   },
 ];
 

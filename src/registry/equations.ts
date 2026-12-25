@@ -793,4 +793,69 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
     ],
     components: ['3D X/Y/Z causal nodes', 'Conditioning ring', 'Pulsing spurious red arc'],
   },
+
+  // ML & AI for Biology: Splits, Leakage & The p >> n Curse (Wave 1)
+  'ml-leakage-overfitting/donor-cell-leakage': {
+    formula: 'Train ∩ Test (Donors) = ∅   (never split cells randomly)',
+    variables: [
+      { sym: 'Donor', desc: 'Independent biological unit (patient, mouse, biopsy) carrying shared batch/genetic signatures' },
+      { sym: 'ΔAcc', desc: 'Leakage mirage gap between cell-split validation and true unseen-donor generalization' },
+    ],
+    components: ['6 translucent donor shells (60 cells)', 'Apparent Validation bar', 'Honest New-Donor bar'],
+  },
+  'ml-leakage-overfitting/sequence-homology-leakage': {
+    formula: 'max SeqID(train, test) ≤ 30%   (cluster families before splitting)',
+    variables: [
+      { sym: 'SeqID', desc: 'Pairwise sequence identity threshold grouping close paralogs and orthologs' },
+    ],
+    components: ['5 protein-family clusters', 'Red cross-split homology links', 'Novel-family accuracy bar'],
+  },
+  'ml-leakage-overfitting/p-greater-than-n-overfitting': {
+    formula: 'min  Loss(w) + λ‖w‖   (tames high-dim variance when p ≫ n)',
+    variables: [
+      { sym: 'p, n', desc: 'Gene/feature count (p) vs. independent patient count (n = 30)' },
+      { sym: 'λ', desc: 'L1/L2 regularization strength shrinking spurious feature weights' },
+    ],
+    components: ['30 patient spheres', 'Deformable overfitting sheet', 'Train vs. Test accuracy towers'],
+  },
+  'ml-leakage-overfitting/shortcut-batch-artifacts': {
+    formula: 'P_train(y | batch) ≠ P_external(y | batch)   ⇒   Shortcut Collapse',
+    variables: [
+      { sym: 'Batch', desc: 'Scanner, microscope, or hospital artifact spuriously tied to the disease label' },
+    ],
+    components: ['Scanner A & B plates', 'Rotatable 3D decision plane', 'Internal vs. External accuracy bars'],
+  },
+
+  // ML & AI for Biology: Metrics, Imbalance & Calibration (Wave 2)
+  'ml-metrics-calibration/auroc-vs-auprc': {
+    formula: 'AUROC = Φ(d′/√2)  (prev-invariant)   ·   Precision = TP / (TP + FP)',
+    variables: [
+      { sym: 'd′', desc: 'Distribution separation controlling ranking quality independent of prevalence' },
+      { sym: 'AUPRC', desc: 'Precision–Recall area exposing false-positive floods under rare-event imbalance' },
+    ],
+    components: ['10×10 cohort sample grid', 'Frozen sky-blue AUROC bar', 'Prevalence-sensitive AUPRC bar'],
+  },
+  'ml-metrics-calibration/asymmetric-threshold-cost': {
+    formula: 'min_τ  [ C_FN · P(y=1)(1 − TPR(τ)) + C_FP · P(y=0)FPR(τ) ]',
+    variables: [
+      { sym: 'τ', desc: 'Classification probability threshold balancing Recall vs. False Positives' },
+      { sym: 'C_FN / C_FP', desc: 'Relative wet-lab or clinical cost of a missed hit vs. a false alarm' },
+    ],
+    components: ['Overlapping score histograms', 'Sliding decision wall', '3D expected-cost valley curve'],
+  },
+  'ml-metrics-calibration/softmax-calibration-temp': {
+    formula: 'p̂ = softmax(z / T)   ·   ECE = Σ (|Bₘ|/N) · |acc(Bₘ) − conf(Bₘ)|',
+    variables: [
+      { sym: 'T', desc: 'Validation-fitted temperature softening overconfident logits without flipping rankings' },
+      { sym: 'ECE', desc: 'Expected Calibration Error measuring gap between confidence and empirical accuracy' },
+    ],
+    components: ['Diagonal y = x calibration ramp', '8 reliability bars', 'Red overconfidence gap caps'],
+  },
+  'ml-metrics-calibration/label-noise-bayes-ceiling': {
+    formula: 'Acc_test ≤ 1 − η   (symmetric wet-lab label flip rate η)',
+    variables: [
+      { sym: 'η', desc: 'Fraction of mislabeled samples imposing an irreducible ceiling on generalization' },
+    ],
+    components: ['36 wet-lab spheres with pulsing error rings', 'Violet Bayes ceiling plane', 'Train vs. Test bars'],
+  },
 };

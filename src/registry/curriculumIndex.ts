@@ -19,6 +19,8 @@ import { SAMPLING_PVALUES_GUIDE } from '../chapters/biostats/sampling-pvalues/cu
 import { LINEAR_MODELS_GUIDE } from '../chapters/biostats/linear-models-design/curriculum';
 import { HIGH_DIM_GUIDE } from '../chapters/biostats/high-dim-fdr-pca/curriculum';
 import { SURVIVAL_CAUSAL_GUIDE } from '../chapters/biostats/survival-causal-bio/curriculum';
+import { ML_LEAKAGE_GUIDE } from '../chapters/bio-ai/ml-leakage-overfitting/curriculum';
+import { ML_METRICS_GUIDE } from '../chapters/bio-ai/ml-metrics-calibration/curriculum';
 import { EM_GUIDE } from '../chapters/physics/em-induction/curriculum';
 import { QUANTUM_GUIDE } from '../chapters/physics/quantum-duality/curriculum';
 import { THERMO_GUIDE } from '../chapters/physics/thermodynamics-entropy/curriculum';
@@ -50,6 +52,8 @@ export const CHAPTER_GUIDES: Record<string, ChapterGuide> = {
   'linear-models-design': LINEAR_MODELS_GUIDE,
   'high-dim-fdr-pca': HIGH_DIM_GUIDE,
   'survival-causal-bio': SURVIVAL_CAUSAL_GUIDE,
+  'ml-leakage-overfitting': ML_LEAKAGE_GUIDE,
+  'ml-metrics-calibration': ML_METRICS_GUIDE,
 };
 
 export interface GlobalGlossaryEntry {

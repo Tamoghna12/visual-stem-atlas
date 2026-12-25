@@ -429,13 +429,13 @@ export class ConstellationStage {
       target: new THREE.Vector3(isWide ? 0.9 : 0, 0.2, 0.1),
       dir: new THREE.Vector3(0.04, 0.22, 0.97).normalize(),
       pts: [
-        new THREE.Vector3(-7.7, -2.1, -0.8),
-        new THREE.Vector3(7.7, 2.5, 1.2),
+        new THREE.Vector3(-8.3, -2.1, -0.8),
+        new THREE.Vector3(8.3, 2.5, 1.2),
       ],
       margin: isWide
         ? { l: 0.22, r: 0.3, t: 0.16, b: 0.12 }
         : { l: 0.06, r: 0.06, t: 0.16, b: 0.34 },
-      pad: isWide ? 1.28 : 1.16,
+      pad: isWide ? 1.32 : 1.18,
     };
   }
 

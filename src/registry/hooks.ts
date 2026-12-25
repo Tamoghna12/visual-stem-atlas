@@ -126,6 +126,16 @@ export const CHAPTER_HOOKS: Record<string, RealWorldHook> = {
     headline: 'Right-Censored Mice, Binary GLMs, Non-Normal Bootstraps & Causal DAG Traps',
     application: 'Powers oncology survival curves, sepsis models, nonparametric CIs, and observational medicine.',
   },
+  'ml-leakage-overfitting': {
+    badge: 'Bio-ML Core',
+    headline: 'Why 98% Accurate Bio-AI Models Collapse on the Very Next Patient or Protein Family',
+    application: 'Essential leakage, homology clustering, p ≫ n regularization, and external validation rigor for life sciences AI.',
+  },
+  'ml-metrics-calibration': {
+    badge: 'Tier 2 · Evaluation',
+    headline: 'Why AUROC = 0.96 Hides 90% False Positives—and Why 0.99 Softmax Scores Lie',
+    application: 'Matches metrics, decision thresholds, calibration, and label QC to real wet-lab budgets and patient risk.',
+  },
 };
 
 /** Episode-level real-world hooks surfaced in Inspector, Home Quick-Launch & Episode Cards */
@@ -666,5 +676,49 @@ export const EPISODE_HOOKS: Record<string, RealWorldHook> = {
     badge: 'Causal Trap',
     headline: 'Controlling for a collider invents fake correlations out of thin air',
     application: 'Prevents Berkson’s paradox and over-adjustment in clinical cohort research.',
+  },
+
+  // ML & AI for Biology: Wave 1
+  'ml-leakage-overfitting/donor-cell-leakage': {
+    badge: '#1 Bio-ML Bug',
+    headline: 'Splitting single cells randomly turns donor memorization into a fake 98% score',
+    application: 'Explains why grouped patient/biopsy cross-validation is mandatory in single-cell and digital pathology AI.',
+  },
+  'ml-leakage-overfitting/sequence-homology-leakage': {
+    badge: 'Sequence Trap',
+    headline: 'At 90% sequence identity, your protein model is just looking up close cousins',
+    application: 'Core benchmark rule behind AlphaFold, ESM, and scaffold splits in drug discovery.',
+  },
+  'ml-leakage-overfitting/p-greater-than-n-overfitting': {
+    badge: 'Omics Curse',
+    headline: 'With 30 patients and 20,000 genes, pure coin-flip noise hits 100% training accuracy',
+    application: 'Motivates L1/L2 regularization (LASSO, Ridge, ElasticNet) and nested feature selection.',
+  },
+  'ml-leakage-overfitting/shortcut-batch-artifacts': {
+    badge: 'Site Shift',
+    headline: 'A 97% classifier collapses to chance the day it runs on a different hospital’s microscope',
+    application: 'Shows why balanced acquisition and external-site validation catch spurious shortcuts.',
+  },
+
+  // ML & AI for Biology: Wave 2
+  'ml-metrics-calibration/auroc-vs-auprc': {
+    badge: 'Rare Events',
+    headline: 'AUROC stays frozen near 0.96 while red false positives drown your rare-variant hits',
+    application: 'Critical for variant pathogenicity prediction, rare cell discovery, and virtual drug screening.',
+  },
+  'ml-metrics-calibration/asymmetric-threshold-cost': {
+    badge: 'Cost Theory',
+    headline: 'Blindly using τ = 0.50 assumes a missed diagnosis costs the exact same as one extra assay',
+    application: 'Guides cutoff tuning for CRISPR hit validation vs. high-sensitivity clinical triage.',
+  },
+  'ml-metrics-calibration/softmax-calibration-temp': {
+    badge: 'Honest Scores',
+    headline: 'Fix 98%-confident neural networks in one parameter without losing a single point of accuracy',
+    application: 'Prepares deep-learning probabilities for Bayesian clinical fusion and active learning loops.',
+  },
+  'ml-metrics-calibration/label-noise-bayes-ceiling': {
+    badge: 'Data-Centric AI',
+    headline: 'No transformer can beat 25% noisy assay labels—bigger nets just memorize the errors',
+    application: 'Justifies investing in triplicate QC and label adjudication before scaling model size.',
   },
 };

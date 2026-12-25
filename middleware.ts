@@ -46,6 +46,8 @@ const CHAPTER_EPISODE_MANIFEST: Readonly<Record<string, readonly string[]>> = {
   'linear-models-design': ['linear-model-springs', 'anova-f-ratio', 'pseudoreplication-mixed', 'confounding-simpson'],
   'high-dim-fdr-pca': ['multiple-testing-wall', 'fdr-volcano-plot', 'pca-cloud-rotation', 'bayes-base-rate'],
   'survival-causal-bio': ['kaplan-meier-censoring', 'logistic-glm-curve', 'bootstrap-permutation', 'causal-dags-collider'],
+  'ml-leakage-overfitting': ['donor-cell-leakage', 'sequence-homology-leakage', 'p-greater-than-n-overfitting', 'shortcut-batch-artifacts'],
+  'ml-metrics-calibration': ['auroc-vs-auprc', 'asymmetric-threshold-cost', 'softmax-calibration-temp', 'label-noise-bayes-ceiling'],
 };
 
 const VALID_STATIC_PATHS = new Set<string>([

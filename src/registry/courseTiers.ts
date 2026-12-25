@@ -468,6 +468,73 @@ export const MASTERCLASS_COURSES: MasterclassCourseSpec[] = [
       { title: 'Causal DAGs & Collider Bias', summary: 'Discover when controlling for a variable invents a fake link.' },
     ],
   },
+
+  // ML & AI for Biology
+  {
+    id: 'bio-ai-foundations',
+    subject: 'bio-ai',
+    tier: 'foundations',
+    title: 'Splits, Leakage & The p ≫ n Curse',
+    status: 'live',
+    liveChapterId: 'ml-leakage-overfitting',
+    minutes: 28,
+    hook: 'Why do so many 98% accurate bio-ML papers collapse the moment they touch a new patient or protein family?',
+    equationPreview: 'Split(Donor)  ·  SeqID ≤ 30%  ·  + λ‖w‖',
+    episodePreviews: [
+      { title: 'Donor & Homology Leakage', summary: 'Separate whole patients and protein families before training.' },
+      { title: 'The p ≫ n Overfitting Trap', summary: 'Tame 20,000-gene noise memorization with L1/L2 regularization.' },
+      { title: 'Batch Shortcut Learning', summary: 'Stop deep nets from classifying the microscope instead of disease.' },
+    ],
+  },
+  {
+    id: 'bio-ai-mechanisms',
+    subject: 'bio-ai',
+    tier: 'mechanisms',
+    title: 'Metrics, Imbalance & Calibration',
+    status: 'live',
+    liveChapterId: 'ml-metrics-calibration',
+    prerequisiteChapterId: 'ml-leakage-overfitting',
+    minutes: 28,
+    hook: 'Why does AUROC = 0.96 hide 90% false positives on rare pathogenic variants?',
+    equationPreview: 'AUPRC  ·  ECE  ·  Bayes Ceiling',
+    episodePreviews: [
+      { title: 'Rare-Event Mirage', summary: 'Compare AUROC vs. AUPRC as disease prevalence drops to 0.5%.' },
+      { title: 'Asymmetric Lab Costs', summary: 'Tune decision cutoffs for CRISPR hit-calling vs. clinical screens.' },
+      { title: 'Calibration & Label Noise', summary: 'Fix overconfident softmax scores and noisy wet-lab ground truth.' },
+    ],
+  },
+  {
+    id: 'bio-ai-frontiers',
+    subject: 'bio-ai',
+    tier: 'frontiers',
+    title: 'Embeddings, Manifolds & Interpretability',
+    status: 'planned',
+    prerequisiteChapterId: 'ml-leakage-overfitting',
+    minutes: 30,
+    hook: 'How much do UMAP plots warp real biological distances—and when do SHAP scores lie?',
+    equationPreview: 'UMAP(n, d)  ·  ESM / scGPT  ·  SHAP ≠ Cause',
+    episodePreviews: [
+      { title: 'Why UMAP & t-SNE Lie', summary: 'Watch cluster sizes and fake trajectories warp without changing biology.' },
+      { title: 'Foundation Model Latent Space', summary: 'Compare linear probes vs. fine-tuning on small wet-lab cohorts.' },
+      { title: 'Over-Integration & SHAP Traps', summary: 'Keep real disease signal intact and avoid passenger attributions.' },
+    ],
+  },
+  {
+    id: 'bio-ai-systems',
+    subject: 'bio-ai',
+    tier: 'systems',
+    title: 'Distribution Shift, Structure AI & Active Design',
+    status: 'planned',
+    prerequisiteChapterId: 'ml-leakage-overfitting',
+    minutes: 28,
+    hook: 'How do you deploy AI safely across new cell lines, AlphaFold complexes, and 96-well assay loops?',
+    equationPreview: 'pLDDT vs. PAE  ·  UCB(x) = μ(x) + βσ(x)',
+    episodePreviews: [
+      { title: 'Out-of-Distribution Collapse', summary: 'Contrast silent point failures with ensemble uncertainty.' },
+      { title: 'Reading Structure AI Critically', summary: 'Separate local pLDDT fold confidence from inter-domain PAE.' },
+      { title: 'Active Learning & Eval Hygiene', summary: 'Design 96-well plates efficiently and stop benchmark gaming.' },
+    ],
+  },
 ];
 
 export function getCoursesByTier(tier: CourseTierId | 'all'): MasterclassCourseSpec[] {

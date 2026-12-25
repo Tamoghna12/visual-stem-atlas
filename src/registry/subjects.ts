@@ -37,6 +37,12 @@ export const SUBJECTS: SubjectMeta[] = [
     color: '#8b5cf6',
     tagline: 'First-principles uncertainty, experimental design, and statistical inference for life sciences.',
   },
+  {
+    id: 'bio-ai',
+    name: 'ML & AI for Bio',
+    color: '#ea580c',
+    tagline: 'Data leakage, overfitting, UMAP geometry, and trustworthy AI models for life sciences.',
+  },
 ];
 
 export const SUBJECT_MAP: Record<SubjectId, SubjectMeta> = Object.fromEntries(
@@ -356,6 +362,32 @@ export const CHAPTER_CATALOG: ChapterCatalogEntry[] = [
     artPreview: 'S(t) · logit(p)',
     load: () => import('../chapters/biostats/survival-causal-bio').then((m) => m.survivalCausalChapter),
   },
+  {
+    id: 'ml-leakage-overfitting',
+    subject: 'bio-ai',
+    title: 'Splits, Leakage & The p ≫ n Curse',
+    subtitle: 'Donor vs. cell leakage, protein homology clustering, p ≫ n overfitting regularization, and batch shortcut learning.',
+    level: 'Fundamental',
+    minutes: 28,
+    episodeCount: 4,
+    status: 'live',
+    tags: ['Tier 1 · Foundations', 'Bio-ML Core', '4 episodes'],
+    artPreview: 'Split(Donor) · p≫n',
+    load: () => import('../chapters/bio-ai/ml-leakage-overfitting').then((m) => m.mlLeakageChapter),
+  },
+  {
+    id: 'ml-metrics-calibration',
+    subject: 'bio-ai',
+    title: 'Metrics, Imbalance & Calibration',
+    subtitle: 'Rare-event AUROC vs. AUPRC, asymmetric lab-cost thresholds, softmax temperature calibration, and Bayes label-noise ceilings.',
+    level: 'Intermediate',
+    minutes: 28,
+    episodeCount: 4,
+    status: 'live',
+    tags: ['Tier 2 · Mechanisms', 'AUPRC & ECE', '4 episodes'],
+    artPreview: 'AUPRC · ECE · 1−η',
+    load: () => import('../chapters/bio-ai/ml-metrics-calibration').then((m) => m.mlMetricsChapter),
+  },
 ];
 
 export interface PathwayDef {
@@ -434,6 +466,8 @@ export const CROSS_SUBJECT_PATHWAYS: PathwayDef[] = [
       { subject: 'biostats', chapterId: 'linear-models-design', note: 'Linear models, ANOVA, mixed-effects for nested mice/cells & batch blocking' },
       { subject: 'biostats', chapterId: 'high-dim-fdr-pca', note: 'Multiple testing, FDR volcano plots, Z-scored PCA & Bayesian PPV' },
       { subject: 'biostats', chapterId: 'survival-causal-bio', note: 'Kaplan–Meier censoring, logistic GLMs, bootstrap & causal DAGs' },
+      { subject: 'bio-ai', chapterId: 'ml-leakage-overfitting', note: 'Grouped donor/homology splits, p ≫ n regularization & shortcut detection' },
+      { subject: 'bio-ai', chapterId: 'ml-metrics-calibration', note: 'Rare-event AUPRC, asymmetric lab costs, calibration & Bayes noise ceiling' },
       { subject: 'maths', chapterId: 'eigenvalues', note: 'Principal axes underpinning PCA in genomics & single-cell' },
       { subject: 'maths', chapterId: 'calculus-gradient', note: 'Gradients and optimization behind likelihood & ML models' },
     ],

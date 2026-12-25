@@ -129,6 +129,7 @@ export class Landing {
       physics: 'Phys',
       maths: 'Maths',
       biostats: 'Stats',
+      'bio-ai': 'Bio AI',
     };
 
     const currentSubj = this.activeChapter?.subject ?? 'biology';
