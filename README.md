@@ -74,6 +74,19 @@ Also exposes 4 MCP Resources (`atlas://catalog`, `atlas://glossary`, `atlas://pa
 | **Biostatistics** | Sampling, P-Values & Power | Linear Models, ANOVA & Mixed Effects | Multiple Testing, FDR, PCA & Bayes | Survival, Logistic GLMs & Causal DAGs |
 | **ML & AI for Bio** | Splits, Leakage & Overfitting | Metrics, Imbalance & Calibration | *(Wave 3 planned)* | *(Wave 4 planned)* |
 
+### Cross-Subject Learning Pathways (6 Pathways)
+
+| # | Pathway | Courses | Focus |
+| :--- | :--- | :---: | :--- |
+| **1** | **How Modern AI Actually Learns** | 4 | Vectors, eigenvalues, Fourier transforms & 3D gradient descent |
+| **2** | **From DNA Code to Genetic Medicine** | 5 | Central dogma, PCR, CRISPR-Cas9, DNA sequencing & mRNA LNPs |
+| **3** | **Thermodynamics & Bioenergetics of Life** | 6 | Polarity, entropy, equilibrium, enzymes, ATP synthase & neurons |
+| **4** | **Waves, Fields & Quantum Matter** | 4 | Wave interference, EM induction, quantum duality & chirality |
+| **5** | **Synthetic Biology & Neural Circuits** | 3 | Central dogma, epigenetic switches/clocks & action potentials |
+| **6** | **Quantitative Life Sciences PhD Toolkit** | 10 | Central dogma & PCR → all 4 Biostatistics courses → both ML & AI for Bio courses → eigenvalues & gradient descent |
+
+*(Counts at a glance: **7** disciplines · **26** live chapters · **106** interactive 3D labs · **165** glossary terms · **26** Daily Sparks · **26** Debug-the-AI cases · **6** pathways.)*
+
 ---
 
 ## Public API & Discovery Endpoints
