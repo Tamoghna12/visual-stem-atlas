@@ -327,7 +327,7 @@ const ep3: ChapterEpisode<EnzymeActors> = {
     await c.wait(2.1);
 
     await c.transferChallenge({
-      scenario: 'Your brain uses Hexokinase (Kₘ = 0.05 mM) to capture glucose even while fasting, whereas your liver uses Glucokinase (Kₘ = 10 mM) so it only stores glucose after a carbohydrate-rich meal (blood glucose ~5–8 mM).',
+      scenario: 'Your brain uses Hexokinase (Kₘ ≈ 0.05 mM) to capture glucose even while fasting, whereas your liver uses Glucokinase (cooperative sigmoidal enzyme, effective half-saturation S₀.₅ ≈ 8–10 mM, Hill n_H ≈ 1.7) so it mainly stores glucose after a carbohydrate-rich meal.',
       prompt: 'What does a 200× lower Kₘ tell you about Hexokinase compared to Glucokinase?',
       options: [
         {
@@ -351,7 +351,7 @@ const ep3: ChapterEpisode<EnzymeActors> = {
           key: 'NO-SAT',
           label: 'Glucokinase never saturates because its Kₘ is larger than 1 mM',
           color: '#0ea5e9',
-          whyWrong: 'Every Michaelis-Menten enzyme approaches Vₘₐₓ once [S] ≫ Kₘ; Glucokinase simply operates in its sensitive linear slope at normal meal blood-sugar levels.',
+          whyWrong: 'Every Michaelis-Menten enzyme approaches Vₘₐₓ once [S] ≫ Kₘ; Glucokinase (with cooperative sigmoidal kinetics) simply ramps steeply across post-meal blood-sugar levels.',
         },
       ],
       answerKey: 'AFFINITY',

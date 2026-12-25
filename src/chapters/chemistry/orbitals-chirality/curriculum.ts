@@ -49,7 +49,7 @@ export const ORBITALS_GUIDE: ChapterGuide = {
     { term: 'Bonding vs. Antibonding', def: 'In-phase overlap (σ/π) concentrates electrons between nuclei (stabilizing); out-of-phase (σ*/π*) creates a node (destabilizing).' },
     { term: 'Nodal Plane', def: 'A surface where electron probability |ψ|² drops identically to zero.' },
     { term: 'Chirality', def: 'Geometric handedness: an object that is not superimposable on its mirror image (like left and right hands).' },
-    { term: 'Enantiomers', def: 'A pair of mirror-image stereoisomers containing at least one chiral center.' },
+    { term: 'Enantiomers', def: 'A pair of non-superimposable mirror-image stereoisomers (most commonly arising from one or more tetrahedral stereocenters).' },
     { term: '3-Point Receptor Lock', def: 'Why a chiral protein pocket binds one enantiomer tightly while rejecting its mirror twin.' },
   ],
   classroomUse: [

@@ -122,7 +122,7 @@ const ep2: ChapterEpisode<FourierActors> = {
   playlistTitle: '01 · Winding & Harmonics',
   title: 'Building a Square Wave',
   subtitle: 'Stack odd sine harmonics (1, 3, 5, 7, 9) to sculpt sharp corners',
-  artCode: 'Σ (1/n) sin(nωt)',
+  artCode: '(4/π) Σ_(odd n) (1/n) sin(nωt)',
   async run(c) {
     c.stage.setMode('harmonics');
     let hCount = 1;
@@ -308,26 +308,26 @@ const ep4: ChapterEpisode<FourierActors> = {
         },
       ],
       evaluate: ({ cut: cVal }) => {
-        if (cVal > 64) {
+        if (cVal > 63) {
           return {
             status: 'fail',
             zoneId: 'filt-noisy',
-            headline: 'High-Frequency Hiss Leaking (>64%)',
+            headline: 'High-Frequency Hiss Leaking (>63%)',
             detail: 'Red static bars still pass into the output audio.',
           };
         }
-        if (cVal < 40) {
+        if (cVal < 55) {
           return {
             status: 'fail',
             zoneId: 'filt-muffled',
-            headline: 'Over-Filtered / Muffled (<40%)',
-            detail: 'Cutoff sliced away essential teal signal bars! Slide back right between 44% and 62%.',
+            headline: 'Over-Filtered / Muffled (<55%)',
+            detail: 'Cutoff sliced away essential teal signal bars! Slide back right between 55% and 63%.',
           };
         }
         return {
           status: 'pass',
           zoneId: 'filt-clean',
-          headline: 'Clean Signal Isolated (44–62%)',
+          headline: 'Clean Signal Isolated (55–63%)',
           detail: 'All high-frequency red hiss is silenced while the entire teal signal spectrum stays intact.',
         };
       },

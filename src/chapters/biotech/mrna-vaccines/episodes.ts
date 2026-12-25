@@ -351,7 +351,7 @@ const ep4: ChapterEpisode<MrnaActors> = {
       { id: 'ab', text: 'B-Cell Antibodies', pos: c.V3(0.45, 0.62, 0), color: '#10b981' },
     ]);
 
-    await c.caption('Cytoplasmic ribosomes read the transient mRNA and display harmless viral spike antigens on the cell surface — then enzymes recycle the mRNA.', 0, 4);
+    await c.caption('Cytoplasmic ribosomes translate the transient mRNA into harmless viral spike antigens, which cells display on their surface — then enzymes recycle the mRNA.', 0, 4);
     await c.wait(2.2);
 
     await c.experiment({

@@ -429,7 +429,7 @@ const ep4: ChapterEpisode<CrisprActors> = {
     await c.wait(2.1);
 
     await c.transferChallenge({
-      scenario: 'The first FDA-approved CRISPR medicine (Casgevy for sickle-cell disease) does NOT fix the mutated β-globin gene directly — instead, it cuts a silencer switch (BCL11A) so red blood cells turn fetal hemoglobin back ON, using NO donor DNA template.',
+      scenario: 'The first FDA-approved CRISPR medicine (Casgevy for sickle-cell disease) does NOT fix the mutated β-globin gene directly — instead, it cuts the erythroid-specific enhancer of the BCL11A silencer gene so red blood cells turn fetal hemoglobin back ON, using NO donor DNA template.',
       prompt: 'Which cellular repair pathway powers Casgevy’s silencer knockout, and why didn’t it require a donor template?',
       options: [
         {

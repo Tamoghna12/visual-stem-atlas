@@ -61,6 +61,6 @@ export const ATP_SYNTHASE_GUIDE: ChapterGuide = {
   ],
   simplifications: [
     'Complexes I, III, and IV are represented as simplified transmembrane capsules; Complex II and mobile carriers (CoQ/Cyt c) are implicit in the electron stream.',
-    'The F₀ c-ring shows 10 subunits (matching yeast/human-scale stoichiometry) and releases stylized ATP octahedra proportional to rotor RPM.',
+    'The F₀ c-ring shows 10 subunits (matching yeast c₁₀ stoichiometry; mammalian/human mitochondrial ATP synthase has an 8-subunit c₈-ring, PDB 2XND) and releases stylized ATP octahedra proportional to rotor RPM.',
   ],
 };

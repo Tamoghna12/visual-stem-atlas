@@ -298,7 +298,7 @@ const ep4: ChapterEpisode<MathsActors> = {
 
     await c.transferChallenge({
       scenario: 'Machine Learning Feature Collinearity',
-      prompt: 'A data scientist feeds two redundant features into a linear solver — Temperature in °C and Temperature in °F — causing the design matrix to hit det = 0. Why does matrix inversion crash?',
+      prompt: 'A data scientist feeds two redundant features into a linear regression with an intercept column — Temperature in °C and Temperature in °F — causing the Gram matrix XᵀX to hit det(XᵀX) = 0. Why does matrix inversion crash?',
       options: [
         {
           key: 'L',

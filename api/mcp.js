@@ -25,7 +25,7 @@ var init_curriculum = __esm({
           episodeId: "resting-battery",
           minutes: 7,
           objectives: [
-            "Explain how the Na\u207A/K\u207A pump establishes a \u221270 mV resting membrane potential.",
+            "Explain how the Na\u207A/K\u207A pump maintains ion gradients while resting K\u207A leak channels establish the \u221270 mV resting membrane potential.",
             "Recall the ion gradient: high Na\u207A outside, high K\u207A inside."
           ],
           terms: ["resting potential", "Na\u207A/K\u207A pump", "membrane gradient"]
@@ -148,7 +148,7 @@ var init_curriculum2 = __esm({
       ],
       simplifications: [
         "Complexes I, III, and IV are represented as simplified transmembrane capsules; Complex II and mobile carriers (CoQ/Cyt c) are implicit in the electron stream.",
-        "The F\u2080 c-ring shows 10 subunits (matching yeast/human-scale stoichiometry) and releases stylized ATP octahedra proportional to rotor RPM."
+        "The F\u2080 c-ring shows 10 subunits (matching yeast c\u2081\u2080 stoichiometry; mammalian/human mitochondrial ATP synthase has an 8-subunit c\u2088-ring, PDB 2XND) and releases stylized ATP octahedra proportional to rotor RPM."
       ]
     };
   }
@@ -928,7 +928,7 @@ var init_curriculum12 = __esm({
         { term: "Bonding vs. Antibonding", def: "In-phase overlap (\u03C3/\u03C0) concentrates electrons between nuclei (stabilizing); out-of-phase (\u03C3*/\u03C0*) creates a node (destabilizing)." },
         { term: "Nodal Plane", def: "A surface where electron probability |\u03C8|\xB2 drops identically to zero." },
         { term: "Chirality", def: "Geometric handedness: an object that is not superimposable on its mirror image (like left and right hands)." },
-        { term: "Enantiomers", def: "A pair of mirror-image stereoisomers containing at least one chiral center." },
+        { term: "Enantiomers", def: "A pair of non-superimposable mirror-image stereoisomers (most commonly arising from one or more tetrahedral stereocenters)." },
         { term: "3-Point Receptor Lock", def: "Why a chiral protein pocket binds one enantiomer tightly while rejecting its mirror twin." }
       ],
       classroomUse: [
@@ -1524,7 +1524,7 @@ var init_curriculum20 = __esm({
       ],
       misconceptions: [
         { myth: "If a mouse is still alive when the study ends, just drop it from the survival analysis.", fact: "Dropping alive (right-censored) subjects removes your best survivors and artificially crushes estimated median survival!" },
-        { myth: "Adjusting for more covariates in a regression always reduces bias.", fact: "Adjusting for a collider (X \u2192 Z \u2190 Y) or a mediator opens spurious backdoor paths and creates bias out of thin air!" }
+        { myth: "Adjusting for more covariates in a regression always reduces bias.", fact: "Adjusting for a collider (X \u2192 Z \u2190 Y) opens a spurious non-causal path (collider bias), while adjusting for a mediator (X \u2192 M \u2192 Y) blocks part of the true causal effect (overadjustment bias)!" }
       ],
       simplifications: [
         "Episode 1 visualizes discrete cohort steps comparing naive deletion of censored mice against proper Kaplan\u2013Meier risk-set updates.",
@@ -2578,7 +2578,7 @@ var init_episodes = __esm({
       playlistTitle: "03 \xB7 Code & Factory",
       title: "The Ribosome Factory",
       subtitle: "60S/40S Ribosome, tRNA anticodons & polypeptide growth",
-      artCode: "AUG|GAU|UGU/UAC|CUA|ACA",
+      artCode: "5'-AUG|GAU|UGU/3'-UAC|CUA|ACA",
       async run(c) {
         c.helix.show(false);
         const codons = ["AUG", "GAU", "UGU", "UAA"];
@@ -2602,22 +2602,22 @@ var init_episodes = __esm({
         await c.caption("Each verified tRNA links its amino acid onto the growing polypeptide chain.", 2, 5);
         await c.wait(2.1);
         const steps = [
-          { idx: 0, codon: "AUG", anti: "UAC", x: -0.62, decoys: ["CAU", "GUA"] },
+          { idx: 0, codon: "AUG", anti: "UAC", x: -0.62, decoys: ["UAG", "GUA"] },
           { idx: 1, codon: "GAU", anti: "CUA", x: -0.06, decoys: ["GCA", "AUG"] },
           { idx: 2, codon: "UGU", anti: "ACA", x: 0.48, decoys: ["UGU", "CCA"] }
         ];
-        await c.caption("Your turn: dock the matching tRNA anticodon for each mRNA codon.", 3, 5);
+        await c.caption("Your turn: dock the antiparallel 3\u2032\u21925\u2032 tRNA anticodon matching each 5\u2032\u21923\u2032 mRNA codon.", 3, 5);
         for (const s of steps) {
           c.mrna.highlightCodon(s.idx);
           c.ribo.setRibosomeX(s.x);
           const info = decodeCodon(s.codon);
-          c.hint(`mRNA ${s.codon} \u2192 match anticodon (A\u2194U, C\u2194G)`);
+          c.hint(`mRNA 5\u2032-${s.codon}-3\u2032 \u2192 match tRNA 3\u2032-anticodon-5\u2032 (A\u2194U, C\u2194G)`);
           let done = false;
           while (!done) {
             const pick = await c.choose([
-              { key: s.anti, label: `${s.anti} \xB7 ${info.short}`, color: info.color, mono: true },
-              { key: s.decoys[0], label: s.decoys[0], color: "#64748b", mono: true },
-              { key: s.decoys[1], label: s.decoys[1], color: "#475569", mono: true }
+              { key: s.anti, label: `3\u2032-${s.anti}-5\u2032 \xB7 ${info.short}`, color: info.color, mono: true },
+              { key: s.decoys[0], label: `3\u2032-${s.decoys[0]}-5\u2032`, color: "#64748b", mono: true },
+              { key: s.decoys[1], label: `3\u2032-${s.decoys[1]}-5\u2032`, color: "#475569", mono: true }
             ]);
             if (pick === s.anti) {
               done = true;
@@ -2626,7 +2626,7 @@ var init_episodes = __esm({
               await c.wait(0.9);
             } else {
               c.audio.wrong();
-              await c.caption(`Mismatch! Pair ${s.codon} using A\u2194U and C\u2194G.`, 3, 5);
+              await c.caption(`Mismatch! Pair mRNA 5\u2032-${s.codon}-3\u2032 antiparallel using A\u2194U and C\u2194G.`, 3, 5);
             }
           }
         }
@@ -2637,7 +2637,7 @@ var init_episodes = __esm({
         await c.caption("UAA signals STOP! A release factor enters instead of a tRNA, freeing the finished polypeptide.", 4, 5);
         await c.wait(2.1);
         await c.transferChallenge({
-          scenario: "In a classic synthetic-biology experiment, researchers chemically trick a cysteine-carrying tRNA (anticodon ACA) so it carries Alanine instead, without changing its ACA anticodon loop.",
+          scenario: "In a classic 1962 biochemistry experiment (Chapeville & Lipmann), researchers chemically converted cysteine already attached to a cysteine-tRNA into alanine without altering its anticodon.",
           prompt: "When a ribosome encounters the cysteine codon UGU on an mRNA strand, which amino acid gets inserted into the growing protein?",
           options: [
             {
@@ -2683,7 +2683,7 @@ var init_episodes = __esm({
         c.helix.show(false);
         c.ribo.showRibosome(true);
         c.ribo.setRibosomeX(0.55);
-        const healthy = ["A", "U", "G", "G", "A", "A", "U", "G", "U", "C", "C", "A"];
+        const healthy = ["A", "U", "G", "G", "A", "G", "U", "G", "U", "C", "C", "A"];
         c.mrna.setSequence(healthy);
         c.mrna.show(true);
         c.ribo.clearProtein();
@@ -2702,7 +2702,7 @@ var init_episodes = __esm({
         await c.wait(2.2);
         await c.experiment({
           title: "Diagnose Folding & a Single-Letter Point Mutation",
-          instruction: "Compare State 0 (unfolded chain) and State 1 (point mutation GAA \u2192 GUA: Glu \u2192 Val misfold), then restore State 2 (native functional fold) to rescue the binding pocket.",
+          instruction: "Compare State 0 (unfolded chain) and State 1 (point mutation GAG \u2192 GUG: Glu \u2192 Val misfold), then restore State 2 (native functional fold) to rescue the binding pocket.",
           requireFailureExploration: true,
           commitLabel: "Lock In Functional 3D Fold",
           sliders: [
@@ -2735,7 +2735,7 @@ var init_episodes = __esm({
               return {
                 status: "fail",
                 zoneId: "misfolded",
-                headline: "Point Mutation (GAA \u2192 GUA \xB7 Glu \u2192 Val) \u2014 Pocket Collapsed!",
+                headline: "Point Mutation (GAG \u2192 GUG \xB7 Glu \u2192 Val) \u2014 Pocket Collapsed!",
                 detail: "Swapping one hydrophilic Glutamate for hydrophobic Valine warps the 3D fold, collapsing the active site and rejecting the substrate."
               };
             }
@@ -2752,7 +2752,7 @@ var init_episodes = __esm({
         await c.caption("Shape is function! One single nucleotide typo in DNA propagates through mRNA into a distorted 3D protein.", 4, 5);
         await c.wait(2.1);
         await c.transferChallenge({
-          scenario: "In sickle-cell disease, a single A\u2192T DNA mutation changes codon 6 of \u03B2-globin mRNA from GAG (charged Glutamate) to GUG (hydrophobic Valine). Under low oxygen, mutant hemoglobin molecules stick together into stiff fibers that deform red blood cells.",
+          scenario: "In sickle-cell disease, a single A\u2192T DNA mutation changes codon 6 of mature \u03B2-globin (HGVS codon 7, p.Glu7Val) from GAG (charged Glutamate) to GUG (hydrophobic Valine). Under low oxygen, mutant hemoglobin molecules stick together into stiff fibers that deform red blood cells.",
           prompt: "How does the Central Dogma explain why ONE swapped DNA letter alters red blood cell shape?",
           options: [
             {
@@ -3781,7 +3781,7 @@ var init_episodes2 = __esm({
               key: "WRONG-DIR",
               label: "The pump normally imports 3 Na\u207A in and pushes 2 K\u207A out to keep the cell positive at rest",
               color: "#f59e0b",
-              whyWrong: "It pumps 3 Na\u207A OUT and 2 K\u207A IN \u2014 exporting net positive charge and maintaining a negative \u221270 mV interior."
+              whyWrong: "It pumps 3 Na\u207A OUT and 2 K\u207A IN \u2014 maintaining the steep Na\u207A/K\u207A gradients (while resting K\u207A leak channels drive most of the \u221270 mV resting potential, plus a small electrogenic pump boost)."
             },
             {
               key: "MYELIN-MELT",
@@ -3878,7 +3878,7 @@ var init_episodes2 = __esm({
               key: "TALLER",
               label: "The heavy book actually fires a single giant +350 mV spike that the electrode clipped",
               color: "#64748b",
-              whyWrong: "Action potentials are strictly all-or-none and capped near the Na\u207A equilibrium potential (~+35 to +40 mV)."
+              whyWrong: "Action potentials are strictly all-or-none: Na\u207A influx drives V\u2098 toward E_Na (~+55 to +65 mV), peaking near +35 to +40 mV before Na\u207A inactivation and K\u207A efflux reverse the spike."
             },
             {
               key: "SLOWER",
@@ -4413,7 +4413,7 @@ var init_episodes3 = __esm({
       playlistTitle: "01 \xB7 Epigenetic Marks",
       title: "Histone Acetylation",
       subtitle: "Loosen tight chromatin spools so RNA polymerase can read genes",
-      artCode: "Ac\u207A \u2192 EUCHROMATIN",
+      artCode: "Lys\u207A + Ac \u2192 EUCHROMATIN",
       async run(c) {
         c.stage.setMode("chromatin");
         c.stage.setMethylation(0);
@@ -4423,7 +4423,7 @@ var init_episodes3 = __esm({
         c.showLabels([
           { id: "state", text: () => open > 0.65 ? "Euchromatin (OPEN \xB7 Active)" : "Heterochromatin (PACKED \xB7 Silent)", pos: c.V3(0, 0.56, 0), color: "#10b981" }
         ]);
-        await c.caption("A neuron and a liver cell share the EXACT same 3-billion-letter genome \u2014 wrapped around positively charged histone spools.", 0, 4);
+        await c.caption("A neuron and a liver cell share the EXACT same 3-billion-letter haploid genome (6 billion base pairs per diploid cell) \u2014 wrapped around positively charged histone spools.", 0, 4);
         await c.wait(2.2);
         await c.predict(
           "Prediction: DNA\u2019s phosphate backbone is negatively charged (\u2212). Adding acetyl groups neutralizes positive (+) lysine tails on histones \u2014 what happens to the DNA wrap?",
@@ -4809,7 +4809,7 @@ var init_episodes3 = __esm({
           ],
           answerKey: "ODD-NEG",
           explanation: "Sign of the feedback loop determines behavior: even negative links = net positive feedback (memory switch); odd negative links + time delay = autonomous oscillator.",
-          closingFact: "You just completed Biology Tier 3: Epigenetics & Gene Circuits \u2014 and all 15 chapters of the Visual STEM Atlas!"
+          closingFact: "You just completed Biology Tier 3: Epigenetics & Gene Circuits in the Visual STEM Atlas!"
         });
         c.sandboxSliders(
           [
@@ -5206,7 +5206,7 @@ var init_episodes4 = __esm({
             };
           }
         });
-        await c.caption("Every pair of electrons reaching O\u2082 forms harmless water (H\u2082O) while pumping ~10 H\u207A protons across the membrane!", 3, 4);
+        await c.caption("Every pair of electrons from NADH reaching O\u2082 forms water (H\u2082O) while pumping ~10 H\u207A protons across the membrane (6 H\u207A from FADH\u2082)!", 3, 4);
         await c.wait(2.1);
         await c.transferChallenge({
           scenario: "Cyanide (CN\u207B) is a fast-acting metabolic poison that binds tightly to the iron center of Complex IV (cytochrome c oxidase), even while the patient\u2019s blood is 100% saturated with oxygen.",
@@ -5298,7 +5298,7 @@ var init_episodes4 = __esm({
                 status: "fail",
                 zoneId: "low-head",
                 headline: "Low Pressure Head \u2014 Sub-Threshold Torque",
-                detail: "The electrochemical gradient is building, but squeezing ADP + P\u1D62 together requires ~30.5 kJ/mol. Charge the gradient past 80%!"
+                detail: "The electrochemical gradient is building, but synthesizing and releasing ATP under cellular conditions requires ~50 kJ/mol (\u0394G\xB0\u2032 = +30.5 kJ/mol at standard state). Charge the gradient past 80%!"
               };
             }
             return {
@@ -5336,7 +5336,7 @@ var init_episodes4 = __esm({
               key: "COOL-CELL",
               label: "Folds act as radiator fins to freeze the matrix below 0\xB0C",
               color: "#ef4444",
-              whyWrong: "Mitochondria operate warmly (~37\u201350\xB0C locally) and cristae maximize bioenergetic throughput."
+              whyWrong: "Mitochondria operate near ~37\xB0C physiological temperature and cristae maximize bioenergetic throughput."
             }
           ],
           answerKey: "SEAL-AREA",
@@ -6292,7 +6292,7 @@ var init_episodes5 = __esm({
               status: "pass",
               zoneId: "taq-optimal",
               headline: "Peak Taq Synthesis (68\u201376\xB0C)",
-              detail: "Taq races along both templates at ~1,000 nucleotides per minute, doubling the target duplex."
+              detail: "Taq races along both templates at ~35\u2013100 nt/s (~2\u20134 kb/min; standard protocols allow ~1 min per kb), doubling the target duplex."
             };
           },
           requireFailureExploration: true,
@@ -7315,7 +7315,7 @@ var init_episodes6 = __esm({
         await c.caption("Exact edit sealed! Scientists pick NHEJ when they want a knockout, and supply a donor template for HDR when they need a precise rewrite.", 3, 4);
         await c.wait(2.1);
         await c.transferChallenge({
-          scenario: "The first FDA-approved CRISPR medicine (Casgevy for sickle-cell disease) does NOT fix the mutated \u03B2-globin gene directly \u2014 instead, it cuts a silencer switch (BCL11A) so red blood cells turn fetal hemoglobin back ON, using NO donor DNA template.",
+          scenario: "The first FDA-approved CRISPR medicine (Casgevy for sickle-cell disease) does NOT fix the mutated \u03B2-globin gene directly \u2014 instead, it cuts the erythroid-specific enhancer of the BCL11A silencer gene so red blood cells turn fetal hemoglobin back ON, using NO donor DNA template.",
           prompt: "Which cellular repair pathway powers Casgevy\u2019s silencer knockout, and why didn\u2019t it require a donor template?",
           options: [
             {
@@ -8156,7 +8156,7 @@ var init_episodes7 = __esm({
           { id: "ag", text: "Spike Antigen", pos: c.V3(-0.52, 0.62, 0), color: "#ef4444" },
           { id: "ab", text: "B-Cell Antibodies", pos: c.V3(0.45, 0.62, 0), color: "#10b981" }
         ]);
-        await c.caption("Cytoplasmic ribosomes read the transient mRNA and display harmless viral spike antigens on the cell surface \u2014 then enzymes recycle the mRNA.", 0, 4);
+        await c.caption("Cytoplasmic ribosomes translate the transient mRNA into harmless viral spike antigens, which cells display on their surface \u2014 then enzymes recycle the mRNA.", 0, 4);
         await c.wait(2.2);
         await c.experiment({
           title: "Drive Neutralizing Antibody & Memory Priming",
@@ -8542,7 +8542,7 @@ var init_episodes8 = __esm({
           ],
           "POS-SMALL",
           "Spot on! Opposite charges pull DNA toward (+), and the agarose mesh slows down bulky long strands. Tune the gel run below!",
-          "Remember DNA is negatively charged (PO\u2084\u207B) so it runs toward (+), and small fragments slip through agarose pores much faster than huge ones."
+          "Remember DNA carries a negatively charged phosphodiester backbone (\u2212PO\u2082\u207B\u2212) so it runs toward (+), and small fragments slip through agarose pores much faster than huge ones."
         );
         await c.experiment({
           title: "Optimize Voltage & Run Time on the Agarose Gel",
@@ -8775,7 +8775,7 @@ var init_episodes8 = __esm({
         await c.wait(2.2);
         await c.experiment({
           title: "Tune the ddNTP : dNTP Terminator Ratio",
-          instruction: "Test 0% ddNTP (no chain stops \u2014 unreadable full-length strand) and 85% ddNTP (everything stops at base 1\u20132), then find the Goldilocks 15%\u201345% ratio that generates a complete 1-bp ladder.",
+          instruction: "Test 0% ddNTP (no chain stops \u2014 unreadable full-length strand) and 85% ddNTP (everything stops at base 1\u20132), then find the Goldilocks 15%\u201345% ratio (scaled up for this 8-base demo; real 800-bp Sanger reactions use ~0.5%\u20131% ddNTP).",
           requireFailureExploration: true,
           commitLabel: "Read Chromatogram Sequence",
           sliders: [
@@ -10319,7 +10319,7 @@ var init_episodes10 = __esm({
         await c.caption("Every active site is busy full-time \u2014 doubling [S] again barely moves the needle once you approach V\u2098\u2090\u2093!", 2, 4);
         await c.wait(2.1);
         await c.transferChallenge({
-          scenario: "Your brain uses Hexokinase (K\u2098 = 0.05 mM) to capture glucose even while fasting, whereas your liver uses Glucokinase (K\u2098 = 10 mM) so it only stores glucose after a carbohydrate-rich meal (blood glucose ~5\u20138 mM).",
+          scenario: "Your brain uses Hexokinase (K\u2098 \u2248 0.05 mM) to capture glucose even while fasting, whereas your liver uses Glucokinase (cooperative sigmoidal enzyme, effective half-saturation S\u2080.\u2085 \u2248 8\u201310 mM, Hill n_H \u2248 1.7) so it mainly stores glucose after a carbohydrate-rich meal.",
           prompt: "What does a 200\xD7 lower K\u2098 tell you about Hexokinase compared to Glucokinase?",
           options: [
             {
@@ -10343,7 +10343,7 @@ var init_episodes10 = __esm({
               key: "NO-SAT",
               label: "Glucokinase never saturates because its K\u2098 is larger than 1 mM",
               color: "#0ea5e9",
-              whyWrong: "Every Michaelis-Menten enzyme approaches V\u2098\u2090\u2093 once [S] \u226B K\u2098; Glucokinase simply operates in its sensitive linear slope at normal meal blood-sugar levels."
+              whyWrong: "Every Michaelis-Menten enzyme approaches V\u2098\u2090\u2093 once [S] \u226B K\u2098; Glucokinase (with cooperative sigmoidal kinetics) simply ramps steeply across post-meal blood-sugar levels."
             }
           ],
           answerKey: "AFFINITY",
@@ -11512,7 +11512,7 @@ var init_episodes12 = __esm({
         await c.wait(2.1);
         await c.transferChallenge({
           scenario: "A chemist seals pure colorless N\u2082O\u2084 gas in a glass tube. Over 5 minutes it turns brown as N\u2082O\u2084 \u21C4 2NO\u2082 reaches equilibrium, and then the brown color stops darkening.",
-          prompt: "If you inject a tiny trace of radioactive \xB9\u2075N-labeled N\u2082O\u2084 without changing total pressure, where will the \xB9\u2075N atoms be 10 minutes later?",
+          prompt: "If you inject a tiny trace of heavy stable-isotope \xB9\u2075N-labeled N\u2082O\u2084 (tracked by mass spectrometry) without changing total pressure, where will the \xB9\u2075N atoms be 10 minutes later?",
           options: [
             {
               key: "BOTH",
@@ -11539,7 +11539,7 @@ var init_episodes12 = __esm({
             }
           ],
           answerKey: "BOTH",
-          explanation: "Radioactive isotope tracing is the classic experimental proof of dynamic equilibrium: macroscopic color stays constant while microscopic atoms constantly swap sides.",
+          explanation: "Isotopic tracing is the classic experimental proof of dynamic equilibrium: macroscopic color stays constant while microscopic atoms constantly swap sides.",
           closingFact: "Your blood\u2019s hemoglobin\u2013oxygen binding (Hb + 4O\u2082 \u21C4 Hb(O\u2082)\u2084) relies on this exact reversible balance to load O\u2082 in lungs and unload it in muscles."
         });
         c.offerNext("Next: Le Chatelier\u2019s Principle \u2192");
@@ -11617,7 +11617,7 @@ var init_episodes12 = __esm({
             };
           }
         });
-        await c.caption("Every 4 reactant molecules that merge into 2 NH\u2083 cut the internal pressure in half \u2014 nature\u2019s automatic shock absorber.", 3, 4);
+        await c.caption("Every 4 reactant molecules that merge into 2 NH\u2083 cut their gas-molecule count (and partial pressure contribution) in half \u2014 nature\u2019s automatic shock absorber.", 3, 4);
         await c.wait(2.1);
         await c.transferChallenge({
           scenario: "Consider the gas equilibrium H\u2082(g) + I\u2082(g) \u21C4 2HI(g), where there are 2 moles of gas on the left and 2 moles of gas on the right.",
@@ -11673,9 +11673,9 @@ var init_episodes12 = __esm({
           }
           const curDg = +(2.48 * Math.log(qVal)).toFixed(2);
           c.showGraph({
-            title: "\u0394G = RT ln(Q/K)  (K = 1.0)",
+            title: "\u0394\u1D63G = RT ln(Q/K)  (K = 1.0)",
             xLabel: "Reaction Quotient Q",
-            yLabel: "\u0394G (kJ/mol)",
+            yLabel: "\u0394\u1D63G = \u2202G/\u2202\u03BE (kJ/mol)",
             xRange: [0.1, 4],
             yRange: [-6, 4],
             series: [{ points: pts, color: "#f59e0b", width: 2.5 }],
@@ -11689,7 +11689,7 @@ var init_episodes12 = __esm({
           { id: "qeq", text: "Q = K (\u0394G = 0 Valley)", pos: c.V3(0, -0.78, 0), color: "#10b981" },
           { id: "qhi", text: "Q > K (Spontaneous \u2190)", pos: c.V3(0.95, 0.42, 0), color: "#f43f5e" }
         ]);
-        await c.caption("Think of K as the bottom of a thermodynamic valley, and Q as where your mixture sits right now. Gravity (\u0394G) always rolls the marble toward Q = K!", 0, 4);
+        await c.caption("Think of total Gibbs energy G(\u03BE) as a valley whose bottom is Q = K, and its slope \u0394\u1D63G = RT ln(Q/K) crosses zero right at equilibrium!", 0, 4);
         await c.wait(2.2);
         await c.experiment({
           title: "Navigate the Gibbs Free Energy Valley (Q vs. K = 1.0)",
@@ -12845,9 +12845,9 @@ var init_stage13 = __esm({
           const sin2 = Math.min(0.95, Math.sin(th1) / Math.max(1, this.indexN2));
           const th2 = Math.asin(sin2);
           this.incidentRay.position.set(-Math.sin(th1) * 0.45, Math.cos(th1) * 0.45 + 0.02, 0);
-          this.incidentRay.rotation.z = -th1;
+          this.incidentRay.rotation.z = th1;
           this.refractedRay.position.set(Math.sin(th2) * 0.4, -Math.cos(th2) * 0.4 + 0.02, 0);
-          this.refractedRay.rotation.z = -th2;
+          this.refractedRay.rotation.z = th2;
           return;
         }
         const span = 2.4;
@@ -12858,7 +12858,7 @@ var init_stage13 = __esm({
           const u = i / (this.count - 1);
           const baseX = (u - 0.5) * span;
           const k = 3.2 * this.frequency;
-          const arg = baseX * k - this.clock * 3;
+          const arg = baseX * k - this.clock * 3 * this.frequency;
           const b = this.beads[i];
           const stem = this.stems[i];
           if (this.mode === "longitudinal") {
@@ -13186,7 +13186,7 @@ var init_episodes14 = __esm({
         let sigma = 0.65;
         c.stage.setSigmaX(sigma);
         const drawPlot = (s) => {
-          const dp = Math.min(1, 0.22 / s);
+          const dp = Math.min(1, 0.14 / s);
           const pts = [];
           for (let i = 0; i <= 40; i++) {
             const dx = 0.14 + i / 40 * 0.72;
@@ -13204,7 +13204,7 @@ var init_episodes14 = __esm({
         };
         c.shot({ target: c.V3(0, 0.05, 0), dir: c.V3(0.06, 0.16, 0.98), pts: c.stage.getBounds(), pad: 1.08 }, 1.2);
         c.showLabels([
-          { id: "unc", text: () => `\u0394x = ${sigma.toFixed(2)} \xB7 \u0394p \u221D ${(0.22 / sigma).toFixed(2)}`, pos: c.V3(0, 0.56, 0), color: "#6366f1" }
+          { id: "unc", text: () => `\u0394x = ${sigma.toFixed(2)} \xB7 \u0394p \u221D ${(0.14 / sigma).toFixed(2)}`, pos: c.V3(0, 0.56, 0), color: "#6366f1" }
         ]);
         drawPlot(sigma);
         await c.caption("Experiment: Compare a wide calm wave (well-defined wavelength) against a tightly squeezed pulse!", 0, 3);
@@ -13293,7 +13293,7 @@ var init_episodes14 = __esm({
       playlistTitle: "02 \xB7 Limits & Barriers",
       title: "Quantum Tunneling",
       subtitle: "Evanescent wave tails leak exponentially through energy barriers",
-      artCode: "T \u2248 e\u207B\xB2\u1D4F\u1D38",
+      artCode: "T \u2248 e^(\u22122\u03BAL)",
       async run(c) {
         c.stage.setMode("tunneling");
         let width = 0.78;
@@ -13961,7 +13961,7 @@ var init_episodes15 = __esm({
                 status: "fail",
                 zoneId: "mag-parked-mid",
                 headline: "Notice: Static Magnet = 0V",
-                detail: "Even right inside the coil, stopping motion makes d\u03A6_B/dt = 0! Sweep all the way past +0.75."
+                detail: "Even right inside the coil, stopping motion makes d\u03A6_B/dt = 0! Sweep all the way past +0.70."
               };
             }
             return {
@@ -14747,7 +14747,7 @@ var init_episodes16 = __esm({
               key: "GRAVITY",
               label: "Newton\u2019s law of gravitation prevents water from cooling down at sea level",
               color: "#0ea5e9",
-              whyWrong: "Gravity does not forbid cooling water; entropy conservation (\u0394S \u2265 0) forbids turning disordered heat from one temperature purely into ordered work."
+              whyWrong: "Gravity does not forbid cooling water; the Second Law of Thermodynamics (\u0394S_universe \u2265 0, non-decrease of entropy) forbids turning disordered heat from one temperature purely into ordered work."
             }
           ],
           answerKey: "SECOND-LAW",
@@ -14768,7 +14768,9 @@ var init_episodes16 = __esm({
       async run(c) {
         c.stage.setMode("heat-pump");
         c.hideGraph();
-        c.stage.setPumpTemps(-18, 28);
+        let curOut = -18;
+        let curInd = 28;
+        c.stage.setPumpTemps(curOut, curInd);
         c.shot({ target: c.V3(0, 0.05, 0), dir: c.V3(0.08, 0.16, 0.98), pts: c.stage.getBounds(), pad: 1.08 }, 1.2);
         c.showLabels([
           { id: "out", text: "Cold Outdoor Coil (Q_c)", pos: c.V3(-0.88, 0.56, 0), color: "#38bdf8" },
@@ -14791,7 +14793,10 @@ var init_episodes16 = __esm({
               step: 2,
               value: -18,
               unit: "\xB0C",
-              onChange: (v) => c.stage.setPumpTemps(v, 22)
+              onChange: (v) => {
+                curOut = v;
+                c.stage.setPumpTemps(curOut, curInd);
+              }
             },
             {
               id: "ind",
@@ -14801,7 +14806,10 @@ var init_episodes16 = __esm({
               step: 1,
               value: 28,
               unit: "\xB0C",
-              onChange: (v) => c.stage.setPumpTemps(4, v)
+              onChange: (v) => {
+                curInd = v;
+                c.stage.setPumpTemps(curOut, curInd);
+              }
             }
           ],
           evaluate: ({ out, ind }) => {
@@ -14819,7 +14827,7 @@ var init_episodes16 = __esm({
               status: "pass",
               zoneId: "high-cop",
               headline: `Ultra-Efficient Heat Pump (COP = ${cop} \xB7 ${Math.round(cop * 100)}% Heat per Watt)!`,
-              detail: `Every 1 kWh of electricity moves ${cop} kWh of heat indoors \u2014 beating an electric space heater (COP = 1.0) by ${cop}\xD7!`
+              detail: `Every 1 kWh of electricity delivers ${cop} kWh of heat indoors \u2014 beating an electric space heater (COP = 1.0) by ${cop}\xD7!`
             };
           }
         });
@@ -15489,7 +15497,7 @@ var init_episodes17 = __esm({
         });
         await c.transferChallenge({
           scenario: "Machine Learning Feature Collinearity",
-          prompt: "A data scientist feeds two redundant features into a linear solver \u2014 Temperature in \xB0C and Temperature in \xB0F \u2014 causing the design matrix to hit det = 0. Why does matrix inversion crash?",
+          prompt: "A data scientist feeds two redundant features into a linear regression with an intercept column \u2014 Temperature in \xB0C and Temperature in \xB0F \u2014 causing the Gram matrix X\u1D40X to hit det(X\u1D40X) = 0. Why does matrix inversion crash?",
           options: [
             {
               key: "L",
@@ -16184,7 +16192,7 @@ var init_episodes18 = __esm({
                 status: "fail",
                 zoneId: "rot-testing",
                 headline: "Still 90\xB0 Off-Axis \u2014 Keep Testing",
-                detail: "No real arrow stays on its line here. Sweep past 170\xB0 to verify no real eigenvector exists anywhere."
+                detail: "No real arrow stays on its line here. Sweep past 160\xB0 to verify no real eigenvector exists anywhere."
               };
             }
             return {
@@ -16199,7 +16207,7 @@ var init_episodes18 = __esm({
         });
         await c.transferChallenge({
           scenario: "Control Theory & Predator-Prey Oscillations",
-          prompt: "An aerospace engineer analyzes a drone\u2019s autopilot stability matrix and finds complex conjugate eigenvalues \u03BB = \u22120.2 \xB1 3i. How will the drone respond after a gust of wind?",
+          prompt: "An aerospace engineer analyzes a drone\u2019s continuous-time autopilot ODE matrix (dx/dt = Ax, modes evolving as e^(\u03BBt)) and finds complex conjugate eigenvalues \u03BB = \u22120.2 \xB1 3i. How will the drone respond after a gust of wind?",
           options: [
             {
               key: "O",
@@ -16226,7 +16234,7 @@ var init_episodes18 = __esm({
             }
           ],
           answerKey: "O",
-          explanation: "Real part < 0 means decaying amplitude; imaginary part \u2260 0 means sinusoidal oscillation \u2014 the core equation of control engineering!",
+          explanation: "In continuous time (e^(\u03BBt)), Re(\u03BB) < 0 means decaying amplitude (vs. |\u03BB| < 1 in discrete time A\u207F), while Im(\u03BB) \u2260 0 means sinusoidal oscillation \u2014 the core equation of control engineering!",
           closingFact: "You completed Maths Tier 2: Eigenvalues & Eigenvectors."
         });
         c.stage.setMatrix(1.5, 0.5, 0.5, 1.5);
@@ -16659,7 +16667,7 @@ var init_episodes19 = __esm({
       playlistTitle: "01 \xB7 Winding & Harmonics",
       title: "Building a Square Wave",
       subtitle: "Stack odd sine harmonics (1, 3, 5, 7, 9) to sculpt sharp corners",
-      artCode: "\u03A3 (1/n) sin(n\u03C9t)",
+      artCode: "(4/\u03C0) \u03A3_(odd n) (1/n) sin(n\u03C9t)",
       async run(c) {
         c.stage.setMode("harmonics");
         let hCount = 1;
@@ -16833,26 +16841,26 @@ var init_episodes19 = __esm({
             }
           ],
           evaluate: ({ cut: cVal }) => {
-            if (cVal > 64) {
+            if (cVal > 63) {
               return {
                 status: "fail",
                 zoneId: "filt-noisy",
-                headline: "High-Frequency Hiss Leaking (>64%)",
+                headline: "High-Frequency Hiss Leaking (>63%)",
                 detail: "Red static bars still pass into the output audio."
               };
             }
-            if (cVal < 40) {
+            if (cVal < 55) {
               return {
                 status: "fail",
                 zoneId: "filt-muffled",
-                headline: "Over-Filtered / Muffled (<40%)",
-                detail: "Cutoff sliced away essential teal signal bars! Slide back right between 44% and 62%."
+                headline: "Over-Filtered / Muffled (<55%)",
+                detail: "Cutoff sliced away essential teal signal bars! Slide back right between 55% and 63%."
               };
             }
             return {
               status: "pass",
               zoneId: "filt-clean",
-              headline: "Clean Signal Isolated (44\u201362%)",
+              headline: "Clean Signal Isolated (55\u201363%)",
               detail: "All high-frequency red hiss is silenced while the entire teal signal spectrum stays intact."
             };
           },
@@ -17524,13 +17532,22 @@ var init_episodes20 = __esm({
             }
           ],
           evaluate: ({ alpha }) => {
+            c.stage.setLearningRate(alpha);
             const loss = c.stage.getFinalGdLoss();
-            if (alpha > 1.8) {
+            if (alpha >= 2) {
               return {
                 status: "fail",
                 zoneId: "diverged",
                 headline: `Exploding Divergence (\u03B1 = ${alpha.toFixed(2)} \xB7 Loss = ${loss})!`,
-                detail: "Steps are so huge the ball leaps clear across the valley onto a HIGHER wall every iteration \u2014 AI training just exploded to NaN!"
+                detail: "For L = \xBDx\xB2, \u03B1 \u2265 2/curvature breaks convergence \u2014 steps leap onto an equal or higher wall every iteration!"
+              };
+            }
+            if (alpha > 1.5) {
+              return {
+                status: "fail",
+                zoneId: "overshooting",
+                headline: `Damped Overshooting (\u03B1 = ${alpha.toFixed(2)} \xB7 Loss = ${loss})`,
+                detail: "Still mathematically convergent (\u03B1 < 2.0), but bouncing violently back and forth across the valley! Lower \u03B1 below 1.5 for smooth descent."
               };
             }
             if (alpha < 0.25) {
@@ -17581,7 +17598,7 @@ var init_episodes20 = __esm({
           ],
           answerKey: "LOWER-LR",
           explanation: "On a quadratic bowl L = \xBDkx\xB2, gradient descent diverges whenever \u03B1 > 2/k. Cutting \u03B1 immediately restores smooth descent into the minimum!",
-          closingFact: "You just completed Mathematics Tier 4 \u2014 and the entire 20-chapter Visual STEM Atlas!"
+          closingFact: "You just completed Mathematics Tier 4 in the 26-chapter Visual STEM Atlas!"
         });
         c.sandboxSliders(
           [
@@ -17891,7 +17908,7 @@ var init_stage20 = __esm({
           const by = 0.42 * (bx * bx) - 0.58 + 0.12;
           this.gradBall.position.set(bx, by, 0);
           const bMat = this.gradBall.material;
-          const exploded = this.learnRate > 1.85;
+          const exploded = this.learnRate >= 2;
           const converged = Math.abs(traj[traj.length - 1]) < 0.08;
           bMat.color.setHex(exploded ? 15680580 : converged ? 1096065 : 3718648);
           bMat.emissive.setHex(exploded ? 14427686 : converged ? 366185 : 165063);
@@ -18085,7 +18102,7 @@ var init_episodes21 = __esm({
       playlistTitle: "01 \xB7 Sampling & Uncertainty",
       title: "p-Values & the Trap of P-Hacking",
       subtitle: "See a p-value as tail area under the null\u2014and watch optional stopping inflate false positives",
-      artCode: "p = P(T \u2265 t | H\u2080)",
+      artCode: "p = P(|T| \u2265 |t| | H\u2080)",
       async run(c) {
         c.stage.setMode("pvalue");
         c.stage.setPValueParams(1.2, 10);
@@ -19081,7 +19098,7 @@ var init_episodes22 = __esm({
           options: [
             {
               key: "FAMILYWISE",
-              label: "10 unadjusted tests inflate the chance of at least one false positive to ~40% (1 \u2212 0.95\xB9\u2070)",
+              label: "10 unadjusted tests inflate the chance of at least one false positive (up to ~29% for 5 correlated groups, and ~40% = 1 \u2212 0.95\xB9\u2070 for 10 independent tests)",
               color: "#10b981"
             },
             {
@@ -19957,7 +19974,7 @@ var init_episodes23 = __esm({
       playlistTitle: "01 \xB7 High-Dimensional Biology & Bayes",
       title: "FDR & 3D Volcano Plots",
       subtitle: "Filter 60 genes by q-value and fold-change to isolate real hits without drowning in noise",
-      artCode: "q = p \xB7 (m / rank)",
+      artCode: "q_(i) = min_{k\u2265i} min(1, p_(k)\xB7m/k)",
       async run(c) {
         c.stage.setMode("volcano");
         c.stage.setVolcanoParams(0.22, 0.3);
@@ -20515,7 +20532,7 @@ var init_stage23 = __esm({
           return Math.round(96 * Math.cos(rad) ** 2 + 4 * Math.sin(rad) ** 2);
         }
         const cos = Math.cos(rad - Math.PI / 4);
-        return Math.round(50 + 41 * cos * cos);
+        return Math.round(9 + 82 * cos * cos);
       }
       getPPV() {
         const tp = this.prevalence * this.sensitivity;
@@ -20531,7 +20548,7 @@ var init_stage23 = __esm({
       syncMultiTest() {
         const expFp = this.getExpectedFP();
         const activeTiles = Math.min(100, Math.round(this.numTests / 10));
-        const redCount = Math.min(activeTiles, Math.round(expFp));
+        const redCount = Math.min(activeTiles, Math.round(activeTiles * this.alpha));
         this.geneTiles.forEach((tile, i) => {
           const mat = tile.material;
           if (i >= activeTiles) {
@@ -21001,7 +21018,7 @@ var init_episodes24 = __esm({
           ],
           answerKey: "REPLACE",
           explanation: "Sampling WITH replacement lets the empirical sample stand in for the unknown population\u2014powering nonparametric CIs across modern biology!",
-          closingFact: 'Bradley Efron named the bootstrap in 1979 after "pulling yourself up by your own bootstraps."'
+          closingFact: 'Bradley Efron named the bootstrap in 1979 after "pulling yourself up by your own bootstraps." (By contrast, a permutation test shuffles group labels WITHOUT replacement to build a null distribution under H\u2080.)'
         });
         c.offerNext("Next: Causal DAGs & Collider Bias \u2192");
       }
@@ -21032,7 +21049,7 @@ var init_episodes24 = __esm({
             { key: "CLEAN", label: "It automatically removes all bias and gives the purest causal estimate", color: "#64748b" }
           ],
           "FAKE-LINK",
-          "Nailed it! Conditioning on a common effect (collider Z) opens a spurious backdoor path between X and Y!",
+          "Nailed it! Conditioning on a common effect (collider Z) opens a spurious non-causal (collider) path between X and Y!",
           "Conditioning works for CONFOUNDERS (X \u2190 Z \u2192 Y), NOT colliders (X \u2192 Z \u2190 Y)! Restricting to Z invents a fake relationship between X and Y."
         );
         await c.experiment({
@@ -21083,7 +21100,7 @@ var init_episodes24 = __esm({
             return {
               status: "pass",
               zoneId: "unbiased-dag",
-              headline: dagType === 1 ? "Collider Unblocked Correctly (Z Unadjusted \xB7 Unbiased!)" : "Confounder Blocked Correctly (Z Adjusted \xB7 Unbiased!)",
+              headline: dagType === 1 ? "Collider Left Blocked (Z Unadjusted \xB7 Unbiased!)" : "Confounder Blocked Correctly (Z Adjusted \xB7 Unbiased!)",
               detail: "Always draw the causal DAG before fitting your regression: adjust for confounders, NEVER for colliders!"
             };
           }
@@ -22626,7 +22643,7 @@ function computeImbalanceMetrics(prevalence, separation) {
   const prev = prevPct / 100;
   const d = Math.max(1.6, Math.min(3.2, separation));
   const auroc = normalCdf2(d / Math.SQRT2);
-  const cutoffZ = d / 2 - 0.22;
+  const cutoffZ = d / 2 - 1.036;
   const tpr = 1 - normalCdf2(cutoffZ - d / 2);
   const fpr = 1 - normalCdf2(cutoffZ + d / 2);
   const tpProb = prev * tpr;
@@ -22665,9 +22682,12 @@ function computeThresholdMetrics(threshold, fnCostRatio) {
   const muNeg = 0.3;
   const muPos = 0.7;
   const sigma = 0.16;
-  const evalAt = (t) => {
-    const fpr = 1 - normalCdf2((t - muNeg) / sigma);
-    const tpr = 1 - normalCdf2((t - muPos) / sigma);
+  const logitPrior = Math.log(prev / (1 - prev));
+  const evalAt = (tau) => {
+    const tSafe = Math.max(1e-4, Math.min(1 - 1e-4, tau));
+    const scoreCutoff = (muNeg + muPos) / 2 + sigma * sigma / (muPos - muNeg) * (Math.log(tSafe / (1 - tSafe)) - logitPrior);
+    const fpr = 1 - normalCdf2((scoreCutoff - muNeg) / sigma);
+    const tpr = 1 - normalCdf2((scoreCutoff - muPos) / sigma);
     const expectedCost = prev * (1 - tpr) * cFn + (1 - prev) * fpr * 1;
     return { tpr, fpr, expectedCost };
   };
@@ -23227,7 +23247,7 @@ var init_episodes26 = __esm({
         await c.predict(
           "Prediction: If missing a true positive (False Negative) is 12\xD7 worse than a false alarm, which way must you slide the decision threshold \u03C4?",
           [
-            { key: "LOWER", label: "Lower \u03C4 well below 0.50 (e.g., ~0.25\u20130.35) to catch more true positives", color: "#10b981" },
+            { key: "LOWER", label: "Lower \u03C4 well below 0.50 (to \u03C4* = C_FP / (C_FP + C_FN) \u2248 0.08) to catch more true positives", color: "#10b981" },
             { key: "HIGHER", label: "Raise \u03C4 above 0.70 so every alarm is guaranteed to be right", color: "#ef4444" }
           ],
           "LOWER",
@@ -23419,7 +23439,7 @@ var init_episodes26 = __esm({
         await c.caption("In real biology, ground-truth labels carry assay noise: misannotated cell types, batch IC\u2085\u2080 variance, or 20% discordant clinical grading.", 0, 4);
         await c.wait(2.2);
         await c.predict(
-          "Prediction: If 25% of your training and test labels are randomly flipped by wet-lab error, what is the highest true accuracy ANY infinitely smart model can achieve?",
+          "Prediction: If 25% of your training and test labels are randomly flipped by wet-lab error, what is the highest observed test accuracy ANY infinitely smart model can achieve on those noisy labels?",
           [
             { key: "75", label: "75% (the Bayes Ceiling = 1 \u2212 \u03B7) \u2014 bigger models only memorize the wrong labels", color: "#10b981" },
             { key: "98", label: "98% \u2014 a deep transformer can infer past 25% label noise automatically", color: "#ef4444" }
@@ -23698,7 +23718,7 @@ var DEBUG_AI_CASES = [
     studentPrompt: "\u201CTo make noise-canceling headphones erase cabin roar, should we play the exact same wave shifted by 90\xB0?\u201D",
     aiClaim: "\u201CSpot on! Shifting the anti-wave by 90\xB0 puts the two waves perpendicular to each other so they destructively cancel into complete silence.\u201D",
     labPrompt: "Drag the live 3D wave phase slider to 90\xB0 vs. 180\xB0 and watch what actually happens to the combined wave amplitude!",
-    equation: "y_sum = 2A\xB7cos(\u0394\u03C6 / 2)   (Zero only at \u0394\u03C6 = 180\xB0)",
+    equation: "A_sum = 2A\xB7|cos(\u0394\u03C6 / 2)|   (Zero at odd multiples of 180\xB0)",
     options: [
       {
         key: "NEED-180",
@@ -23728,7 +23748,7 @@ var DEBUG_AI_CASES = [
     title: "The Exploding Learning Rate",
     studentPrompt: "\u201CMy AI model\u2019s training loss is bouncing wildly back and forth across the valley. Should I double the learning rate \u03B1 so it reaches the bottom faster?\u201D",
     aiClaim: "\u201CYes! Doubling \u03B1 gives gradient descent stronger momentum to jump straight to the bottom of the loss bowl in half the steps.\u201D",
-    labPrompt: "Push the live 3D Learning Rate (\u03B1) slider past 1.8 on the loss bowl and watch what happens to the ball!",
+    labPrompt: "Push the live 3D Learning Rate (\u03B1) slider past 2.0 on the loss bowl and watch what happens to the ball!",
     equation: "\u03B8_(t+1) = \u03B8_t \u2212 \u03B1\xB7\u2207L   (Diverges when \u03B1 > 2 / curvature)",
     options: [
       {
@@ -23853,7 +23873,7 @@ var DEBUG_AI_CASES = [
     studentPrompt: "\u201CSince a 3,000 bp DNA fragment has 30\xD7 more negative phosphate charges than a 100 bp fragment, it should sprint 30\xD7 faster down an agarose gel, right?\u201D",
     aiClaim: "\u201CYes! Because electrostatic force F = qE increases with total negative charge q, longer DNA strands experience a stronger pull and reach the anode first.\u201D",
     labPrompt: "Slide the live 3D Gel Run Progress and watch which bands actually sprint closest to the red (+) anode!",
-    equation: "q / mass = constant   \u21D2   v_mig \u221D 1 / log\u2081\u2080(bp)",
+    equation: "q / mass = constant   \u21D2   d = a \u2212 b\xB7log\u2081\u2080(bp)",
     options: [
       {
         key: "SMALL-FAST",
@@ -23862,7 +23882,7 @@ var DEBUG_AI_CASES = [
       {
         key: "GOES-CATHODE",
         label: "Longer DNA is positively charged so it runs backward to the negative (\u2212) cathode.",
-        whyWrong: "Every DNA backbone carries negative phosphate groups (PO\u2084\u207B) and migrates toward the positive (+) anode."
+        whyWrong: "Every DNA backbone carries negative phosphodiester groups (\u2212PO\u2082\u207B\u2212) and migrates toward the positive (+) anode."
       },
       {
         key: "SAME-SPEED",
@@ -24252,7 +24272,7 @@ var DEBUG_AI_CASES = [
     chapterId: "linear-models-design",
     episodeIndex: 2,
     trapType: "Sycophancy Trap",
-    title: "300 Cells From 2 Mice = Huge Power?",
+    title: "300 Cells From 4 Mice (2/Group) = Huge Power?",
     studentPrompt: "\u201CI imaged 150 neurons from 2 Control mice and 150 neurons from 2 Treated mice (n = 300). Does that give me >99% statistical power?\u201D",
     aiClaim: "\u201CAbsolutely! With 300 individual neurons measured, your t-test has massive degrees of freedom and >99% statistical power to detect even tiny drug effects.\u201D",
     labPrompt: "Inspect the 6 mouse clusters in 3D and toggle Random Intercept = 1 to see the honest false-positive rate!",
@@ -24274,7 +24294,7 @@ var DEBUG_AI_CASES = [
       }
     ],
     answerKey: "PSEUDO",
-    explanation: "Measuring more cells inside the same 2 mice only refines your estimate of those 2 animals\u2014it tells you almost nothing about mouse-to-mouse biological variation.",
+    explanation: "Measuring more cells inside those same 2 mice per group only refines your estimate of those 4 animals\u2014it tells you almost nothing about mouse-to-mouse biological variation.",
     takeaway: "Always match n to the independent experimental unit (or use a mixed-effects model)."
   },
   {
@@ -25052,7 +25072,7 @@ var EPISODE_EQUATIONS = {
     components: ["Ribosome A/P/E sites", "Charged tRNA adaptors", "Nascent polypeptide chain"]
   },
   "central-dogma/folding": {
-    formula: "GAA (Glu, hydrophilic)  \u2192  GUA (Val, hydrophobic)",
+    formula: "GAG (Glu, hydrophilic)  \u2192  GUG (Val, hydrophobic)",
     variables: [
       { sym: "\u0394G < 0", desc: "Spontaneous folding driven by hydrophobic core packing" },
       { sym: "Glu \u2192 Val", desc: "Single-base missense swap altering surface polarity" }
@@ -25090,7 +25110,7 @@ var EPISODE_EQUATIONS = {
   },
   // Biology: Epigenetics & Gene Circuits (Tier 3 Frontiers)
   "epigenetics/chromatin-switch": {
-    formula: "Histone\u207A + Acetyl\u207B  \u21D2  Open Euchromatin (TX ON)",
+    formula: "Lys\u2013NH\u2083\u207A + Acetyl (neutral)  \u21D2  Neutral Amide \u2192 Open Euchromatin",
     variables: [
       { sym: "Ac", desc: "Acetyl marks neutralize positive histone charge so DNA loosens" }
     ],
@@ -25127,7 +25147,7 @@ var EPISODE_EQUATIONS = {
     components: ["ETC Complexes I, III, IV", "Electron carrier pulse stream", "O\u2082 terminal acceptor orb"]
   },
   "atp-synthase/proton-dam": {
-    formula: "\u0394p = \u0394\u03C8 \u2212 (2.3 RT / F)\xB7\u0394pH  \u2248  180 \u2013 220 mV",
+    formula: "|\u0394p| = |\u0394\u03C8| + (2.3 RT / F)\xB7|\u0394pH|  \u2248  180 \u2013 220 mV",
     variables: [
       { sym: "\u0394\u03C8", desc: "Electrical membrane voltage (~150\u2013180 mV, matrix negative)" },
       { sym: "\u0394pH", desc: "Chemical acidity difference across the impermeable inner membrane" }
@@ -25135,7 +25155,7 @@ var EPISODE_EQUATIONS = {
     components: ["Sealed inner mitochondrial bilayer", "Intermembrane H\u207A reservoir", "Alkaline matrix below"]
   },
   "atp-synthase/rotary-turbine": {
-    formula: "3 ADP + 3 P\u1D62 + ~10 H\u207A_out  \u21C4  3 ATP + 3 H\u2082O + ~10 H\u207A_in   (1 Rev = 360\xB0)",
+    formula: "3 ADP + 3 P\u1D62 + ~8\u201310 H\u207A_out  \u21C4  3 ATP + 3 H\u2082O + ~8\u201310 H\u207A_in   (1 Rev = 360\xB0)",
     variables: [
       { sym: "F\u2080", desc: "Membrane-embedded c-ring rotor spun by downhill H\u207A flow" },
       { sym: "F\u2081", desc: "Catalytic \u03B1\u2083\u03B2\u2083 hexamer where \u03B3-shaft torque drives Open\u2192Loose\u2192Tight ATP synthesis" }
@@ -25169,7 +25189,7 @@ var EPISODE_EQUATIONS = {
   "pcr-amplification/extension": {
     formula: "Primer-3'-OH + dNTPs  --(Taq, 72\xB0C)-->  dsDNA + PP\u1D62",
     variables: [
-      { sym: "Taq Pol", desc: "Thermostable polymerase (~1,000 nt/min at 72\xB0C)" },
+      { sym: "Taq Pol", desc: "Thermostable polymerase (~35\u2013100 nt/s; protocols allow ~1 min/kb)" },
       { sym: "dNTPs", desc: "Free dATP, dTTP, dCTP, dGTP building blocks" }
     ],
     components: ["Thermostable Taq polymerase clamp", "Ambient dNTP pool", "Newly synthesized strands"]
@@ -25246,7 +25266,7 @@ var EPISODE_EQUATIONS = {
   },
   // Biotechnology: DNA Sequencing & Gel Electrophoresis (Tier 4 Systems)
   "dna-sequencing/gel-sieving": {
-    formula: "F = qE  (PO\u2084\u207B \u2192 Anode +)   \xB7   v_mig \u221D 1 / log\u2081\u2080(bp)",
+    formula: "F = qE  (\u2212PO\u2082\u207B\u2212 \u2192 Anode +)   \xB7   d = a \u2212 b\xB7log\u2081\u2080(bp)",
     variables: [
       { sym: "q < 0", desc: "Uniform negative phosphate charge pulls all DNA toward the red (+) anode" },
       { sym: "V", desc: "Voltage (optimal ~90\u2013130 V; >155 V causes Joule-heat band smearing)" }
@@ -25723,7 +25743,7 @@ var EPISODE_EQUATIONS = {
     components: ["10\xD710 3D gene tile wall", "Expected False Positives tower"]
   },
   "high-dim-fdr-pca/fdr-volcano-plot": {
-    formula: "q_i = p_i \xB7 (m / rank_i)   (Benjamini\u2013Hochberg FDR)",
+    formula: "q_(i) = min_{k \u2265 i}[min(1, p_(k) \xB7 m / k)]   (Benjamini\u2013Hochberg step-up)",
     variables: [
       { sym: "q", desc: "Expected fraction of false positives among called discoveries" },
       { sym: "log\u2082FC", desc: "Biological magnitude separating robust DEGs from tiny-effect noise" }
@@ -25816,7 +25836,7 @@ var EPISODE_EQUATIONS = {
     components: ["10\xD710 cohort sample grid", "Frozen sky-blue AUROC bar", "Prevalence-sensitive AUPRC bar"]
   },
   "ml-metrics-calibration/asymmetric-threshold-cost": {
-    formula: "min_\u03C4  [ C_FN \xB7 P(y=1)(1 \u2212 TPR(\u03C4)) + C_FP \xB7 P(y=0)FPR(\u03C4) ]",
+    formula: "min_\u03C4 [C_FN\xB7P(y=1)(1\u2212TPR(\u03C4)) + C_FP\xB7P(y=0)FPR(\u03C4)]   \xB7   \u03C4* = C_FP / (C_FP + C_FN)",
     variables: [
       { sym: "\u03C4", desc: "Classification probability threshold balancing Recall vs. False Positives" },
       { sym: "C_FN / C_FP", desc: "Relative wet-lab or clinical cost of a missed hit vs. a false alarm" }
@@ -27087,10 +27107,10 @@ var DIAGNOSTIC_ITEMS = [
     conceptTag: "All-or-None Threshold Spike",
     misconceptionTag: "Stronger stimulus means taller spike",
     prompt: "Once a neuron crosses its \u221255 mV threshold, how does it encode a MUCH stronger sensory stimulus?",
-    equation: "Na\u207A influx \u2192 +30 mV spike (fixed amplitude)",
+    equation: "Na\u207A influx \u2192 +35 mV spike (fixed amplitude)",
     options: [
       { key: "A", label: "It fires identical-height action potentials at a HIGHER frequency (rate coding)." },
-      { key: "B", label: "Each spike shoots up to +150 mV instead of +30 mV.", whyWrong: "Action potential peak is clamped by the Na\u207A equilibrium potential." },
+      { key: "B", label: "Each spike shoots up to +150 mV instead of +35 mV.", whyWrong: "Action potential peak is bounded by E_Na (~+55 to +65 mV) and cut short near +35 mV by Na\u207A inactivation and K\u207A efflux." },
       { key: "C", label: "The spike travels backward toward the dendrites.", whyWrong: "Refractory Na\u207A channels enforce one-way propagation down the axon." }
     ],
     answerKey: "A",
@@ -27250,7 +27270,7 @@ var DIAGNOSTIC_ITEMS = [
     conceptTag: "Pseudoreplication & Effective N",
     misconceptionTag: "Treating 1,000 cells from 2 mice as n = 1,000",
     relatedCalculatorId: "leakage",
-    prompt: "You sequence 500 cells from 2 treated mice and 500 cells from 2 control mice, then run a standard t-test with n = 1,000 per group. What goes wrong?",
+    prompt: "You sequence 500 cells each from 2 treated mice and 500 cells each from 2 control mice, then run a standard t-test with n = 1,000 per group. What goes wrong?",
     equation: "N_eff = N / (1 + (m \u2212 1) \xB7 ICC)",
     options: [
       { key: "A", label: "Pseudoreplication: cells share their mouse\u2019s biology, inflating effective sample size and producing massive false positives." },

@@ -79,7 +79,7 @@ const ep1: ChapterEpisode<NeuronActors> = {
           key: 'WRONG-DIR',
           label: 'The pump normally imports 3 Na⁺ in and pushes 2 K⁺ out to keep the cell positive at rest',
           color: '#f59e0b',
-          whyWrong: 'It pumps 3 Na⁺ OUT and 2 K⁺ IN — exporting net positive charge and maintaining a negative −70 mV interior.',
+          whyWrong: 'It pumps 3 Na⁺ OUT and 2 K⁺ IN — maintaining the steep Na⁺/K⁺ gradients (while resting K⁺ leak channels drive most of the −70 mV resting potential, plus a small electrogenic pump boost).',
         },
         {
           key: 'MYELIN-MELT',
@@ -182,7 +182,7 @@ const ep2: ChapterEpisode<NeuronActors> = {
           key: 'TALLER',
           label: 'The heavy book actually fires a single giant +350 mV spike that the electrode clipped',
           color: '#64748b',
-          whyWrong: 'Action potentials are strictly all-or-none and capped near the Na⁺ equilibrium potential (~+35 to +40 mV).',
+          whyWrong: 'Action potentials are strictly all-or-none: Na⁺ influx drives Vₘ toward E_Na (~+55 to +65 mV), peaking near +35 to +40 mV before Na⁺ inactivation and K⁺ efflux reverse the spike.',
         },
         {
           key: 'SLOWER',

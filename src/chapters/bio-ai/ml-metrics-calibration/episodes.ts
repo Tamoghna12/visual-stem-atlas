@@ -149,7 +149,7 @@ const ep2: ChapterEpisode<MlMetricsActors> = {
     await c.predict(
       'Prediction: If missing a true positive (False Negative) is 12× worse than a false alarm, which way must you slide the decision threshold τ?',
       [
-        { key: 'LOWER', label: 'Lower τ well below 0.50 (e.g., ~0.25–0.35) to catch more true positives', color: '#10b981' },
+        { key: 'LOWER', label: 'Lower τ well below 0.50 (to τ* = C_FP / (C_FP + C_FN) ≈ 0.08) to catch more true positives', color: '#10b981' },
         { key: 'HIGHER', label: 'Raise τ above 0.70 so every alarm is guaranteed to be right', color: '#ef4444' },
       ],
       'LOWER',
@@ -353,7 +353,7 @@ const ep4: ChapterEpisode<MlMetricsActors> = {
     await c.wait(2.2);
 
     await c.predict(
-      'Prediction: If 25% of your training and test labels are randomly flipped by wet-lab error, what is the highest true accuracy ANY infinitely smart model can achieve?',
+      'Prediction: If 25% of your training and test labels are randomly flipped by wet-lab error, what is the highest observed test accuracy ANY infinitely smart model can achieve on those noisy labels?',
       [
         { key: '75', label: '75% (the Bayes Ceiling = 1 − η) — bigger models only memorize the wrong labels', color: '#10b981' },
         { key: '98', label: '98% — a deep transformer can infer past 25% label noise automatically', color: '#ef4444' },

@@ -12,7 +12,7 @@ const ep1: ChapterEpisode<EpigeneticsActors> = {
   playlistTitle: '01 · Epigenetic Marks',
   title: 'Histone Acetylation',
   subtitle: 'Loosen tight chromatin spools so RNA polymerase can read genes',
-  artCode: 'Ac⁺ → EUCHROMATIN',
+  artCode: 'Lys⁺ + Ac → EUCHROMATIN',
   async run(c) {
     c.stage.setMode('chromatin');
     c.stage.setMethylation(0);
@@ -24,7 +24,7 @@ const ep1: ChapterEpisode<EpigeneticsActors> = {
       { id: 'state', text: () => (open > 0.65 ? 'Euchromatin (OPEN · Active)' : 'Heterochromatin (PACKED · Silent)'), pos: c.V3(0, 0.56, 0), color: '#10b981' },
     ]);
 
-    await c.caption('A neuron and a liver cell share the EXACT same 3-billion-letter genome — wrapped around positively charged histone spools.', 0, 4);
+    await c.caption('A neuron and a liver cell share the EXACT same 3-billion-letter haploid genome (6 billion base pairs per diploid cell) — wrapped around positively charged histone spools.', 0, 4);
     await c.wait(2.2);
 
     await c.predict(
@@ -432,7 +432,7 @@ const ep4: ChapterEpisode<EpigeneticsActors> = {
       ],
       answerKey: 'ODD-NEG',
       explanation: 'Sign of the feedback loop determines behavior: even negative links = net positive feedback (memory switch); odd negative links + time delay = autonomous oscillator.',
-      closingFact: 'You just completed Biology Tier 3: Epigenetics & Gene Circuits — and all 15 chapters of the Visual STEM Atlas!',
+      closingFact: 'You just completed Biology Tier 3: Epigenetics & Gene Circuits in the Visual STEM Atlas!',
     });
 
     c.sandboxSliders(

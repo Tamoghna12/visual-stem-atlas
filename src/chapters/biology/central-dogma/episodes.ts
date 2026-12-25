@@ -473,7 +473,7 @@ const ep5: ChapterEpisode<CentralDogmaActors> = {
   playlistTitle: '03 · Code & Factory',
   title: 'The Ribosome Factory',
   subtitle: '60S/40S Ribosome, tRNA anticodons & polypeptide growth',
-  artCode: 'AUG|GAU|UGU/UAC|CUA|ACA',
+  artCode: "5'-AUG|GAU|UGU/3'-UAC|CUA|ACA",
   async run(c) {
     c.helix.show(false);
 
@@ -504,25 +504,25 @@ const ep5: ChapterEpisode<CentralDogmaActors> = {
     await c.wait(2.1);
 
     const steps = [
-      { idx: 0, codon: 'AUG', anti: 'UAC', x: -0.62, decoys: ['CAU', 'GUA'] },
+      { idx: 0, codon: 'AUG', anti: 'UAC', x: -0.62, decoys: ['UAG', 'GUA'] },
       { idx: 1, codon: 'GAU', anti: 'CUA', x: -0.06, decoys: ['GCA', 'AUG'] },
       { idx: 2, codon: 'UGU', anti: 'ACA', x: 0.48, decoys: ['UGU', 'CCA'] },
     ];
 
-    await c.caption('Your turn: dock the matching tRNA anticodon for each mRNA codon.', 3, 5);
+    await c.caption('Your turn: dock the antiparallel 3′→5′ tRNA anticodon matching each 5′→3′ mRNA codon.', 3, 5);
 
     for (const s of steps) {
       c.mrna.highlightCodon(s.idx);
       c.ribo.setRibosomeX(s.x);
       const info = decodeCodon(s.codon);
-      c.hint(`mRNA ${s.codon} → match anticodon (A↔U, C↔G)`);
+      c.hint(`mRNA 5′-${s.codon}-3′ → match tRNA 3′-anticodon-5′ (A↔U, C↔G)`);
 
       let done = false;
       while (!done) {
         const pick = await c.choose([
-          { key: s.anti, label: `${s.anti} · ${info.short}`, color: info.color, mono: true },
-          { key: s.decoys[0], label: s.decoys[0], color: '#64748b', mono: true },
-          { key: s.decoys[1], label: s.decoys[1], color: '#475569', mono: true },
+          { key: s.anti, label: `3′-${s.anti}-5′ · ${info.short}`, color: info.color, mono: true },
+          { key: s.decoys[0], label: `3′-${s.decoys[0]}-5′`, color: '#64748b', mono: true },
+          { key: s.decoys[1], label: `3′-${s.decoys[1]}-5′`, color: '#475569', mono: true },
         ]);
         if (pick === s.anti) {
           done = true;
@@ -531,7 +531,7 @@ const ep5: ChapterEpisode<CentralDogmaActors> = {
           await c.wait(0.9);
         } else {
           c.audio.wrong();
-          await c.caption(`Mismatch! Pair ${s.codon} using A↔U and C↔G.`, 3, 5);
+          await c.caption(`Mismatch! Pair mRNA 5′-${s.codon}-3′ antiparallel using A↔U and C↔G.`, 3, 5);
         }
       }
     }
@@ -544,7 +544,7 @@ const ep5: ChapterEpisode<CentralDogmaActors> = {
     await c.wait(2.1);
 
     await c.transferChallenge({
-      scenario: 'In a classic synthetic-biology experiment, researchers chemically trick a cysteine-carrying tRNA (anticodon ACA) so it carries Alanine instead, without changing its ACA anticodon loop.',
+      scenario: 'In a classic 1962 biochemistry experiment (Chapeville & Lipmann), researchers chemically converted cysteine already attached to a cysteine-tRNA into alanine without altering its anticodon.',
       prompt: 'When a ribosome encounters the cysteine codon UGU on an mRNA strand, which amino acid gets inserted into the growing protein?',
       options: [
         {
@@ -593,7 +593,7 @@ const ep6: ChapterEpisode<CentralDogmaActors> = {
     c.ribo.showRibosome(true);
     c.ribo.setRibosomeX(0.55);
 
-    const healthy: RnaBase[] = ['A', 'U', 'G', 'G', 'A', 'A', 'U', 'G', 'U', 'C', 'C', 'A'];
+    const healthy: RnaBase[] = ['A', 'U', 'G', 'G', 'A', 'G', 'U', 'G', 'U', 'C', 'C', 'A'];
     c.mrna.setSequence(healthy);
     c.mrna.show(true);
 
@@ -616,7 +616,7 @@ const ep6: ChapterEpisode<CentralDogmaActors> = {
 
     await c.experiment({
       title: 'Diagnose Folding & a Single-Letter Point Mutation',
-      instruction: 'Compare State 0 (unfolded chain) and State 1 (point mutation GAA → GUA: Glu → Val misfold), then restore State 2 (native functional fold) to rescue the binding pocket.',
+      instruction: 'Compare State 0 (unfolded chain) and State 1 (point mutation GAG → GUG: Glu → Val misfold), then restore State 2 (native functional fold) to rescue the binding pocket.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Functional 3D Fold',
       sliders: [
@@ -648,7 +648,7 @@ const ep6: ChapterEpisode<CentralDogmaActors> = {
           return {
             status: 'fail',
             zoneId: 'misfolded',
-            headline: 'Point Mutation (GAA → GUA · Glu → Val) — Pocket Collapsed!',
+            headline: 'Point Mutation (GAG → GUG · Glu → Val) — Pocket Collapsed!',
             detail: 'Swapping one hydrophilic Glutamate for hydrophobic Valine warps the 3D fold, collapsing the active site and rejecting the substrate.',
           };
         }
@@ -667,7 +667,7 @@ const ep6: ChapterEpisode<CentralDogmaActors> = {
     await c.wait(2.1);
 
     await c.transferChallenge({
-      scenario: 'In sickle-cell disease, a single A→T DNA mutation changes codon 6 of β-globin mRNA from GAG (charged Glutamate) to GUG (hydrophobic Valine). Under low oxygen, mutant hemoglobin molecules stick together into stiff fibers that deform red blood cells.',
+      scenario: 'In sickle-cell disease, a single A→T DNA mutation changes codon 6 of mature β-globin (HGVS codon 7, p.Glu7Val) from GAG (charged Glutamate) to GUG (hydrophobic Valine). Under low oxygen, mutant hemoglobin molecules stick together into stiff fibers that deform red blood cells.',
       prompt: 'How does the Central Dogma explain why ONE swapped DNA letter alters red blood cell shape?',
       options: [
         {

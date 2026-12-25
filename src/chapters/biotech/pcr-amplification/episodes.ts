@@ -320,7 +320,7 @@ const ep3: ChapterEpisode<PcrActors> = {
           status: 'pass',
           zoneId: 'taq-optimal',
           headline: 'Peak Taq Synthesis (68–76°C)',
-          detail: 'Taq races along both templates at ~1,000 nucleotides per minute, doubling the target duplex.',
+          detail: 'Taq races along both templates at ~35–100 nt/s (~2–4 kb/min; standard protocols allow ~1 min per kb), doubling the target duplex.',
         };
       },
       requireFailureExploration: true,

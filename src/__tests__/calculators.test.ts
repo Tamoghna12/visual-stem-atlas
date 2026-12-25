@@ -4,6 +4,7 @@ import {
   analyzeKaplanMeierCsv,
   analyzeVolcanoCsv,
   auditDonorLeakageCsv,
+  chiSquarePValue,
   computePowerAnalysis,
   SAMPLE_CLASSIFIER_CSV,
   SAMPLE_KM_CSV,
@@ -28,6 +29,16 @@ describe('Wave 2: Exact Client-Side Statistical Calculators', () => {
     expect(res.achievedPower).toBeLessThan(0.25);
     expect(res.winnersCurseRatio).toBeGreaterThan(1.5);
     expect(renderPowerSvg(res)).toContain('<svg');
+
+    // Differential reference checks against scipy 1.18.1 exact distributions
+    expect(chiSquarePValue(16.266, 3)).toBeCloseTo(0.00100011, 7);
+    const p2 = computePowerAnalysis({ nPerGroup: 5, cohenD: 0.8, alpha: 0.05, groups: 2 });
+    expect(p2.achievedPower).toBeCloseTo(0.2007, 3);
+    expect(p2.requiredN80).toBe(26);
+    expect(p2.typeSProb).toBeCloseTo(0.005, 3);
+    const pa = computePowerAnalysis({ nPerGroup: 25, cohenD: 0.5, alpha: 0.05, groups: 3 });
+    expect(pa.achievedPower).toBeCloseTo(0.3213, 3);
+    expect(pa.requiredN80).toBe(79);
   });
 
   it('computes exact Benjamini-Hochberg monotonic q-values', () => {
@@ -83,6 +94,13 @@ describe('Wave 2: Exact Client-Side Statistical Calculators', () => {
     expect(clean.leakedDonors).toEqual([]);
     expect(clean.leakedTestPct).toBe(0);
     expect(clean.batchConfounding.cramersV).toBe(0);
+
+    // Unequal-cluster Kish N_eff: clusters [10, 1, 1] -> m_eff = 102/12 = 8.5 -> DEFF = 4.75 -> N_eff = 2.5
+    const unequal = auditDonorLeakageCsv(
+      ['donor_id,split', ...Array(10).fill('D1,train'), 'D2,train', 'D3,test'].join('\n'),
+      0.5,
+    );
+    expect(unequal.effectiveSampleSize).toBeCloseTo(2.5, 1);
   });
 
   it('exposes atlas_open_calculator via MCP without uploading raw CSV data', async () => {

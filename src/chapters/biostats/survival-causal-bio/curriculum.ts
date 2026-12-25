@@ -59,7 +59,7 @@ export const SURVIVAL_CAUSAL_GUIDE: ChapterGuide = {
   ],
   misconceptions: [
     { myth: 'If a mouse is still alive when the study ends, just drop it from the survival analysis.', fact: 'Dropping alive (right-censored) subjects removes your best survivors and artificially crushes estimated median survival!' },
-    { myth: 'Adjusting for more covariates in a regression always reduces bias.', fact: 'Adjusting for a collider (X → Z ← Y) or a mediator opens spurious backdoor paths and creates bias out of thin air!' },
+    { myth: 'Adjusting for more covariates in a regression always reduces bias.', fact: 'Adjusting for a collider (X → Z ← Y) opens a spurious non-causal path (collider bias), while adjusting for a mediator (X → M → Y) blocks part of the true causal effect (overadjustment bias)!' },
   ],
   simplifications: [
     'Episode 1 visualizes discrete cohort steps comparing naive deletion of censored mice against proper Kaplan–Meier risk-set updates.',

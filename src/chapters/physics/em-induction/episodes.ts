@@ -170,7 +170,7 @@ const ep2: ChapterEpisode<EmActors> = {
             status: 'fail',
             zoneId: 'mag-parked-mid',
             headline: 'Notice: Static Magnet = 0V',
-            detail: 'Even right inside the coil, stopping motion makes dΦ_B/dt = 0! Sweep all the way past +0.75.',
+            detail: 'Even right inside the coil, stopping motion makes dΦ_B/dt = 0! Sweep all the way past +0.70.',
           };
         }
         return {

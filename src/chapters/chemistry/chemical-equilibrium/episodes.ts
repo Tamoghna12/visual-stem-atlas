@@ -111,7 +111,7 @@ const ep1: ChapterEpisode<EquilibriumActors> = {
 
     await c.transferChallenge({
       scenario: 'A chemist seals pure colorless N₂O₄ gas in a glass tube. Over 5 minutes it turns brown as N₂O₄ ⇄ 2NO₂ reaches equilibrium, and then the brown color stops darkening.',
-      prompt: 'If you inject a tiny trace of radioactive ¹⁵N-labeled N₂O₄ without changing total pressure, where will the ¹⁵N atoms be 10 minutes later?',
+      prompt: 'If you inject a tiny trace of heavy stable-isotope ¹⁵N-labeled N₂O₄ (tracked by mass spectrometry) without changing total pressure, where will the ¹⁵N atoms be 10 minutes later?',
       options: [
         {
           key: 'BOTH',
@@ -138,7 +138,7 @@ const ep1: ChapterEpisode<EquilibriumActors> = {
         },
       ],
       answerKey: 'BOTH',
-      explanation: 'Radioactive isotope tracing is the classic experimental proof of dynamic equilibrium: macroscopic color stays constant while microscopic atoms constantly swap sides.',
+      explanation: 'Isotopic tracing is the classic experimental proof of dynamic equilibrium: macroscopic color stays constant while microscopic atoms constantly swap sides.',
       closingFact: 'Your blood’s hemoglobin–oxygen binding (Hb + 4O₂ ⇄ Hb(O₂)₄) relies on this exact reversible balance to load O₂ in lungs and unload it in muscles.',
     });
     c.offerNext('Next: Le Chatelier’s Principle →');
@@ -221,7 +221,7 @@ const ep2: ChapterEpisode<EquilibriumActors> = {
       },
     });
 
-    await c.caption('Every 4 reactant molecules that merge into 2 NH₃ cut the internal pressure in half — nature’s automatic shock absorber.', 3, 4);
+    await c.caption('Every 4 reactant molecules that merge into 2 NH₃ cut their gas-molecule count (and partial pressure contribution) in half — nature’s automatic shock absorber.', 3, 4);
     await c.wait(2.1);
 
     await c.transferChallenge({
@@ -280,9 +280,9 @@ const ep3: ChapterEpisode<EquilibriumActors> = {
       }
       const curDg = +(2.48 * Math.log(qVal)).toFixed(2);
       c.showGraph({
-        title: 'ΔG = RT ln(Q/K)  (K = 1.0)',
+        title: 'ΔᵣG = RT ln(Q/K)  (K = 1.0)',
         xLabel: 'Reaction Quotient Q',
-        yLabel: 'ΔG (kJ/mol)',
+        yLabel: 'ΔᵣG = ∂G/∂ξ (kJ/mol)',
         xRange: [0.1, 4.0],
         yRange: [-6, 4],
         series: [{ points: pts, color: '#f59e0b', width: 2.5 }],
@@ -298,7 +298,7 @@ const ep3: ChapterEpisode<EquilibriumActors> = {
       { id: 'qhi', text: 'Q > K (Spontaneous ←)', pos: c.V3(0.95, 0.42, 0), color: '#f43f5e' },
     ]);
 
-    await c.caption('Think of K as the bottom of a thermodynamic valley, and Q as where your mixture sits right now. Gravity (ΔG) always rolls the marble toward Q = K!', 0, 4);
+    await c.caption('Think of total Gibbs energy G(ξ) as a valley whose bottom is Q = K, and its slope ΔᵣG = RT ln(Q/K) crosses zero right at equilibrium!', 0, 4);
     await c.wait(2.2);
 
     await c.experiment({

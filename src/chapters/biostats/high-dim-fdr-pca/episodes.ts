@@ -115,7 +115,7 @@ const ep2: ChapterEpisode<HighDimActors> = {
   playlistTitle: '01 · High-Dimensional Biology & Bayes',
   title: 'FDR & 3D Volcano Plots',
   subtitle: 'Filter 60 genes by q-value and fold-change to isolate real hits without drowning in noise',
-  artCode: 'q = p · (m / rank)',
+  artCode: 'q_(i) = min_{k≥i} min(1, p_(k)·m/k)',
   async run(c) {
     c.stage.setMode('volcano');
     c.stage.setVolcanoParams(0.22, 0.3);

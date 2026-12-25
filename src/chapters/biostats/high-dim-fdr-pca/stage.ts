@@ -271,7 +271,7 @@ export class HighDimStage {
       return Math.round(96 * Math.cos(rad) ** 2 + 4 * Math.sin(rad) ** 2);
     }
     const cos = Math.cos(rad - Math.PI / 4);
-    return Math.round(50 + 41 * cos * cos);
+    return Math.round(9 + 82 * cos * cos); // λ₁ = 91% at 45°, λ₂ = 9% at 135°, 50% at 0° & 90°
   }
 
   public getPPV(): number {
@@ -290,7 +290,7 @@ export class HighDimStage {
   private syncMultiTest(): void {
     const expFp = this.getExpectedFP();
     const activeTiles = Math.min(100, Math.round(this.numTests / 10));
-    const redCount = Math.min(activeTiles, Math.round(expFp));
+    const redCount = Math.min(activeTiles, Math.round(activeTiles * this.alpha));
 
     this.geneTiles.forEach((tile, i) => {
       const mat = tile.material as THREE.MeshStandardMaterial;

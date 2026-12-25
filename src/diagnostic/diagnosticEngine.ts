@@ -399,10 +399,10 @@ export const DIAGNOSTIC_ITEMS: DiagnosticItem[] = [
     conceptTag: 'All-or-None Threshold Spike',
     misconceptionTag: 'Stronger stimulus means taller spike',
     prompt: 'Once a neuron crosses its −55 mV threshold, how does it encode a MUCH stronger sensory stimulus?',
-    equation: 'Na⁺ influx → +30 mV spike (fixed amplitude)',
+    equation: 'Na⁺ influx → +35 mV spike (fixed amplitude)',
     options: [
       { key: 'A', label: 'It fires identical-height action potentials at a HIGHER frequency (rate coding).' },
-      { key: 'B', label: 'Each spike shoots up to +150 mV instead of +30 mV.', whyWrong: 'Action potential peak is clamped by the Na⁺ equilibrium potential.' },
+      { key: 'B', label: 'Each spike shoots up to +150 mV instead of +35 mV.', whyWrong: 'Action potential peak is bounded by E_Na (~+55 to +65 mV) and cut short near +35 mV by Na⁺ inactivation and K⁺ efflux.' },
       { key: 'C', label: 'The spike travels backward toward the dendrites.', whyWrong: 'Refractory Na⁺ channels enforce one-way propagation down the axon.' },
     ],
     answerKey: 'A',
@@ -564,7 +564,7 @@ export const DIAGNOSTIC_ITEMS: DiagnosticItem[] = [
     conceptTag: 'Pseudoreplication & Effective N',
     misconceptionTag: 'Treating 1,000 cells from 2 mice as n = 1,000',
     relatedCalculatorId: 'leakage',
-    prompt: 'You sequence 500 cells from 2 treated mice and 500 cells from 2 control mice, then run a standard t-test with n = 1,000 per group. What goes wrong?',
+    prompt: 'You sequence 500 cells each from 2 treated mice and 500 cells each from 2 control mice, then run a standard t-test with n = 1,000 per group. What goes wrong?',
     equation: 'N_eff = N / (1 + (m − 1) · ICC)',
     options: [
       { key: 'A', label: 'Pseudoreplication: cells share their mouse’s biology, inflating effective sample size and producing massive false positives.' },

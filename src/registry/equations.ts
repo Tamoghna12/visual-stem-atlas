@@ -47,7 +47,7 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
     components: ['Ribosome A/P/E sites', 'Charged tRNA adaptors', 'Nascent polypeptide chain'],
   },
   'central-dogma/folding': {
-    formula: 'GAA (Glu, hydrophilic)  →  GUA (Val, hydrophobic)',
+    formula: 'GAG (Glu, hydrophilic)  →  GUG (Val, hydrophobic)',
     variables: [
       { sym: 'ΔG < 0', desc: 'Spontaneous folding driven by hydrophobic core packing' },
       { sym: 'Glu → Val', desc: 'Single-base missense swap altering surface polarity' },
@@ -87,7 +87,7 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
 
   // Biology: Epigenetics & Gene Circuits (Tier 3 Frontiers)
   'epigenetics/chromatin-switch': {
-    formula: 'Histone⁺ + Acetyl⁻  ⇒  Open Euchromatin (TX ON)',
+    formula: 'Lys–NH₃⁺ + Acetyl (neutral)  ⇒  Neutral Amide → Open Euchromatin',
     variables: [
       { sym: 'Ac', desc: 'Acetyl marks neutralize positive histone charge so DNA loosens' },
     ],
@@ -125,7 +125,7 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
     components: ['ETC Complexes I, III, IV', 'Electron carrier pulse stream', 'O₂ terminal acceptor orb'],
   },
   'atp-synthase/proton-dam': {
-    formula: 'Δp = Δψ − (2.3 RT / F)·ΔpH  ≈  180 – 220 mV',
+    formula: '|Δp| = |Δψ| + (2.3 RT / F)·|ΔpH|  ≈  180 – 220 mV',
     variables: [
       { sym: 'Δψ', desc: 'Electrical membrane voltage (~150–180 mV, matrix negative)' },
       { sym: 'ΔpH', desc: 'Chemical acidity difference across the impermeable inner membrane' },
@@ -133,7 +133,7 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
     components: ['Sealed inner mitochondrial bilayer', 'Intermembrane H⁺ reservoir', 'Alkaline matrix below'],
   },
   'atp-synthase/rotary-turbine': {
-    formula: '3 ADP + 3 Pᵢ + ~10 H⁺_out  ⇄  3 ATP + 3 H₂O + ~10 H⁺_in   (1 Rev = 360°)',
+    formula: '3 ADP + 3 Pᵢ + ~8–10 H⁺_out  ⇄  3 ATP + 3 H₂O + ~8–10 H⁺_in   (1 Rev = 360°)',
     variables: [
       { sym: 'F₀', desc: 'Membrane-embedded c-ring rotor spun by downhill H⁺ flow' },
       { sym: 'F₁', desc: 'Catalytic α₃β₃ hexamer where γ-shaft torque drives Open→Loose→Tight ATP synthesis' },
@@ -168,7 +168,7 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
   'pcr-amplification/extension': {
     formula: "Primer-3'-OH + dNTPs  --(Taq, 72°C)-->  dsDNA + PPᵢ",
     variables: [
-      { sym: 'Taq Pol', desc: 'Thermostable polymerase (~1,000 nt/min at 72°C)' },
+      { sym: 'Taq Pol', desc: 'Thermostable polymerase (~35–100 nt/s; protocols allow ~1 min/kb)' },
       { sym: 'dNTPs', desc: 'Free dATP, dTTP, dCTP, dGTP building blocks' },
     ],
     components: ['Thermostable Taq polymerase clamp', 'Ambient dNTP pool', 'Newly synthesized strands'],
@@ -248,7 +248,7 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
 
   // Biotechnology: DNA Sequencing & Gel Electrophoresis (Tier 4 Systems)
   'dna-sequencing/gel-sieving': {
-    formula: 'F = qE  (PO₄⁻ → Anode +)   ·   v_mig ∝ 1 / log₁₀(bp)',
+    formula: 'F = qE  (−PO₂⁻− → Anode +)   ·   d = a − b·log₁₀(bp)',
     variables: [
       { sym: 'q < 0', desc: 'Uniform negative phosphate charge pulls all DNA toward the red (+) anode' },
       { sym: 'V', desc: 'Voltage (optimal ~90–130 V; >155 V causes Joule-heat band smearing)' },
@@ -740,7 +740,7 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
     components: ['10×10 3D gene tile wall', 'Expected False Positives tower'],
   },
   'high-dim-fdr-pca/fdr-volcano-plot': {
-    formula: 'q_i = p_i · (m / rank_i)   (Benjamini–Hochberg FDR)',
+    formula: 'q_(i) = min_{k ≥ i}[min(1, p_(k) · m / k)]   (Benjamini–Hochberg step-up)',
     variables: [
       { sym: 'q', desc: 'Expected fraction of false positives among called discoveries' },
       { sym: 'log₂FC', desc: 'Biological magnitude separating robust DEGs from tiny-effect noise' },
@@ -836,7 +836,7 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
     components: ['10×10 cohort sample grid', 'Frozen sky-blue AUROC bar', 'Prevalence-sensitive AUPRC bar'],
   },
   'ml-metrics-calibration/asymmetric-threshold-cost': {
-    formula: 'min_τ  [ C_FN · P(y=1)(1 − TPR(τ)) + C_FP · P(y=0)FPR(τ) ]',
+    formula: 'min_τ [C_FN·P(y=1)(1−TPR(τ)) + C_FP·P(y=0)FPR(τ)]   ·   τ* = C_FP / (C_FP + C_FN)',
     variables: [
       { sym: 'τ', desc: 'Classification probability threshold balancing Recall vs. False Positives' },
       { sym: 'C_FN / C_FP', desc: 'Relative wet-lab or clinical cost of a missed hit vs. a false alarm' },

@@ -85,7 +85,7 @@ const ep1: ChapterEpisode<AtpActors> = {
       },
     });
 
-    await c.caption('Every pair of electrons reaching O₂ forms harmless water (H₂O) while pumping ~10 H⁺ protons across the membrane!', 3, 4);
+    await c.caption('Every pair of electrons from NADH reaching O₂ forms water (H₂O) while pumping ~10 H⁺ protons across the membrane (6 H⁺ from FADH₂)!', 3, 4);
     await c.wait(2.1);
 
     await c.transferChallenge({
@@ -182,7 +182,7 @@ const ep2: ChapterEpisode<AtpActors> = {
             status: 'fail',
             zoneId: 'low-head',
             headline: 'Low Pressure Head — Sub-Threshold Torque',
-            detail: 'The electrochemical gradient is building, but squeezing ADP + Pᵢ together requires ~30.5 kJ/mol. Charge the gradient past 80%!',
+            detail: 'The electrochemical gradient is building, but synthesizing and releasing ATP under cellular conditions requires ~50 kJ/mol (ΔG°′ = +30.5 kJ/mol at standard state). Charge the gradient past 80%!',
           };
         }
         return {
@@ -222,7 +222,7 @@ const ep2: ChapterEpisode<AtpActors> = {
           key: 'COOL-CELL',
           label: 'Folds act as radiator fins to freeze the matrix below 0°C',
           color: '#ef4444',
-          whyWrong: 'Mitochondria operate warmly (~37–50°C locally) and cristae maximize bioenergetic throughput.',
+          whyWrong: 'Mitochondria operate near ~37°C physiological temperature and cristae maximize bioenergetic throughput.',
         },
       ],
       answerKey: 'SEAL-AREA',

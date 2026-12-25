@@ -39,8 +39,8 @@ export function computeImbalanceMetrics(prevalence: number, separation: number):
   // Binormal AUROC = Φ(d' / √2), strictly invariant to class prevalence
   const auroc = normalCdf(d / Math.SQRT2);
 
-  // Operating point tuned for ~85% sensitivity at d' = 2.5
-  const cutoffZ = d / 2 - 0.22;
+  // Operating point tuned for 85% sensitivity (Φ⁻¹(0.15) = −1.036)
+  const cutoffZ = d / 2 - 1.036;
   const tpr = 1 - normalCdf(cutoffZ - d / 2);
   const fpr = 1 - normalCdf(cutoffZ + d / 2);
 
@@ -94,9 +94,14 @@ export function computeThresholdMetrics(threshold: number, fnCostRatio: number):
   const muPos = 0.7;
   const sigma = 0.16;
 
-  const evalAt = (t: number) => {
-    const fpr = 1 - normalCdf((t - muNeg) / sigma);
-    const tpr = 1 - normalCdf((t - muPos) / sigma);
+  const logitPrior = Math.log(prev / (1 - prev));
+  const evalAt = (tau: number) => {
+    // Map calibrated posterior probability threshold tau to exact binormal score cutoff
+    const tSafe = Math.max(1e-4, Math.min(1 - 1e-4, tau));
+    const scoreCutoff =
+      (muNeg + muPos) / 2 + ((sigma * sigma) / (muPos - muNeg)) * (Math.log(tSafe / (1 - tSafe)) - logitPrior);
+    const fpr = 1 - normalCdf((scoreCutoff - muNeg) / sigma);
+    const tpr = 1 - normalCdf((scoreCutoff - muPos) / sigma);
     const expectedCost = prev * (1 - tpr) * cFn + (1 - prev) * fpr * 1.0;
     return { tpr, fpr, expectedCost };
   };

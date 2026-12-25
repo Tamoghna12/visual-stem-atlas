@@ -264,7 +264,7 @@ const ep3: ChapterEpisode<SurvivalCausalActors> = {
       ],
       answerKey: 'REPLACE',
       explanation: 'Sampling WITH replacement lets the empirical sample stand in for the unknown population—powering nonparametric CIs across modern biology!',
-      closingFact: 'Bradley Efron named the bootstrap in 1979 after "pulling yourself up by your own bootstraps."',
+      closingFact: 'Bradley Efron named the bootstrap in 1979 after "pulling yourself up by your own bootstraps." (By contrast, a permutation test shuffles group labels WITHOUT replacement to build a null distribution under H₀.)',
     });
     c.offerNext('Next: Causal DAGs & Collider Bias →');
   },
@@ -299,7 +299,7 @@ const ep4: ChapterEpisode<SurvivalCausalActors> = {
         { key: 'CLEAN', label: 'It automatically removes all bias and gives the purest causal estimate', color: '#64748b' },
       ],
       'FAKE-LINK',
-      'Nailed it! Conditioning on a common effect (collider Z) opens a spurious backdoor path between X and Y!',
+      'Nailed it! Conditioning on a common effect (collider Z) opens a spurious non-causal (collider) path between X and Y!',
       'Conditioning works for CONFOUNDERS (X ← Z → Y), NOT colliders (X → Z ← Y)! Restricting to Z invents a fake relationship between X and Y.',
     );
 
@@ -351,7 +351,7 @@ const ep4: ChapterEpisode<SurvivalCausalActors> = {
         return {
           status: 'pass',
           zoneId: 'unbiased-dag',
-          headline: dagType === 1 ? 'Collider Unblocked Correctly (Z Unadjusted · Unbiased!)' : 'Confounder Blocked Correctly (Z Adjusted · Unbiased!)',
+          headline: dagType === 1 ? 'Collider Left Blocked (Z Unadjusted · Unbiased!)' : 'Confounder Blocked Correctly (Z Adjusted · Unbiased!)',
           detail: 'Always draw the causal DAG before fitting your regression: adjust for confounders, NEVER for colliders!',
         };
       },

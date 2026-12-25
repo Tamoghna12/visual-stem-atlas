@@ -376,13 +376,22 @@ const ep4: ChapterEpisode<CalculusActors> = {
         },
       ],
       evaluate: ({ alpha }) => {
+        c.stage.setLearningRate(alpha);
         const loss = c.stage.getFinalGdLoss();
-        if (alpha > 1.8) {
+        if (alpha >= 2.0) {
           return {
             status: 'fail',
             zoneId: 'diverged',
             headline: `Exploding Divergence (α = ${alpha.toFixed(2)} · Loss = ${loss})!`,
-            detail: 'Steps are so huge the ball leaps clear across the valley onto a HIGHER wall every iteration — AI training just exploded to NaN!',
+            detail: 'For L = ½x², α ≥ 2/curvature breaks convergence — steps leap onto an equal or higher wall every iteration!',
+          };
+        }
+        if (alpha > 1.5) {
+          return {
+            status: 'fail',
+            zoneId: 'overshooting',
+            headline: `Damped Overshooting (α = ${alpha.toFixed(2)} · Loss = ${loss})`,
+            detail: 'Still mathematically convergent (α < 2.0), but bouncing violently back and forth across the valley! Lower α below 1.5 for smooth descent.',
           };
         }
         if (alpha < 0.25) {
@@ -435,7 +444,7 @@ const ep4: ChapterEpisode<CalculusActors> = {
       ],
       answerKey: 'LOWER-LR',
       explanation: 'On a quadratic bowl L = ½kx², gradient descent diverges whenever α > 2/k. Cutting α immediately restores smooth descent into the minimum!',
-      closingFact: 'You just completed Mathematics Tier 4 — and the entire 20-chapter Visual STEM Atlas!',
+      closingFact: 'You just completed Mathematics Tier 4 in the 26-chapter Visual STEM Atlas!',
     });
 
     c.sandboxSliders(

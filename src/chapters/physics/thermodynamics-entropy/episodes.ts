@@ -385,7 +385,7 @@ const ep3: ChapterEpisode<ThermoActors> = {
           key: 'GRAVITY',
           label: 'Newton’s law of gravitation prevents water from cooling down at sea level',
           color: '#0ea5e9',
-          whyWrong: 'Gravity does not forbid cooling water; entropy conservation (ΔS ≥ 0) forbids turning disordered heat from one temperature purely into ordered work.',
+          whyWrong: 'Gravity does not forbid cooling water; the Second Law of Thermodynamics (ΔS_universe ≥ 0, non-decrease of entropy) forbids turning disordered heat from one temperature purely into ordered work.',
         },
       ],
       answerKey: 'SECOND-LAW',
@@ -407,7 +407,9 @@ const ep4: ChapterEpisode<ThermoActors> = {
   async run(c) {
     c.stage.setMode('heat-pump');
     c.hideGraph();
-    c.stage.setPumpTemps(-18, 28);
+    let curOut = -18;
+    let curInd = 28;
+    c.stage.setPumpTemps(curOut, curInd);
 
     c.shot({ target: c.V3(0, 0.05, 0), dir: c.V3(0.08, 0.16, 0.98), pts: c.stage.getBounds(), pad: 1.08 }, 1.2);
     c.showLabels([
@@ -433,7 +435,10 @@ const ep4: ChapterEpisode<ThermoActors> = {
           step: 2,
           value: -18,
           unit: '°C',
-          onChange: (v) => c.stage.setPumpTemps(v, 22),
+          onChange: (v) => {
+            curOut = v;
+            c.stage.setPumpTemps(curOut, curInd);
+          },
         },
         {
           id: 'ind',
@@ -443,7 +448,10 @@ const ep4: ChapterEpisode<ThermoActors> = {
           step: 1,
           value: 28,
           unit: '°C',
-          onChange: (v) => c.stage.setPumpTemps(4, v),
+          onChange: (v) => {
+            curInd = v;
+            c.stage.setPumpTemps(curOut, curInd);
+          },
         },
       ],
       evaluate: ({ out, ind }) => {
@@ -461,7 +469,7 @@ const ep4: ChapterEpisode<ThermoActors> = {
           status: 'pass',
           zoneId: 'high-cop',
           headline: `Ultra-Efficient Heat Pump (COP = ${cop} · ${Math.round(cop * 100)}% Heat per Watt)!`,
-          detail: `Every 1 kWh of electricity moves ${cop} kWh of heat indoors — beating an electric space heater (COP = 1.0) by ${cop}×!`,
+          detail: `Every 1 kWh of electricity delivers ${cop} kWh of heat indoors — beating an electric space heater (COP = 1.0) by ${cop}×!`,
         };
       },
     });

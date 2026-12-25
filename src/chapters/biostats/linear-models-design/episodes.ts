@@ -204,7 +204,7 @@ const ep2: ChapterEpisode<LinearModelsActors> = {
       options: [
         {
           key: 'FAMILYWISE',
-          label: '10 unadjusted tests inflate the chance of at least one false positive to ~40% (1 − 0.95¹⁰)',
+          label: '10 unadjusted tests inflate the chance of at least one false positive (up to ~29% for 5 correlated groups, and ~40% = 1 − 0.95¹⁰ for 10 independent tests)',
           color: '#10b981',
         },
         {

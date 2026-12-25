@@ -35,7 +35,7 @@ const ep1: ChapterEpisode<SequencingActors> = {
       ],
       'POS-SMALL',
       'Spot on! Opposite charges pull DNA toward (+), and the agarose mesh slows down bulky long strands. Tune the gel run below!',
-      'Remember DNA is negatively charged (PO₄⁻) so it runs toward (+), and small fragments slip through agarose pores much faster than huge ones.',
+      'Remember DNA carries a negatively charged phosphodiester backbone (−PO₂⁻−) so it runs toward (+), and small fragments slip through agarose pores much faster than huge ones.',
     );
 
     await c.experiment({
@@ -282,7 +282,7 @@ const ep3: ChapterEpisode<SequencingActors> = {
 
     await c.experiment({
       title: 'Tune the ddNTP : dNTP Terminator Ratio',
-      instruction: 'Test 0% ddNTP (no chain stops — unreadable full-length strand) and 85% ddNTP (everything stops at base 1–2), then find the Goldilocks 15%–45% ratio that generates a complete 1-bp ladder.',
+      instruction: 'Test 0% ddNTP (no chain stops — unreadable full-length strand) and 85% ddNTP (everything stops at base 1–2), then find the Goldilocks 15%–45% ratio (scaled up for this 8-base demo; real 800-bp Sanger reactions use ~0.5%–1% ddNTP).',
       requireFailureExploration: true,
       commitLabel: 'Read Chromatogram Sequence',
       sliders: [

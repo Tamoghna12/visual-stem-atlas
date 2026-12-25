@@ -332,7 +332,7 @@ export class CalculusStage {
       const by = 0.42 * (bx * bx) - 0.58 + 0.12;
       this.gradBall.position.set(bx, by, 0);
       const bMat = this.gradBall.material as THREE.MeshStandardMaterial;
-      const exploded = this.learnRate > 1.85;
+      const exploded = this.learnRate >= 2.0;
       const converged = Math.abs(traj[traj.length - 1]) < 0.08;
       bMat.color.setHex(exploded ? 0xef4444 : converged ? 0x10b981 : 0x38bdf8);
       bMat.emissive.setHex(exploded ? 0xdc2626 : converged ? 0x059669 : 0x0284c7);

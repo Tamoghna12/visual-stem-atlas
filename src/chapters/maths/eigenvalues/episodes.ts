@@ -379,7 +379,7 @@ const ep4: ChapterEpisode<EigenActors> = {
             status: 'fail',
             zoneId: 'rot-testing',
             headline: 'Still 90° Off-Axis — Keep Testing',
-            detail: 'No real arrow stays on its line here. Sweep past 170° to verify no real eigenvector exists anywhere.',
+            detail: 'No real arrow stays on its line here. Sweep past 160° to verify no real eigenvector exists anywhere.',
           };
         }
         return {
@@ -395,7 +395,7 @@ const ep4: ChapterEpisode<EigenActors> = {
 
     await c.transferChallenge({
       scenario: 'Control Theory & Predator-Prey Oscillations',
-      prompt: 'An aerospace engineer analyzes a drone’s autopilot stability matrix and finds complex conjugate eigenvalues λ = −0.2 ± 3i. How will the drone respond after a gust of wind?',
+      prompt: 'An aerospace engineer analyzes a drone’s continuous-time autopilot ODE matrix (dx/dt = Ax, modes evolving as e^(λt)) and finds complex conjugate eigenvalues λ = −0.2 ± 3i. How will the drone respond after a gust of wind?',
       options: [
         {
           key: 'O',
@@ -422,7 +422,7 @@ const ep4: ChapterEpisode<EigenActors> = {
         },
       ],
       answerKey: 'O',
-      explanation: 'Real part < 0 means decaying amplitude; imaginary part ≠ 0 means sinusoidal oscillation — the core equation of control engineering!',
+      explanation: 'In continuous time (e^(λt)), Re(λ) < 0 means decaying amplitude (vs. |λ| < 1 in discrete time Aⁿ), while Im(λ) ≠ 0 means sinusoidal oscillation — the core equation of control engineering!',
       closingFact: 'You completed Maths Tier 2: Eigenvalues & Eigenvectors.',
     });
 

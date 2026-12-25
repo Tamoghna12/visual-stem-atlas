@@ -11,7 +11,7 @@ export const ACTION_POTENTIAL_GUIDE: ChapterGuide = {
       episodeId: 'resting-battery',
       minutes: 7,
       objectives: [
-        'Explain how the Na⁺/K⁺ pump establishes a −70 mV resting membrane potential.',
+        'Explain how the Na⁺/K⁺ pump maintains ion gradients while resting K⁺ leak channels establish the −70 mV resting membrane potential.',
         'Recall the ion gradient: high Na⁺ outside, high K⁺ inside.',
       ],
       terms: ['resting potential', 'Na⁺/K⁺ pump', 'membrane gradient'],

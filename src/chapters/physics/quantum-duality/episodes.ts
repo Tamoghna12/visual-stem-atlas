@@ -217,7 +217,7 @@ const ep3: ChapterEpisode<QuantumActors> = {
     c.stage.setSigmaX(sigma);
 
     const drawPlot = (s: number) => {
-      const dp = Math.min(1, 0.22 / s);
+      const dp = Math.min(1, 0.14 / s);
       const pts: Array<[number, number]> = [];
       for (let i = 0; i <= 40; i++) {
         const dx = 0.14 + (i / 40) * 0.72;
@@ -236,7 +236,7 @@ const ep3: ChapterEpisode<QuantumActors> = {
 
     c.shot({ target: c.V3(0, 0.05, 0), dir: c.V3(0.06, 0.16, 0.98), pts: c.stage.getBounds(), pad: 1.08 }, 1.2);
     c.showLabels([
-      { id: 'unc', text: () => `Δx = ${sigma.toFixed(2)} · Δp ∝ ${(0.22 / sigma).toFixed(2)}`, pos: c.V3(0, 0.56, 0), color: '#6366f1' },
+      { id: 'unc', text: () => `Δx = ${sigma.toFixed(2)} · Δp ∝ ${(0.14 / sigma).toFixed(2)}`, pos: c.V3(0, 0.56, 0), color: '#6366f1' },
     ]);
     drawPlot(sigma);
 
@@ -329,7 +329,7 @@ const ep4: ChapterEpisode<QuantumActors> = {
   playlistTitle: '02 · Limits & Barriers',
   title: 'Quantum Tunneling',
   subtitle: 'Evanescent wave tails leak exponentially through energy barriers',
-  artCode: 'T ≈ e⁻²ᵏᴸ',
+  artCode: 'T ≈ e^(−2κL)',
   async run(c) {
     c.stage.setMode('tunneling');
     let width = 0.78;

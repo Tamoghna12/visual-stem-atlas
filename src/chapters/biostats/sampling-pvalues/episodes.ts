@@ -114,7 +114,7 @@ const ep2: ChapterEpisode<SamplingPValuesActors> = {
   playlistTitle: '01 · Sampling & Uncertainty',
   title: 'p-Values & the Trap of P-Hacking',
   subtitle: 'See a p-value as tail area under the null—and watch optional stopping inflate false positives',
-  artCode: 'p = P(T ≥ t | H₀)',
+  artCode: 'p = P(|T| ≥ |t| | H₀)',
   async run(c) {
     c.stage.setMode('pvalue');
     c.stage.setPValueParams(1.2, 10);

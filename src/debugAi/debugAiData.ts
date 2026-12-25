@@ -138,7 +138,7 @@ export const DEBUG_AI_CASES: DebugAiCase[] = [
     studentPrompt: '“To make noise-canceling headphones erase cabin roar, should we play the exact same wave shifted by 90°?”',
     aiClaim: '“Spot on! Shifting the anti-wave by 90° puts the two waves perpendicular to each other so they destructively cancel into complete silence.”',
     labPrompt: 'Drag the live 3D wave phase slider to 90° vs. 180° and watch what actually happens to the combined wave amplitude!',
-    equation: 'y_sum = 2A·cos(Δφ / 2)   (Zero only at Δφ = 180°)',
+    equation: 'A_sum = 2A·|cos(Δφ / 2)|   (Zero at odd multiples of 180°)',
     options: [
       {
         key: 'NEED-180',
@@ -168,7 +168,7 @@ export const DEBUG_AI_CASES: DebugAiCase[] = [
     title: 'The Exploding Learning Rate',
     studentPrompt: '“My AI model’s training loss is bouncing wildly back and forth across the valley. Should I double the learning rate α so it reaches the bottom faster?”',
     aiClaim: '“Yes! Doubling α gives gradient descent stronger momentum to jump straight to the bottom of the loss bowl in half the steps.”',
-    labPrompt: 'Push the live 3D Learning Rate (α) slider past 1.8 on the loss bowl and watch what happens to the ball!',
+    labPrompt: 'Push the live 3D Learning Rate (α) slider past 2.0 on the loss bowl and watch what happens to the ball!',
     equation: 'θ_(t+1) = θ_t − α·∇L   (Diverges when α > 2 / curvature)',
     options: [
       {
@@ -293,7 +293,7 @@ export const DEBUG_AI_CASES: DebugAiCase[] = [
     studentPrompt: '“Since a 3,000 bp DNA fragment has 30× more negative phosphate charges than a 100 bp fragment, it should sprint 30× faster down an agarose gel, right?”',
     aiClaim: '“Yes! Because electrostatic force F = qE increases with total negative charge q, longer DNA strands experience a stronger pull and reach the anode first.”',
     labPrompt: 'Slide the live 3D Gel Run Progress and watch which bands actually sprint closest to the red (+) anode!',
-    equation: 'q / mass = constant   ⇒   v_mig ∝ 1 / log₁₀(bp)',
+    equation: 'q / mass = constant   ⇒   d = a − b·log₁₀(bp)',
     options: [
       {
         key: 'SMALL-FAST',
@@ -302,7 +302,7 @@ export const DEBUG_AI_CASES: DebugAiCase[] = [
       {
         key: 'GOES-CATHODE',
         label: 'Longer DNA is positively charged so it runs backward to the negative (−) cathode.',
-        whyWrong: 'Every DNA backbone carries negative phosphate groups (PO₄⁻) and migrates toward the positive (+) anode.',
+        whyWrong: 'Every DNA backbone carries negative phosphodiester groups (−PO₂⁻−) and migrates toward the positive (+) anode.',
       },
       {
         key: 'SAME-SPEED',
@@ -692,7 +692,7 @@ export const DEBUG_AI_CASES: DebugAiCase[] = [
     chapterId: 'linear-models-design',
     episodeIndex: 2,
     trapType: 'Sycophancy Trap',
-    title: '300 Cells From 2 Mice = Huge Power?',
+    title: '300 Cells From 4 Mice (2/Group) = Huge Power?',
     studentPrompt: '“I imaged 150 neurons from 2 Control mice and 150 neurons from 2 Treated mice (n = 300). Does that give me >99% statistical power?”',
     aiClaim: '“Absolutely! With 300 individual neurons measured, your t-test has massive degrees of freedom and >99% statistical power to detect even tiny drug effects.”',
     labPrompt: 'Inspect the 6 mouse clusters in 3D and toggle Random Intercept = 1 to see the honest false-positive rate!',
@@ -714,7 +714,7 @@ export const DEBUG_AI_CASES: DebugAiCase[] = [
       },
     ],
     answerKey: 'PSEUDO',
-    explanation: 'Measuring more cells inside the same 2 mice only refines your estimate of those 2 animals—it tells you almost nothing about mouse-to-mouse biological variation.',
+    explanation: 'Measuring more cells inside those same 2 mice per group only refines your estimate of those 4 animals—it tells you almost nothing about mouse-to-mouse biological variation.',
     takeaway: 'Always match n to the independent experimental unit (or use a mixed-effects model).',
   },
   {

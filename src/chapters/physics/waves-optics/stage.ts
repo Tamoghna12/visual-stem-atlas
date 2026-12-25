@@ -132,10 +132,10 @@ export class WavesStage {
       const th2 = Math.asin(sin2);
 
       this.incidentRay.position.set(-Math.sin(th1) * 0.45, Math.cos(th1) * 0.45 + 0.02, 0);
-      this.incidentRay.rotation.z = -th1;
+      this.incidentRay.rotation.z = th1;
 
       this.refractedRay.position.set(Math.sin(th2) * 0.4, -Math.cos(th2) * 0.4 + 0.02, 0);
-      this.refractedRay.rotation.z = -th2;
+      this.refractedRay.rotation.z = th2;
       return;
     }
 
@@ -148,7 +148,7 @@ export class WavesStage {
       const u = i / (this.count - 1);
       const baseX = (u - 0.5) * span;
       const k = 3.2 * this.frequency;
-      const arg = baseX * k - this.clock * 3.0;
+      const arg = baseX * k - this.clock * 3.0 * this.frequency;
       const b = this.beads[i];
       const stem = this.stems[i];
 
