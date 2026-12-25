@@ -2,7 +2,7 @@ import {
   getMcpDiscoveryDocument,
   handleMcpMessage,
   type JsonRpcResponse,
-} from '../src/harness/mcpServer.ts';
+} from './mcpServer';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
