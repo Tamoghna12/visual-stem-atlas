@@ -133,7 +133,7 @@ describe('Headless Simulation Core (All 26 Chapters / 106 Labs)', () => {
 describe('MCP Server JSON-RPC 2.0 Protocol', () => {
   it('exposes discovery metadata and handles initialize, ping, and notifications', async () => {
     const disc = getMcpDiscoveryDocument('https://visual-stem-atlas.vercel.app');
-    expect(disc.tools).toHaveLength(8);
+    expect(disc.tools).toHaveLength(9);
     expect(disc.authentication).toBe('none');
 
     const init = await handleMcpMessage({
@@ -156,7 +156,7 @@ describe('MCP Server JSON-RPC 2.0 Protocol', () => {
     expect(ping?.result).toEqual({});
   });
 
-  it('lists and calls all 8 MCP tools cleanly', async () => {
+  it('lists and calls all 9 MCP tools cleanly', async () => {
     const list = await handleMcpMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const toolNames = ((list?.result as any).tools as Array<{ name: string }>).map((t) => t.name);
     expect(toolNames).toEqual([
@@ -168,6 +168,7 @@ describe('MCP Server JSON-RPC 2.0 Protocol', () => {
       'atlas_build_embed',
       'atlas_open_calculator',
       'atlas_diagnose_gaps',
+      'atlas_create_assignment',
     ]);
 
     const searchCall = await handleMcpMessage({

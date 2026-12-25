@@ -4,6 +4,8 @@ An interactive **3D STEM learning atlas & AI-agent lab harness** covering **26 c
 
 - **Live Site:** [https://visual-stem-atlas.vercel.app](https://visual-stem-atlas.vercel.app)
 - **Remote MCP Server (Zero Auth):** `https://visual-stem-atlas.vercel.app/api/mcp` ([Discovery JSON](https://visual-stem-atlas.vercel.app/api/mcp))
+- **5-Min Adaptive Diagnostic:** [https://visual-stem-atlas.vercel.app/diagnostic/](https://visual-stem-atlas.vercel.app/diagnostic/)
+- **Educator Studio & Authoring Kit:** [https://visual-stem-atlas.vercel.app/teach/](https://visual-stem-atlas.vercel.app/teach/)
 - **Lab Calculators (100% Local CSV):** [https://visual-stem-atlas.vercel.app/tools/](https://visual-stem-atlas.vercel.app/tools/)
 - **Debug the AI Tutor:** [https://visual-stem-atlas.vercel.app/debug-ai/](https://visual-stem-atlas.vercel.app/debug-ai/)
 - **Developer & AI Agent API Docs:** [https://visual-stem-atlas.vercel.app/docs/](https://visual-stem-atlas.vercel.app/docs/)
@@ -25,6 +27,8 @@ Text-based AI agents solve homework effortlessly while silently eroding spatial 
 7. **Zero-Auth Remote MCP Server + Inline MCP App UI (`/api/mcp`)** — AI agents (Claude, Cursor, Antigravity, ChatGPT, custom agents) can search all 106 labs, run deterministic pedagogical simulations headlessly, render an interactive SEP-1865 MCP App inline (`ui://visual-stem-atlas/lab.html`), open privacy-safe local calculators, and hand learners parameterized 3D links.
 8. **5 Client-Side BYO-Data Exact Calculators (`#/tools`)** — Paste or upload your own CSV for **Power & Sample Size**, **Volcano / BH-FDR**, **Kaplan–Meier + Log-Rank**, **ROC / PR / Calibration**, and **Donor Leakage & Batch Audit** (`scope: "exact_calculator"` — *your CSV never leaves your browser*), with publication SVG export and LaTeX summaries.
 9. **Portable Learning Passport & Verifiable SVG Certificates** — Zero-login cross-device progress sync (`p1.*` tokens & JSON export/import) plus `CERT-XXXXXX` checksum-verified SVG mastery certificates.
+10. **Adaptive 5-Min Diagnostic (`#/diagnostic`)** — Calibrated 28-item 1PL check across all 7 disciplines with confidence calibration to detect overconfident blindspots and prescribe exact 3D Sandbox (`&goal=`) labs & calculators.
+11. **Educator Studio & Custom Lab Authoring Kit (`#/teach`)** — 6 curated Course Packs, local Batch Proof Card Grader with RFC-4180 CSV export, and a zero-`eval()` Custom Lab Authoring Kit with live SVG response curves and TypeScript PR boilerplate.
 
 ---
 
@@ -42,7 +46,7 @@ Visual STEM Atlas exposes a stateless Streamable HTTP **MCP Server** (`JSON-RPC 
 }
 ```
 
-### MCP Tools (7)
+### MCP Tools (9)
 
 | Tool | Purpose |
 | :--- | :--- |
@@ -53,6 +57,8 @@ Visual STEM Atlas exposes a stateless Streamable HTTP **MCP Server** (`JSON-RPC 
 | `atlas_get_pathway` | Retrieve curated first-principles cross-subject learning pathways |
 | `atlas_build_embed` | Build ready-to-share parameterized 3D Sandbox/Embed URLs and `<iframe>` snippets (supports optional `goal` & inline MCP App UI) |
 | `atlas_open_calculator` | Open one of 5 privacy-safe client-side BYO-Data exact statistical calculators (`#/tools?tool=<id>`, `scope: "exact_calculator"`) — raw CSV data is never uploaded |
+| `atlas_diagnose_gaps` | Run the adaptive 5-min STEM & Bio-AI diagnostic (starter questions or scored prescription report with blindspots & `&goal=` links) |
+| `atlas_create_assignment` | Generate a zero-login Classroom Focus Mode `?assign=v1.*` link + LMS Markdown rubric for any chapter |
 
 **Quick `curl` test:**
 

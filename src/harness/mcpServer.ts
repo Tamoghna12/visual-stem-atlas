@@ -33,6 +33,8 @@ import {
   type ConfidenceLevel,
   type DiagnosticTrackId,
 } from '../diagnostic/diagnosticEngine';
+import { encodeAssignment, generateAssignmentId } from '../core/assignment';
+import { buildLmsAssignmentMarkdown } from '../core/educatorKit';
 import { MCP_LAB_APP_HTML } from './mcpAppHtml.generated';
 
 export const MCP_APP_URI = 'ui://visual-stem-atlas/lab.html';
@@ -268,6 +270,29 @@ export const MCP_TOOLS = [
           description: 'Include answerKey on returned starter questions (default false).',
         },
       },
+    },
+  },
+  {
+    name: 'atlas_create_assignment',
+    description:
+      'Generate a zero-login Classroom Focus Mode assignment link (?assign=v1.*) plus LMS-ready Markdown instructions & rubric for any live Visual STEM Atlas chapter. Teachers can batch-grade returned Proof Cards locally at #/teach?tab=grader.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        chapterId: { type: 'string', description: 'Live chapter slug (e.g. "ml-leakage-overfitting").' },
+        episodes: {
+          type: 'array',
+          items: { type: 'integer', minimum: 1 },
+          description: 'Optional 1-based episode numbers (defaults to all episodes in the chapter).',
+        },
+        title: { type: 'string', description: 'Optional assignment label.' },
+        variantSeed: {
+          type: 'string',
+          description: 'Optional short section seed for deterministic option shuffling (e.g. "BIO-26").',
+        },
+      },
+      required: ['chapterId'],
     },
   },
 ] as const;
@@ -697,6 +722,59 @@ async function callTool(
             : {}),
         })),
         markdownPlan: report.markdownPlan,
+      });
+    }
+
+    case 'atlas_create_assignment': {
+      const chapterId = String(args.chapterId ?? '');
+      const ch = CHAPTER_CATALOG.find((c) => c.id === chapterId && c.status === 'live');
+      if (!ch) {
+        return textResult({ error: `Unknown live chapter "${chapterId}".` }, true);
+      }
+      const rawEps = Array.isArray(args.episodes) ? args.episodes : [];
+      const validEps = [
+        ...new Set(
+          rawEps
+            .map((n) => Number(n))
+            .filter((n) => Number.isInteger(n) && n >= 1 && n <= ch.episodeCount),
+        ),
+      ].sort((a, b) => a - b);
+      const episodes =
+        validEps.length > 0 ? validEps : Array.from({ length: ch.episodeCount }, (_, i) => i + 1);
+      const title =
+        typeof args.title === 'string' && args.title.trim() ? args.title.trim().slice(0, 60) : `${ch.title} Lab`;
+      const variantSeed =
+        typeof args.variantSeed === 'string' && args.variantSeed.trim()
+          ? args.variantSeed.trim().slice(0, 16)
+          : undefined;
+
+      const spec = {
+        v: 1 as const,
+        id: generateAssignmentId(ch.id, episodes),
+        title,
+        chapterId: ch.id,
+        episodes,
+        ...(variantSeed ? { variantSeed } : {}),
+      };
+      const token = encodeAssignment(spec);
+      const assignmentUrl = `${baseOrigin}/?assign=${encodeURIComponent(token)}`;
+      const guide = CHAPTER_GUIDES[ch.id];
+      const estimatedMinutes = episodes.reduce(
+        (sum, n) => sum + (guide?.episodes[n - 1]?.minutes ?? 7),
+        0,
+      );
+      return textResult({
+        scope: 'pedagogical_simulation',
+        assignmentId: spec.id,
+        title: spec.title,
+        chapterId: ch.id,
+        chapterTitle: ch.title,
+        episodes,
+        ...(variantSeed ? { variantSeed } : {}),
+        estimatedMinutes,
+        assignmentUrl,
+        graderUrl: `${baseOrigin}/#/teach?tab=grader`,
+        lmsMarkdown: buildLmsAssignmentMarkdown(spec, assignmentUrl),
       });
     }
 

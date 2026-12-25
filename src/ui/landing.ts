@@ -19,6 +19,7 @@ import { buildEmbedSnippet, getDailySpark } from '../spark/dailySparkData';
 import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
 import { CalculatorsView } from './calculatorsView';
 import { DiagnosticView } from './diagnosticView';
+import { EducatorStudioView } from './educatorStudio';
 import {
   ALL_GLOSSARY_TERMS,
   ALL_LEARNING_OBJECTIVES,
@@ -63,6 +64,7 @@ export class Landing {
   private activeHomeSubject: 'all' | (typeof SUBJECTS)[number]['id'] = 'all';
   private calculatorsView: CalculatorsView | null = null;
   private diagnosticView: DiagnosticView | null = null;
+  private educatorStudio: EducatorStudioView | null = null;
   public onEnterHome?: () => void;
   public onEnterMap?: () => void;
   public onEnterSpark?: () => void;
@@ -101,6 +103,10 @@ export class Landing {
           location.hash = `#/tools?tool=${encodeURIComponent(toolId)}`;
         },
       });
+    }
+    const eduRoot = document.getElementById('educatorStudioRoot');
+    if (eduRoot) {
+      this.educatorStudio = new EducatorStudioView(eduRoot);
     }
     this.updateCounts();
     this.updateResumeButton();
@@ -340,6 +346,10 @@ export class Landing {
   public setChapter(chapter: ChapterModule<any>, landingControl?: LandingControlSpec): void {
     this.activeChapter = chapter;
     this.renderHomeHookAndSlider(chapter, landingControl);
+    const eduRoot = document.getElementById('educatorStudioRoot');
+    if (eduRoot) {
+      this.educatorStudio = new EducatorStudioView(eduRoot);
+    }
     this.updateCounts();
     this.updateNextCard();
     this.renderRailDeck();
@@ -349,7 +359,7 @@ export class Landing {
     this.renderEpisodes();
     this.renderLearn();
     this.renderGlossary();
-    this.renderTeach();
+    this.educatorStudio?.setChapterId(chapter.id);
     this.renderAbout();
     this.renderSubjectsPage();
   }
@@ -367,6 +377,10 @@ export class Landing {
       if (!ep) return;
       item.classList.toggle('done', this.progress.isCompleted(ch.id, ep.id));
     });
+    const eduRoot = document.getElementById('educatorStudioRoot');
+    if (eduRoot) {
+      this.educatorStudio = new EducatorStudioView(eduRoot);
+    }
     this.updateCounts();
     this.updateResumeButton();
     this.updateNextCard();
@@ -535,6 +549,8 @@ export class Landing {
       }
     } else if (r === 'diagnostic') {
       this.diagnosticView?.syncFromHash();
+    } else if (r === 'teach') {
+      this.educatorStudio?.syncFromHash();
     }
     document.querySelectorAll<HTMLElement>('#panel .page').forEach((p) => {
       p.classList.toggle('active', p.dataset.page === r);

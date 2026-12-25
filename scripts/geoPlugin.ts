@@ -539,9 +539,9 @@ export function geoStaticPlugin(): Plugin {
       writeOut(
         path.join(distDir, 'teach', 'index.html'),
         renderHtmlPage(baseTemplate, {
-          title: 'Educator Kit, Classroom Assignments & Misconceptions · Visual STEM Atlas',
+          title: 'Educator Studio, Authoring Kit & Misconceptions · Visual STEM Atlas',
           description:
-            'Build distraction-free 3D STEM assignments with verifiable client-side Proof Cards, iframe embeds, and misconception guides.',
+            'Build distraction-free 3D STEM assignments, assign 6 curated Course Packs, batch-grade tamper-evident Proof Cards locally, or author custom interactive labs with zero eval().',
           canonicalUrl: teachUrl,
           jsonLd: [
             {
@@ -555,9 +555,9 @@ export function geoStaticPlugin(): Plugin {
             },
           ],
           bodyHtml: `
-      <h1>Educator Kit &amp; Common STEM Misconceptions</h1>
-      <p>Create zero-login Classroom Focus Mode links (?assign=v1.&lt;payload&gt;) and verify student Completion Proof Cards offline.</p>
-      <h2>Common Student Misconceptions Across 15 Chapters</h2>
+      <h1>Educator Studio &amp; Custom Lab Authoring Kit</h1>
+      <p>Create zero-login Classroom Focus Mode links (<code>?assign=v1.&lt;payload&gt;</code>), load 6 curated Course Packs, batch-grade student Completion Proof Cards offline (CSV export), and author custom interactive labs with zero <code>eval()</code>.</p>
+      <h2>Common Student Misconceptions Across ${liveChapters.length} Chapters</h2>
       <dl>${allMyths
         .map(
           (m) =>
@@ -789,7 +789,7 @@ export function geoStaticPlugin(): Plugin {
       <p>No API key or sign-up is required. All endpoints are statically served from Vercel's global edge CDN with <code>Cache-Control: public, max-age=3600, s-maxage=86400</code>.</p>
       <h2>Endpoints</h2>
       <ul>
-        <li><code>POST /api/mcp</code> — Stateless Streamable HTTP <strong>MCP Server</strong> (zero auth) exposing 6 tools: <code>atlas_search</code>, <code>atlas_get_lab</code>, <code>atlas_step_lab</code>, <code>atlas_get_debug_ai_case</code>, <code>atlas_get_pathway</code>, and <code>atlas_build_embed</code> (<code>GET /api/mcp</code> returns JSON discovery metadata).</li>
+        <li><code>POST /api/mcp</code> — Stateless Streamable HTTP <strong>MCP Server</strong> (zero auth) exposing 9 tools: <code>atlas_search</code>, <code>atlas_get_lab</code>, <code>atlas_step_lab</code>, <code>atlas_get_debug_ai_case</code>, <code>atlas_get_pathway</code>, <code>atlas_build_embed</code>, <code>atlas_open_calculator</code>, <code>atlas_diagnose_gaps</code>, and <code>atlas_create_assignment</code> (<code>GET /api/mcp</code> returns JSON discovery metadata).</li>
         <li><code>GET /openapi.json</code> — Full OpenAPI 3.1.0 specification describing all schemas and parameters.</li>
         <li><code>GET /.well-known/api-catalog</code> — RFC 9727 API discovery linkset (includes MCP server link).</li>
         <li><code>GET /api/catalog.json</code> — Index of all ${SUBJECTS.length} subjects, ${liveChapters.length} live chapters, ${CROSS_SUBJECT_PATHWAYS.length} pathways, and deep-link templates.</li>
@@ -1162,8 +1162,9 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         '',
         '## Machine-Readable Endpoints & MCP Server',
         `- [Adaptive 5-Min Diagnostic](${siteUrl}/diagnostic/): 28-item calibrated 1PL diagnostic across all 7 disciplines with blindspot detection and personalized 3D lab prescriptions.`,
+        `- [Educator Studio & Authoring Kit](${siteUrl}/teach/): Zero-login Assignment Builder, 6 curated Course Packs, local Batch Proof Card Grader (CSV export), and zero-eval Custom Lab Authoring Kit.`,
         `- [BYO-Data Exact Statistical Calculators](${siteUrl}/tools/): 5 client-side in-browser calculators (Power & Sample Size, Volcano & BH-FDR, Kaplan-Meier, AUROC/AUPRC & ECE, Donor Leakage Auditor) — raw CSV never leaves the browser.`,
-        `- [Remote MCP Server (Streamable HTTP)](${siteUrl}/api/mcp): Stateless zero-auth JSON-RPC 2.0 MCP endpoint with 8 tools (\`atlas_search\`, \`atlas_get_lab\`, \`atlas_step_lab\`, \`atlas_get_debug_ai_case\`, \`atlas_get_pathway\`, \`atlas_build_embed\`, \`atlas_open_calculator\`, \`atlas_diagnose_gaps\`).`,
+        `- [Remote MCP Server (Streamable HTTP)](${siteUrl}/api/mcp): Stateless zero-auth JSON-RPC 2.0 MCP endpoint with 9 tools (\`atlas_search\`, \`atlas_get_lab\`, \`atlas_step_lab\`, \`atlas_get_debug_ai_case\`, \`atlas_get_pathway\`, \`atlas_build_embed\`, \`atlas_open_calculator\`, \`atlas_diagnose_gaps\`, \`atlas_create_assignment\`).`,
         `- [OpenAPI 3.1 Specification](${siteUrl}/openapi.json): Typed schema of all public JSON endpoints and \`/api/mcp\`.`,
         `- [Developer & AI Agent API Docs](${siteUrl}/docs/): Human-readable API guide, MCP quickstart, and RFC 9457 error format.`,
         `- [Full Curriculum Compendium (Markdown)](${siteUrl}/llms-full.txt): Complete text of all ${liveChapters.length} chapters, ${TOTAL_EPISODES_COUNT} episode objectives, equations, ${ALL_GLOSSARY_TERMS.length} glossary terms, misconceptions, and ${DEBUG_AI_CASES.length} Debug-the-AI cases.`,
