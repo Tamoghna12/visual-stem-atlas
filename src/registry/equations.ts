@@ -858,4 +858,38 @@ export const EPISODE_EQUATIONS: Record<string, EpisodeFormulaSpec> = {
     ],
     components: ['36 wet-lab spheres with pulsing error rings', 'Violet Bayes ceiling plane', 'Train vs. Test bars'],
   },
+
+  // Bioinformatics Fundamentals
+  'bioinformatics-fundamentals/sam-flags-mapq': {
+    formula: 'MAPQ = −10·log₁₀ P(mapping wrong)   ·   99 = 1+2+32+64 (R1) · 147 = 1+2+16+128 (R2)',
+    variables: [
+      { sym: 'FLAG', desc: 'Additive bitwise mask encoding pair status, strand, R1/R2, secondary (256), and supplementary (2048)' },
+      { sym: 'CIGAR', desc: 'Alignment edit string using M, I, D, S (soft clip), H (hard clip), and N (spliced skip)' },
+    ],
+    components: ['24 stacked alignment bars', 'Retained proper-pair tower', 'Secondary/multi-mapper noise tower'],
+  },
+  'bioinformatics-fundamentals/hic-pair-filtering': {
+    formula: 'samtools view -b -f 2 -L regions.bed input.bam   (proper pairs BEFORE region filter)',
+    variables: [
+      { sym: '-f 2', desc: 'Require proper-pair flag before any read-level coordinate or region filter' },
+      { sym: 'MAPQ', desc: 'Moderate cutoff (10–35) preserves chimeric Hi-C contacts while dropping Q0 noise' },
+    ],
+    components: ['Scaffold A & B chromosomes', 'BED region box', 'Curved Hi-C contact arcs'],
+  },
+  'bioinformatics-fundamentals/seq-tech-depth': {
+    formula: 'Coverage = 1 − e^(−depth)   ·   N50 = shortest contig at 50% cumulative assembly',
+    variables: [
+      { sym: 'd', desc: 'Average sequencing depth (reads stacking per base); HiFi assembly targets 30–50×' },
+      { sym: 'N50 / L50', desc: 'Contiguity length threshold (higher = better) and contig count to reach it (lower = better)' },
+    ],
+    components: ['Genome rail with 8 kb repeats', 'Short vs. HiFi read pileups', 'Rising N50 tower'],
+  },
+  'bioinformatics-fundamentals/agp-bed-coordinates': {
+    formula: 'BED = [SAM_start − 1, SAM_end)   ·   AGP: obj_end − obj_beg + 1 == comp_end − comp_beg + 1',
+    variables: [
+      { sym: '0-based', desc: 'Half-open [start, end) used by BED and binary BAM (length = end − start)' },
+      { sym: '1-based', desc: 'Closed [start, end] used by SAM, VCF, GFF, and AGP (length = end − start + 1)' },
+    ],
+    components: ['1-based SAM ruler', '0-based BED highlight beam', 'AGP W-contig + U-gap bar'],
+  },
 };

@@ -50,6 +50,7 @@ const CHAPTER_EPISODE_MANIFEST: Readonly<Record<string, readonly string[]>> = {
   'survival-causal-bio': ['kaplan-meier-censoring', 'logistic-glm-curve', 'bootstrap-permutation', 'causal-dags-collider'],
   'ml-leakage-overfitting': ['donor-cell-leakage', 'sequence-homology-leakage', 'p-greater-than-n-overfitting', 'shortcut-batch-artifacts'],
   'ml-metrics-calibration': ['auroc-vs-auprc', 'asymmetric-threshold-cost', 'softmax-calibration-temp', 'label-noise-bayes-ceiling'],
+  'bioinformatics-fundamentals': ['sam-flags-mapq', 'hic-pair-filtering', 'seq-tech-depth', 'agp-bed-coordinates'],
 };
 
 const VALID_STATIC_PATHS = new Set<string>([

@@ -400,6 +400,72 @@ export const MASTERCLASS_COURSES: MasterclassCourseSpec[] = [
     ],
   },
 
+  // Bioinformatics
+  {
+    id: 'bioinfo-foundations',
+    subject: 'bioinformatics',
+    tier: 'foundations',
+    title: 'Bioinformatics Fundamentals',
+    status: 'live',
+    liveChapterId: 'bioinformatics-fundamentals',
+    minutes: 28,
+    hook: 'Why do silent off-by-one coordinate shifts, broken Hi-C mates, and MAPQ = 0 reads wreck genomic pipelines?',
+    equationPreview: 'MAPQ = −10·log₁₀ P(err) · BED = SAM − 1',
+    episodePreviews: [
+      { title: 'SAM Bitwise Flags, CIGAR & MAPQ', summary: 'Decode flag 99/147 and strip secondary/multi-mapper noise.' },
+      { title: 'Hi-C & Paired-End Filtering Order', summary: 'Run -f 2 BEFORE -L so distant chromatin mates stay intact.' },
+      { title: 'Sequencing Tech, Coverage & N50', summary: 'See why 20 kb PacBio HiFi spans repeats that cap Illumina.' },
+    ],
+  },
+  {
+    id: 'bioinfo-mechanisms',
+    subject: 'bioinformatics',
+    tier: 'mechanisms',
+    title: 'Variant Calling, VCFs & Filtering',
+    status: 'planned',
+    prerequisiteChapterId: 'bioinformatics-fundamentals',
+    minutes: 28,
+    hook: 'How do callers separate true heterozygous SNPs from sequencing artifacts and strand bias?',
+    equationPreview: 'P(G | D) ∝ P(D | G) · P(G)  ·  QUAL / DP / MQ',
+    episodePreviews: [
+      { title: 'Pileups & Base Quality', summary: 'Weigh Phred base scores and read depth at candidate SNPs.' },
+      { title: 'Indel Left-Alignment', summary: 'Normalize tandem repeat indels for reproducible VCF diffs.' },
+      { title: 'Hard Filtering vs. VQSR', summary: 'Tune FS, SOR, and ReadPosRankSum without dropping real hits.' },
+    ],
+  },
+  {
+    id: 'bioinfo-frontiers',
+    subject: 'bioinformatics',
+    tier: 'frontiers',
+    title: 'RNA-Seq Alignment, Splicing & Counts',
+    status: 'planned',
+    prerequisiteChapterId: 'bioinformatics-fundamentals',
+    minutes: 30,
+    hook: 'Why do spliced RNA reads need CIGAR N gaps instead of giant deletions?',
+    equationPreview: 'TPM vs. FPKM  ·  STAR / Salmon',
+    episodePreviews: [
+      { title: 'Splice-Aware Alignment', summary: 'Track exon junctions cleanly across multi-kb introns.' },
+      { title: 'Pseudoalignment Speed', summary: 'Map k-mers to equivalence classes without full base alignment.' },
+      { title: 'Length & Library Normalization', summary: 'Why raw counts go to DESeq2 while TPM suits cross-gene plots.' },
+    ],
+  },
+  {
+    id: 'bioinfo-systems',
+    subject: 'bioinformatics',
+    tier: 'systems',
+    title: 'Genome Assembly QC (BUSCO, Merqury & GenomeScope)',
+    status: 'planned',
+    prerequisiteChapterId: 'bioinformatics-fundamentals',
+    minutes: 28,
+    hook: 'How do you prove a brand-new de novo chromosome assembly is complete, phased, and error-free?',
+    equationPreview: 'QV = −10·log₁₀ E_base  ·  k-mer Spectra',
+    episodePreviews: [
+      { title: 'GenomeScope k-mer Profiles', summary: 'Estimate genome size, heterozygosity, and ploidy from raw reads.' },
+      { title: 'BUSCO Gene Completeness', summary: 'Check single-copy vs. duplicated orthologs for false duplications.' },
+      { title: 'Merqury QV & Phasing', summary: 'Measure consensus accuracy and maternal/paternal haplotype switches.' },
+    ],
+  },
+
   // Biostatistics
   {
     id: 'biostats-foundations',

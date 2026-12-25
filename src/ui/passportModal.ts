@@ -19,11 +19,43 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'
  */
 export class PassportModal {
   private overlay: HTMLDivElement | null = null;
+  private previousFocus: HTMLElement | null = null;
 
   constructor(
     private progress: ProgressTracker,
     private onProgressChanged: () => void,
   ) {}
+
+  private handleKeyDown = (e: KeyboardEvent): void => {
+    if (!this.overlay) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      this.close();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const card = this.overlay.querySelector<HTMLElement>('.pp-card');
+      if (!card) return;
+      const focusables = [
+        ...card.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey) {
+        if (!active || active === first || !card.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (!active || active === last || !card.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  };
 
   private getName(): string {
     try {
@@ -42,7 +74,9 @@ export class PassportModal {
   }
 
   public open(): void {
+    const opener = document.activeElement as HTMLElement | null;
     this.close();
+    this.previousFocus = opener;
     const state = this.progress.exportState();
     const name = this.getName();
     const cert = buildMasteryCertificate(state, name);
@@ -80,13 +114,13 @@ export class PassportModal {
             <small>Certificate Checksum</small>
             <code id="ppCertCode">${esc(cert.code)}</code>
           </div>
-          <button id="ppDownloadCertBtn" class="sk-btn-primary" type="button">Download Cert (.svg)</button>
+          <button id="ppDownloadCertBtn" class="btn-ink sm" type="button">Download Cert (.svg)</button>
         </div>
 
         <div class="pp-actions">
-          <button id="ppCopySyncBtn" class="sk-btn-line" type="button">Copy Magic Sync Link</button>
-          <button id="ppExportBtn" class="sk-btn-line" type="button">Export JSON Backup</button>
-          <label class="sk-btn-line pp-file-lbl">
+          <button id="ppCopySyncBtn" class="btn-line sm" type="button">Copy Magic Sync Link</button>
+          <button id="ppExportBtn" class="btn-line sm" type="button">Export JSON Backup</button>
+          <label class="btn-line sm pp-file-lbl" tabindex="0">
             Import JSON
             <input id="ppImportInput" type="file" accept=".json,application/json" hidden />
           </label>
@@ -103,10 +137,20 @@ export class PassportModal {
     });
     document.body.appendChild(overlay);
     this.overlay = overlay;
+    document.addEventListener('keydown', this.handleKeyDown);
 
     const nameInput = overlay.querySelector<HTMLInputElement>('#ppNameInput')!;
     const codeEl = overlay.querySelector<HTMLElement>('#ppCertCode')!;
     const statusEl = overlay.querySelector<HTMLElement>('#ppStatus')!;
+    const importLabel = overlay.querySelector<HTMLLabelElement>('.pp-file-lbl');
+    const importInput = overlay.querySelector<HTMLInputElement>('#ppImportInput');
+    importLabel?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        importInput?.click();
+      }
+    });
+    requestAnimationFrame(() => nameInput.focus());
 
     nameInput.addEventListener('input', () => {
       this.setName(nameInput.value);
@@ -172,7 +216,13 @@ export class PassportModal {
   }
 
   public close(): void {
+    document.removeEventListener('keydown', this.handleKeyDown);
+    const hadOverlay = Boolean(this.overlay);
     this.overlay?.remove();
     this.overlay = null;
+    if (hadOverlay && this.previousFocus && this.previousFocus.isConnected) {
+      this.previousFocus.focus();
+    }
+    this.previousFocus = null;
   }
 }

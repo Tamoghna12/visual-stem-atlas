@@ -109,6 +109,18 @@ export const EDUCATOR_COURSE_PACKS: EducatorCoursePack[] = [
       { chapterId: 'sampling-pvalues', episodes: [2, 4], label: 'P-Hacking & Winner’s Curse (2 eps)' },
     ],
   },
+  {
+    id: 'bioinformatics-bootcamp',
+    title: 'Genomics & Bioinformatics Pipeline Bootcamp',
+    audience: 'Genomics PhDs · Core Facilities · Bioinformaticians',
+    totalMinutes: 100,
+    items: [
+      { chapterId: 'dna-sequencing', episodes: [3, 4], label: 'Sanger & Illumina Reads (2 eps)' },
+      { chapterId: 'bioinformatics-fundamentals', episodes: [1, 2, 3, 4], label: 'SAM Flags, Hi-C, HiFi N50 & AGP (4 eps)' },
+      { chapterId: 'high-dim-fdr-pca', episodes: [1, 2], label: 'Multiple Testing & BH-FDR (2 eps)' },
+      { chapterId: 'ml-leakage-overfitting', episodes: [1, 2], label: 'Donor & Homology Leakage (2 eps)' },
+    ],
+  },
 ];
 
 function splitProofCardBlocks(rawText: string): string[] {

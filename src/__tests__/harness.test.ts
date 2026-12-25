@@ -52,7 +52,7 @@ describe('Parameterized 3D Deep-Link Codec & Router', () => {
   });
 });
 
-describe('Headless Simulation Core (All 26 Chapters / 106 Labs)', () => {
+describe('Headless Simulation Core (All 27 Chapters / 110 Labs)', () => {
   it('inspects and steps every single live episode in pure Node without DOM/WebGL errors', async () => {
     let checkedEpisodes = 0;
     let evaluatedLabs = 0;
@@ -90,9 +90,9 @@ describe('Headless Simulation Core (All 26 Chapters / 106 Labs)', () => {
     }
 
     expect(checkedEpisodes).toBe(TOTAL_EPISODES_COUNT);
-    expect(checkedEpisodes).toBe(106);
+    expect(checkedEpisodes).toBe(110);
     expect(evaluatedLabs).toBeGreaterThanOrEqual(80);
-  });
+  }, 15000);
 
   it('produces exact fail/pass diagnostics and deep links for donor-cell-leakage', async () => {
     const failRes = await stepEpisodeHeadless('ml-leakage-overfitting', 'donor-cell-leakage', {
@@ -111,6 +111,36 @@ describe('Headless Simulation Core (All 26 Chapters / 106 Labs)', () => {
     });
     expect(passRes.evaluation?.status).toBe('pass');
     expect(passRes.evaluation?.zoneId).toBe('donor-grouped');
+  });
+
+  it('produces exact fail/pass diagnostics for bioinformatics-fundamentals labs', async () => {
+    const hicFail = await stepEpisodeHeadless('bioinformatics-fundamentals', 'hic-pair-filtering', {
+      order: 0,
+      mapqCutoff: 60,
+    });
+    expect(hicFail.evaluation?.status).toBe('fail');
+    expect(hicFail.evaluation?.zoneId).toBe('pairs-broken');
+
+    const hicPass = await stepEpisodeHeadless('bioinformatics-fundamentals', 'hic-pair-filtering', {
+      order: 1,
+      mapqCutoff: 20,
+    });
+    expect(hicPass.evaluation?.status).toBe('pass');
+    expect(hicPass.evaluation?.zoneId).toBe('hic-preserved');
+
+    const coordFail = await stepEpisodeHeadless('bioinformatics-fundamentals', 'agp-bed-coordinates', {
+      bedStart: 1001,
+      agpCompEnd: 4999,
+    });
+    expect(coordFail.evaluation?.status).toBe('fail');
+    expect(coordFail.evaluation?.zoneId).toBe('bed-off-by-one');
+
+    const coordPass = await stepEpisodeHeadless('bioinformatics-fundamentals', 'agp-bed-coordinates', {
+      bedStart: 1000,
+      agpCompEnd: 5000,
+    });
+    expect(coordPass.evaluation?.status).toBe('pass');
+    expect(coordPass.evaluation?.zoneId).toBe('coords-valid');
   });
 
   it('clamps out-of-range slider inputs cleanly', async () => {

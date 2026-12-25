@@ -136,6 +136,11 @@ export const CHAPTER_HOOKS: Record<string, RealWorldHook> = {
     headline: 'Why AUROC = 0.96 Hides 90% False Positives—and Why 0.99 Softmax Scores Lie',
     application: 'Matches metrics, decision thresholds, calibration, and label QC to real wet-lab budgets and patient risk.',
   },
+  'bioinformatics-fundamentals': {
+    badge: 'Genomics Core',
+    headline: 'SAM Flags, Broken Hi-C Pairs, HiFi N50 & Silent Off-by-One AGP Bugs',
+    application: 'Essential alignment, filtering, sequencing-tech, and coordinate hygiene for every genomics pipeline.',
+  },
 };
 
 /** Episode-level real-world hooks surfaced in Inspector, Home Quick-Launch & Episode Cards */
@@ -720,5 +725,27 @@ export const EPISODE_HOOKS: Record<string, RealWorldHook> = {
     badge: 'Data-Centric AI',
     headline: 'No transformer can beat 25% noisy assay labels—bigger nets just memorize the errors',
     application: 'Justifies investing in triplicate QC and label adjudication before scaling model size.',
+  },
+
+  // Bioinformatics Fundamentals
+  'bioinformatics-fundamentals/sam-flags-mapq': {
+    badge: 'BAM Hygiene',
+    headline: 'MAPQ = 0 does not mean zero errors—it means total ambiguity or unmapped reads',
+    application: 'Prevents secondary alignments and multi-mappers from silently corrupting variant and RNA counts.',
+  },
+  'bioinformatics-fundamentals/hic-pair-filtering': {
+    badge: 'Pipeline Bug',
+    headline: 'Why one reversed samtools flag turns a million Hi-C contacts into an empty BAM file',
+    application: 'Essential for genome scaffolding, 3D chromatin structure (HiC-Pro / Juicer), and paired FASTQ extraction.',
+  },
+  'bioinformatics-fundamentals/seq-tech-depth': {
+    badge: 'De Novo Assembly',
+    headline: 'Tripling Illumina depth still cannot jump across an 8 kb repeat—long HiFi reads can',
+    application: 'Guides sequencing budget decisions between 150 bp Illumina, 20 kb PacBio HiFi, and Hi-C scaffolding.',
+  },
+  'bioinformatics-fundamentals/agp-bed-coordinates': {
+    badge: 'Off-by-One Guard',
+    headline: 'One unadjusted BED/SAM boundary shifts every downstream peak, motif, and scaffold join',
+    application: 'Eliminates silent coordinate drift during genome assembly curation and AGP validation.',
   },
 };

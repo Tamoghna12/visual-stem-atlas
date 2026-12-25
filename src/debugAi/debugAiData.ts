@@ -841,4 +841,35 @@ export const DEBUG_AI_CASES: DebugAiCase[] = [
     explanation: 'LLMs routinely conflate AUROC with Precision. On imbalanced biological data, always check AUPRC, PPV, and Precision@K at your actual wet-lab budget.',
     takeaway: 'Never read AUROC as hit rate—pair it with AUPRC on imbalanced screens.',
   },
+  {
+    id: 'ai-hic-region-filter',
+    subject: 'bioinformatics',
+    chapterId: 'bioinformatics-fundamentals',
+    episodeIndex: 1,
+    trapType: 'Mechanism Hallucination',
+    title: 'Filter Hi-C by BED Region Before Proper Pairs?',
+    studentPrompt: '“My Hi-C BAM file is huge. Can I run `samtools view -b -L regions.bed input.bam | bamtools filter -isPaired -isProperPair` to keep valid pairs in my target region?”',
+    aiClaim: '“Yes! Filtering with `-L regions.bed` first shrinks the BAM right away and passes the exact same intact proper pairs straight into `bamtools filter`.”',
+    labPrompt: 'Test Filter Order = 0 (-L before proper pairs) in 3D and watch every distant chromatin contact snap red and vanish to 0%!',
+    equation: 'samtools view -b -f 2 -L regions.bed input.bam   (-f 2 BEFORE -L)',
+    options: [
+      {
+        key: 'PAIR-FIRST',
+        label: 'No! `-L` inspects each read independently—Hi-C mates mapping outside `regions.bed` are dropped, breaking pairs and causing nearly empty output. Apply `-f 2` BEFORE `-L`.',
+      },
+      {
+        key: 'RAISE-MAPQ',
+        label: 'Raise the MAPQ filter to `>= 60` after `-L` so lost mates are automatically recovered.',
+        whyWrong: 'Stricter MAPQ discards even more valid chimeric Hi-C pairs and never restores dropped mates.',
+      },
+      {
+        key: 'HEAD-TRIM',
+        label: 'Drop the second half of `R1.fq` so read counts match `R2.fq` again.',
+        whyWrong: 'Truncating a FASTQ shifts mate ordering and corrupts all downstream alignments.',
+      },
+    ],
+    answerKey: 'PAIR-FIRST',
+    explanation: 'Hi-C pairs intentionally link distant scaffolds. Running `-L` before proper-pair checks orphans mates outside the BED interval and breaks pair synchronization.',
+    takeaway: 'Always enforce proper-pair flags (`-f 2`) BEFORE region filtering (`-L`) and verify with `samtools flagstat`.',
+  },
 ];

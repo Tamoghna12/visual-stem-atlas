@@ -167,31 +167,41 @@ export class EducatorStudioView {
   private renderAssignTab(container: HTMLElement): void {
     const chEntry = CHAPTER_CATALOG.find((c) => c.id === this.activeChapterId) ?? CHAPTER_CATALOG[0];
     const epNums = Array.from({ length: chEntry.episodeCount }, (_, i) => i + 1);
-    const validEps = this.assignEpisodes.filter((n) => n >= 1 && n <= chEntry.episodeCount);
-    const eps = validEps.length ? validEps : [1];
-    const title = this.assignTitle.trim() || `${chEntry.title} Lab`;
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://visual-stem-atlas.vercel.app';
     const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
 
-    const spec: AssignmentSpec = {
-      v: 1,
-      id: generateAssignmentId(chEntry.id, eps),
-      title,
-      chapterId: chEntry.id,
-      episodes: eps,
-      ...(this.assignSeed.trim() ? { variantSeed: this.assignSeed.trim() } : {}),
+    const computeAssignOutputs = () => {
+      const validEps = this.assignEpisodes.filter((n) => n >= 1 && n <= chEntry.episodeCount);
+      const currentEps = validEps.length ? validEps : [1];
+      const currentTitle = this.assignTitle.trim() || `${chEntry.title} Lab`;
+      const currentSpec: AssignmentSpec = {
+        v: 1,
+        id: generateAssignmentId(chEntry.id, currentEps),
+        title: currentTitle,
+        chapterId: chEntry.id,
+        episodes: currentEps,
+        ...(this.assignSeed.trim() ? { variantSeed: this.assignSeed.trim() } : {}),
+      };
+      const token = encodeAssignment(currentSpec);
+      const url = `${origin}/?assign=${encodeURIComponent(token)}`;
+      return { spec: currentSpec, assignUrl: url, lmsMd: buildLmsAssignmentMarkdown(currentSpec, url) };
     };
-    const token = encodeAssignment(spec);
-    const assignUrl = `${origin}/?assign=${encodeURIComponent(token)}`;
-    const lmsMd = buildLmsAssignmentMarkdown(spec, assignUrl);
 
-    let embedHtml = buildEmbedSnippet(origin, pathname, chEntry.id);
-    if (this.embedEp || this.embedGoal.trim()) {
-      const qs = new URLSearchParams({ embed: '1', model: chEntry.id });
-      if (this.embedEp) qs.set('ep', this.embedEp);
-      if (this.embedGoal.trim()) qs.set('goal', this.embedGoal.trim());
-      embedHtml = `<iframe src="${origin}/?${qs.toString()}" title="${esc(chEntry.title)} — Visual STEM Atlas" width="100%" height="480" style="border:0;border-radius:12px;" loading="lazy" allow="fullscreen"></iframe>`;
-    }
+    const computeEmbedHtml = () => {
+      if (this.embedEp || this.embedGoal.trim()) {
+        const qs = new URLSearchParams({ embed: '1', model: chEntry.id });
+        if (this.embedEp) qs.set('ep', this.embedEp);
+        if (this.embedGoal.trim()) qs.set('goal', this.embedGoal.trim());
+        return `<iframe src="${origin}/?${qs.toString()}" title="${esc(chEntry.title)} — Visual STEM Atlas" width="100%" height="480" style="border:0;border-radius:12px;" loading="lazy" allow="fullscreen"></iframe>`;
+      }
+      return buildEmbedSnippet(origin, pathname, chEntry.id);
+    };
+
+    const initialAssign = computeAssignOutputs();
+    const eps = initialAssign.spec.episodes;
+    const title = initialAssign.spec.title;
+    const assignUrl = initialAssign.assignUrl;
+    const embedHtml = computeEmbedHtml();
 
     container.innerHTML = `
       <div class="edu-assign-grid">
@@ -275,6 +285,18 @@ export class EducatorStudioView {
       </div>
     `;
 
+    const syncAssignOutputs = () => {
+      const out = computeAssignOutputs();
+      const urlEl = container.querySelector<HTMLElement>('#eduAssignUrl');
+      const previewEl = container.querySelector<HTMLAnchorElement>('#eduPreviewLink');
+      if (urlEl) urlEl.textContent = out.assignUrl;
+      if (previewEl) previewEl.href = out.assignUrl;
+    };
+    const syncEmbedOutput = () => {
+      const embedEl = container.querySelector<HTMLElement>('#eduEmbedCode');
+      if (embedEl) embedEl.textContent = computeEmbedHtml();
+    };
+
     container.querySelector<HTMLSelectElement>('#eduChSelect')!.onchange = (e) => {
       const id = (e.target as HTMLSelectElement).value;
       const ch = CHAPTER_CATALOG.find((c) => c.id === id);
@@ -286,9 +308,11 @@ export class EducatorStudioView {
     };
     container.querySelector<HTMLInputElement>('#eduTitleIn')!.oninput = (e) => {
       this.assignTitle = (e.target as HTMLInputElement).value;
+      syncAssignOutputs();
     };
     container.querySelector<HTMLInputElement>('#eduSeedIn')!.oninput = (e) => {
       this.assignSeed = (e.target as HTMLInputElement).value;
+      syncAssignOutputs();
     };
     container.querySelector<HTMLButtonElement>('#eduRandSeed')!.onclick = () => {
       this.assignSeed = `S-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -305,26 +329,27 @@ export class EducatorStudioView {
     });
     const copyAssignBtn = container.querySelector<HTMLButtonElement>('#eduCopyAssignBtn')!;
     copyAssignBtn.onclick = () => {
-      void navigator.clipboard?.writeText(assignUrl);
+      void navigator.clipboard?.writeText(computeAssignOutputs().assignUrl);
       copyAssignBtn.textContent = 'Copied ✓';
       setTimeout(() => (copyAssignBtn.textContent = 'Copy Link'), 1500);
     };
     const copyLmsBtn = container.querySelector<HTMLButtonElement>('#eduCopyLmsBtn')!;
     copyLmsBtn.onclick = () => {
-      void navigator.clipboard?.writeText(lmsMd);
+      void navigator.clipboard?.writeText(computeAssignOutputs().lmsMd);
       copyLmsBtn.textContent = 'Copied LMS MD ✓';
       setTimeout(() => (copyLmsBtn.textContent = 'Copy LMS Markdown + Rubric'), 1500);
     };
     container.querySelector<HTMLSelectElement>('#eduEmbedEp')!.onchange = (e) => {
       this.embedEp = (e.target as HTMLSelectElement).value;
-      this.renderAssignTab(container);
+      syncEmbedOutput();
     };
     container.querySelector<HTMLInputElement>('#eduEmbedGoal')!.oninput = (e) => {
       this.embedGoal = (e.target as HTMLInputElement).value;
+      syncEmbedOutput();
     };
     const copyEmbedBtn = container.querySelector<HTMLButtonElement>('#eduCopyEmbedBtn')!;
     copyEmbedBtn.onclick = () => {
-      void navigator.clipboard?.writeText(embedHtml);
+      void navigator.clipboard?.writeText(computeEmbedHtml());
       copyEmbedBtn.textContent = 'Copied ✓';
       setTimeout(() => (copyEmbedBtn.textContent = 'Copy Embed'), 1500);
     };
@@ -561,6 +586,41 @@ export class EducatorStudioView {
     });
   }
 
+  private updateAuthorPreview(container: HTMLElement): void {
+    const spec = this.authorSpec;
+    const exprCheck = tryEvaluateSafeFormula(spec.metricExpr, this.authorValues);
+    const metricValEl = container.querySelector<HTMLElement>('#authMetricVal');
+    const zoneWrapEl = container.querySelector<HTMLElement>('#authZoneWrap');
+    const svgWrapEl = container.querySelector<HTMLElement>('#authSvgWrap');
+
+    for (const s of spec.sliders) {
+      const valEl = container.querySelector<HTMLElement>(`[data-run-val="${s.id}"]`);
+      if (valEl) {
+        valEl.textContent = `${Number((this.authorValues[s.id] ?? s.value).toFixed(3))}${s.unit ?? ''}`;
+      }
+    }
+
+    if (exprCheck.ok) {
+      const ev = evaluateCustomLab(spec, this.authorValues);
+      if (metricValEl) metricValEl.textContent = `${ev.metricValue.toFixed(2)}${spec.metricUnit}`;
+      if (zoneWrapEl) {
+        zoneWrapEl.innerHTML = `<div class="auth-zone ${ev.zone.status === 'pass' ? 'is-pass' : 'is-fail'}">
+        <strong>${ev.zone.status === 'pass' ? '✓ PASS' : '⚠ FAILURE ZONE'} · ${esc(ev.zone.headline)}</strong>
+        <p>${esc(ev.zone.detail)}</p>
+      </div>`;
+      }
+      if (svgWrapEl) {
+        svgWrapEl.innerHTML = renderCustomLabCurveSvg(spec, this.authorValues, this.authorSweepSliderId);
+      }
+    } else {
+      if (metricValEl) metricValEl.textContent = 'Error';
+      if (zoneWrapEl) {
+        zoneWrapEl.innerHTML = `<div class="auth-zone is-fail"><strong>Formula Error</strong><p>${esc(exprCheck.error)}</p></div>`;
+      }
+      if (svgWrapEl) svgWrapEl.innerHTML = '';
+    }
+  }
+
   private renderAuthorTab(container: HTMLElement): void {
     const spec = this.authorSpec;
     const exprCheck = tryEvaluateSafeFormula(spec.metricExpr, this.authorValues);
@@ -676,7 +736,7 @@ export class EducatorStudioView {
             </div>
             <div class="auth-metric-box">
               <span>${esc(spec.metricName)}</span>
-              <strong>${esc(metricDisplay)}</strong>
+              <strong id="authMetricVal">${esc(metricDisplay)}</strong>
             </div>
           </div>
           <code class="da-eq">${esc(spec.equation)}</code>
@@ -687,14 +747,14 @@ export class EducatorStudioView {
               .map(
                 (s) => `
               <label class="auth-slider-row">
-                <div><span>${esc(s.label)} (<code>${esc(s.id)}</code>)</span><strong>${Number((this.authorValues[s.id] ?? s.value).toFixed(3))}${esc(s.unit ?? '')}</strong></div>
+                <div><span>${esc(s.label)} (<code>${esc(s.id)}</code>)</span><strong data-run-val="${esc(s.id)}">${Number((this.authorValues[s.id] ?? s.value).toFixed(3))}${esc(s.unit ?? '')}</strong></div>
                 <input type="range" data-run-sl="${esc(s.id)}" min="${s.min}" max="${s.max}" step="${s.step}" value="${this.authorValues[s.id] ?? s.value}" />
               </label>`,
               )
               .join('')}
           </div>
 
-          ${zoneHtml}
+          <div id="authZoneWrap">${zoneHtml}</div>
 
           <div class="auth-sweep-row">
             <label for="authSweepSel">X-Axis Sweep Variable:</label>
@@ -702,7 +762,7 @@ export class EducatorStudioView {
               ${spec.sliders.map((s) => `<option value="${esc(s.id)}"${s.id === this.authorSweepSliderId ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}
             </select>
           </div>
-          <div class="auth-svg-wrap">${svgHtml}</div>
+          <div class="auth-svg-wrap" id="authSvgWrap">${svgHtml}</div>
 
           <div class="edu-btn-row">
             <button type="button" class="btn-ink sm" id="authCopyLinkBtn">Copy Shareable Lab Link</button>
@@ -821,13 +881,13 @@ export class EducatorStudioView {
     container.querySelectorAll<HTMLInputElement>('[data-run-sl]').forEach((rng) => {
       rng.oninput = () => {
         this.authorValues[rng.dataset.runSl!] = Number(rng.value);
-        this.renderAuthorTab(container);
+        this.updateAuthorPreview(container);
       };
     });
 
     container.querySelector<HTMLSelectElement>('#authSweepSel')!.onchange = (e) => {
       this.authorSweepSliderId = (e.target as HTMLSelectElement).value;
-      this.renderAuthorTab(container);
+      this.updateAuthorPreview(container);
     };
 
     container.querySelector<HTMLInputElement>('#authImportJson')?.addEventListener('change', (e) => {

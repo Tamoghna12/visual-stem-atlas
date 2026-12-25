@@ -15,9 +15,9 @@ import { CHAPTER_GUIDES } from '../registry/curriculumIndex';
 import { CHAPTER_CATALOG, SUBJECTS } from '../registry/subjects';
 
 describe('Wave 3: Adaptive 5-Min Diagnostic', () => {
-  it('validates all 28 diagnostic items map cleanly to live chapters and episodes', () => {
-    expect(DIAGNOSTIC_ITEMS).toHaveLength(28);
-    expect(DIAGNOSTIC_TRACKS).toHaveLength(9);
+  it('validates all 32 diagnostic items map cleanly to live chapters and episodes', () => {
+    expect(DIAGNOSTIC_ITEMS).toHaveLength(32);
+    expect(DIAGNOSTIC_TRACKS).toHaveLength(10);
 
     const liveIds = new Set(CHAPTER_CATALOG.filter((c) => c.status === 'live').map((c) => c.id));
     for (const s of SUBJECTS) {

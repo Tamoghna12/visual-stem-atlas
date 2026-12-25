@@ -1,10 +1,5 @@
 import type { ChapterModule, LandingControlSpec } from '../chapters/types';
 import { BASE_COLORS, type BaseLetter } from '../chapters/biology/central-dogma/biology';
-import {
-  encodeAssignment,
-  generateAssignmentId,
-  verifyProofCardText,
-} from '../core/assignment';
 import type { ProgressTracker } from '../core/progress';
 import { EPISODE_EQUATIONS } from '../registry/equations';
 import {
@@ -15,7 +10,7 @@ import {
   type CourseTierId,
 } from '../registry/courseTiers';
 import { CHAPTER_HOOKS } from '../registry/hooks';
-import { buildEmbedSnippet, getDailySpark } from '../spark/dailySparkData';
+import { getDailySpark } from '../spark/dailySparkData';
 import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
 import { CalculatorsView } from './calculatorsView';
 import { DiagnosticView } from './diagnosticView';
@@ -61,7 +56,6 @@ export class Landing {
   private panel = document.getElementById('panel')!;
   private activeChapter: ChapterModule<any> | null = null;
   private activeHomeTier: CourseTierId | 'all' = 'foundations';
-  private activeHomeSubject: 'all' | (typeof SUBJECTS)[number]['id'] = 'all';
   private calculatorsView: CalculatorsView | null = null;
   private diagnosticView: DiagnosticView | null = null;
   private educatorStudio: EducatorStudioView | null = null;
@@ -81,7 +75,6 @@ export class Landing {
   ) {
     this.renderRailDeck();
     this.initGlobalSearch();
-    this.renderHomeStrip();
     this.renderHomePortalSections();
     this.renderSubjectsPage();
     this.renderLearn();
@@ -154,6 +147,7 @@ export class Landing {
     const shortLabel: Record<string, string> = {
       biology: 'Bio',
       biotech: 'Biotech',
+      bioinformatics: 'Bioinfo',
       chemistry: 'Chem',
       physics: 'Phys',
       maths: 'Maths',
@@ -287,6 +281,116 @@ export class Landing {
 
       const hits: Array<{ badge: string; color: string; title: string; sub: string; action: () => void }> = [];
 
+      const PLATFORM_TOOLS: Array<{
+        badge: string;
+        color: string;
+        title: string;
+        sub: string;
+        keywords: string;
+        action: () => void;
+      }> = [
+        {
+          badge: 'Tool · Calculator',
+          color: '#ea580c',
+          title: 'Power & Sample Size Calculator',
+          sub: 'Exact t-test/ANOVA power, Winner’s Curse & Type S sign-error probability.',
+          keywords: 'calculator tool power sample size cohen d anova winners curse type s stats',
+          action: () => { location.hash = '#/tools?tool=power'; },
+        },
+        {
+          badge: 'Tool · Calculator',
+          color: '#ea580c',
+          title: 'Volcano Plot & BH-FDR Calculator',
+          sub: 'Upload RNA-seq/proteomics CSV locally for exact Benjamini–Hochberg q-values.',
+          keywords: 'calculator tool volcano rna-seq fdr bh benjamini hochberg q-value log2fc csv',
+          action: () => { location.hash = '#/tools?tool=volcano'; },
+        },
+        {
+          badge: 'Tool · Calculator',
+          color: '#ea580c',
+          title: 'Kaplan–Meier Survival Calculator',
+          sub: 'Exact Greenwood CIs and Mantel–Cox log-rank test for right-censored cohorts.',
+          keywords: 'calculator tool kaplan meier km survival censoring log-rank greenwood csv',
+          action: () => { location.hash = '#/tools?tool=km'; },
+        },
+        {
+          badge: 'Tool · Calculator',
+          color: '#ea580c',
+          title: 'AUROC / AUPRC & Calibration (ECE)',
+          sub: 'Exact Mann–Whitney AUROC, step-wise AUPRC, Brier score & 10-bin ECE.',
+          keywords: 'calculator tool auroc auprc roc pr brier ece calibration threshold imbalance csv',
+          action: () => { location.hash = '#/tools?tool=auroc'; },
+        },
+        {
+          badge: 'Tool · Calculator',
+          color: '#ea580c',
+          title: 'Leakage & Batch Confounding Audit',
+          sub: 'Detect overlapping donors, compute Kish N_eff, and Cramér’s V batch risk.',
+          keywords: 'calculator tool leakage donor batch confounding icc cramers v n_eff split csv',
+          action: () => { location.hash = '#/tools?tool=leakage'; },
+        },
+        {
+          badge: 'Tool · Calculator',
+          color: '#059669',
+          title: 'SAM Flags, BED & N50/AGP Validator',
+          sub: 'Decode bitwise SAM flags, MAPQ error, 1-based SAM → 0-based BED, and validate AGP v2 + N50/NG50.',
+          keywords: 'calculator tool bioinformatics sam bam flag mapq cigar bed agp n50 l50 ng50 hi-c hifi assembly',
+          action: () => { location.hash = '#/tools?tool=bioinfo'; },
+        },
+        {
+          badge: 'Tool · Placement',
+          color: '#7c3aed',
+          title: 'Adaptive 5-Min Diagnostic',
+          sub: '1PL adaptive check with confidence calibration and personalized 3D lab prescriptions.',
+          keywords: 'diagnostic placement quiz blindspot adaptive 5-min test assess',
+          action: () => { location.hash = '#/diagnostic'; },
+        },
+        {
+          badge: 'Educator Studio',
+          color: '#0e7490',
+          title: 'Assignments & Course Packs',
+          sub: 'Create distraction-free ?assign=v1.* links and curated multi-chapter syllabi.',
+          keywords: 'educator teacher assignment homework course pack syllabus embed iframe lms',
+          action: () => { location.hash = '#/teach?tab=assign'; },
+        },
+        {
+          badge: 'Educator Studio',
+          color: '#0e7490',
+          title: 'Batch Proof Card Grader',
+          sub: 'Verify tamper-evident STEM-XXXXXX Proof Cards and export RFC-4180 gradebook CSV.',
+          keywords: 'educator teacher proof card grader batch csv checksum verify gradebook',
+          action: () => { location.hash = '#/teach?tab=grader'; },
+        },
+        {
+          badge: 'Educator Studio',
+          color: '#0e7490',
+          title: 'Custom Lab Authoring Kit',
+          sub: 'Build and share safe zero-eval custom interactive labs with SVG curve previews.',
+          keywords: 'educator teacher author custom lab formula builder kit pr boilerplate',
+          action: () => { location.hash = '#/teach?tab=author'; },
+        },
+        {
+          badge: 'Progress · Local',
+          color: '#059669',
+          title: 'Learning Passport & SVG Certificate',
+          sub: 'Sync progress across devices or download your verifiable CERT-XXXXXX certificate.',
+          keywords: 'passport certificate sync backup json export cert progress',
+          action: () => { document.getElementById('openPassportBtn')?.click(); },
+        },
+      ];
+
+      for (const tool of PLATFORM_TOOLS) {
+        if (`${tool.title} ${tool.sub} ${tool.keywords}`.toLowerCase().includes(q)) {
+          hits.push({
+            badge: tool.badge,
+            color: tool.color,
+            title: tool.title,
+            sub: tool.sub,
+            action: tool.action,
+          });
+        }
+      }
+
       for (const o of ALL_LEARNING_OBJECTIVES) {
         const hay = `${o.subjectName} ${o.chapterTitle} ${o.episodeId} ${o.objectives.join(' ')} ${o.terms.join(' ')}`.toLowerCase();
         if (hay.includes(q)) {
@@ -347,14 +451,12 @@ export class Landing {
     this.activeChapter = chapter;
     this.renderHomeHookAndSlider(chapter, landingControl);
     const eduRoot = document.getElementById('educatorStudioRoot');
-    if (eduRoot) {
+    if (eduRoot && !this.educatorStudio) {
       this.educatorStudio = new EducatorStudioView(eduRoot);
     }
     this.updateCounts();
     this.updateNextCard();
     this.renderRailDeck();
-    this.renderHomeStrip();
-    this.renderHomeInspector();
     this.renderHomePortalSections();
     this.renderEpisodes();
     this.renderLearn();
@@ -372,20 +474,14 @@ export class Landing {
       if (!ep) return;
       card.classList.toggle('done', this.progress.isCompleted(ch.id, ep.id));
     });
-    document.querySelectorAll<HTMLElement>('#homeStrip .strip-item').forEach((item, i) => {
-      const ep = ch.episodes[i];
-      if (!ep) return;
-      item.classList.toggle('done', this.progress.isCompleted(ch.id, ep.id));
-    });
     const eduRoot = document.getElementById('educatorStudioRoot');
-    if (eduRoot) {
+    if (eduRoot && !this.educatorStudio) {
       this.educatorStudio = new EducatorStudioView(eduRoot);
     }
     this.updateCounts();
     this.updateResumeButton();
     this.updateNextCard();
     this.renderRailDeck();
-    this.renderHomeInspector();
     this.renderHomePortalSections();
     this.renderSubjectsPage();
   }
@@ -480,15 +576,17 @@ export class Landing {
     }
     const searchInput = document.getElementById('globalSearch') as HTMLInputElement | null;
     if (searchInput) {
-      searchInput.placeholder = `Search ${CHAPTER_CATALOG.length} courses, ${TOTAL_EPISODES_COUNT} labs & formulas (e.g. Equilibrium, CRISPR, ATP, Fourier)…`;
+      searchInput.placeholder = `Search ${CHAPTER_CATALOG.length} courses, ${TOTAL_EPISODES_COUNT} labs, tools & formulas (e.g. Volcano, CRISPR, Diagnostic, Fourier)…`;
     }
 
     const totalDone = this.progress.getTotalCompletedCount();
     const pct = Math.round((totalDone / Math.max(1, TOTAL_EPISODES_COUNT)) * 100);
     const masteryText = document.getElementById('railMasteryText');
+    const mobileMasteryPill = document.getElementById('mobileMasteryPill');
     const masteryFill = document.getElementById('railMasteryFill');
     const portalPill = document.getElementById('portalProgressPill');
     if (masteryText) masteryText.textContent = `${totalDone} / ${TOTAL_EPISODES_COUNT}`;
+    if (mobileMasteryPill) mobileMasteryPill.textContent = `${totalDone} / ${TOTAL_EPISODES_COUNT}`;
     if (masteryFill) masteryFill.style.width = `${pct}%`;
     if (portalPill) portalPill.textContent = `${totalDone} / ${TOTAL_EPISODES_COUNT} Completed`;
     document.querySelectorAll<HTMLElement>('[data-map-stars]').forEach((el) => {
@@ -543,8 +641,15 @@ export class Landing {
     const r = this.current();
     if (r === 'tools') {
       const q = location.hash.split('?')[1];
-      const tool = new URLSearchParams(q ?? '').get('tool') as 'power' | 'volcano' | 'km' | 'auroc' | 'leakage' | null;
-      if (tool && ['power', 'volcano', 'km', 'auroc', 'leakage'].includes(tool)) {
+      const tool = new URLSearchParams(q ?? '').get('tool') as
+        | 'power'
+        | 'volcano'
+        | 'km'
+        | 'auroc'
+        | 'leakage'
+        | 'bioinfo'
+        | null;
+      if (tool && ['power', 'volcano', 'km', 'auroc', 'leakage', 'bioinfo'].includes(tool)) {
         this.calculatorsView?.setTool(tool);
       }
     } else if (r === 'diagnostic') {
@@ -603,104 +708,6 @@ export class Landing {
   public goHome(): void {
     if (location.hash !== '#/home') location.hash = '#/home';
     else this.onEnterHome?.();
-  }
-
-  private renderHomeStrip(): void {
-    const strip = document.getElementById('homeStrip');
-    if (!strip) return;
-    strip.innerHTML = '';
-
-    SUBJECTS.forEach((subj, idx) => {
-      const tierCourse = getCoursesByTier(this.activeHomeTier).find((c) => c.subject === subj.id);
-      const featured =
-        (tierCourse?.liveChapterId && CHAPTER_CATALOG.find((c) => c.id === tierCourse.liveChapterId)) ||
-        CHAPTER_CATALOG.find((c) => c.subject === subj.id && c.status === 'live');
-      const liveCh = featured?.status === 'live' ? featured : undefined;
-      const isActive = Boolean(featured && this.activeChapter?.id === featured.id);
-      const b = document.createElement('button');
-      b.className = 'strip-item' + (liveCh ? ' is-live' : '') + (isActive ? ' is-active' : '');
-      b.style.setProperty('--c', subj.color);
-      const num = String(idx + 1).padStart(2, '0');
-      const badge = isActive ? 'Open →' : liveCh ? `${liveCh.episodeCount} eps` : 'Upcoming';
-      b.innerHTML = `<span class="n"><span>${num} · ${esc(subj.name)}</span> <i>${esc(badge)}</i></span><span class="t">${esc(featured?.title ?? subj.tagline)}</span>`;
-      b.addEventListener('click', () => {
-        if (!featured) {
-          location.hash = '#/subjects';
-          return;
-        }
-        if (isActive) {
-          this.onOpenChapterEpisode(featured.id, 0);
-        } else if (this.onPreviewChapter) {
-          this.onPreviewChapter(featured.id);
-        } else if (this.onBrowseChapter) {
-          this.onBrowseChapter(featured.id);
-        }
-      });
-      strip.appendChild(b);
-    });
-  }
-
-  private renderHomeInspector(): void {
-    const el = document.getElementById('homeInspector');
-    if (!el || !this.activeChapter) return;
-    const ch = this.activeChapter;
-    const subj = SUBJECT_MAP[ch.subject];
-    const doneCount = this.progress.getChapterCompletedCount(
-      ch.id,
-      ch.episodes.map((e) => e.id),
-    );
-    const activeTier: CourseTierId =
-      MASTERCLASS_COURSES.find((c) => c.liveChapterId === ch.id)?.tier ??
-      (this.activeHomeTier === 'all' ? 'foundations' : this.activeHomeTier);
-
-    el.style.setProperty('--c', subj.color);
-    el.innerHTML = `
-      <div class="hi-head">
-        <div class="hi-head-top">
-          <h3>${esc(ch.title)}</h3>
-          <div class="hi-tiers"></div>
-        </div>
-        <span class="hi-kicker"><i style="background:${subj.color}"></i>${esc(subj.name)} · ${ch.episodes.length} episodes</span>
-      </div>
-      <div class="hi-list"></div>
-      <div class="hi-foot">
-        <span>${doneCount}/${ch.episodes.length} done</span>
-        <a href="#/episodes">Syllabus →</a>
-      </div>
-    `;
-
-    const tierBox = el.querySelector('.hi-tiers')!;
-    COURSE_TIERS.forEach((tier, idx) => {
-      const target = getCoursesByTier(tier.id).find((c) => c.subject === ch.subject);
-      if (!target?.liveChapterId) return;
-      const tb = document.createElement('button');
-      tb.type = 'button';
-      tb.className = 'rt-btn sm' + (tier.id === activeTier ? ' is-active' : '');
-      tb.textContent = `T${idx + 1}`;
-      tb.title = `${tier.label}: ${target.title}`;
-      tb.addEventListener('click', () => {
-        this.activeHomeTier = tier.id;
-        if (this.onPreviewChapter) this.onPreviewChapter(target.liveChapterId!);
-        this.renderHomePortalSections();
-      });
-      tierBox.appendChild(tb);
-    });
-
-    const list = el.querySelector('.hi-list')!;
-    ch.episodes.forEach((ep, idx) => {
-      const guide = ch.guide.episodes.find((g) => g.episodeId === ep.id);
-      const isDone = this.progress.isCompleted(ch.id, ep.id);
-      const btn = document.createElement('button');
-      btn.className = 'hi-ep' + (isDone ? ' done' : '');
-      btn.innerHTML = `
-        <span class="hi-num">0${ep.number}</span>
-        <span class="hi-title">${esc(ep.title)}</span>
-        <span class="hi-meta">${isDone ? '✓' : `${guide?.minutes ?? 6}m`}</span>
-        <span class="hi-go">→</span>
-      `;
-      btn.addEventListener('click', () => this.onOpenChapterEpisode(ch.id, idx));
-      list.appendChild(btn);
-    });
   }
 
   private renderSubjectsPage(): void {
@@ -849,7 +856,8 @@ export class Landing {
         let subjTotal = 0;
         let firstUnfinished: { chapterId: string; epIdx: number } | null = null;
 
-        const waveLabel = (tier: CourseTierId) => (tier === 'mechanisms' ? 'Wave 2' : 'Wave 3');
+        const waveLabel = (tier: CourseTierId) =>
+          tier === 'mechanisms' ? 'Wave 2' : tier === 'frontiers' ? 'Wave 3' : tier === 'systems' ? 'Wave 4' : 'Wave 1';
 
         const rowsHtml = tracks
           .map((track, idx) => {
@@ -925,72 +933,6 @@ export class Landing {
         });
 
         pathsGrid.appendChild(card);
-      }
-      return;
-    }
-
-    const tabsEl = document.getElementById('homeTierTabs');
-    const subjEl = document.getElementById('homeSubjectTabs');
-    const cGrid = document.getElementById('homeCoursesGrid');
-
-    if (tabsEl) {
-      tabsEl.innerHTML = '';
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
-      allBtn.className = 'ht-tab' + (this.activeHomeTier === 'all' ? ' is-active' : '');
-      allBtn.setAttribute('role', 'tab');
-      allBtn.setAttribute('aria-selected', String(this.activeHomeTier === 'all'));
-      allBtn.textContent = 'All Tiers';
-      allBtn.addEventListener('click', () => {
-        this.activeHomeTier = 'all';
-        this.renderHomePortalSections();
-      });
-      tabsEl.appendChild(allBtn);
-
-      COURSE_TIERS.forEach((tier, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'ht-tab' + (this.activeHomeTier === tier.id ? ' is-active' : '');
-        b.setAttribute('role', 'tab');
-        b.setAttribute('aria-selected', String(this.activeHomeTier === tier.id));
-        b.textContent = `T${idx + 1} · ${tier.label}`;
-        b.addEventListener('click', () => {
-          this.activeHomeTier = tier.id;
-          this.renderHomeStrip();
-          this.renderHomePortalSections();
-        });
-        tabsEl.appendChild(b);
-      });
-    }
-
-    if (subjEl) {
-      subjEl.innerHTML = '';
-      const mkSubj = (id: 'all' | (typeof SUBJECTS)[number]['id'], label: string, color?: string) => {
-        const c = document.createElement('button');
-        c.type = 'button';
-        c.className = 'chip-filter' + (this.activeHomeSubject === id ? ' on' : '');
-        c.setAttribute('role', 'tab');
-        c.innerHTML = `${color ? `<i style="background:${color}"></i>` : ''}${esc(label)}`;
-        c.addEventListener('click', () => {
-          this.activeHomeSubject = id;
-          if (id !== 'all') this.activeHomeTier = 'all';
-          this.renderHomePortalSections();
-        });
-        subjEl.appendChild(c);
-      };
-      mkSubj('all', `All ${SUBJECTS.length} Subjects`);
-      for (const s of SUBJECTS) mkSubj(s.id, s.name, s.color);
-    }
-
-    if (cGrid) {
-      cGrid.innerHTML = '';
-      const courses = getCoursesByTier(this.activeHomeTier).filter(
-        (c) => this.activeHomeSubject === 'all' || c.subject === this.activeHomeSubject,
-      );
-      for (const mc of courses) {
-        if (!mc.liveChapterId) continue;
-        const entry = CHAPTER_CATALOG.find((c) => c.id === mc.liveChapterId);
-        if (entry) cGrid.appendChild(this.buildCourseCard(entry));
       }
     }
   }
@@ -1169,216 +1111,6 @@ export class Landing {
     }
 
     search.oninput = applyFilter;
-  }
-
-  private renderTeach(): void {
-    const use = document.getElementById('rsClassroom')!;
-    const myths = document.getElementById('rsMyths')!;
-    if (!this.activeChapter) return;
-
-    // 20-chapter + "All 20 Chapters" browser for Classroom Use & Common Misconceptions
-    let teachSelected = 'all';
-    const existingPicker = document.getElementById('teachChapterPicker');
-    const picker = existingPicker ?? document.createElement('div');
-    picker.id = 'teachChapterPicker';
-    picker.className = 'teach-ch-picker';
-    if (!existingPicker) {
-      use.parentElement?.insertBefore(picker, use.previousElementSibling ?? use);
-    }
-
-    const renderTeachLists = () => {
-      use.innerHTML = '';
-      myths.innerHTML = '';
-      const targets =
-        teachSelected === 'all'
-          ? CHAPTER_CATALOG.filter((c) => CHAPTER_GUIDES[c.id])
-          : CHAPTER_CATALOG.filter((c) => c.id === teachSelected && CHAPTER_GUIDES[c.id]);
-
-      let idx = 1;
-      for (const chEntry of targets) {
-        const guide = CHAPTER_GUIDES[chEntry.id];
-        if (!guide) continue;
-        for (const c of guide.classroomUse) {
-          const d = document.createElement('div');
-          d.className = 'use-item';
-          d.innerHTML = `<span class="use-n">${idx++}</span>${teachSelected === 'all' ? `<span class="use-ch-tag">${esc(SUBJECT_MAP[chEntry.subject].name)} · ${esc(chEntry.title)}</span>` : ''}<h4>${esc(c.when)}</h4><p>${esc(c.what)}</p>`;
-          use.appendChild(d);
-        }
-        for (const m of guide.misconceptions) {
-          const d = document.createElement('div');
-          d.className = 'myth';
-          d.innerHTML = `${teachSelected === 'all' ? `<span class="myth-ch-tag">${esc(SUBJECT_MAP[chEntry.subject].name)} · ${esc(chEntry.title)}</span>` : ''}<p class="m"><span>Misconception</span>${esc(m.myth)}</p><p class="f"><span>Actually</span>${esc(m.fact)}</p>`;
-          myths.appendChild(d);
-        }
-      }
-    };
-
-    picker.innerHTML = `
-      <label for="teachChSelect">Filter Classroom Tips &amp; Misconceptions</label>
-      <select id="teachChSelect">
-        <option value="all">All ${CHAPTER_CATALOG.length} Chapters (${SUBJECTS.length} Subjects)</option>
-        ${CHAPTER_CATALOG.map((c) => `<option value="${esc(c.id)}">${esc(SUBJECT_MAP[c.subject].name)} · ${esc(c.title)}</option>`).join('')}
-      </select>
-    `;
-    const teachSel = picker.querySelector<HTMLSelectElement>('#teachChSelect')!;
-    teachSel.onchange = () => {
-      teachSelected = teachSel.value;
-      renderTeachLists();
-    };
-    renderTeachLists();
-
-    document.getElementById('printGuide')!.onclick = () => window.print();
-
-    // 1. Stateless Classroom Assignment Link Builder
-    const assignBox = document.getElementById('teachAssignBuilder');
-    if (assignBox) {
-      let selectedChId = this.activeChapter.id;
-      const renderBuilder = () => {
-        const chEntry = CHAPTER_CATALOG.find((c) => c.id === selectedChId) ?? CHAPTER_CATALOG[0];
-        const epNums = Array.from({ length: chEntry.episodeCount }, (_, i) => i + 1);
-        assignBox.innerHTML = `
-          <span class="tt-kicker">Classroom Focus Mode · Zero Sign-Up</span>
-          <h3>Assignment Link Builder</h3>
-          <p class="tt-sub">Create a distraction-free link that guides students through assigned episodes and generates a verifiable Proof Card.</p>
-          <label class="tt-field">
-            <span>Course Chapter</span>
-            <select id="abChapterSelect">
-              ${CHAPTER_CATALOG.map((c) => `<option value="${esc(c.id)}"${c.id === selectedChId ? ' selected' : ''}>${esc(SUBJECT_MAP[c.subject].name)} · ${esc(c.title)}</option>`).join('')}
-            </select>
-          </label>
-          <label class="tt-field">
-            <span>Assignment Label</span>
-            <input id="abTitleInput" type="text" maxlength="60" value="${esc(chEntry.title)} Lab" />
-          </label>
-          <label class="tt-field">
-            <span>Variant Seed (optional — prevents copying across sections)</span>
-            <div class="ab-seed-row">
-              <input id="abSeedInput" type="text" maxlength="16" placeholder="e.g. P3-A" />
-              <button id="abRandSeedBtn" class="btn-line sm" type="button">Randomize</button>
-            </div>
-          </label>
-          <div class="tt-field">
-            <span>Episodes to Assign</span>
-            <div class="ab-eps">
-              ${epNums.map((n) => `<label class="ab-ep-chk"><input type="checkbox" value="${n}" checked /> Ep ${n}</label>`).join('')}
-            </div>
-          </div>
-          <div class="ek-row">
-            <code class="ek-code" id="abUrlOut"></code>
-            <button id="abCopyBtn" class="btn-ink sm" type="button">Copy Link</button>
-          </div>
-        `;
-        const sel = assignBox.querySelector<HTMLSelectElement>('#abChapterSelect')!;
-        const titleIn = assignBox.querySelector<HTMLInputElement>('#abTitleInput')!;
-        const seedIn = assignBox.querySelector<HTMLInputElement>('#abSeedInput')!;
-        const randBtn = assignBox.querySelector<HTMLButtonElement>('#abRandSeedBtn')!;
-        const urlOut = assignBox.querySelector<HTMLElement>('#abUrlOut')!;
-        const copyBtn = assignBox.querySelector<HTMLButtonElement>('#abCopyBtn')!;
-
-        const rebuildUrl = () => {
-          const checked = [...assignBox.querySelectorAll<HTMLInputElement>('.ab-ep-chk input:checked')].map((x) =>
-            Number(x.value),
-          );
-          const eps = checked.length > 0 ? checked : [1];
-          const token = encodeAssignment({
-            v: 1,
-            id: generateAssignmentId(selectedChId, eps),
-            title: titleIn.value.trim() || chEntry.title,
-            chapterId: selectedChId,
-            episodes: eps,
-            ...(seedIn.value.trim() ? { variantSeed: seedIn.value.trim() } : {}),
-          });
-          urlOut.textContent = `${location.origin}${location.pathname}?assign=${encodeURIComponent(token)}`;
-        };
-
-        sel.onchange = () => {
-          selectedChId = sel.value;
-          renderBuilder();
-        };
-        titleIn.oninput = rebuildUrl;
-        seedIn.oninput = rebuildUrl;
-        randBtn.onclick = () => {
-          const code = Math.random().toString(36).slice(2, 6).toUpperCase();
-          seedIn.value = `S-${code}`;
-          rebuildUrl();
-        };
-        assignBox.querySelectorAll<HTMLInputElement>('.ab-ep-chk input').forEach((chk) => {
-          chk.onchange = rebuildUrl;
-        });
-        copyBtn.onclick = () => {
-          void navigator.clipboard?.writeText(urlOut.textContent ?? '');
-          copyBtn.textContent = 'Copied ✓';
-          setTimeout(() => {
-            copyBtn.textContent = 'Copy Link';
-          }, 1600);
-        };
-        rebuildUrl();
-      };
-      renderBuilder();
-    }
-
-    // 2. Local Proof Card Verifier
-    const verifyBox = document.getElementById('teachVerifyBox');
-    if (verifyBox) {
-      verifyBox.innerHTML = `
-        <span class="tt-kicker">Formative Integrity Check · Local Only</span>
-        <h3>Verify Student Proof Card</h3>
-        <p class="tt-sub">Paste a student’s Completion Proof Card below to confirm the deterministic checksum matches all reported fields. (Formative accountability; not high-stakes exam proctoring.)</p>
-        <textarea id="verifyInput" class="tt-textarea" rows="6" placeholder="Paste Proof Card text block here…"></textarea>
-        <div class="tt-verify-row">
-          <button id="verifyBtn" class="btn-primary sm" type="button">Verify Checksum</button>
-          <span id="verifyResult" class="tt-verify-res"></span>
-        </div>
-      `;
-      const area = verifyBox.querySelector<HTMLTextAreaElement>('#verifyInput')!;
-      const btn = verifyBox.querySelector<HTMLButtonElement>('#verifyBtn')!;
-      const resEl = verifyBox.querySelector<HTMLElement>('#verifyResult')!;
-      btn.onclick = () => {
-        const res = verifyProofCardText(area.value);
-        if (res.valid && res.parsed) {
-          resEl.className = 'tt-verify-res is-valid';
-          const seedTxt = res.parsed.variantSeed ? ` · Seed ${res.parsed.variantSeed}` : '';
-          const expTxt = res.parsed.explainBack ? ` — “${res.parsed.explainBack}”` : '';
-          resEl.textContent = `✓ Valid Checksum · ${res.parsed.studentName}${seedTxt} · Score ${res.parsed.firstTry}/${res.parsed.totalChecks} · ${res.parsed.failureStatesCount} failure states tested${expTxt}`;
-        } else {
-          resEl.className = 'tt-verify-res is-bad';
-          resEl.textContent = `✕ ${res.reason ?? 'Invalid Proof Card'}`;
-        }
-      };
-    }
-
-    // 3. Embed Kit with unambiguous <Subject> · <Chapter Title> chips
-    const embedBox = document.getElementById('teachEmbedBox');
-    if (embedBox) {
-      const ch = this.activeChapter;
-      const snippet = buildEmbedSnippet(location.origin, location.pathname, ch.id);
-      embedBox.innerHTML = `
-        <p class="ek-lead">Paste this responsive <code>&lt;iframe&gt;</code> into Canvas, Google Sites, Notion, or any blog to embed the live 3D <strong>${esc(ch.title)}</strong> micro-lab:</p>
-        <div class="ek-row">
-          <code class="ek-code">${esc(snippet)}</code>
-          <button id="copyTeachEmbedBtn" class="btn-ink sm" type="button">Copy Embed</button>
-        </div>
-        <div class="ek-chips">${CHAPTER_CATALOG.filter((c) => c.status === 'live')
-          .map((c) => `<button class="ek-chip${c.id === ch.id ? ' on' : ''}" data-em="${esc(c.id)}">${esc(SUBJECT_MAP[c.subject].name)} · ${esc(c.title)}</button>`)
-          .join('')}</div>
-      `;
-      const codeEl = embedBox.querySelector('.ek-code')!;
-      const copyBtn = embedBox.querySelector<HTMLButtonElement>('#copyTeachEmbedBtn')!;
-      let currentSnippet = snippet;
-      copyBtn.onclick = () => {
-        void navigator.clipboard?.writeText(currentSnippet);
-        copyBtn.textContent = 'Copied ✓';
-        setTimeout(() => { copyBtn.textContent = 'Copy Embed'; }, 1600);
-      };
-      embedBox.querySelectorAll<HTMLButtonElement>('.ek-chip').forEach((btn) => {
-        btn.onclick = () => {
-          const id = btn.dataset.em!;
-          currentSnippet = buildEmbedSnippet(location.origin, location.pathname, id);
-          codeEl.textContent = currentSnippet;
-          embedBox.querySelectorAll('.ek-chip').forEach((b) => b.classList.toggle('on', b === btn));
-        };
-      });
-    }
   }
 
   private renderAbout(): void {

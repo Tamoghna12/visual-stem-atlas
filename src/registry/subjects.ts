@@ -14,6 +14,12 @@ export const SUBJECTS: SubjectMeta[] = [
     tagline: 'Reading, copying, and engineering DNA in the lab.',
   },
   {
+    id: 'bioinformatics',
+    name: 'Bioinformatics',
+    color: '#059669',
+    tagline: 'SAM/BAM alignments, sequencing tech, Hi-C filtering, N50 assembly QC, and genomic coordinates.',
+  },
+  {
     id: 'chemistry',
     name: 'Chemistry',
     color: '#f59e0b',
@@ -388,6 +394,20 @@ export const CHAPTER_CATALOG: ChapterCatalogEntry[] = [
     artPreview: 'AUPRC · ECE · 1−η',
     load: () => import('../chapters/bio-ai/ml-metrics-calibration').then((m) => m.mlMetricsChapter),
   },
+  {
+    id: 'bioinformatics-fundamentals',
+    subject: 'bioinformatics',
+    title: 'Bioinformatics Fundamentals',
+    subtitle: 'SAM/BAM bitwise flags & MAPQ, Hi-C filtering order, PacBio HiFi vs. Illumina N50 assemblies, and 0-/1-based AGP coordinates.',
+    level: 'Fundamental',
+    minutes: 28,
+    episodeCount: 4,
+    status: 'live',
+    tags: ['Tier 1 · Foundations', 'SAM · Hi-C · AGP', '4 episodes'],
+    artPreview: 'FLAG 99 · N50 · AGP',
+    load: () =>
+      import('../chapters/bioinformatics/bioinformatics-fundamentals').then((m) => m.bioinfoFundamentalsChapter),
+  },
 ];
 
 export interface PathwayDef {
@@ -470,6 +490,18 @@ export const CROSS_SUBJECT_PATHWAYS: PathwayDef[] = [
       { subject: 'bio-ai', chapterId: 'ml-metrics-calibration', note: 'Rare-event AUPRC, asymmetric lab costs, calibration & Bayes noise ceiling' },
       { subject: 'maths', chapterId: 'eigenvalues', note: 'Principal axes underpinning PCA in genomics & single-cell' },
       { subject: 'maths', chapterId: 'calculus-gradient', note: 'Gradients and optimization behind likelihood & ML models' },
+    ],
+  },
+  {
+    id: 'genomics-bioinformatics-pipeline',
+    title: 'From Wet-Lab DNA to Assembled Genome & Bio-AI',
+    summary: 'Follow a biological sequence from double helix and sequencing reads through SAM/BAM alignment, Hi-C scaffolding, FDR discovery, and leak-free Bio-AI.',
+    steps: [
+      { subject: 'biology', chapterId: 'central-dogma', note: 'How cells store, transcribe, and translate genetic code' },
+      { subject: 'biotech', chapterId: 'dna-sequencing', note: 'Gel sizing, Sanger ddNTPs, and Illumina parallel reads' },
+      { subject: 'bioinformatics', chapterId: 'bioinformatics-fundamentals', note: 'SAM flags, MAPQ, Hi-C filtering order, HiFi N50, and AGP coordinates' },
+      { subject: 'biostats', chapterId: 'high-dim-fdr-pca', note: 'Multiple testing, BH-FDR volcano plots, and Z-scored PCA' },
+      { subject: 'bio-ai', chapterId: 'ml-leakage-overfitting', note: 'Leak-free donor/homology splits and batch shortcut checks' },
     ],
   },
 ];

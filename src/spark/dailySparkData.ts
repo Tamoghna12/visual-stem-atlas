@@ -519,6 +519,25 @@ export const DAILY_SPARKS: DailySparkSpec[] = [
     hintHigh: 'Still too balanced — slide prevalence much lower to see AUROC and AUPRC diverge sharply.',
     fact: 'Because FPR divides by all true negatives, AUROC stays near 0.96 on rare diseases even when false positives outnumber real hits 4-to-1.',
   },
+  {
+    id: 'spark-bioinfo-mapq',
+    subject: 'bioinformatics',
+    chapterId: 'bioinformatics-fundamentals',
+    title: 'Clear the Ambiguous Multi-Mappers',
+    mystery: 'Raise the Phred-scaled mapping quality cutoff until mapping error probability falls to 0.1% without discarding confident alignments.',
+    label: 'MAPQ Threshold',
+    unit: '',
+    min: 0,
+    max: 60,
+    step: 5,
+    startValue: 0,
+    targetValue: 30,
+    tolerance: 5,
+    applyToChapter: (v, fn) => fn(v),
+    hintLow: 'Error probability is still above 0.1% — ambiguous multi-mappers are leaking through!',
+    hintHigh: 'Too strict — you are throwing away valid primary alignments.',
+    fact: 'Because MAPQ = −10·log₁₀ P(wrong), Q30 corresponds to 0.1% error probability while Q0 flags unmapped reads or equally good multi-mappers.',
+  },
 ];
 
 const EPOCH_MS = Date.UTC(2026, 0, 1);

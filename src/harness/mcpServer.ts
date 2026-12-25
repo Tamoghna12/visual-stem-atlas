@@ -226,7 +226,7 @@ export const MCP_TOOLS = [
       properties: {
         tool: {
           type: 'string',
-          enum: ['power', 'volcano', 'km', 'auroc', 'leakage'],
+          enum: ['power', 'volcano', 'km', 'auroc', 'leakage', 'bioinfo'],
           description: 'Calculator ID.',
         },
         goal: {
@@ -361,7 +361,7 @@ export const MCP_PROMPTS = [
     description:
       'Present a Debug-the-AI case and ask the learner to identify the hallucinated or sycophantic claim using 3D simulation evidence.',
     arguments: [
-      { name: 'subject', description: 'Discipline (biology, biotech, chemistry, physics, maths, biostats, bio-ai)', required: false },
+      { name: 'subject', description: 'Discipline (biology, biotech, bioinformatics, chemistry, physics, maths, biostats, bio-ai)', required: false },
     ],
   },
 ] as const;
@@ -639,6 +639,12 @@ async function callTool(
           columns: ['donor_id', 'split (optional)', 'batch (optional)', 'label (optional)'],
           methods: 'Overlapping-donor detection, design-effect N_eff via ICC, batch–label chi-squared & Cramér’s V',
           relatedLab: buildSandboxDeepLink(baseOrigin, 'ml-leakage-overfitting', 'donor-cell-leakage'),
+        },
+        bioinfo: {
+          title: 'SAM Bitwise Flags, MAPQ, BED/SAM Converter & N50/AGP Validator',
+          columns: ['AGP v2 tab-delimited columns OR contig_name,length'],
+          methods: 'Exact bitwise SAM flag decomposition, Phred MAPQ error probability, 1-based SAM to 0-based BED conversion, AGP v2 length & contiguity checks, N50/L50/N90/NG50',
+          relatedLab: buildSandboxDeepLink(baseOrigin, 'bioinformatics-fundamentals', 'sam-flags-mapq'),
         },
       };
       const meta = specs[tool];
@@ -1005,7 +1011,7 @@ export async function handleMcpMessage(
             },
             serverInfo: MCP_SERVER_INFO,
             instructions:
-              'Visual STEM Atlas (v2.5.0) exposes 26 live interactive 3D STEM courses (106 labs, 165 glossary terms, 26 Debug-the-AI traps) plus 5 client-side CSV calculators, a 28-item adaptive diagnostic, and zero-login classroom assignments. Keep includeAnswers/includeAnswer=false while tutoring. Use atlas_step_lab (with optional goal) to show a failure state first before the fix, cite model simplifications, and share deepLinks.sandboxUrl (or render the inline MCP App UI ui://visual-stem-atlas/lab.html). Route real user CSV/statistical sizing to atlas_open_calculator (scope: exact_calculator — never upload raw CSVs). Use atlas_diagnose_gaps for 5-min placement/blindspot detection and atlas_create_assignment for ?assign=v1.* classroom links.',
+              'Visual STEM Atlas (v2.6.0) exposes 27 live interactive 3D STEM courses across 8 disciplines (110 labs, 177 glossary terms, 27 Debug-the-AI traps) plus 6 client-side CSV/AGP calculators (including SAM Flags/BED/N50/AGP), a 32-item adaptive diagnostic, and zero-login classroom assignments. Keep includeAnswers/includeAnswer=false while tutoring. Use atlas_step_lab (with optional goal) to show a failure state first before the fix, cite model simplifications, and share deepLinks.sandboxUrl (or render the inline MCP App UI ui://visual-stem-atlas/lab.html). Route real user CSV/AGP/statistical sizing to atlas_open_calculator (scope: exact_calculator — never upload raw files). Use atlas_diagnose_gaps for 5-min placement/blindspot detection and atlas_create_assignment for ?assign=v1.* classroom links.',
           },
         };
       }

@@ -1,4 +1,5 @@
 import type {
+  BioinfoAssemblyResult,
   ClassifierResult,
   KaplanMeierResult,
   LeakageAuditResult,
@@ -279,6 +280,62 @@ export function renderLeakageSvg(r: LeakageAuditResult): string {
   return svgShell(
     'Donor-Split Leakage & Pseudoreplication Audit',
     `${r.uniqueDonors} donors · ${r.leakedDonors.length} leaked · N_eff = ${r.effectiveSampleSize} (vs N = ${r.totalRows} at ICC = ${r.assumedIcc.toFixed(2)})`,
+    body,
+  );
+}
+
+export function renderBioinfoSvg(r: BioinfoAssemblyResult): string {
+  if (r.curvePoints.length === 0 || r.totalBp <= 0) {
+    return svgShell('Assembly Contiguity (Nx Curve)', 'Paste AGP or contig lengths to plot', '');
+  }
+  const x0 = 76;
+  const x1 = 720;
+  const y0 = 330;
+  const y1 = 88;
+  const maxLen = Math.max(1, r.largestBp);
+  const sx = (pct: number) => x0 + (pct / 100) * (x1 - x0);
+  const sy = (len: number) => y0 - (len / maxLen) * (y0 - y1);
+
+  const path = r.curvePoints
+    .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${sx(pt.cumPct).toFixed(1)} ${sy(pt.lengthBp).toFixed(1)}`)
+    .join(' ');
+  const x50 = sx(50);
+  const y50 = sy(r.n50);
+  const x90 = sx(90);
+  const y90 = sy(r.n90);
+  const fmtKb = (bp: number) => (bp >= 1_000_000 ? `${(bp / 1_000_000).toFixed(2)} Mb` : bp >= 1_000 ? `${(bp / 1_000).toFixed(0)} kb` : `${bp} bp`);
+
+  const body = `
+    ${[0, 25, 50, 75, 100]
+      .map(
+        (p) =>
+          `<line x1="${sx(p)}" y1="${y1}" x2="${sx(p)}" y2="${y0}" stroke="${GRID}" stroke-width="1"/>` +
+          `<text x="${sx(p)}" y="${y0 + 18}" text-anchor="middle" font-size="11" fill="${MUTED}">${p}%</text>`,
+      )
+      .join('')}
+    ${[0, 0.25, 0.5, 0.75, 1]
+      .map(
+        (f) =>
+          `<line x1="${x0}" y1="${sy(maxLen * f)}" x2="${x1}" y2="${sy(maxLen * f)}" stroke="${GRID}" stroke-width="1"/>` +
+          `<text x="${x0 - 8}" y="${sy(maxLen * f) + 4}" text-anchor="end" font-size="11" fill="${MUTED}">${fmtKb(maxLen * f)}</text>`,
+      )
+      .join('')}
+    <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="${INK}" stroke-width="2"/>
+    <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="${INK}" stroke-width="2"/>
+    <line x1="${x50}" y1="${y1}" x2="${x50}" y2="${y0}" stroke="#059669" stroke-width="1.6" stroke-dasharray="5,4"/>
+    <line x1="${x0}" y1="${y50}" x2="${x50}" y2="${y50}" stroke="#059669" stroke-width="1.6" stroke-dasharray="5,4"/>
+    <line x1="${x90}" y1="${y1}" x2="${x90}" y2="${y0}" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4,4"/>
+    <path d="${path}" fill="none" stroke="#0e7490" stroke-width="3"/>
+    <circle cx="${x50}" cy="${y50}" r="5.5" fill="#059669" stroke="${BG}" stroke-width="1.5"/>
+    <circle cx="${x90}" cy="${y90}" r="4.5" fill="#d97706" stroke="${BG}" stroke-width="1.5"/>
+    <text x="${x50 - 8}" y="${Math.max(y1 + 14, y50 - 10)}" text-anchor="end" font-size="11.5" font-weight="700" fill="#059669">N50 = ${fmtKb(r.n50)} (L50=${r.l50})</text>
+    <text x="${x90 - 8}" y="${Math.max(y1 + 28, y90 - 10)}" text-anchor="end" font-size="11" font-weight="700" fill="#d97706">N90 = ${fmtKb(r.n90)}</text>
+    <text x="${(x0 + x1) / 2}" y="370" text-anchor="middle" font-size="12" font-weight="600" fill="${MUTED}">Cumulative Assembly Length (% of ${fmtKb(r.totalBp)})</text>
+  `;
+  const agpBadge = r.inputFormat === 'agp' ? (r.agpValid ? 'AGP Valid' : `${r.agpErrors.length} AGP error(s)`) : 'Contig lengths';
+  return svgShell(
+    'Assembly Nx Cumulative Contiguity Curve',
+    `${r.contigCount} contigs · ${r.gapCount} gaps · Largest ${fmtKb(r.largestBp)} · ${agpBadge}`,
     body,
   );
 }

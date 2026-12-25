@@ -25,8 +25,8 @@ import { handleMcpMessage } from '../harness/mcpServer';
 import { CHAPTER_CATALOG } from '../registry/subjects';
 
 describe('Wave 4: Educator Studio & Custom Lab Authoring Kit', () => {
-  it('validates all 6 curated Classroom Course Packs against live chapters', () => {
-    expect(EDUCATOR_COURSE_PACKS).toHaveLength(6);
+  it('validates all 7 curated Classroom Course Packs against live chapters', () => {
+    expect(EDUCATOR_COURSE_PACKS).toHaveLength(7);
     for (const pack of EDUCATOR_COURSE_PACKS) {
       expect(pack.items.length).toBeGreaterThanOrEqual(3);
       for (const item of pack.items) {

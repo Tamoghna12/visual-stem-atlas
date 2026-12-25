@@ -711,7 +711,7 @@ export function geoStaticPlugin(): Plugin {
               formulaSandboxParameterized: `${siteUrl}/?sandbox=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}&goal={text}`,
               debugAiLab: `${siteUrl}/debug-ai/`,
               dailySpark: `${siteUrl}/spark/`,
-              calculators: `${siteUrl}/#/tools?tool={power|volcano|km|auroc|leakage}`,
+              calculators: `${siteUrl}/#/tools?tool={power|volcano|km|auroc|leakage|bioinfo}`,
               diagnostic: `${siteUrl}/#/diagnostic?track={full-stem|phd-bio-ai|subject}`,
               educatorStudio: `${siteUrl}/#/teach?tab={assign|grader|author|guides}`,
               customLabAuthor: `${siteUrl}/#/teach?tab=author&lab=c1.{base64urlPayload}`,
@@ -815,7 +815,7 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
       <ul>
         <li>Guided 3D Episode: <code>${escHtml(siteUrl)}/?model={chapterId}&amp;ep={1..N}</code></li>
         <li>Parameterized 3D Formula Sandbox: <code>${escHtml(siteUrl)}/?sandbox=1&amp;model={chapterId}&amp;ep={episodeId}&amp;params={k:v,k2:v2}&amp;goal={text}</code></li>
-        <li>BYO-Data Exact Calculators (100% local CSV): <code>${escHtml(siteUrl)}/#/tools?tool={power|volcano|km|auroc|leakage}</code></li>
+        <li>BYO-Data Exact Calculators (100% local CSV/AGP): <code>${escHtml(siteUrl)}/#/tools?tool={power|volcano|km|auroc|leakage|bioinfo}</code></li>
         <li>Adaptive 5-Min Diagnostic: <code>${escHtml(siteUrl)}/#/diagnostic?track={full-stem|phd-bio-ai|subject}</code></li>
         <li>Educator Studio &amp; Custom Lab Authoring Kit: <code>${escHtml(siteUrl)}/#/teach?tab={assign|grader|author|guides}</code></li>
         <li>Anti-Sycophancy Debug the AI: <code>${escHtml(siteUrl)}/debug-ai/</code></li>
@@ -834,7 +834,7 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         path.join(distDir, 'tools', 'index.html'),
         renderHtmlPage(baseTemplate, {
           title: 'BYO-Data Lab Calculators (100% In-Browser) · Visual STEM Atlas',
-          description: 'Five exact client-side statistical calculators for life sciences PhDs and Bio-AI researchers: Power & Sample Size, Volcano & BH-FDR, Kaplan-Meier & Log-Rank, AUROC/AUPRC & ECE, and Donor-Split Leakage Auditor. Your CSV never leaves your browser.',
+          description: 'Six exact client-side calculators for life sciences PhDs, bioinformaticians, and Bio-AI researchers: Power & Sample Size, Volcano & BH-FDR, Kaplan-Meier & Log-Rank, AUROC/AUPRC & ECE, Donor-Split Leakage Auditor, and SAM Flags/BED/N50/AGP Validator. Your data never leaves your browser.',
           canonicalUrl: toolsUrl,
           siteUrl,
           jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Visual STEM Atlas BYO-Data Lab Calculators', url: toolsUrl, applicationCategory: 'EducationalApplication' }],
@@ -847,6 +847,7 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         <li><strong>Kaplan–Meier &amp; Log-Rank (CSV):</strong> Product-limit survival, Greenwood 95% CIs, right-censoring ticks, Mantel–Cox p-value.</li>
         <li><strong>AUROC / AUPRC &amp; Calibration ECE (CSV):</strong> Rare-event PR curve, Brier score, and 10-bin reliability diagram.</li>
         <li><strong>Donor-Split Leakage &amp; Batch Auditor (CSV):</strong> Overlapping-donor detection, design-effect N_eff via ICC, and Cramér's V batch confounding.</li>
+        <li><strong>SAM Flags, BED &amp; N50/AGP Validator:</strong> Bitwise SAM flag decoder, MAPQ error probability, 1-based SAM → 0-based BED conversion, AGP v2 validation, and N50/L50/N90/NG50 assembly contiguity curve.</li>
       </ul>`,
         }),
       );
@@ -858,17 +859,17 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         path.join(distDir, 'diagnostic', 'index.html'),
         renderHtmlPage(baseTemplate, {
           title: 'Adaptive 5-Min STEM & Bio-AI Diagnostic · Visual STEM Atlas',
-          description: 'Take a free adaptive 5-minute diagnostic across all 7 STEM, Biostatistics, and ML for Bio disciplines. Catch overconfident blindspots and get a personalized 3D lab study prescription.',
+          description: 'Take a free adaptive 5-minute diagnostic across all 8 STEM, Bioinformatics, Biostatistics, and ML for Bio disciplines. Catch overconfident blindspots and get a personalized 3D lab study prescription.',
           canonicalUrl: diagnosticUrl,
           siteUrl,
           jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Visual STEM Atlas Adaptive 5-Min Diagnostic', url: diagnosticUrl, applicationCategory: 'EducationalApplication' }],
           bodyHtml: `
       <h1>Adaptive 5-Minute STEM &amp; Bio-AI Diagnostic</h1>
-      <p>Calibrated 28-item adaptive diagnostic across ${escHtml(allSubjectsText)} with confidence calibration to detect overconfident blindspots and prescribe exact 3D failure-state labs and local statistical calculators.</p>
+      <p>Calibrated 32-item adaptive diagnostic across ${escHtml(allSubjectsText)} with confidence calibration to detect overconfident blindspots and prescribe exact 3D failure-state labs and local statistical calculators.</p>
       <ul>
-        <li><strong>Full STEM &amp; Bio-AI:</strong> 10 adaptive questions across all 7 disciplines (~5 min).</li>
-        <li><strong>Life Sciences PhD &amp; Bio-AI Readiness:</strong> 8 targeted questions covering p-values, FDR, survival censoring, donor leakage, and rare-event metrics (~4 min).</li>
-        <li><strong>7 Single-Discipline Quick-Checks:</strong> 4 questions per subject (~2 min).</li>
+        <li><strong>Full STEM &amp; Bio-AI:</strong> 10 adaptive questions across all 8 disciplines (~5 min).</li>
+        <li><strong>Life Sciences PhD &amp; Bio-AI Readiness:</strong> 8 targeted questions covering p-values, FDR, survival censoring, sequencing QC, donor leakage, and rare-event metrics (~4 min).</li>
+        <li><strong>8 Single-Discipline Quick-Checks:</strong> 4 questions per subject (~2 min).</li>
       </ul>`,
         }),
       );
@@ -1171,9 +1172,9 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         '- **Zero-login classroom labs** producing tamper-evident Proof Cards with Causal Explain-Back via `/?assign=v1.{payload}`.',
         '',
         '## Machine-Readable Endpoints & MCP Server',
-        `- [Adaptive 5-Min Diagnostic](${siteUrl}/diagnostic/): 28-item calibrated 1PL diagnostic across all 7 disciplines with blindspot detection and personalized 3D lab prescriptions.`,
-        `- [Educator Studio & Authoring Kit](${siteUrl}/teach/): Zero-login Assignment Builder, 6 curated Course Packs, local Batch Proof Card Grader (CSV export), and zero-eval Custom Lab Authoring Kit.`,
-        `- [BYO-Data Exact Statistical Calculators](${siteUrl}/tools/): 5 client-side in-browser calculators (Power & Sample Size, Volcano & BH-FDR, Kaplan-Meier, AUROC/AUPRC & ECE, Donor Leakage Auditor) — raw CSV never leaves the browser.`,
+        `- [Adaptive 5-Min Diagnostic](${siteUrl}/diagnostic/): 32-item calibrated 1PL diagnostic across all 8 disciplines with blindspot detection and personalized 3D lab prescriptions.`,
+        `- [Educator Studio & Authoring Kit](${siteUrl}/teach/): Zero-login Assignment Builder, 7 curated Course Packs, local Batch Proof Card Grader (CSV export), and zero-eval Custom Lab Authoring Kit.`,
+        `- [BYO-Data Exact Calculators](${siteUrl}/tools/): 6 client-side in-browser calculators (Power & Sample Size, Volcano & BH-FDR, Kaplan-Meier, AUROC/AUPRC & ECE, Donor Leakage Auditor, SAM Flags/BED/N50/AGP Validator) — raw data never leaves the browser.`,
         `- [Remote MCP Server (Streamable HTTP)](${siteUrl}/api/mcp): Stateless zero-auth JSON-RPC 2.0 MCP endpoint with 9 tools (\`atlas_search\`, \`atlas_get_lab\`, \`atlas_step_lab\`, \`atlas_get_debug_ai_case\`, \`atlas_get_pathway\`, \`atlas_build_embed\`, \`atlas_open_calculator\`, \`atlas_diagnose_gaps\`, \`atlas_create_assignment\`).`,
         `- [AI Agent Guide (AGENTS.md)](https://github.com/Tamoghna12/visual-stem-atlas/blob/main/AGENTS.md): Complete tool decision matrix, guardrails, deep-link protocol, and contributor invariants.`,
         `- [Installable Agent Skill (SKILL.md)](https://github.com/Tamoghna12/visual-stem-atlas/blob/main/skills/visual-stem-atlas/SKILL.md): Ready-to-install skill workflows for MCP clients.`,
@@ -1186,7 +1187,7 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         '## Deep-Link Protocol for AI Tutors & Search Citations',
         `- Guided 3D Episode: \`${siteUrl}/chapters/{chapterId}/{episodeId}/\` or \`${siteUrl}/?model={chapterId}&ep={1..N}\``,
         `- Parameterized 3D Formula Sandbox: \`${siteUrl}/?sandbox=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}&goal={text}\``,
-        `- BYO-Data Exact Calculators (100% local CSV): \`${siteUrl}/#/tools?tool={power|volcano|km|auroc|leakage}\``,
+        `- BYO-Data Exact Calculators (100% local CSV/AGP): \`${siteUrl}/#/tools?tool={power|volcano|km|auroc|leakage|bioinfo}\``,
         `- Adaptive 5-Min Diagnostic: \`${siteUrl}/#/diagnostic?track={full-stem|phd-bio-ai|subject}\``,
         `- Educator Studio & Custom Lab Authoring: \`${siteUrl}/#/teach?tab={assign|grader|author|guides}\``,
         `- Anti-Sycophancy Debug-the-AI Lab: \`${siteUrl}/debug-ai/\``,

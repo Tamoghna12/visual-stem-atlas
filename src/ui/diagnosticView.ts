@@ -26,6 +26,7 @@ const CALC_LABELS: Record<CalculatorId, string> = {
   km: 'Kaplan–Meier',
   auroc: 'AUROC / AUPRC & ECE',
   leakage: 'Leakage & Batch Audit',
+  bioinfo: 'SAM Flags, BED & N50/AGP',
 };
 
 export class DiagnosticView {

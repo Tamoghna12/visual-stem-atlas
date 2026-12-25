@@ -196,10 +196,33 @@ class PlatformApp {
     this.hud.onToggleAutoplay = () => this.runner.toggleAutoplay();
     this.hud.setAutoplay(this.runner.autoplay);
     this.hud.onToggleSound = () => this.audio.toggle();
+    const railEl = document.getElementById('rail');
+    const mobileMenuBtn = document.getElementById('mobileRailMenuBtn');
+    const setMobileDrawerOpen = (open: boolean) => {
+      if (!railEl || !mobileMenuBtn) return;
+      railEl.classList.toggle('is-mob-open', open);
+      mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      mobileMenuBtn.textContent = open ? 'Close ✕' : 'More ☰';
+    };
+    mobileMenuBtn?.addEventListener('click', () => {
+      setMobileDrawerOpen(!railEl?.classList.contains('is-mob-open'));
+    });
+    railEl?.querySelectorAll('.tile, .rail-meta-links a').forEach((el) => {
+      el.addEventListener('click', () => setMobileDrawerOpen(false));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && railEl?.classList.contains('is-mob-open')) {
+        setMobileDrawerOpen(false);
+        mobileMenuBtn?.focus();
+      }
+    });
+
     document.getElementById('startTourBtn')?.addEventListener('click', () => {
+      setMobileDrawerOpen(false);
       void this.enterHome().then(() => this.tour.start(true));
     });
     document.getElementById('openPassportBtn')?.addEventListener('click', () => {
+      setMobileDrawerOpen(false);
       this.passportModal.open();
     });
     this.hud.onSelectEpisode = (idx) => {

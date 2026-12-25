@@ -1,3 +1,6 @@
+import { ALL_GLOSSARY_TERMS, TOTAL_EPISODES_COUNT } from '../registry/curriculumIndex';
+import { CHAPTER_CATALOG, SUBJECTS } from '../registry/subjects';
+
 export interface TourStep {
   selector: string;
   title: string;
@@ -6,33 +9,35 @@ export interface TourStep {
 
 const STORAGE_KEY = 'stem_atlas_tour_v1_done';
 
-const TOUR_STEPS: TourStep[] = [
-  {
-    selector: '#homeNextCard',
-    title: 'Start or Continue Here',
-    body: 'Your next recommended 3D lab lives right here—and once you start learning, it becomes your Continue button. Try dragging the live 3D slider before opening Lesson 1.',
-  },
-  {
-    selector: '#homeSubjectPaths',
-    title: 'Choose Any Subject (Beginner → Mastery)',
-    body: 'All 6 STEM subjects are laid out step by step from Beginner to Mastery. Click any course to jump straight into its interactive 3D lab.',
-  },
-  {
-    selector: '#globalSearch',
-    title: 'Search Any Topic or Formula',
-    body: 'Looking for DNA, CRISPR, p-values, Fourier, or ATP? Search across all 21 courses, 86 labs, and 130 glossary terms in one click.',
-  },
-  {
-    selector: '.rail-nav-list',
-    title: 'Explore the 3D Map & Practice Modes',
-    body: 'Switch anytime to the 3D Knowledge Map, test yourself with a 60-second Daily Spark puzzle, or catch AI science mistakes in Debug the AI.',
-  },
-  {
-    selector: '.rail-foot',
-    title: 'Learn at Your Own Pace',
-    body: 'Every 3D lab starts with Autoplay off—click Next Step whenever you’re ready (or turn Autoplay on in the top bar). Progress saves locally with zero sign-up, and you can replay this tour anytime from the sidebar footer.',
-  },
-];
+function getTourSteps(): TourStep[] {
+  return [
+    {
+      selector: '#homeNextCard',
+      title: 'Start or Continue Here',
+      body: 'Your next recommended 3D lab lives right here—and once you start learning, it becomes your Continue button. Try dragging the live 3D slider before opening Lesson 1.',
+    },
+    {
+      selector: '#homeSubjectPaths',
+      title: `Choose Any Subject (Beginner → Mastery)`,
+      body: `All ${SUBJECTS.length} STEM & Life Sciences subjects are laid out step by step from Beginner to Mastery. Click any course to jump straight into its interactive 3D lab.`,
+    },
+    {
+      selector: '#globalSearch',
+      title: 'Search Any Topic, Calculator, or Tool',
+      body: `Looking for DNA, CRISPR, Volcano plots, Diagnostic, or Fourier? Search across all ${CHAPTER_CATALOG.length} courses, ${TOTAL_EPISODES_COUNT} labs, ${ALL_GLOSSARY_TERMS.length} glossary terms, plus BYO-Data calculators & tools in one click.`,
+    },
+    {
+      selector: '.rail-nav-list',
+      title: 'Explore the 3D Map, Diagnostic & Calculators',
+      body: 'Switch anytime to the 3D Knowledge Map, test yourself with a 60-second Daily Spark puzzle, catch AI mistakes in Debug the AI, run the 5-Min Diagnostic, or open the 5 BYO-Data Lab Calculators.',
+    },
+    {
+      selector: '.rail-foot',
+      title: 'Passport, Educator Studio & Pacing',
+      body: 'Every 3D lab starts with Autoplay off—advance step by step at your own pace. Open your Learning Passport & SVG Certificate, launch Educator Studio, or replay this tour anytime from here.',
+    },
+  ];
+}
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -95,12 +100,13 @@ export class GuidedTour {
 
   private handleKey = (e: KeyboardEvent): void => {
     if (!this.active) return;
+    const steps = getTourSteps();
     if (e.key === 'Escape') {
       e.preventDefault();
       this.close(true);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      if (this.stepIdx < TOUR_STEPS.length - 1) {
+      if (this.stepIdx < steps.length - 1) {
         this.stepIdx += 1;
         this.renderStep();
       } else {
@@ -115,8 +121,15 @@ export class GuidedTour {
 
   private renderStep(): void {
     if (!this.root || !this.active) return;
-    const step = TOUR_STEPS[this.stepIdx];
-    const target = document.querySelector<HTMLElement>(step.selector);
+    const steps = getTourSteps();
+    const step = steps[this.stepIdx];
+    let target = document.querySelector<HTMLElement>(step.selector);
+    if (step.selector === '.rail-foot' && target) {
+      const rect = target.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        target = document.getElementById('mobileRailMenuBtn') ?? target;
+      }
+    }
 
     this.clearTargetHighlight();
     if (target) {
@@ -128,20 +141,20 @@ export class GuidedTour {
     }
 
     const isFirst = this.stepIdx === 0;
-    const isLast = this.stepIdx === TOUR_STEPS.length - 1;
+    const isLast = this.stepIdx === steps.length - 1;
 
     this.root.innerHTML = `
       <div class="tour-backdrop" data-tour-skip></div>
       <div class="tour-spotlight" aria-hidden="true"></div>
       <div class="tour-card" role="document">
         <div class="tour-top">
-          <span class="tour-count">Step ${this.stepIdx + 1} of ${TOUR_STEPS.length}</span>
+          <span class="tour-count">Step ${this.stepIdx + 1} of ${steps.length}</span>
           <button type="button" class="tour-skip" data-tour-skip>Skip</button>
         </div>
         <h3 class="tour-title">${esc(step.title)}</h3>
         <p class="tour-body">${esc(step.body)}</p>
         <div class="tour-dots" aria-hidden="true">
-          ${TOUR_STEPS.map((_, i) => `<span class="tour-dot${i === this.stepIdx ? ' is-active' : i < this.stepIdx ? ' is-done' : ''}"></span>`).join('')}
+          ${steps.map((_, i) => `<span class="tour-dot${i === this.stepIdx ? ' is-active' : i < this.stepIdx ? ' is-done' : ''}"></span>`).join('')}
         </div>
         <div class="tour-actions">
           <button type="button" class="btn-line sm tour-back" ${isFirst ? 'disabled' : ''}>← Back</button>

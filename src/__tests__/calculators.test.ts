@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import {
+  analyzeBioinfoAssembly,
   analyzeClassifierCsv,
   analyzeKaplanMeierCsv,
   analyzeVolcanoCsv,
   auditDonorLeakageCsv,
   chiSquarePValue,
+  computeMapqErrorProb,
   computePowerAnalysis,
+  convertSamToBed,
+  decodeSamFlag,
+  SAMPLE_BIOINFO_AGP,
   SAMPLE_CLASSIFIER_CSV,
   SAMPLE_KM_CSV,
   SAMPLE_LEAKAGE_CSV,
   SAMPLE_VOLCANO_CSV,
 } from '../calculators/statsEngine';
 import {
+  renderBioinfoSvg,
   renderClassifierSvg,
   renderKmSvg,
   renderLeakageSvg,
@@ -114,5 +120,41 @@ describe('Wave 2: Exact Client-Side Statistical Calculators', () => {
     expect(sc.scope).toBe('exact_calculator');
     expect(sc.calculatorUrl).toContain('#/tools?tool=volcano');
     expect(sc.privacy).toContain('never leaves');
+
+    const bioRes = await handleMcpMessage({
+      jsonrpc: '2.0',
+      id: 100,
+      method: 'tools/call',
+      params: { name: 'atlas_open_calculator', arguments: { tool: 'bioinfo', goal: 'Validate AGP & SAM flags' } },
+    });
+    const bioSc = (bioRes?.result as any).structuredContent;
+    expect(bioSc.calculatorUrl).toContain('#/tools?tool=bioinfo');
+  });
+
+  it('decodes SAM flags, computes MAPQ/BED conversions, and validates AGP + N50/L50/NG50', () => {
+    const f99 = decodeSamFlag(99);
+    expect(f99.bits.map((b) => b.bit)).toEqual([1, 2, 32, 64]);
+    expect(f99.summary).toContain('R1');
+    expect(computeMapqErrorProb(30)).toBeCloseTo(0.001, 6);
+
+    const bed = convertSamToBed(1001, 2000);
+    expect(bed).toEqual({ bedStart: 1000, bedEnd: 2000, lengthBp: 1000, valid: true });
+    expect(convertSamToBed(0, 10).valid).toBe(false);
+
+    const sample = analyzeBioinfoAssembly(SAMPLE_BIOINFO_AGP, 1_500_000);
+    expect(sample.inputFormat).toBe('agp');
+    expect(sample.agpValid).toBe(true);
+    expect(sample.contigCount).toBe(6);
+    expect(sample.gapCount).toBe(2);
+    expect(sample.totalBp).toBe(1_195_000);
+    expect(sample.n50).toBe(290_000);
+    expect(sample.l50).toBe(2);
+    expect(sample.ng50).toBe(190_000);
+    expect(renderBioinfoSvg(sample)).toContain('<svg');
+
+    const badAgp = analyzeBioinfoAssembly('chr1\t1\t5000\t1\tW\tctg_1\t1\t4999\t+');
+    expect(badAgp.agpValid).toBe(false);
+    expect(badAgp.agpErrors.length).toBeGreaterThanOrEqual(1);
+    expect(badAgp.agpErrors[0]).toContain('obj_len 5000 bp != comp_len 4999 bp');
   });
 });

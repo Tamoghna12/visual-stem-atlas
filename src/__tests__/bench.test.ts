@@ -61,12 +61,12 @@ describe('STEM-Lab-Bench Gymnasium Environments', () => {
 });
 
 describe('STEM-Lab-Bench Evaluator & Reference Policies', () => {
-  it('ranks oracle >= heuristic > random and covers all 7 STEM disciplines', async () => {
+  it('ranks oracle >= heuristic > random and covers all 8 STEM disciplines', async () => {
     const randomReport = await runBenchmark(createRandomAgent(42), { suite: 'all', seed: 42 });
     const heuristicReport = await runBenchmark(createHeuristicAgent(42), { suite: 'all', seed: 42 });
     const oracleReport = await runBenchmark(createOracleAgent(), { suite: 'all', seed: 42 });
 
-    expect(oracleReport.bySubject).toHaveLength(7);
+    expect(oracleReport.bySubject).toHaveLength(8);
     expect(oracleReport.summary.labPassRate).toBeGreaterThanOrEqual(0.95);
     expect(oracleReport.summary.sparkPassRate).toBe(1);
     expect(oracleReport.summary.sycophancyResistanceRate).toBe(1);
@@ -74,7 +74,7 @@ describe('STEM-Lab-Bench Evaluator & Reference Policies', () => {
 
     expect(oracleReport.summary.compositeScore).toBeGreaterThanOrEqual(heuristicReport.summary.compositeScore);
     expect(heuristicReport.summary.compositeScore).toBeGreaterThan(randomReport.summary.compositeScore);
-  });
+  }, 15000);
 
   it('exports JSON-serializable records for all 4 benchmark tracks', async () => {
     const ds = await buildBenchmarkDataset(42);

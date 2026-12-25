@@ -3,7 +3,7 @@
  * Scope: "exact_calculator" — mathematically distinct from pedagogical intuition models.
  */
 
-export type CalculatorId = 'power' | 'volcano' | 'km' | 'auroc' | 'leakage';
+export type CalculatorId = 'power' | 'volcano' | 'km' | 'auroc' | 'leakage' | 'bioinfo';
 
 // ---------------------------------------------------------------------------
 // Shared Mathematical Helpers
@@ -1240,4 +1240,253 @@ export const SAMPLE_LEAKAGE_CSV = [
       return `${d}_C${ci + 1},${d},${batch},${fixedSplit},${label}`;
     });
   }),
+].join('\n');
+
+// ---------------------------------------------------------------------------
+// 6. Bioinformatics QC: SAM Flags, MAPQ, BED/SAM & N50 / AGP Validator
+// ---------------------------------------------------------------------------
+
+const SAM_FLAG_TABLE: ReadonlyArray<{ bit: number; hex: string; label: string }> = [
+  { bit: 0x1, hex: '0x0001', label: 'Paired in sequencing' },
+  { bit: 0x2, hex: '0x0002', label: 'Proper pair (each segment properly aligned)' },
+  { bit: 0x4, hex: '0x0004', label: 'Read unmapped' },
+  { bit: 0x8, hex: '0x0008', label: 'Mate unmapped' },
+  { bit: 0x10, hex: '0x0010', label: 'Read reverse strand' },
+  { bit: 0x20, hex: '0x0020', label: 'Mate reverse strand' },
+  { bit: 0x40, hex: '0x0040', label: 'First in pair (R1)' },
+  { bit: 0x80, hex: '0x0080', label: 'Second in pair (R2)' },
+  { bit: 0x100, hex: '0x0100', label: 'Secondary alignment' },
+  { bit: 0x200, hex: '0x0200', label: 'Failed vendor QC' },
+  { bit: 0x400, hex: '0x0400', label: 'PCR or optical duplicate' },
+  { bit: 0x800, hex: '0x0800', label: 'Supplementary alignment' },
+];
+
+export interface SamFlagDecoded {
+  flag: number;
+  bits: Array<{ bit: number; hex: string; label: string }>;
+  summary: string;
+  recommendedCmd: string;
+}
+
+export function decodeSamFlag(rawFlag: number): SamFlagDecoded {
+  const flag = Number.isFinite(rawFlag) ? Math.max(0, Math.min(4095, Math.floor(rawFlag))) : 0;
+  const bits = SAM_FLAG_TABLE.filter((b) => (flag & b.bit) !== 0);
+  const summary = bits.length > 0 ? bits.map((b) => b.label).join(' · ') : 'Single-end primary forward mapped read (flag 0)';
+  const isHiCOrPair = (flag & 0x2) !== 0 || (flag & 0x1) !== 0;
+  const recommendedCmd = isHiCOrPair
+    ? 'samtools view -b -q 30 -f 2 -F 256 -F 2048 -L regions.bed input.bam > clean_pairs.bam'
+    : 'samtools view -b -q 30 -F 4 -F 256 -F 2048 input.bam > clean_single.bam';
+  return { flag, bits, summary, recommendedCmd };
+}
+
+export function computeMapqErrorProb(mapq: number): number {
+  const q = Number.isFinite(mapq) ? Math.max(0, mapq) : 0;
+  return Math.pow(10, -q / 10);
+}
+
+export function convertSamToBed(samStart: number, samEnd: number): {
+  bedStart: number;
+  bedEnd: number;
+  lengthBp: number;
+  valid: boolean;
+} {
+  const s = Math.round(samStart);
+  const e = Math.round(samEnd);
+  if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < s) {
+    return { bedStart: 0, bedEnd: 0, lengthBp: 0, valid: false };
+  }
+  return { bedStart: s - 1, bedEnd: e, lengthBp: e - s + 1, valid: true };
+}
+
+export interface BioinfoAssemblyResult {
+  scope: 'exact_calculator';
+  inputFormat: 'agp' | 'lengths';
+  totalBp: number;
+  contigCount: number;
+  gapCount: number;
+  largestBp: number;
+  n50: number;
+  l50: number;
+  n90: number;
+  l90: number;
+  ng50: number | null;
+  agpErrors: string[];
+  agpValid: boolean;
+  curvePoints: Array<{ cumPct: number; lengthBp: number }>;
+  latexSummary: string;
+  error?: string;
+}
+
+function calcNx(sortedDesc: number[], targetBp: number): { nx: number; lx: number } {
+  let acc = 0;
+  for (let i = 0; i < sortedDesc.length; i += 1) {
+    acc += sortedDesc[i];
+    if (acc >= targetBp) {
+      return { nx: sortedDesc[i], lx: i + 1 };
+    }
+  }
+  return { nx: 0, lx: 0 };
+}
+
+export function analyzeBioinfoAssembly(rawText: string, genomeSizeBp?: number): BioinfoAssemblyResult {
+  const lines = rawText
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
+
+  if (lines.length === 0) {
+    return {
+      scope: 'exact_calculator',
+      inputFormat: 'lengths',
+      totalBp: 0,
+      contigCount: 0,
+      gapCount: 0,
+      largestBp: 0,
+      n50: 0,
+      l50: 0,
+      n90: 0,
+      l90: 0,
+      ng50: null,
+      agpErrors: [],
+      agpValid: false,
+      curvePoints: [],
+      latexSummary: '',
+      error: 'Paste an AGP file or contig lengths (one per line or name,length).',
+    };
+  }
+
+  // Detect AGP format (tab-delimited or whitespace-delimited >= 8 cols with W/N/U/etc. in col 5)
+  const firstCols = lines[0].split(/\t+|\s{2,}|\s+/);
+  const isAgp = firstCols.length >= 8 && /^[ADFGOPUWN]$/i.test(firstCols[4]);
+
+  const contigLengths: number[] = [];
+  const agpErrors: string[] = [];
+  let gapCount = 0;
+  const lastEndByObj = new Map<string, number>();
+
+  if (isAgp) {
+    lines.forEach((line, idx) => {
+      const cols = line.split(/\t+|\s+/);
+      if (cols.length < 8) {
+        agpErrors.push(`Line ${idx + 1}: expected ≥ 8 AGP columns, got ${cols.length}.`);
+        return;
+      }
+      const obj = cols[0];
+      const objBeg = Number(cols[1]);
+      const objEnd = Number(cols[2]);
+      const compType = cols[4].toUpperCase();
+      if (!Number.isInteger(objBeg) || !Number.isInteger(objEnd) || objBeg < 1 || objEnd < objBeg) {
+        agpErrors.push(`Line ${idx + 1} (${obj}): invalid 1-based object coordinates [${cols[1]}, ${cols[2]}].`);
+        return;
+      }
+      const objLen = objEnd - objBeg + 1;
+      const prevEnd = lastEndByObj.get(obj);
+      if (prevEnd !== undefined && objBeg !== prevEnd + 1) {
+        agpErrors.push(`Line ${idx + 1} (${obj}): non-contiguous start ${objBeg} (expected ${prevEnd + 1}).`);
+      }
+      lastEndByObj.set(obj, objEnd);
+
+      if (compType === 'N' || compType === 'U') {
+        const gapLen = Number(cols[5]);
+        if (!Number.isInteger(gapLen) || gapLen !== objLen) {
+          agpErrors.push(`Line ${idx + 1} (${obj}): gap length ${cols[5]} != object span ${objLen}.`);
+        }
+        gapCount += 1;
+      } else {
+        const compId = cols[5];
+        const compBeg = Number(cols[6]);
+        const compEnd = Number(cols[7]);
+        if (!Number.isInteger(compBeg) || !Number.isInteger(compEnd) || compBeg < 1 || compEnd < compBeg) {
+          agpErrors.push(`Line ${idx + 1} (${compId}): invalid component coordinates [${cols[6]}, ${cols[7]}].`);
+          return;
+        }
+        const compLen = compEnd - compBeg + 1;
+        if (objLen !== compLen) {
+          agpErrors.push(
+            `Line ${idx + 1} (${obj} ← ${compId}): obj_len ${objLen} bp != comp_len ${compLen} bp (Δ = ${compLen - objLen}).`,
+          );
+        }
+        contigLengths.push(compLen);
+      }
+    });
+  } else {
+    lines.forEach((line, idx) => {
+      if (idx === 0 && /^(contig|name|id|scaffold)/i.test(line)) return;
+      const parts = line.split(/[,\t\s]+/).filter(Boolean);
+      const rawLen = parts.length >= 2 ? parts[1] : parts[0];
+      const len = Number(rawLen);
+      if (Number.isFinite(len) && len > 0) contigLengths.push(Math.round(len));
+    });
+  }
+
+  if (contigLengths.length === 0) {
+    return {
+      scope: 'exact_calculator',
+      inputFormat: isAgp ? 'agp' : 'lengths',
+      totalBp: 0,
+      contigCount: 0,
+      gapCount,
+      largestBp: 0,
+      n50: 0,
+      l50: 0,
+      n90: 0,
+      l90: 0,
+      ng50: null,
+      agpErrors,
+      agpValid: false,
+      curvePoints: [],
+      latexSummary: '',
+      error: isAgp ? 'No valid W contig rows found in AGP input.' : 'No positive contig lengths found.',
+    };
+  }
+
+  const sorted = [...contigLengths].sort((a, b) => b - a);
+  const totalBp = sorted.reduce((s, v) => s + v, 0);
+  const largestBp = sorted[0];
+  const { nx: n50, lx: l50 } = calcNx(sorted, totalBp * 0.5);
+  const { nx: n90, lx: l90 } = calcNx(sorted, totalBp * 0.9);
+  const ng50 =
+    genomeSizeBp && Number.isFinite(genomeSizeBp) && genomeSizeBp > 0
+      ? calcNx(sorted, genomeSizeBp * 0.5).nx
+      : null;
+
+  let cum = 0;
+  const curvePoints: Array<{ cumPct: number; lengthBp: number }> = [{ cumPct: 0, lengthBp: largestBp }];
+  for (const len of sorted) {
+    curvePoints.push({ cumPct: Number(((cum / totalBp) * 100).toFixed(2)), lengthBp: len });
+    cum += len;
+    curvePoints.push({ cumPct: Number(((cum / totalBp) * 100).toFixed(2)), lengthBp: len });
+  }
+
+  const latexSummary = `N_{50} = ${n50.toLocaleString()}\\text{ bp},\\; L_{50} = ${l50},\\; N_{90} = ${n90.toLocaleString()}\\text{ bp},\\; \\text{Total} = ${totalBp.toLocaleString()}\\text{ bp}${ng50 !== null ? `,\\; NG_{50} = ${ng50.toLocaleString()}\\text{ bp}` : ''}`;
+
+  return {
+    scope: 'exact_calculator',
+    inputFormat: isAgp ? 'agp' : 'lengths',
+    totalBp,
+    contigCount: sorted.length,
+    gapCount,
+    largestBp,
+    n50,
+    l50,
+    n90,
+    l90,
+    ng50,
+    agpErrors,
+    agpValid: isAgp ? agpErrors.length === 0 : true,
+    curvePoints,
+    latexSummary,
+  };
+}
+
+export const SAMPLE_BIOINFO_AGP = [
+  'chr1\t1\t420000\t1\tW\tctg_001\t1\t420000\t+',
+  'chr1\t420001\t420100\t2\tU\t100\tscaffold\tyes\tproximity_ligation',
+  'chr1\t420101\t710100\t3\tW\tctg_002\t1\t290000\t-',
+  'chr1\t710101\t710200\t4\tU\t100\tscaffold\tyes\tproximity_ligation',
+  'chr1\t710201\t900200\t5\tW\tctg_003\t1\t190000\t+',
+  'chr2\t1\t145000\t1\tW\tctg_004\t1\t145000\t+',
+  'chr2\t145001\t240000\t2\tW\tctg_005\t1\t95000\t+',
+  'chr2\t240001\t295000\t3\tW\tctg_006\t1\t55000\t-',
 ].join('\n');

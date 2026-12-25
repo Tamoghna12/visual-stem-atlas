@@ -1,9 +1,14 @@
 import {
+  analyzeBioinfoAssembly,
   analyzeClassifierCsv,
   analyzeKaplanMeierCsv,
   analyzeVolcanoCsv,
   auditDonorLeakageCsv,
+  computeMapqErrorProb,
   computePowerAnalysis,
+  convertSamToBed,
+  decodeSamFlag,
+  SAMPLE_BIOINFO_AGP,
   SAMPLE_CLASSIFIER_CSV,
   SAMPLE_KM_CSV,
   SAMPLE_LEAKAGE_CSV,
@@ -11,6 +16,7 @@ import {
   type CalculatorId,
 } from '../calculators/statsEngine';
 import {
+  renderBioinfoSvg,
   renderClassifierSvg,
   renderKmSvg,
   renderLeakageSvg,
@@ -32,6 +38,7 @@ const TABS: Array<{
   { id: 'km', label: 'Kaplan–Meier', chapterId: 'survival-causal-bio', epIndex: 0, labLabel: 'Censoring & KM 3D Lab' },
   { id: 'auroc', label: 'AUROC / AUPRC & ECE', chapterId: 'ml-metrics-calibration', epIndex: 0, labLabel: 'Rare-Event Mirage 3D Lab' },
   { id: 'leakage', label: 'Leakage & Batch Audit', chapterId: 'ml-leakage-overfitting', epIndex: 0, labLabel: 'Donor Leakage 3D Lab' },
+  { id: 'bioinfo', label: 'SAM Flags, BED & N50/AGP', chapterId: 'bioinformatics-fundamentals', epIndex: 0, labLabel: 'Bioinformatics Fundamentals 3D Lab' },
 ];
 
 export class CalculatorsView {
@@ -44,6 +51,12 @@ export class CalculatorsView {
   private clfThreshold = 0.5;
   private leakCsv = SAMPLE_LEAKAGE_CSV;
   private leakIcc = 0.35;
+  private bioinfoFlag = 99;
+  private bioinfoMapq = 30;
+  private bioinfoSamStart = 1001;
+  private bioinfoSamEnd = 2000;
+  private bioinfoGenomeBp = '';
+  private bioinfoText = SAMPLE_BIOINFO_AGP;
   private lastSvg = '';
   private lastLatex = '';
 
@@ -108,9 +121,9 @@ export class CalculatorsView {
             <div class="calc-svg-wrap" id="calcSvgWrap"></div>
             <div class="calc-diag" id="calcDiag"></div>
             <div class="calc-export-row">
-              <button type="button" class="sk-btn-primary" id="calcExportSvg">Export Publication SVG</button>
-              <button type="button" class="sk-btn-line" id="calcCopyLatex">Copy LaTeX Summary</button>
-              <button type="button" class="sk-btn-line" id="calcOpenLabBtn">Open ${esc(tabMeta.labLabel)} →</button>
+              <button type="button" class="btn-ink sm" id="calcExportSvg">Export Publication SVG</button>
+              <button type="button" class="btn-line sm" id="calcCopyLatex">Copy LaTeX Summary</button>
+              <button type="button" class="btn-line sm" id="calcOpenLabBtn">Open ${esc(tabMeta.labLabel)} →</button>
             </div>
           </div>
         </div>
@@ -144,7 +157,8 @@ export class CalculatorsView {
     else if (this.activeTool === 'volcano') this.mountVolcano(ctrl);
     else if (this.activeTool === 'km') this.mountKm(ctrl);
     else if (this.activeTool === 'auroc') this.mountClassifier(ctrl);
-    else this.mountLeakage(ctrl);
+    else if (this.activeTool === 'leakage') this.mountLeakage(ctrl);
+    else this.mountBioinfo(ctrl);
   }
 
   private setOutput(kpis: Array<{ val: string; lbl: string; tone?: string }>, svg: string, diagHtml: string, latex: string): void {
@@ -209,8 +223,8 @@ export class CalculatorsView {
         <label class="calc-field"><span>|log₂FC| cutoff</span><input id="vlFc" type="number" min="0" max="10" step="0.1" value="${this.volcanoOpts.fcMin}" /></label>
       </div>
       <div class="calc-csv-actions">
-        <button id="calcSampleBtn" class="sk-btn-line" type="button">Load Sample RNA-seq</button>
-        <label class="sk-btn-line pp-file-lbl">Upload CSV/TSV<input id="calcFileInput" type="file" accept=".csv,.tsv,.txt" hidden /></label>
+        <button id="calcSampleBtn" class="btn-line sm" type="button">Load Sample RNA-seq</button>
+        <label class="btn-line sm pp-file-lbl" tabindex="0">Upload CSV/TSV<input id="calcFileInput" type="file" accept=".csv,.tsv,.txt" hidden /></label>
       </div>
       <textarea id="calcCsvInput" class="calc-textarea" aria-label="Paste gene, log2FC, pvalue CSV">${esc(this.volcanoCsv)}</textarea>
       <p class="calc-note">Required columns: <code>gene, log2FC, pvalue</code>. Computes exact Benjamini–Hochberg step-up adjusted q-values.</p>
@@ -245,8 +259,8 @@ export class CalculatorsView {
   private mountKm(ctrl: HTMLElement): void {
     ctrl.innerHTML = `
       <div class="calc-csv-actions">
-        <button id="calcSampleBtn" class="sk-btn-line" type="button">Load Sample Cohort</button>
-        <label class="sk-btn-line pp-file-lbl">Upload CSV/TSV<input id="calcFileInput" type="file" accept=".csv,.tsv,.txt" hidden /></label>
+        <button id="calcSampleBtn" class="btn-line sm" type="button">Load Sample Cohort</button>
+        <label class="btn-line sm pp-file-lbl" tabindex="0">Upload CSV/TSV<input id="calcFileInput" type="file" accept=".csv,.tsv,.txt" hidden /></label>
       </div>
       <textarea id="calcCsvInput" class="calc-textarea" aria-label="Paste time, event, group CSV">${esc(this.kmCsv)}</textarea>
       <p class="calc-note">Required columns: <code>time, event</code> (1=event, 0=censored) + optional <code>group</code>. Exact Greenwood CIs &amp; Mantel–Cox log-rank test.</p>
@@ -282,8 +296,8 @@ export class CalculatorsView {
     ctrl.innerHTML = `
       <label class="calc-field"><span>Decision Threshold: <output id="clfThOut">${this.clfThreshold.toFixed(2)}</output></span><input id="clfTh" type="range" min="0.05" max="0.95" step="0.05" value="${this.clfThreshold}" /></label>
       <div class="calc-csv-actions">
-        <button id="calcSampleBtn" class="sk-btn-line" type="button">Load Imbalanced Demo</button>
-        <label class="sk-btn-line pp-file-lbl">Upload CSV/TSV<input id="calcFileInput" type="file" accept=".csv,.tsv,.txt" hidden /></label>
+        <button id="calcSampleBtn" class="btn-line sm" type="button">Load Imbalanced Demo</button>
+        <label class="btn-line sm pp-file-lbl" tabindex="0">Upload CSV/TSV<input id="calcFileInput" type="file" accept=".csv,.tsv,.txt" hidden /></label>
       </div>
       <textarea id="calcCsvInput" class="calc-textarea" aria-label="Paste y_true, y_prob CSV">${esc(this.clfCsv)}</textarea>
       <p class="calc-note">Required columns: <code>y_true (0/1), y_prob (0..1)</code>. Exact Mann–Whitney AUROC, step-wise AUPRC, Brier score, and 10-bin ECE.</p>
@@ -322,8 +336,8 @@ export class CalculatorsView {
     ctrl.innerHTML = `
       <label class="calc-field"><span>Assumed Intra-Donor ICC: <output id="lkIccOut">${this.leakIcc.toFixed(2)}</output></span><input id="lkIcc" type="range" min="0" max="0.9" step="0.05" value="${this.leakIcc}" /></label>
       <div class="calc-csv-actions">
-        <button id="calcSampleBtn" class="sk-btn-line" type="button">Load Leaky Demo</button>
-        <label class="sk-btn-line pp-file-lbl">Upload CSV/TSV<input id="calcFileInput" type="file" accept=".csv,.tsv,.txt" hidden /></label>
+        <button id="calcSampleBtn" class="btn-line sm" type="button">Load Leaky Demo</button>
+        <label class="btn-line sm pp-file-lbl" tabindex="0">Upload CSV/TSV<input id="calcFileInput" type="file" accept=".csv,.tsv,.txt" hidden /></label>
       </div>
       <textarea id="calcCsvInput" class="calc-textarea" aria-label="Paste sample_id, donor_id, batch, split, label CSV">${esc(this.leakCsv)}</textarea>
       <p class="calc-note">Required: <code>donor_id</code>. Optional: <code>split</code> (train/test/val), <code>batch</code>, <code>label</code>. Flags overlapping donors, computes effective <i>N<sub>eff</sub></i>, and tests batch confounding.</p>
@@ -355,6 +369,96 @@ export class CalculatorsView {
     });
     ta.addEventListener('input', () => { this.leakCsv = ta.value; refresh(); });
     this.wireCsvUpload(ctrl, (t) => { this.leakCsv = t; ta.value = t; refresh(); }, () => { this.leakCsv = SAMPLE_LEAKAGE_CSV; ta.value = SAMPLE_LEAKAGE_CSV; refresh(); });
+    refresh();
+  }
+
+  private mountBioinfo(ctrl: HTMLElement): void {
+    ctrl.innerHTML = `
+      <div class="calc-row-2">
+        <label class="calc-field"><span>SAM Flag (0–4095)</span><input id="biFlag" type="number" min="0" max="4095" value="${this.bioinfoFlag}" /></label>
+        <label class="calc-field"><span>MAPQ Score</span><input id="biMapq" type="number" min="0" max="60" value="${this.bioinfoMapq}" /></label>
+      </div>
+      <div class="calc-row-2">
+        <label class="calc-field"><span>SAM 1-Based Start</span><input id="biSamS" type="number" min="1" value="${this.bioinfoSamStart}" /></label>
+        <label class="calc-field"><span>SAM 1-Based End</span><input id="biSamE" type="number" min="1" value="${this.bioinfoSamEnd}" /></label>
+      </div>
+      <label class="calc-field"><span>Expected Genome Size (bp, optional for NG50)</span><input id="biGenome" type="number" min="0" placeholder="e.g. 1500000" value="${esc(this.bioinfoGenomeBp)}" /></label>
+      <div class="calc-csv-actions">
+        <button id="calcSampleBtn" class="btn-line sm" type="button">Load Sample AGP</button>
+        <label class="btn-line sm pp-file-lbl" tabindex="0">Upload .agp/.txt/.csv<input id="calcFileInput" type="file" accept=".agp,.txt,.csv,.tsv" hidden /></label>
+      </div>
+      <textarea id="calcCsvInput" class="calc-textarea" aria-label="Paste AGP rows or contig lengths">${esc(this.bioinfoText)}</textarea>
+      <p class="calc-note">Accepts AGP v2 rows (validating <code>obj_len == comp_len</code> &amp; contiguity) or plain contig lengths (<code>name,len</code> or integer per line).</p>
+    `;
+    const ta = ctrl.querySelector<HTMLTextAreaElement>('#calcCsvInput')!;
+    const fmtKb = (bp: number) => (bp >= 1_000_000 ? `${(bp / 1_000_000).toFixed(2)} Mb` : bp >= 1_000 ? `${(bp / 1_000).toFixed(0)} kb` : `${bp} bp`);
+
+    const refresh = () => {
+      const f = decodeSamFlag(this.bioinfoFlag);
+      const errP = computeMapqErrorProb(this.bioinfoMapq);
+      const bed = convertSamToBed(this.bioinfoSamStart, this.bioinfoSamEnd);
+      const expectedBp = Number(this.bioinfoGenomeBp) > 0 ? Number(this.bioinfoGenomeBp) : undefined;
+      const res = analyzeBioinfoAssembly(this.bioinfoText, expectedBp);
+      const bedMsg = bed.valid
+        ? `BED 0-based [${bed.bedStart}, ${bed.bedEnd}) = ${bed.lengthBp.toLocaleString()} bp`
+        : 'Invalid SAM interval (require 1 ≤ start ≤ end)';
+      const agpMsg =
+        res.inputFormat === 'agp'
+          ? res.agpValid
+            ? 'AGP coordinates & lengths valid.'
+            : `AGP Errors: ${res.agpErrors.slice(0, 3).map(esc).join(' · ')}`
+          : 'Parsed contig length list.';
+      const errStr = errP >= 0.01 ? `${(errP * 100).toFixed(2)}%` : `${errP.toExponential(1)}`;
+      this.setOutput(
+        res.error
+          ? [
+              { val: `${f.flag}`, lbl: 'SAM Flag' },
+              { val: errStr, lbl: `MAPQ ${this.bioinfoMapq} P(err)` },
+              { val: bed.valid ? `${bed.bedStart}..${bed.bedEnd}` : '—', lbl: 'BED [start,end)' },
+              { val: 'ERR', lbl: 'Assembly Input', tone: 'warn' },
+            ]
+          : [
+              { val: fmtKb(res.n50), lbl: `N50 (L50 = ${res.l50})`, tone: 'ok' },
+              { val: fmtKb(res.totalBp), lbl: `Total (${res.contigCount} ctgs)` },
+              { val: res.ng50 !== null ? fmtKb(res.ng50) : fmtKb(res.n90), lbl: res.ng50 !== null ? 'NG50' : `N90 (L90 = ${res.l90})` },
+              {
+                val: res.inputFormat === 'agp' ? (res.agpValid ? 'VALID' : `${res.agpErrors.length} ERR`) : 'OK',
+                lbl: res.inputFormat === 'agp' ? 'AGP Validation' : 'Lengths',
+                tone: res.agpValid ? 'ok' : 'warn',
+              },
+            ],
+        renderBioinfoSvg(res),
+        `<strong>Flag ${f.flag}: ${esc(f.summary)}</strong><span>MAPQ ${this.bioinfoMapq} → P(wrong) = ${errStr} · ${esc(bedMsg)} · ${agpMsg}</span><span><code>${esc(f.recommendedCmd)}</code></span>`,
+        res.latexSummary,
+      );
+    };
+
+    ctrl.querySelector<HTMLInputElement>('#biFlag')?.addEventListener('input', (e) => {
+      this.bioinfoFlag = Number((e.target as HTMLInputElement).value) || 0;
+      refresh();
+    });
+    ctrl.querySelector<HTMLInputElement>('#biMapq')?.addEventListener('input', (e) => {
+      this.bioinfoMapq = Number((e.target as HTMLInputElement).value) || 0;
+      refresh();
+    });
+    ctrl.querySelector<HTMLInputElement>('#biSamS')?.addEventListener('input', (e) => {
+      this.bioinfoSamStart = Number((e.target as HTMLInputElement).value) || 1;
+      refresh();
+    });
+    ctrl.querySelector<HTMLInputElement>('#biSamE')?.addEventListener('input', (e) => {
+      this.bioinfoSamEnd = Number((e.target as HTMLInputElement).value) || 1;
+      refresh();
+    });
+    ctrl.querySelector<HTMLInputElement>('#biGenome')?.addEventListener('input', (e) => {
+      this.bioinfoGenomeBp = (e.target as HTMLInputElement).value;
+      refresh();
+    });
+    ta.addEventListener('input', () => { this.bioinfoText = ta.value; refresh(); });
+    this.wireCsvUpload(
+      ctrl,
+      (t) => { this.bioinfoText = t; ta.value = t; refresh(); },
+      () => { this.bioinfoText = SAMPLE_BIOINFO_AGP; ta.value = SAMPLE_BIOINFO_AGP; refresh(); },
+    );
     refresh();
   }
 }

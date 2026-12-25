@@ -52,13 +52,14 @@ export interface ConstellationEdge {
 }
 
 export const DISCIPLINE_PILLARS: DisciplinePillar[] = [
-  { subject: 'maths', order: '01', name: 'Mathematics', color: '#ef4444', x: -6.6 },
-  { subject: 'physics', order: '02', name: 'Physics', color: '#6366f1', x: -4.4 },
-  { subject: 'chemistry', order: '03', name: 'Chemistry', color: '#f59e0b', x: -2.2 },
-  { subject: 'biology', order: '04', name: 'Biology', color: '#14b8a6', x: 0.0 },
-  { subject: 'biotech', order: '05', name: 'Biotechnology', color: '#0ea5e9', x: 2.2 },
-  { subject: 'biostats', order: '06', name: 'Biostatistics', color: '#8b5cf6', x: 4.4 },
-  { subject: 'bio-ai', order: '07', name: 'ML & AI for Bio', color: '#ea580c', x: 6.6 },
+  { subject: 'maths', order: '01', name: 'Mathematics', color: '#ef4444', x: -7.7 },
+  { subject: 'physics', order: '02', name: 'Physics', color: '#6366f1', x: -5.5 },
+  { subject: 'chemistry', order: '03', name: 'Chemistry', color: '#f59e0b', x: -3.3 },
+  { subject: 'biology', order: '04', name: 'Biology', color: '#14b8a6', x: -1.1 },
+  { subject: 'biotech', order: '05', name: 'Biotechnology', color: '#0ea5e9', x: 1.1 },
+  { subject: 'bioinformatics', order: '06', name: 'Bioinformatics', color: '#059669', x: 3.3 },
+  { subject: 'biostats', order: '07', name: 'Biostatistics', color: '#8b5cf6', x: 5.5 },
+  { subject: 'bio-ai', order: '08', name: 'ML & AI for Bio', color: '#ea580c', x: 7.7 },
 ];
 
 /** Backward-compatible alias for the 5 discipline columns */
@@ -428,6 +429,26 @@ const CAUSAL_BRIDGES: ConstellationEdge[] = [
     kind: 'bridge',
     title: 'Logistic Log-Odds → Softmax Calibration',
     explanation: 'Temperature scaling divides neural logits by T inside the same sigmoid/softmax link so predicted probabilities match true empirical hit rates.',
+  },
+  {
+    id: 'bridge-illumina-sam',
+    from: 'dna-sequencing/next-gen-illumina',
+    to: 'bioinformatics-fundamentals/sam-flags-mapq',
+    fromChapterId: 'dna-sequencing',
+    toChapterId: 'bioinformatics-fundamentals',
+    kind: 'bridge',
+    title: 'Sequencing Reads → SAM/BAM Alignment Hygiene',
+    explanation: 'Billions of Illumina and HiFi reads become useful only after mapping, checking bitwise flags, removing secondary alignments, and filtering MAPQ.',
+  },
+  {
+    id: 'bridge-hifi-fdr',
+    from: 'bioinformatics-fundamentals/seq-tech-depth',
+    to: 'high-dim-fdr-pca/fdr-volcano-plot',
+    fromChapterId: 'bioinformatics-fundamentals',
+    toChapterId: 'high-dim-fdr-pca',
+    kind: 'bridge',
+    title: 'Clean Depth & Counts → High-Dim FDR Discovery',
+    explanation: 'Accurate read depth and coordinate mapping feed directly into gene-count matrices where Benjamini–Hochberg FDR separates real signals from 20,000-test noise.',
   },
 ];
 

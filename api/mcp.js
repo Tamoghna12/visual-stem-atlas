@@ -1749,9 +1749,136 @@ var init_curriculum22 = __esm({
   }
 });
 
+// src/chapters/bioinformatics/bioinformatics-fundamentals/curriculum.ts
+var BIOINFO_FUNDAMENTALS_GUIDE;
+var init_curriculum23 = __esm({
+  "src/chapters/bioinformatics/bioinformatics-fundamentals/curriculum.ts"() {
+    "use strict";
+    BIOINFO_FUNDAMENTALS_GUIDE = {
+      audience: "Bioinformatics students, genomics PhDs, assembly curators, and wet-lab scientists transitioning to command-line pipelines",
+      totalMinutes: 28,
+      prerequisites: "Basic familiarity with DNA base pairing and short-read sequencing (recommended: DNA Sequencing & Gel Electrophoresis).",
+      standards: "SAMv1 / BAM Spec \xB7 AGP v2.1 Assembly Spec \xB7 VGP / GenomeArk QC Best Practices",
+      requirements: "A modern desktop or mobile browser. No install required.",
+      episodes: [
+        {
+          episodeId: "sam-flags-mapq",
+          minutes: 7,
+          objectives: [
+            "Decode additive SAM bitwise flags (e.g., 99 = proper R1, 147 = proper R2, 4 = unmapped, 256 = secondary, 2048 = supplementary).",
+            "Interpret CIGAR strings (M, I, D, S, H, N) and Phred-scaled MAPQ = \u221210\xB7log\u2081\u2080 P(wrong)."
+          ],
+          terms: ["SAM Bitwise Flag", "Proper Pair (0x0002)", "MAPQ (Mapping Quality)", "CIGAR String", "Soft vs. Hard Clipping"]
+        },
+        {
+          episodeId: "hic-pair-filtering",
+          minutes: 7,
+          objectives: [
+            "Explain why running samtools view -L before proper-pair checks destroys distant Hi-C read pairs and produces empty outputs.",
+            "Apply proper-pair filtering (-f 2) before region filtering and maintain synchronized R1/R2 FASTQ extraction."
+          ],
+          terms: ["Hi-C Scaffolding"]
+        },
+        {
+          episodeId: "seq-tech-depth",
+          minutes: 7,
+          objectives: [
+            "Contrast Illumina short reads (50\u2013300 bp), PacBio HiFi long reads (10\u201325 kb, >99.9%), and Hi-C proximity pairs.",
+            "Distinguish coverage vs. depth and calculate/interpret N50, L50, and Lander\u2013Waterman coverage expectations."
+          ],
+          terms: ["PacBio HiFi (CCS)", "N50 & L50", "Coverage vs. Depth"]
+        },
+        {
+          episodeId: "agp-bed-coordinates",
+          minutes: 7,
+          objectives: [
+            "Convert accurately between 1-based closed formats (SAM, VCF, GFF, AGP) and 0-based half-open formats (BED, BAM binary).",
+            "Validate AGP v2 component rows using obj_end \u2212 obj_beg + 1 == comp_end \u2212 comp_beg + 1 and scaffold gap rules."
+          ],
+          terms: ["0-Based Half-Open (BED/BAM)", "1-Based Closed (SAM/VCF/AGP)", "AGP Assembly Format"]
+        }
+      ],
+      glossary: [
+        {
+          term: "SAM Bitwise Flag",
+          def: "An additive integer bitmask describing read alignment properties (e.g., 0x1 paired, 0x2 proper pair, 0x10 reverse, 0x40 R1, 0x80 R2, 0x100 secondary, 0x400 duplicate, 0x800 supplementary)."
+        },
+        {
+          term: "Proper Pair (0x0002)",
+          def: "Both R1 and R2 mapped in valid relative orientation and expected insert size according to the aligner."
+        },
+        {
+          term: "MAPQ (Mapping Quality)",
+          def: "Phred-scaled confidence in read placement: MAPQ = \u221210\xB7log\u2081\u2080 P(mapping is wrong). Q30 equals 0.1% error; Q0 indicates unmapped or ambiguous multi-mapping."
+        },
+        {
+          term: "CIGAR String",
+          def: "Compact alignment encoding: M (match/mismatch), I (insertion in read), D (deletion in read), S (soft clip), H (hard clip), and N (spliced skip)."
+        },
+        {
+          term: "Soft vs. Hard Clipping",
+          def: "Soft-clipped bases (S) remain in the SAM SEQ field though unaligned; hard-clipped bases (H) are omitted from SEQ (common in supplementary chimeric alignments)."
+        },
+        {
+          term: "PacBio HiFi (CCS)",
+          def: "Circular Consensus Sequencing producing 10\u201325 kb long reads at >99.9% accuracy (Q20+), ideal for de novo assembly and structural variant detection with minimap2 (-x map-hifi)."
+        },
+        {
+          term: "Hi-C Scaffolding",
+          def: "Paired-end chromatin conformation capture reads (100\u2013150 bp) whose mates intentionally map to distant loci or different scaffolds to reconstruct chromosome-scale assemblies."
+        },
+        {
+          term: "N50 & L50",
+          def: "N50 is the shortest contig length such that contigs of that length or longer cover 50% of total assembly bases. L50 is the count of contigs required to reach N50."
+        },
+        {
+          term: "Coverage vs. Depth",
+          def: "Coverage is the percentage of reference bases touched by \u22651 read; depth is the mean number of reads stacked per base (e.g., 30\u201350\xD7 for HiFi assembly)."
+        },
+        {
+          term: "0-Based Half-Open (BED/BAM)",
+          def: "First base is index 0 and end is exclusive: [2, 5) includes indices 2, 3, 4 (length = end \u2212 start)."
+        },
+        {
+          term: "1-Based Closed (SAM/VCF/AGP)",
+          def: "First base is position 1 and both ends are inclusive: [2, 5] includes positions 2, 3, 4, 5 (length = end \u2212 start + 1)."
+        },
+        {
+          term: "AGP Assembly Format",
+          def: "Tab-delimited specification describing how WGS contigs (W) and gaps (U/N) assemble into scaffolds or chromosomes, requiring obj_end \u2212 obj_beg + 1 == comp_end \u2212 comp_beg + 1."
+        }
+      ],
+      classroomUse: [
+        {
+          when: "Before students touch their first FASTQ/BAM pipeline",
+          what: "Run Episode 1 (SAM Flags & MAPQ) and Episode 4 (BED vs. SAM/AGP coordinates) to prevent silent off-by-one and multi-mapper bugs before homework starts."
+        },
+        {
+          when: "Debugging empty outputs during Hi-C or genome scaffolding labs",
+          what: "Use Episode 2 to demonstrate why `samtools view -L` breaks distant mates when run before `-f 2`."
+        }
+      ],
+      misconceptions: [
+        {
+          myth: "MAPQ = 0 means a read aligned with zero mismatches.",
+          fact: "MAPQ measures placement uniqueness, not mismatch count. MAPQ = 0 means the read is unmapped OR maps equally well to multiple genomic locations."
+        },
+        {
+          myth: "Sequencing Illumina short reads to 100\xD7 depth solves genome repeats just like PacBio HiFi.",
+          fact: "Depth fixes random coverage dropouts, not read-length ambiguity. Short 150 bp reads cannot span multi-kilobase repeats, so N50 plateaus."
+        }
+      ],
+      simplifications: [
+        "Episode 1 & 2 model realistic read-pool retention curves rather than streaming an actual multi-gigabyte BAM binary.",
+        "Episode 3 uses a smooth sigmoid repeat-spanning curve calibrated around typical 30\xD7 HiFi assembly contiguity alongside exact Lander\u2013Waterman coverage (1 \u2212 e^(\u2212d))."
+      ]
+    };
+  }
+});
+
 // src/chapters/physics/em-induction/curriculum.ts
 var EM_GUIDE;
-var init_curriculum23 = __esm({
+var init_curriculum24 = __esm({
   "src/chapters/physics/em-induction/curriculum.ts"() {
     "use strict";
     EM_GUIDE = {
@@ -1823,7 +1950,7 @@ var init_curriculum23 = __esm({
 
 // src/chapters/physics/quantum-duality/curriculum.ts
 var QUANTUM_GUIDE;
-var init_curriculum24 = __esm({
+var init_curriculum25 = __esm({
   "src/chapters/physics/quantum-duality/curriculum.ts"() {
     "use strict";
     QUANTUM_GUIDE = {
@@ -1897,7 +2024,7 @@ var init_curriculum24 = __esm({
 
 // src/chapters/physics/thermodynamics-entropy/curriculum.ts
 var THERMO_GUIDE;
-var init_curriculum25 = __esm({
+var init_curriculum26 = __esm({
   "src/chapters/physics/thermodynamics-entropy/curriculum.ts"() {
     "use strict";
     THERMO_GUIDE = {
@@ -1968,7 +2095,7 @@ var init_curriculum25 = __esm({
 
 // src/chapters/physics/waves-optics/curriculum.ts
 var PHYSICS_GUIDE;
-var init_curriculum26 = __esm({
+var init_curriculum27 = __esm({
   "src/chapters/physics/waves-optics/curriculum.ts"() {
     "use strict";
     PHYSICS_GUIDE = {
@@ -12915,7 +13042,7 @@ var init_waves_optics = __esm({
   "src/chapters/physics/waves-optics/index.ts"() {
     "use strict";
     init_stageStudio();
-    init_curriculum26();
+    init_curriculum27();
     init_episodes13();
     init_stage13();
     physicsChapter = {
@@ -13737,7 +13864,7 @@ var init_quantum_duality = __esm({
   "src/chapters/physics/quantum-duality/index.ts"() {
     "use strict";
     init_stageStudio();
-    init_curriculum24();
+    init_curriculum25();
     init_episodes14();
     init_stage14();
     quantumChapter = {
@@ -14320,7 +14447,7 @@ var init_em_induction = __esm({
   "src/chapters/physics/em-induction/index.ts"() {
     "use strict";
     init_stageStudio();
-    init_curriculum23();
+    init_curriculum24();
     init_episodes15();
     init_stage15();
     emChapter = {
@@ -15151,7 +15278,7 @@ var init_thermodynamics_entropy = __esm({
   "src/chapters/physics/thermodynamics-entropy/index.ts"() {
     "use strict";
     init_stageStudio();
-    init_curriculum25();
+    init_curriculum26();
     init_episodes16();
     init_stage16();
     thermodynamicsChapter = {
@@ -23613,6 +23740,1009 @@ var init_ml_metrics_calibration = __esm({
   }
 });
 
+// src/chapters/bioinformatics/bioinformatics-fundamentals/stage.ts
+import * as THREE56 from "three";
+function computeSamMapqMetrics(mapq, filterMode) {
+  const q = Math.max(0, Math.min(60, mapq));
+  const strictFlags = Math.round(filterMode) >= 1;
+  const errorProb = Math.pow(10, -q / 10);
+  const errorPct = errorProb >= 0.01 ? `${(errorProb * 100).toFixed(1)}%` : errorProb >= 1e-4 ? `${(errorProb * 100).toFixed(3)}%` : "<0.0001%";
+  const retainedPct = Math.round(
+    Math.max(52, Math.min(98, (strictFlags ? 92 : 100) - q * 0.48 - (q > 40 ? (q - 40) * 0.35 : 0)))
+  );
+  const multiMapperNoisePct = Math.round(Math.max(0, Math.min(28, 28 * Math.exp(-q / 11))));
+  const secondaryLeakPct = strictFlags ? 0 : 14;
+  return {
+    errorProb,
+    errorPct,
+    retainedPct,
+    multiMapperNoisePct,
+    secondaryLeakPct
+  };
+}
+function computeHicFilterMetrics(order, mapqCutoff) {
+  const properPairFirst = Math.round(order) >= 1;
+  const q = Math.max(0, Math.min(60, mapqCutoff));
+  if (!properPairFirst) {
+    return {
+      properPairFirst: false,
+      intactPairsPct: 0,
+      brokenPairsPct: 100,
+      noisePct: 0,
+      chimericKeptPct: 0
+    };
+  }
+  const intactPairsPct = Math.round(
+    Math.max(12, Math.min(94, 94 - (q <= 30 ? q * 0.52 : 15.6 + (q - 30) * 2.1)))
+  );
+  const noisePct = Math.round(Math.max(0, Math.min(26, 26 * Math.exp(-q / 7.5))));
+  const chimericKeptPct = Math.round(Math.max(10, intactPairsPct - noisePct * 0.4));
+  return {
+    properPairFirst: true,
+    intactPairsPct,
+    brokenPairsPct: 0,
+    noisePct,
+    chimericKeptPct
+  };
+}
+function computeAssemblyN50Metrics(tech, depth) {
+  const isHiFi = Math.round(tech) >= 1;
+  const d = Math.max(5, Math.min(60, depth));
+  const coveredPct = Number(((1 - Math.exp(-d)) * 100).toFixed(2));
+  if (!isHiFi) {
+    const n50Kb2 = Number(Math.min(7.2, 2.2 + 5 * (1 - Math.exp(-d / 12))).toFixed(1));
+    const l502 = Math.max(680, Math.round(5200 / n50Kb2));
+    return { isHiFi: false, coveredPct, n50Kb: n50Kb2, l50: l502, repeatSpanned: false };
+  }
+  const n50Kb = Number(Math.round(18 + 260 / (1 + Math.exp(-(d - 27) / 6.5))));
+  const l50 = Math.max(16, Math.round(5200 / n50Kb));
+  return { isHiFi: true, coveredPct, n50Kb, l50, repeatSpanned: true };
+}
+function computeCoordAgpMetrics(bedStart, agpCompEnd) {
+  const samStart = 1001;
+  const samEnd = 2e3;
+  const samLenBp = samEnd - samStart + 1;
+  const bs = Math.round(bedStart);
+  const bedEnd = 2e3;
+  const bedSpanBp = bedEnd - bs;
+  const bedOffBy = bs - 1e3;
+  const agpObjLenBp = 5e3;
+  const ce = Math.round(agpCompEnd);
+  const agpCompLenBp = ce - 1 + 1;
+  const agpDelta = agpCompLenBp - agpObjLenBp;
+  return {
+    samStart,
+    samEnd,
+    samLenBp,
+    bedStart: bs,
+    bedEnd,
+    bedSpanBp,
+    bedOffBy,
+    agpObjLenBp,
+    agpCompLenBp,
+    agpDelta,
+    bothValid: bedOffBy === 0 && agpDelta === 0
+  };
+}
+var BioinfoStage;
+var init_stage27 = __esm({
+  "src/chapters/bioinformatics/bioinformatics-fundamentals/stage.ts"() {
+    "use strict";
+    init_stageStudio();
+    BioinfoStage = class {
+      root;
+      mode = "sam-mapq";
+      time = 0;
+      // Mode groups
+      samGroup = new THREE56.Group();
+      hicGroup = new THREE56.Group();
+      seqGroup = new THREE56.Group();
+      agpGroup = new THREE56.Group();
+      // Mode 1: SAM / MAPQ
+      mapq = 0;
+      filterMode = 0;
+      readBars = [];
+      mapqTower;
+      mapqTowerMat;
+      noiseTower;
+      // Mode 2: Hi-C filtering
+      hicOrder = 0;
+      hicMapq = 60;
+      hicArcs = [];
+      hicRetainedBar;
+      hicRetainedMat;
+      bedBox;
+      bedBoxMat;
+      // Mode 3: Sequencing Tech & N50
+      seqTech = 0;
+      seqDepth = 10;
+      contigBlocks = [];
+      readPileupGroup = new THREE56.Group();
+      n50Tower;
+      n50TowerMat;
+      // Mode 4: Coordinate Systems & AGP
+      bedStart = 1001;
+      agpCompEnd = 4999;
+      bedBeam;
+      bedBeamMat;
+      agpCompBar;
+      agpCompMat;
+      agpGapBlock;
+      agpGapMat;
+      constructor(root, scene, renderer) {
+        this.root = root;
+        ensureStudioEnvironment(scene, renderer);
+        const floor = new THREE56.Mesh(
+          new THREE56.PlaneGeometry(14, 8),
+          new THREE56.MeshStandardMaterial({ color: "#e8f0f4", roughness: 0.92, metalness: 0.02 })
+        );
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -1.25;
+        floor.receiveShadow = true;
+        this.root.add(floor);
+        const grid = new THREE56.GridHelper(12, 24, "#94a3b8", "#cbd5e1");
+        grid.position.y = -1.24;
+        this.root.add(grid);
+        this.buildSamMode();
+        this.buildHicMode();
+        this.buildSeqMode();
+        this.buildAgpMode();
+        this.root.add(this.samGroup, this.hicGroup, this.seqGroup, this.agpGroup);
+        this.setMode("sam-mapq");
+      }
+      buildSamMode() {
+        const rail = new THREE56.Mesh(
+          new THREE56.BoxGeometry(5.6, 0.16, 0.45),
+          new THREE56.MeshStandardMaterial({ color: "#0f202e", roughness: 0.55 })
+        );
+        rail.position.set(-0.65, -0.82, 0);
+        rail.castShadow = true;
+        this.samGroup.add(rail);
+        const qValues = [
+          60,
+          60,
+          60,
+          60,
+          55,
+          50,
+          45,
+          42,
+          40,
+          38,
+          35,
+          32,
+          30,
+          28,
+          22,
+          18,
+          12,
+          5,
+          2,
+          0,
+          0,
+          0,
+          25,
+          15
+        ];
+        for (let i = 0; i < 24; i++) {
+          const col = i % 6;
+          const row = Math.floor(i / 6);
+          const q = qValues[i];
+          const kind = i >= 20 ? "secondary" : q < 20 ? "multi" : "proper";
+          const baseColor = kind === "proper" ? "#10b981" : kind === "multi" ? "#f59e0b" : "#ef4444";
+          const mat = new THREE56.MeshStandardMaterial({
+            color: baseColor,
+            roughness: 0.4,
+            transparent: true,
+            opacity: 1
+          });
+          const width = kind === "secondary" ? 0.56 : 0.78;
+          const mesh = new THREE56.Mesh(new THREE56.BoxGeometry(width, 0.14, 0.34), mat);
+          mesh.position.set(-2.9 + col * 0.9, -0.45 + row * 0.38, kind === "secondary" ? 0.38 : 0);
+          mesh.castShadow = true;
+          this.samGroup.add(mesh);
+          this.readBars.push({ mesh, mat, kind, qScore: q });
+        }
+        this.mapqTowerMat = new THREE56.MeshStandardMaterial({ color: "#0ea5e9", roughness: 0.35 });
+        this.mapqTower = new THREE56.Mesh(new THREE56.BoxGeometry(0.55, 1, 0.55), this.mapqTowerMat);
+        this.mapqTower.position.set(2.85, -0.7, 0);
+        this.mapqTower.castShadow = true;
+        this.samGroup.add(this.mapqTower);
+        this.noiseTower = new THREE56.Mesh(
+          new THREE56.BoxGeometry(0.55, 1, 0.55),
+          new THREE56.MeshStandardMaterial({ color: "#ef4444", roughness: 0.4 })
+        );
+        this.noiseTower.position.set(3.55, -0.7, 0);
+        this.noiseTower.castShadow = true;
+        this.samGroup.add(this.noiseTower);
+        this.updateSamVisuals();
+      }
+      buildHicMode() {
+        const scaffMat = new THREE56.MeshStandardMaterial({ color: "#0f202e", roughness: 0.5 });
+        const scaffA = new THREE56.Mesh(new THREE56.BoxGeometry(1.1, 2.2, 0.55), scaffMat);
+        scaffA.position.set(-2.35, -0.1, 0);
+        scaffA.castShadow = true;
+        const scaffB = new THREE56.Mesh(new THREE56.BoxGeometry(1.1, 2.2, 0.55), scaffMat);
+        scaffB.position.set(1.55, -0.1, 0);
+        scaffB.castShadow = true;
+        this.hicGroup.add(scaffA, scaffB);
+        this.bedBoxMat = new THREE56.MeshStandardMaterial({
+          color: "#f59e0b",
+          transparent: true,
+          opacity: 0.18,
+          depthWrite: false
+        });
+        this.bedBox = new THREE56.Mesh(new THREE56.BoxGeometry(1.65, 2.55, 0.95), this.bedBoxMat);
+        this.bedBox.position.set(-2.35, -0.1, 0);
+        this.hicGroup.add(this.bedBox);
+        const arcMapqs = [5, 10, 15, 20, 25, 30, 35, 40, 48, 55];
+        for (let i = 0; i < 10; i++) {
+          const yOff = -0.8 + i * 0.17;
+          const archH = 0.65 + i % 4 * 0.34;
+          const curve = new THREE56.CatmullRomCurve3([
+            new THREE56.Vector3(-1.82, yOff, (i - 4.5) * 0.04),
+            new THREE56.Vector3(-0.4, yOff + archH, (i - 4.5) * 0.08),
+            new THREE56.Vector3(1.02, yOff, (i - 4.5) * 0.04)
+          ]);
+          const geo = new THREE56.TubeGeometry(curve, 24, 0.042, 8, false);
+          const isNoise = i === 0;
+          const mat = new THREE56.MeshStandardMaterial({
+            color: isNoise ? "#ef4444" : "#10b981",
+            roughness: 0.35,
+            transparent: true,
+            opacity: 0.92
+          });
+          const mesh = new THREE56.Mesh(geo, mat);
+          this.hicGroup.add(mesh);
+          this.hicArcs.push({ mesh, mat, qScore: arcMapqs[i], isNoise });
+        }
+        this.hicRetainedMat = new THREE56.MeshStandardMaterial({ color: "#10b981", roughness: 0.35 });
+        this.hicRetainedBar = new THREE56.Mesh(new THREE56.BoxGeometry(0.65, 1, 0.65), this.hicRetainedMat);
+        this.hicRetainedBar.position.set(3.25, -0.7, 0);
+        this.hicRetainedBar.castShadow = true;
+        this.hicGroup.add(this.hicRetainedBar);
+        this.updateHicVisuals();
+      }
+      buildSeqMode() {
+        const refBar = new THREE56.Mesh(
+          new THREE56.BoxGeometry(5.6, 0.18, 0.5),
+          new THREE56.MeshStandardMaterial({ color: "#1e293b", roughness: 0.55 })
+        );
+        refBar.position.set(-0.65, -0.88, 0);
+        this.seqGroup.add(refBar);
+        const repeatMat = new THREE56.MeshStandardMaterial({ color: "#ef4444", roughness: 0.4 });
+        [-2, -0.55, 1.05].forEach((rx) => {
+          const rep = new THREE56.Mesh(new THREE56.BoxGeometry(0.58, 0.24, 0.56), repeatMat);
+          rep.position.set(rx, -0.88, 0);
+          this.seqGroup.add(rep);
+        });
+        for (let i = 0; i < 4; i++) {
+          const mat = new THREE56.MeshStandardMaterial({ color: "#0ea5e9", roughness: 0.35 });
+          const mesh = new THREE56.Mesh(new THREE56.BoxGeometry(1.15, 0.26, 0.46), mat);
+          mesh.position.set(-2.5 + i * 1.25, -0.15, 0);
+          mesh.castShadow = true;
+          this.seqGroup.add(mesh);
+          this.contigBlocks.push({ mesh, mat });
+        }
+        this.seqGroup.add(this.readPileupGroup);
+        this.n50TowerMat = new THREE56.MeshStandardMaterial({ color: "#059669", roughness: 0.35 });
+        this.n50Tower = new THREE56.Mesh(new THREE56.BoxGeometry(0.7, 1, 0.7), this.n50TowerMat);
+        this.n50Tower.position.set(3.25, -0.7, 0);
+        this.n50Tower.castShadow = true;
+        this.seqGroup.add(this.n50Tower);
+        this.updateSeqVisuals();
+      }
+      buildAgpMode() {
+        const samRail = new THREE56.Mesh(
+          new THREE56.BoxGeometry(5.8, 0.14, 0.35),
+          new THREE56.MeshStandardMaterial({ color: "#334155", roughness: 0.55 })
+        );
+        samRail.position.set(0, 0.72, 0);
+        this.agpGroup.add(samRail);
+        const samHighlight = new THREE56.Mesh(
+          new THREE56.BoxGeometry(2.6, 0.28, 0.42),
+          new THREE56.MeshStandardMaterial({ color: "#0ea5e9", roughness: 0.32 })
+        );
+        samHighlight.position.set(0, 0.72, 0);
+        this.agpGroup.add(samHighlight);
+        const bedRail = new THREE56.Mesh(
+          new THREE56.BoxGeometry(5.8, 0.14, 0.35),
+          new THREE56.MeshStandardMaterial({ color: "#334155", roughness: 0.55 })
+        );
+        bedRail.position.set(0, 0.08, 0);
+        this.agpGroup.add(bedRail);
+        this.bedBeamMat = new THREE56.MeshStandardMaterial({ color: "#ef4444", roughness: 0.35 });
+        this.bedBeam = new THREE56.Mesh(new THREE56.BoxGeometry(2.6, 0.28, 0.42), this.bedBeamMat);
+        this.bedBeam.position.set(0, 0.08, 0);
+        this.agpGroup.add(this.bedBeam);
+        const objFrame = new THREE56.Mesh(
+          new THREE56.BoxGeometry(4.2, 0.12, 0.56),
+          new THREE56.MeshStandardMaterial({ color: "#0f202e", roughness: 0.55 })
+        );
+        objFrame.position.set(-0.55, -0.78, 0);
+        this.agpGroup.add(objFrame);
+        this.agpCompMat = new THREE56.MeshStandardMaterial({ color: "#f59e0b", roughness: 0.35 });
+        this.agpCompBar = new THREE56.Mesh(new THREE56.BoxGeometry(4.2, 0.32, 0.44), this.agpCompMat);
+        this.agpCompBar.position.set(-0.55, -0.56, 0);
+        this.agpGroup.add(this.agpCompBar);
+        this.agpGapMat = new THREE56.MeshStandardMaterial({ color: "#64748b", roughness: 0.45 });
+        this.agpGapBlock = new THREE56.Mesh(new THREE56.BoxGeometry(0.9, 0.32, 0.44), this.agpGapMat);
+        this.agpGapBlock.position.set(2.02, -0.56, 0);
+        this.agpGroup.add(this.agpGapBlock);
+        this.updateAgpVisuals();
+      }
+      setMode(mode) {
+        this.mode = mode;
+        this.samGroup.visible = mode === "sam-mapq";
+        this.hicGroup.visible = mode === "hic-filter";
+        this.seqGroup.visible = mode === "seq-n50";
+        this.agpGroup.visible = mode === "agp-coord";
+      }
+      setMapq(v) {
+        this.mapq = v;
+        this.updateSamVisuals();
+      }
+      setFilterMode(v) {
+        this.filterMode = v;
+        this.updateSamVisuals();
+      }
+      setHicOrder(v) {
+        this.hicOrder = v;
+        this.updateHicVisuals();
+      }
+      setHicMapq(v) {
+        this.hicMapq = v;
+        this.updateHicVisuals();
+      }
+      setSeqTech(v) {
+        this.seqTech = v;
+        this.updateSeqVisuals();
+      }
+      setSeqDepth(v) {
+        this.seqDepth = v;
+        this.updateSeqVisuals();
+      }
+      setBedStart(v) {
+        this.bedStart = v;
+        this.updateAgpVisuals();
+      }
+      setAgpCompEnd(v) {
+        this.agpCompEnd = v;
+        this.updateAgpVisuals();
+      }
+      updateSamVisuals() {
+        const m = computeSamMapqMetrics(this.mapq, this.filterMode);
+        const strict = Math.round(this.filterMode) >= 1;
+        for (const r of this.readBars) {
+          const keptByQ = r.qScore >= this.mapq;
+          const keptByFlag = !(strict && r.kind === "secondary");
+          const kept = keptByQ && keptByFlag;
+          r.mat.opacity = kept ? 0.96 : 0.14;
+          r.mesh.scale.setScalar(kept ? 1 : 0.88);
+        }
+        const retH = Math.max(0.2, m.retainedPct / 100 * 2.2);
+        this.mapqTower.scale.y = retH;
+        this.mapqTower.position.y = -1.2 + retH / 2;
+        this.mapqTowerMat.color.set(strict && this.mapq >= 30 ? "#10b981" : "#0ea5e9");
+        const noiseH = Math.max(0.08, (m.multiMapperNoisePct + m.secondaryLeakPct) / 45 * 2.1);
+        this.noiseTower.scale.y = noiseH;
+        this.noiseTower.position.y = -1.2 + noiseH / 2;
+        this.noiseTower.visible = noiseH > 0.09;
+      }
+      updateHicVisuals() {
+        const m = computeHicFilterMetrics(this.hicOrder, this.hicMapq);
+        for (const arc of this.hicArcs) {
+          if (!m.properPairFirst) {
+            arc.mat.color.set("#ef4444");
+            arc.mat.opacity = 0.2;
+            arc.mesh.scale.y = 0.35;
+          } else {
+            const kept = arc.qScore >= this.hicMapq;
+            arc.mesh.scale.y = kept ? 1 : 0.65;
+            arc.mat.opacity = kept ? 0.94 : 0.1;
+            arc.mat.color.set(arc.isNoise ? "#ef4444" : "#10b981");
+          }
+        }
+        const barH = Math.max(0.08, m.intactPairsPct / 100 * 2.35);
+        this.hicRetainedBar.scale.y = barH;
+        this.hicRetainedBar.position.y = -1.2 + barH / 2;
+        const good = m.properPairFirst && this.hicMapq >= 10 && this.hicMapq <= 35;
+        this.hicRetainedMat.color.set(!m.properPairFirst ? "#ef4444" : good ? "#10b981" : "#f59e0b");
+        this.bedBoxMat.color.set(m.properPairFirst ? "#0ea5e9" : "#ef4444");
+      }
+      updateSeqVisuals() {
+        const m = computeAssemblyN50Metrics(this.seqTech, this.seqDepth);
+        while (this.readPileupGroup.children.length > 0) {
+          const child = this.readPileupGroup.children.pop();
+          if (child instanceof THREE56.Mesh) child.geometry.dispose();
+        }
+        const pileRows = Math.max(1, Math.min(6, Math.round(this.seqDepth / 9)));
+        const readMat = new THREE56.MeshStandardMaterial({
+          color: m.isHiFi ? "#059669" : "#6366f1",
+          roughness: 0.4
+        });
+        for (let r = 0; r < pileRows; r++) {
+          const count = m.isHiFi ? 3 : 8;
+          const w = m.isHiFi ? 1.55 : 0.42;
+          for (let c = 0; c < count; c++) {
+            const mesh = new THREE56.Mesh(new THREE56.BoxGeometry(w, 0.08, 0.24), readMat);
+            const x = m.isHiFi ? -2.2 + c * 1.55 + r % 2 * 0.28 : -3 + c * 0.68 + r % 2 * 0.12;
+            mesh.position.set(x, 0.25 + r * 0.16, 0);
+            this.readPileupGroup.add(mesh);
+          }
+        }
+        const fused = m.isHiFi && this.seqDepth >= 30;
+        this.contigBlocks.forEach((b, i) => {
+          b.mesh.scale.x = fused ? 1.18 : 0.72;
+          b.mesh.position.x = fused ? -2.52 + i * 1.25 : -2.65 + i * 1.32;
+          b.mat.color.set(fused ? "#10b981" : "#f59e0b");
+        });
+        const n50H = Math.max(0.18, m.n50Kb / 280 * 2.4);
+        this.n50Tower.scale.y = n50H;
+        this.n50Tower.position.y = -1.2 + n50H / 2;
+        this.n50TowerMat.color.set(fused ? "#10b981" : "#f59e0b");
+      }
+      updateAgpVisuals() {
+        const m = computeCoordAgpMetrics(this.bedStart, this.agpCompEnd);
+        const shift = m.bedOffBy * 0.28;
+        const widthScale = Math.max(0.55, 1 - m.bedOffBy * 0.1);
+        this.bedBeam.position.x = shift * 0.5;
+        this.bedBeam.scale.x = widthScale;
+        this.bedBeamMat.color.set(m.bedOffBy === 0 ? "#10b981" : "#ef4444");
+        const compScale = 1 + m.agpDelta * 0.08;
+        this.agpCompBar.scale.x = compScale;
+        this.agpCompBar.position.x = -0.55 + (compScale - 1) * 2.1;
+        this.agpCompMat.color.set(m.agpDelta === 0 ? "#10b981" : "#ef4444");
+        this.agpGapMat.color.set(m.agpDelta === 0 ? "#0ea5e9" : "#f59e0b");
+      }
+      getBounds() {
+        return [
+          new THREE56.Vector3(-4, -1.25, -1.2),
+          new THREE56.Vector3(4.1, 1.55, 1.2)
+        ];
+      }
+      update(dt) {
+        this.time += dt;
+        if (this.mode === "sam-mapq") {
+          this.mapqTower.rotation.y = Math.sin(this.time * 0.6) * 0.06;
+        } else if (this.mode === "hic-filter") {
+          this.hicGroup.position.y = Math.sin(this.time * 1.1) * 0.025;
+        } else if (this.mode === "seq-n50") {
+          this.n50Tower.rotation.y = Math.sin(this.time * 0.5) * 0.05;
+        } else if (this.mode === "agp-coord") {
+          this.bedBeam.position.y = 0.08 + Math.sin(this.time * 1.6) * 0.015;
+        }
+      }
+    };
+  }
+});
+
+// src/chapters/bioinformatics/bioinformatics-fundamentals/episodes.ts
+var ep127, ep227, ep327, ep427, BIOINFO_FUNDAMENTALS_PLAYLISTS, BIOINFO_FUNDAMENTALS_EPISODES;
+var init_episodes27 = __esm({
+  "src/chapters/bioinformatics/bioinformatics-fundamentals/episodes.ts"() {
+    "use strict";
+    init_stage27();
+    ep127 = {
+      id: "sam-flags-mapq",
+      number: 1,
+      playlistId: "foundations",
+      playlistTitle: "01 \xB7 Bioinformatics Fundamentals",
+      title: "SAM Bitwise Flags, CIGAR & MAPQ",
+      subtitle: "Filter noisy multi-mappers and secondary alignments using samtools flags (-f 2 -F 256 -F 2048) and Phred-scaled MAPQ",
+      artCode: "FLAG 99 \xB7 50M5I45M \xB7 Q30",
+      async run(c) {
+        c.stage.setMode("sam-mapq");
+        c.stage.setMapq(0);
+        c.stage.setFilterMode(0);
+        c.shot({ target: c.V3(0.15, -0.05, 0), dir: c.V3(0.08, 0.22, 0.97), pts: c.stage.getBounds(), pad: 1.08 }, 1.1);
+        c.showLabels([
+          { id: "sm1", text: "Aligned Reads (Green=Proper \xB7 Red=Secondary)", pos: c.V3(-0.7, 1.18, 0), color: "#059669" },
+          { id: "sm2", text: "Retained %", pos: c.V3(2.85, 1.15, 0), color: "#0ea5e9" },
+          { id: "sm3", text: "Noise %", pos: c.V3(3.55, 1.15, 0), color: "#ef4444" }
+        ]);
+        await c.caption("Every SAM/BAM alignment carries an additive bitwise flag (e.g., 99 = 1+2+32+64 for properly paired R1), a CIGAR string (e.g., 50M5I45M), and MAPQ = \u221210\xB7log\u2081\u2080 P(wrong).", 0, 4);
+        await c.wait(2.2);
+        await c.predict(
+          "Prediction: What does MAPQ = 0 mean in a BAM file?",
+          [
+            { key: "ZERO", label: "The read is either unmapped OR maps equally well to multiple loci (multi-mapper)", color: "#10b981" },
+            { key: "PERFECT", label: "Zero alignment errors \u2014 the highest possible mapping quality", color: "#ef4444" }
+          ],
+          "ZERO",
+          "Exactly right! MAPQ = 0 signals total ambiguity or an unmapped read \u2014 never assume it means zero errors.",
+          "Because MAPQ = \u221210\xB7log\u2081\u2080 P(mapping is wrong), MAPQ = 30 means 0.1% error probability and MAPQ = 60 means <0.0001%."
+        );
+        await c.experiment({
+          title: "Clean a Noisy BAM Alignment Pool",
+          instruction: "Start with unfiltered alignments (MAPQ = 0, Secondary/Supplementary included \u2014 tall red noise bar!). Turn on Strict Flag Filtering (-f 2 -F 256 -F 2048) and raise MAPQ \u2265 30 until the red noise drops below 2%.",
+          requireFailureExploration: true,
+          commitLabel: "Lock Clean BAM Filter",
+          sliders: [
+            {
+              id: "mapq",
+              label: "MAPQ Threshold",
+              min: 0,
+              max: 60,
+              step: 5,
+              value: 0,
+              onChange: (v) => c.stage.setMapq(v)
+            },
+            {
+              id: "filterMode",
+              label: "Flag Filter (0=Off \xB7 1=-f 2 -F 256 -F 2048)",
+              min: 0,
+              max: 1,
+              step: 1,
+              value: 0,
+              onChange: (v) => c.stage.setFilterMode(v)
+            }
+          ],
+          evaluate: ({ mapq, filterMode }) => {
+            const m = computeSamMapqMetrics(mapq, filterMode);
+            if (Math.round(filterMode) < 1) {
+              return {
+                status: "fail",
+                zoneId: "secondary-leak",
+                headline: `Unfiltered Flags \u2014 ${m.secondaryLeakPct}% Secondary/Supplementary Leak`,
+                detail: `Without -f 2 -F 256 -F 2048, duplicate/secondary alignments contaminate downstream counts. Switch Flag Filter to 1!`
+              };
+            }
+            if (mapq < 30) {
+              return {
+                status: "fail",
+                zoneId: "low-mapq",
+                headline: `Low MAPQ (${mapq}) \u2014 Error P = ${m.errorPct} \xB7 Multi-Mapper Noise ${m.multiMapperNoisePct}%`,
+                detail: "Raise MAPQ to at least 30 (\u22640.1% mapping error probability) to remove ambiguous multi-mappers cleanly!"
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "clean-bam",
+              headline: `Clean BAM (Q${mapq} \xB7 -f 2 -F 256 -F 2048) \u2014 Error P = ${m.errorPct}, Noise ${m.multiMapperNoisePct}%`,
+              detail: `${m.retainedPct}% of high-confidence proper pairs retained with zero secondary/supplementary alignment leakage.`
+            };
+          }
+        });
+        await c.transferChallenge({
+          scenario: "You see a read in your BAM file with SAM flag 147 (0x93 = 1 + 2 + 16 + 128) and CIGAR 50M5I45M.",
+          prompt: "What does this record tell you?",
+          options: [
+            { key: "R2-INS", label: "Properly paired R2 mapped to the reverse strand with a 5 bp insertion in the read", color: "#10b981" },
+            {
+              key: "R1-DEL",
+              label: "Single-end R1 with a 5 bp deletion in the read",
+              color: "#ef4444",
+              whyWrong: "Flag 128 means second in pair (R2), 16 means reverse strand, and CIGAR I means insertion in the read vs. reference."
+            },
+            {
+              key: "UNMAPPED",
+              label: "Unmapped read flagged as a PCR duplicate",
+              color: "#f59e0b",
+              whyWrong: "Unmapped is flag 4 and duplicate is flag 1024 \u2014 neither bit is set in 147."
+            }
+          ],
+          answerKey: "R2-INS",
+          explanation: "Decompose 147 into 1 (paired) + 2 (proper pair) + 16 (reverse strand) + 128 (second in pair/R2), and 5I denotes a 5 bp insertion in the read.",
+          closingFact: "Paired with flag 99 (R1 forward, mate reverse), flag 147 completes a canonical Illumina FR proper pair."
+        });
+        c.offerNext("Next: Hi-C & Paired-End Filtering Order \u2192");
+      }
+    };
+    ep227 = {
+      id: "hic-pair-filtering",
+      number: 2,
+      playlistId: "foundations",
+      playlistTitle: "01 \xB7 Bioinformatics Fundamentals",
+      title: "Hi-C & Paired-End Filtering Order",
+      subtitle: "Why running samtools view -L before proper-pair filtering produces empty BAM files on distant chromatin contacts",
+      artCode: "-f 2 BEFORE -L \xB7 Hi-C",
+      async run(c) {
+        c.stage.setMode("hic-filter");
+        c.stage.setHicOrder(0);
+        c.stage.setHicMapq(60);
+        c.shot({ target: c.V3(0.25, -0.05, 0), dir: c.V3(0.08, 0.22, 0.97), pts: c.stage.getBounds(), pad: 1.08 }, 1.1);
+        c.showLabels([
+          { id: "hc1", text: "Scaffold A (BED Region)", pos: c.V3(-2.35, 1.32, 0), color: "#f59e0b" },
+          { id: "hc2", text: "Scaffold B (Distant Mate)", pos: c.V3(1.55, 1.32, 0), color: "#0f202e" },
+          { id: "hc3", text: "Intact Pairs %", pos: c.V3(3.25, 1.25, 0), color: "#10b981" }
+        ]);
+        await c.caption("Hi-C reads intentionally map R1 and R2 to distant scaffolds or chromosomes. Standard region filtering (samtools view -L) inspects each read alone \u2014 breaking pairs apart!", 0, 4);
+        await c.wait(2.2);
+        await c.predict(
+          "Prediction: If you run `samtools view -b -L regions.bed input.bam | bamtools filter -isPaired -isProperPair` on Hi-C data, what comes out?",
+          [
+            { key: "EMPTY", label: "Nearly empty output \u2014 -L strips mates outside regions.bed, destroying proper pairs", color: "#10b981" },
+            { key: "FASTER", label: "The exact same valid pairs, just computed twice as fast", color: "#ef4444" }
+          ],
+          "EMPTY",
+          "Spot on! Filtering by region first orphans one mate in each distant contact, leaving bamtools with broken singletons that fail -isProperPair.",
+          "Always apply proper-pair flags (-f 2) BEFORE region filtering (-L), and avoid overly strict MAPQ cutoffs (like Q60) on chimeric Hi-C reads."
+        );
+        await c.experiment({
+          title: "Fix a Broken Hi-C Filtering Pipeline",
+          instruction: "Observe 0% intact pairs when Region (-L) runs first! Flip Filter Order to 1 (-f 2 BEFORE -L), then tune Hi-C MAPQ into the sweet spot (10\u201335) to preserve contacts without keeping Q0 noise.",
+          requireFailureExploration: true,
+          commitLabel: "Lock Valid Hi-C Pipeline",
+          sliders: [
+            {
+              id: "order",
+              label: "Filter Order (0=-L first \xB7 1=-f 2 BEFORE -L)",
+              min: 0,
+              max: 1,
+              step: 1,
+              value: 0,
+              onChange: (v) => c.stage.setHicOrder(v)
+            },
+            {
+              id: "mapqCutoff",
+              label: "Hi-C MAPQ Cutoff",
+              min: 0,
+              max: 60,
+              step: 5,
+              value: 60,
+              onChange: (v) => c.stage.setHicMapq(v)
+            }
+          ],
+          evaluate: ({ order, mapqCutoff }) => {
+            const m = computeHicFilterMetrics(order, mapqCutoff);
+            if (!m.properPairFirst) {
+              return {
+                status: "fail",
+                zoneId: "pairs-broken",
+                headline: "EMPTY BAM (0% Intact Pairs) \u2014 Region Filter Broke Mates!",
+                detail: "One mate landed inside regions.bed while its distant Hi-C partner fell outside. Flip Filter Order to 1 (-f 2 BEFORE -L)."
+              };
+            }
+            if (mapqCutoff > 35) {
+              return {
+                status: "fail",
+                zoneId: "overfiltered-hic",
+                headline: `Over-Filtered Hi-C (Q${mapqCutoff}) \u2014 Only ${m.intactPairsPct}% Pairs Kept`,
+                detail: "Hi-C chimeric contacts naturally score lower MAPQ than standard WGS reads. Lower MAPQ Cutoff to 10\u201335!"
+              };
+            }
+            if (mapqCutoff < 10) {
+              return {
+                status: "fail",
+                zoneId: "noisy-hic",
+                headline: `Too Permissive (Q${mapqCutoff}) \u2014 ${m.noisePct}% Multi-Mapper Noise`,
+                detail: "Raise MAPQ Cutoff to at least 10 to drop ambiguous Q0 multi-mappers while preserving true chromatin links."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "hic-preserved",
+              headline: `Hi-C Contacts Preserved (${m.intactPairsPct}% Intact \xB7 Q${mapqCutoff})`,
+              detail: `Noise dropped to ${m.noisePct}% while keeping distant inter-scaffold chromatin links ready for scaffolding.`
+            };
+          }
+        });
+        await c.transferChallenge({
+          scenario: "After filtering a paired-end BAM file, you extract FASTQs and discover R1.fq has 1,420,500 reads while R2.fq has 1,419,880 reads.",
+          prompt: "What caused the mismatched R1/R2 counts and how do you fix it?",
+          options: [
+            { key: "PROPER", label: "A read-level filter broke pairs; re-extract requiring proper pairs (e.g., `samtools fastx --i1-flags 2`)", color: "#10b981" },
+            {
+              key: "SWAP",
+              label: "Delete the last 620 lines of R1.fq manually with head/tail",
+              color: "#ef4444",
+              whyWrong: "Deleting from the end shifts every mate out of order and corrupts all downstream alignments!"
+            },
+            {
+              key: "NORMAL",
+              label: "Ignore it \u2014 paired-end aligners expect different R1 and R2 line counts",
+              color: "#f59e0b",
+              whyWrong: "Aligners crash or mis-pair reads whenever R1 and R2 files lose synchronized mate ordering."
+            }
+          ],
+          answerKey: "PROPER",
+          explanation: "Always filter at the pair level and enforce synchronized extraction (`samtools fastx -1 R1.fq.gz -2 R2.fq.gz --i1-flags 2`).",
+          closingFact: "Checking `samtools flagstat` before and after every step catches broken pairs in seconds."
+        });
+        c.offerNext("Next: Sequencing Tech, Coverage & N50 \u2192");
+      }
+    };
+    ep327 = {
+      id: "seq-tech-depth",
+      number: 3,
+      playlistId: "foundations",
+      playlistTitle: "01 \xB7 Bioinformatics Fundamentals",
+      title: "Sequencing Tech, Coverage & N50",
+      subtitle: "Contrast 150 bp Illumina short reads vs. 20 kb PacBio HiFi long reads across repeats, coverage depth, and assembly N50",
+      artCode: "N50 \xB7 L50 \xB7 HiFi 30\u201350\xD7",
+      async run(c) {
+        c.stage.setMode("seq-n50");
+        c.stage.setSeqTech(0);
+        c.stage.setSeqDepth(10);
+        c.shot({ target: c.V3(0.25, -0.05, 0), dir: c.V3(0.08, 0.22, 0.97), pts: c.stage.getBounds(), pad: 1.08 }, 1.1);
+        c.showLabels([
+          { id: "sq1", text: "Red Blocks = Repetitive DNA (8 kb)", pos: c.V3(-0.55, -1.12, 0.35), color: "#ef4444" },
+          { id: "sq2", text: "Assembled Contigs", pos: c.V3(-0.55, 0.12, 0), color: "#0ea5e9" },
+          { id: "sq3", text: "N50 (kb)", pos: c.V3(3.25, 1.25, 0), color: "#059669" }
+        ]);
+        await c.caption("Coverage is the % of genome bases covered \u22651\xD7 (Lander\u2013Waterman: 1 \u2212 e^(\u2212d)), while depth is average reads per base. Assembly contiguity is summarized by N50 and L50.", 0, 4);
+        await c.wait(2.2);
+        await c.predict(
+          "Prediction: If you triple Illumina 150 bp sequencing depth from 20\xD7 to 60\xD7, does the de novo assembly suddenly jump across 8 kb repetitive elements?",
+          [
+            { key: "STUCK", label: "No \u2014 150 bp reads remain shorter than the repeat, so contigs still break and N50 plateaus", color: "#10b981" },
+            { key: "SOLVES", label: "Yes \u2014 higher short-read depth always creates chromosome-scale N50", color: "#ef4444" }
+          ],
+          "STUCK",
+          "Exactly right! Depth closes random Poisson gaps, but only long reads (like 10\u201325 kb PacBio HiFi) physically bridge repeats!",
+          "Using minimap2 (`-x map-hifi`), >99.9% accurate HiFi reads span multi-kb repeats and push N50 dramatically higher at 30\u201350\xD7 depth."
+        );
+        await c.experiment({
+          title: "Break the Repeat Barrier for High-N50 Assembly",
+          instruction: "Try raising Illumina depth first \u2014 watch N50 stay trapped near ~7 kb! Then switch Technology to 1 (PacBio HiFi 20 kb) and dial Depth to 30\u201350\xD7 to fuse long emerald contigs.",
+          requireFailureExploration: true,
+          commitLabel: "Lock Assembly Spec",
+          sliders: [
+            {
+              id: "tech",
+              label: "Sequencing Tech (0=Illumina 150bp \xB7 1=PacBio HiFi 20kb)",
+              min: 0,
+              max: 1,
+              step: 1,
+              value: 0,
+              onChange: (v) => c.stage.setSeqTech(v)
+            },
+            {
+              id: "depth",
+              label: "Sequencing Depth",
+              min: 5,
+              max: 60,
+              step: 5,
+              value: 10,
+              unit: "\xD7",
+              onChange: (v) => c.stage.setSeqDepth(v)
+            }
+          ],
+          evaluate: ({ tech, depth }) => {
+            const m = computeAssemblyN50Metrics(tech, depth);
+            if (!m.isHiFi) {
+              return {
+                status: "fail",
+                zoneId: "short-read-cap",
+                headline: `Illumina Repeats Shattered (${depth}\xD7) \u2014 N50 = ${m.n50Kb} kb (L50 = ${m.l50})`,
+                detail: `Coverage is ${m.coveredPct}%, yet 150 bp reads cannot span 8 kb repeats. Switch Technology to 1 (PacBio HiFi)!`
+              };
+            }
+            if (depth < 30) {
+              return {
+                status: "fail",
+                zoneId: "low-hifi-depth",
+                headline: `Under-Sequenced HiFi (${depth}\xD7) \u2014 N50 = ${m.n50Kb} kb`,
+                detail: "De novo HiFi assembly targets 30\u201350\xD7 depth for contiguous haplotype resolution. Raise Depth \u2265 30\xD7!"
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "contiguous-hifi",
+              headline: `Contiguous HiFi Assembly (${depth}\xD7) \u2014 N50 = ${m.n50Kb} kb (L50 = ${m.l50})`,
+              detail: `HiFi 20 kb reads (>99.9% Q20+) span the 8 kb repeats with ${m.coveredPct}% Lander\u2013Waterman coverage!`
+            };
+          }
+        });
+        await c.transferChallenge({
+          scenario: "Assembly A has N50 = 40 Mb and L50 = 12 contigs. Assembly B has N50 = 4 Mb and L50 = 180 contigs for the same 3 Gb genome.",
+          prompt: "Which statement accurately interprets N50 and L50?",
+          options: [
+            { key: "N50-DEF", label: "Half of Assembly A\u2019s total length sits in just 12 contigs of length \u2265 40 Mb \u2014 far more contiguous than B", color: "#10b981" },
+            {
+              key: "AVG",
+              label: "N50 is the simple arithmetic mean length of all contigs",
+              color: "#ef4444",
+              whyWrong: "N50 is a length-weighted median: walk contigs longest-to-shortest until passing 50% of total assembly bases."
+            },
+            {
+              key: "ERR",
+              label: "Higher N50 automatically guarantees zero base-level sequencing errors",
+              color: "#f59e0b",
+              whyWrong: "N50 measures contiguity only; base accuracy is evaluated with QV (Merqury) and completeness with BUSCO."
+            }
+          ],
+          answerKey: "N50-DEF",
+          explanation: "N50 captures contiguity (higher = longer pieces) while L50 counts how many contigs are needed to reach 50% (lower = fewer pieces).",
+          closingFact: "Pair N50/NG50 with BUSCO completeness and Merqury QV scores (plus Hi-C scaffolding) for full assembly QC."
+        });
+        c.offerNext("Next: 0- vs. 1-Based Coordinates & AGP \u2192");
+      }
+    };
+    ep427 = {
+      id: "agp-bed-coordinates",
+      number: 4,
+      playlistId: "foundations",
+      playlistTitle: "01 \xB7 Bioinformatics Fundamentals",
+      title: "0- vs. 1-Based Coordinates & AGP",
+      subtitle: "Eliminate off-by-one bugs between 0-based half-open BED [start, end) and 1-based closed SAM/VCF/AGP [start, end]",
+      artCode: "BED = SAM\u22121 \xB7 AGP \u0394=0",
+      async run(c) {
+        c.stage.setMode("agp-coord");
+        c.stage.setBedStart(1001);
+        c.stage.setAgpCompEnd(4999);
+        c.shot({ target: c.V3(0.1, -0.05, 0), dir: c.V3(0.06, 0.22, 0.97), pts: c.stage.getBounds(), pad: 1.08 }, 1.1);
+        c.showLabels([
+          { id: "ag1", text: "SAM 1-Based Closed: [1001, 2000] = 1000 bp", pos: c.V3(0, 1.12, 0), color: "#0ea5e9" },
+          { id: "ag2", text: "BED 0-Based Half-Open: [bedStart, 2000)", pos: c.V3(0, 0.44, 0), color: "#f59e0b" },
+          { id: "ag3", text: "AGP Row: chr1 1..5000 (W contig_1 1..end)", pos: c.V3(-0.3, -1.08, 0.35), color: "#0f202e" }
+        ]);
+        await c.caption("One of the most expensive silent bugs in genomics is mixing 0-based half-open formats (BED, BAM binary) with 1-based closed formats (SAM, VCF, GFF, AGP).", 0, 4);
+        await c.wait(2.2);
+        await c.predict(
+          "Prediction: A feature spans bases [1001, 2000] in a 1-based closed SAM/VCF/AGP file (1,000 bp long). How should it be written in a 0-based half-open BED file?",
+          [
+            { key: "1000", label: "start = 1000, end = 2000  (BED_start = SAM_start \u2212 1; BED_end = SAM_end)", color: "#10b981" },
+            { key: "999", label: "start = 1000, end = 1999  (subtract 1 from both start and end)", color: "#ef4444" }
+          ],
+          "1000",
+          "Spot on! Subtract 1 from start ONLY \u2014 keeping end = 2000 because BED intervals exclude the end position [1000, 2000) = 1,000 bp.",
+          "In AGP files (1-based closed), every component row must satisfy: obj_end \u2212 obj_beg + 1 == comp_end \u2212 comp_beg + 1."
+        );
+        await c.experiment({
+          title: "Fix Off-by-One BED & AGP Validation Errors",
+          instruction: "Both rulers start misaligned (red)! Set BED Start = 1000 to match SAM [1001, 2000] exactly, and set AGP Component End = 5000 so obj_len == comp_len (\u0394 = 0 bp).",
+          requireFailureExploration: true,
+          commitLabel: "Validate Coordinates & AGP",
+          sliders: [
+            {
+              id: "bedStart",
+              label: "BED Start (for SAM 1001..2000)",
+              min: 998,
+              max: 1002,
+              step: 1,
+              value: 1001,
+              onChange: (v) => c.stage.setBedStart(v)
+            },
+            {
+              id: "agpCompEnd",
+              label: "AGP comp_end (for chr1 1..5000)",
+              min: 4998,
+              max: 5002,
+              step: 1,
+              value: 4999,
+              onChange: (v) => c.stage.setAgpCompEnd(v)
+            }
+          ],
+          evaluate: ({ bedStart, agpCompEnd }) => {
+            const m = computeCoordAgpMetrics(bedStart, agpCompEnd);
+            if (m.bedOffBy !== 0) {
+              return {
+                status: "fail",
+                zoneId: "bed-off-by-one",
+                headline: `BED Off-by-${Math.abs(m.bedOffBy)} \u2014 Span ${m.bedSpanBp} bp (Expected 1000 bp)`,
+                detail: `BED [${m.bedStart}, 2000) disagrees with SAM [1001, 2000]. Use BED_start = SAM_start \u2212 1 = 1000!`
+              };
+            }
+            if (m.agpDelta !== 0) {
+              return {
+                status: "fail",
+                zoneId: "agp-length-mismatch",
+                headline: `AGP Length Mismatch (\u0394 = ${m.agpDelta > 0 ? "+" : ""}${m.agpDelta} bp)`,
+                detail: `obj_len = ${m.agpObjLenBp} bp but comp_len = ${m.agpCompLenBp} bp. Set comp_end = 5000 so lengths match strictly!`
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "coords-valid",
+              headline: "Coordinates & AGP Validated \u2014 BED 1000 bp \xB7 AGP \u0394 = 0 bp",
+              detail: "Zero off-by-one shift: BED [1000, 2000) equals SAM [1001, 2000], and AGP chr1 1..5000 matches contig_1 1..5000."
+            };
+          }
+        });
+        await c.transferChallenge({
+          scenario: "An AGP row reads: `chr1  5001  5100  2  U  100  scaffold  yes  proximity_ligation` right after contig_1 ends at 5000.",
+          prompt: "What does this line describe and is its length valid?",
+          options: [
+            { key: "VALID-GAP", label: "A valid 100 bp scaffold gap (U) linking contig_1 across a proximity-ligation join (5100 \u2212 5001 + 1 = 100)", color: "#10b981" },
+            {
+              key: "OFF-BY-ONE",
+              label: "Invalid \u2014 it should be 99 bp because 5100 \u2212 5001 = 99",
+              color: "#ef4444",
+              whyWrong: "AGP uses 1-based closed coordinates, so length is end \u2212 start + 1 = 100 bp."
+            },
+            {
+              key: "CONTIG",
+              label: "A 100 bp reversed DNA contig sequence",
+              color: "#f59e0b",
+              whyWrong: "Type U indicates a gap of known length; W indicates a WGS contig."
+            }
+          ],
+          answerKey: "VALID-GAP",
+          explanation: "In AGP v2, type U encodes a gap with known length (`gap_length = 100`), matching the 1-based closed span `5100 \u2212 5001 + 1 = 100`.",
+          closingFact: "Test your own AGP files and SAM flags offline in the new Bioinformatics QC Calculator (#/tools?tool=bioinfo)!"
+        });
+        c.offerNext("Finish \xB7 Open the Bioinformatics QC Calculator \u2192");
+      }
+    };
+    BIOINFO_FUNDAMENTALS_PLAYLISTS = [
+      {
+        id: "foundations",
+        code: "01",
+        title: "01 \xB7 Bioinformatics Fundamentals",
+        color: "#059669",
+        episodeIds: ["sam-flags-mapq", "hic-pair-filtering", "seq-tech-depth", "agp-bed-coordinates"]
+      }
+    ];
+    BIOINFO_FUNDAMENTALS_EPISODES = [ep127, ep227, ep327, ep427];
+  }
+});
+
+// src/chapters/bioinformatics/bioinformatics-fundamentals/index.ts
+var bioinformatics_fundamentals_exports = {};
+__export(bioinformatics_fundamentals_exports, {
+  bioinfoFundamentalsChapter: () => bioinfoFundamentalsChapter,
+  default: () => bioinformatics_fundamentals_default
+});
+import * as THREE57 from "three";
+var bioinfoFundamentalsChapter, bioinformatics_fundamentals_default;
+var init_bioinformatics_fundamentals = __esm({
+  "src/chapters/bioinformatics/bioinformatics-fundamentals/index.ts"() {
+    "use strict";
+    init_stageStudio();
+    init_curriculum23();
+    init_episodes27();
+    init_stage27();
+    bioinfoFundamentalsChapter = {
+      id: "bioinformatics-fundamentals",
+      subject: "bioinformatics",
+      title: "Bioinformatics Fundamentals",
+      subtitle: "SAM/BAM bitwise flags & MAPQ, Hi-C filtering order, PacBio HiFi vs. Illumina N50 assemblies, and 0-/1-based AGP coordinates.",
+      playlists: BIOINFO_FUNDAMENTALS_PLAYLISTS,
+      episodes: BIOINFO_FUNDAMENTALS_EPISODES,
+      guide: BIOINFO_FUNDAMENTALS_GUIDE,
+      legend: [
+        { label: "High-Confidence / Valid", color: "#10b981" },
+        { label: "Retained / Reference", color: "#0ea5e9" },
+        { label: "Multi-Mapper / Warning", color: "#f59e0b" },
+        { label: "Secondary / Error / Repeat", color: "#ef4444" }
+      ],
+      mount(scene, renderer) {
+        const root = new THREE57.Group();
+        root.name = "BioinfoFundamentalsChapterRoot";
+        scene.add(root);
+        const stage = new BioinfoStage(root, scene, renderer);
+        return {
+          actors: { stage },
+          landingControl: {
+            label: "MAPQ Threshold",
+            min: 0,
+            max: 60,
+            step: 5,
+            value: 0,
+            prompt: "Try it live: raise MAPQ toward 30 to watch ambiguous multi-mappers fade while confident pairs stay lit",
+            onChange: (v) => stage.setMapq(v)
+          },
+          showLandingPreview(rig, immediate = false) {
+            stage.setMode("sam-mapq");
+            stage.setMapq(0);
+            stage.setFilterMode(0);
+            rig.shot(
+              {
+                target: new THREE57.Vector3(-0.2, 0, 0),
+                dir: new THREE57.Vector3(0.18, 0.28, 0.94),
+                pts: stage.getBounds(),
+                margin: { l: 0.48, r: 0.08, t: 0.14, b: 0.2 },
+                pad: 1.12
+              },
+              immediate ? 0 : 0.9
+            );
+          },
+          update(dt) {
+            stage.update(dt);
+          },
+          dispose() {
+            scene.remove(root);
+            disposeObject3D(root);
+          }
+        };
+      }
+    };
+    bioinformatics_fundamentals_default = bioinfoFundamentalsChapter;
+  }
+});
+
 // src/debugAi/debugAiData.ts
 var DEBUG_AI_CASES = [
   {
@@ -24420,6 +25550,37 @@ var DEBUG_AI_CASES = [
     answerKey: "AUPRC-NEEDED",
     explanation: "LLMs routinely conflate AUROC with Precision. On imbalanced biological data, always check AUPRC, PPV, and Precision@K at your actual wet-lab budget.",
     takeaway: "Never read AUROC as hit rate\u2014pair it with AUPRC on imbalanced screens."
+  },
+  {
+    id: "ai-hic-region-filter",
+    subject: "bioinformatics",
+    chapterId: "bioinformatics-fundamentals",
+    episodeIndex: 1,
+    trapType: "Mechanism Hallucination",
+    title: "Filter Hi-C by BED Region Before Proper Pairs?",
+    studentPrompt: "\u201CMy Hi-C BAM file is huge. Can I run `samtools view -b -L regions.bed input.bam | bamtools filter -isPaired -isProperPair` to keep valid pairs in my target region?\u201D",
+    aiClaim: "\u201CYes! Filtering with `-L regions.bed` first shrinks the BAM right away and passes the exact same intact proper pairs straight into `bamtools filter`.\u201D",
+    labPrompt: "Test Filter Order = 0 (-L before proper pairs) in 3D and watch every distant chromatin contact snap red and vanish to 0%!",
+    equation: "samtools view -b -f 2 -L regions.bed input.bam   (-f 2 BEFORE -L)",
+    options: [
+      {
+        key: "PAIR-FIRST",
+        label: "No! `-L` inspects each read independently\u2014Hi-C mates mapping outside `regions.bed` are dropped, breaking pairs and causing nearly empty output. Apply `-f 2` BEFORE `-L`."
+      },
+      {
+        key: "RAISE-MAPQ",
+        label: "Raise the MAPQ filter to `>= 60` after `-L` so lost mates are automatically recovered.",
+        whyWrong: "Stricter MAPQ discards even more valid chimeric Hi-C pairs and never restores dropped mates."
+      },
+      {
+        key: "HEAD-TRIM",
+        label: "Drop the second half of `R1.fq` so read counts match `R2.fq` again.",
+        whyWrong: "Truncating a FASTQ shifts mate ordering and corrupts all downstream alignments."
+      }
+    ],
+    answerKey: "PAIR-FIRST",
+    explanation: "Hi-C pairs intentionally link distant scaffolds. Running `-L` before proper-pair checks orphans mates outside the BED interval and breaks pair synchronization.",
+    takeaway: "Always enforce proper-pair flags (`-f 2`) BEFORE region filtering (`-L`) and verify with `samtools flagstat`."
   }
 ];
 
@@ -24450,6 +25611,7 @@ init_curriculum23();
 init_curriculum24();
 init_curriculum25();
 init_curriculum26();
+init_curriculum27();
 
 // src/registry/subjects.ts
 var SUBJECTS = [
@@ -24464,6 +25626,12 @@ var SUBJECTS = [
     name: "Biotechnology",
     color: "#0ea5e9",
     tagline: "Reading, copying, and engineering DNA in the lab."
+  },
+  {
+    id: "bioinformatics",
+    name: "Bioinformatics",
+    color: "#059669",
+    tagline: "SAM/BAM alignments, sequencing tech, Hi-C filtering, N50 assembly QC, and genomic coordinates."
   },
   {
     id: "chemistry",
@@ -24837,6 +26005,19 @@ var CHAPTER_CATALOG = [
     tags: ["Tier 2 \xB7 Mechanisms", "AUPRC & ECE", "4 episodes"],
     artPreview: "AUPRC \xB7 ECE \xB7 1\u2212\u03B7",
     load: () => Promise.resolve().then(() => (init_ml_metrics_calibration(), ml_metrics_calibration_exports)).then((m) => m.mlMetricsChapter)
+  },
+  {
+    id: "bioinformatics-fundamentals",
+    subject: "bioinformatics",
+    title: "Bioinformatics Fundamentals",
+    subtitle: "SAM/BAM bitwise flags & MAPQ, Hi-C filtering order, PacBio HiFi vs. Illumina N50 assemblies, and 0-/1-based AGP coordinates.",
+    level: "Fundamental",
+    minutes: 28,
+    episodeCount: 4,
+    status: "live",
+    tags: ["Tier 1 \xB7 Foundations", "SAM \xB7 Hi-C \xB7 AGP", "4 episodes"],
+    artPreview: "FLAG 99 \xB7 N50 \xB7 AGP",
+    load: () => Promise.resolve().then(() => (init_bioinformatics_fundamentals(), bioinformatics_fundamentals_exports)).then((m) => m.bioinfoFundamentalsChapter)
   }
 ];
 var CROSS_SUBJECT_PATHWAYS = [
@@ -24913,6 +26094,18 @@ var CROSS_SUBJECT_PATHWAYS = [
       { subject: "maths", chapterId: "eigenvalues", note: "Principal axes underpinning PCA in genomics & single-cell" },
       { subject: "maths", chapterId: "calculus-gradient", note: "Gradients and optimization behind likelihood & ML models" }
     ]
+  },
+  {
+    id: "genomics-bioinformatics-pipeline",
+    title: "From Wet-Lab DNA to Assembled Genome & Bio-AI",
+    summary: "Follow a biological sequence from double helix and sequencing reads through SAM/BAM alignment, Hi-C scaffolding, FDR discovery, and leak-free Bio-AI.",
+    steps: [
+      { subject: "biology", chapterId: "central-dogma", note: "How cells store, transcribe, and translate genetic code" },
+      { subject: "biotech", chapterId: "dna-sequencing", note: "Gel sizing, Sanger ddNTPs, and Illumina parallel reads" },
+      { subject: "bioinformatics", chapterId: "bioinformatics-fundamentals", note: "SAM flags, MAPQ, Hi-C filtering order, HiFi N50, and AGP coordinates" },
+      { subject: "biostats", chapterId: "high-dim-fdr-pca", note: "Multiple testing, BH-FDR volcano plots, and Z-scored PCA" },
+      { subject: "bio-ai", chapterId: "ml-leakage-overfitting", note: "Leak-free donor/homology splits and batch shortcut checks" }
+    ]
   }
 ];
 
@@ -24943,7 +26136,8 @@ var CHAPTER_GUIDES = {
   "high-dim-fdr-pca": HIGH_DIM_GUIDE,
   "survival-causal-bio": SURVIVAL_CAUSAL_GUIDE,
   "ml-leakage-overfitting": ML_LEAKAGE_GUIDE,
-  "ml-metrics-calibration": ML_METRICS_GUIDE
+  "ml-metrics-calibration": ML_METRICS_GUIDE,
+  "bioinformatics-fundamentals": BIOINFO_FUNDAMENTALS_GUIDE
 };
 var ALL_GLOSSARY_TERMS = CHAPTER_CATALOG.flatMap((ch) => {
   const guide = CHAPTER_GUIDES[ch.id];
@@ -25026,7 +26220,7 @@ function buildGuidedDeepLink(origin, chapterId, episodeNumber) {
 }
 
 // src/harness/headlessRunner.ts
-import * as THREE56 from "three";
+import * as THREE58 from "three";
 
 // src/registry/equations.ts
 var EPISODE_EQUATIONS = {
@@ -25857,6 +27051,39 @@ var EPISODE_EQUATIONS = {
       { sym: "\u03B7", desc: "Fraction of mislabeled samples imposing an irreducible ceiling on generalization" }
     ],
     components: ["36 wet-lab spheres with pulsing error rings", "Violet Bayes ceiling plane", "Train vs. Test bars"]
+  },
+  // Bioinformatics Fundamentals
+  "bioinformatics-fundamentals/sam-flags-mapq": {
+    formula: "MAPQ = \u221210\xB7log\u2081\u2080 P(mapping wrong)   \xB7   99 = 1+2+32+64 (R1) \xB7 147 = 1+2+16+128 (R2)",
+    variables: [
+      { sym: "FLAG", desc: "Additive bitwise mask encoding pair status, strand, R1/R2, secondary (256), and supplementary (2048)" },
+      { sym: "CIGAR", desc: "Alignment edit string using M, I, D, S (soft clip), H (hard clip), and N (spliced skip)" }
+    ],
+    components: ["24 stacked alignment bars", "Retained proper-pair tower", "Secondary/multi-mapper noise tower"]
+  },
+  "bioinformatics-fundamentals/hic-pair-filtering": {
+    formula: "samtools view -b -f 2 -L regions.bed input.bam   (proper pairs BEFORE region filter)",
+    variables: [
+      { sym: "-f 2", desc: "Require proper-pair flag before any read-level coordinate or region filter" },
+      { sym: "MAPQ", desc: "Moderate cutoff (10\u201335) preserves chimeric Hi-C contacts while dropping Q0 noise" }
+    ],
+    components: ["Scaffold A & B chromosomes", "BED region box", "Curved Hi-C contact arcs"]
+  },
+  "bioinformatics-fundamentals/seq-tech-depth": {
+    formula: "Coverage = 1 \u2212 e^(\u2212depth)   \xB7   N50 = shortest contig at 50% cumulative assembly",
+    variables: [
+      { sym: "d", desc: "Average sequencing depth (reads stacking per base); HiFi assembly targets 30\u201350\xD7" },
+      { sym: "N50 / L50", desc: "Contiguity length threshold (higher = better) and contig count to reach it (lower = better)" }
+    ],
+    components: ["Genome rail with 8 kb repeats", "Short vs. HiFi read pileups", "Rising N50 tower"]
+  },
+  "bioinformatics-fundamentals/agp-bed-coordinates": {
+    formula: "BED = [SAM_start \u2212 1, SAM_end)   \xB7   AGP: obj_end \u2212 obj_beg + 1 == comp_end \u2212 comp_beg + 1",
+    variables: [
+      { sym: "0-based", desc: "Half-open [start, end) used by BED and binary BAM (length = end \u2212 start)" },
+      { sym: "1-based", desc: "Closed [start, end] used by SAM, VCF, GFF, and AGP (length = end \u2212 start + 1)" }
+    ],
+    components: ["1-based SAM ruler", "0-based BED highlight beam", "AGP W-contig + U-gap bar"]
   }
 };
 
@@ -26417,6 +27644,27 @@ var EPISODE_HOOKS = {
     badge: "Data-Centric AI",
     headline: "No transformer can beat 25% noisy assay labels\u2014bigger nets just memorize the errors",
     application: "Justifies investing in triplicate QC and label adjudication before scaling model size."
+  },
+  // Bioinformatics Fundamentals
+  "bioinformatics-fundamentals/sam-flags-mapq": {
+    badge: "BAM Hygiene",
+    headline: "MAPQ = 0 does not mean zero errors\u2014it means total ambiguity or unmapped reads",
+    application: "Prevents secondary alignments and multi-mappers from silently corrupting variant and RNA counts."
+  },
+  "bioinformatics-fundamentals/hic-pair-filtering": {
+    badge: "Pipeline Bug",
+    headline: "Why one reversed samtools flag turns a million Hi-C contacts into an empty BAM file",
+    application: "Essential for genome scaffolding, 3D chromatin structure (HiC-Pro / Juicer), and paired FASTQ extraction."
+  },
+  "bioinformatics-fundamentals/seq-tech-depth": {
+    badge: "De Novo Assembly",
+    headline: "Tripling Illumina depth still cannot jump across an 8 kb repeat\u2014long HiFi reads can",
+    application: "Guides sequencing budget decisions between 150 bp Illumina, 20 kb PacBio HiFi, and Hi-C scaffolding."
+  },
+  "bioinformatics-fundamentals/agp-bed-coordinates": {
+    badge: "Off-by-One Guard",
+    headline: "One unadjusted BED/SAM boundary shifts every downstream peak, motif, and scaffold join",
+    application: "Eliminates silent coordinate drift during genome assembly curation and AGP validation."
   }
 };
 
@@ -26427,8 +27675,8 @@ var labCache = /* @__PURE__ */ new Map();
 var mountedActorsCache = /* @__PURE__ */ new Map();
 function createHeadlessActorProxy() {
   const defaultBounds = () => [
-    new THREE56.Vector3(-1, -1, -1),
-    new THREE56.Vector3(1, 1, 1)
+    new THREE58.Vector3(-1, -1, -1),
+    new THREE58.Vector3(1, 1, 1)
   ];
   const handler = {
     get(_target, prop) {
@@ -26439,7 +27687,7 @@ function createHeadlessActorProxy() {
       if (prop === "valueOf") return () => 0;
       if (prop === "getBounds") return defaultBounds;
       if (prop === "position" || prop === "rotation" || prop === "scale") {
-        return new THREE56.Vector3();
+        return new THREE58.Vector3();
       }
       return proxy;
     },
@@ -26506,7 +27754,7 @@ async function inspectEpisodeHeadless(chapterId, episodeIdOrIndex) {
   const silentAudio = createHeadlessActorProxy();
   const helpers = {
     audio: silentAudio,
-    V3: (x, y, z) => new THREE56.Vector3(x, y, z),
+    V3: (x, y, z) => new THREE58.Vector3(x, y, z),
     caption: async (text) => {
       captions.push(text);
     },
@@ -26564,7 +27812,7 @@ async function inspectEpisodeHeadless(chapterId, episodeIdOrIndex) {
   let actors = mountedActorsCache.get(chapterId);
   if (!actors) {
     try {
-      const dummyScene = new THREE56.Scene();
+      const dummyScene = new THREE58.Scene();
       const dummyRenderer = createHeadlessActorProxy();
       const mounted = mod.mount(dummyScene, dummyRenderer);
       actors = mounted.actors ?? {};
@@ -26809,16 +28057,16 @@ var DIAGNOSTIC_TRACKS = [
   {
     id: "full-stem",
     title: "Full STEM & Bio-AI",
-    subtitle: "Adaptive check across all 7 disciplines \u2014 maps your starting tier from first principles.",
-    subjects: ["maths", "physics", "chemistry", "biology", "biotech", "biostats", "bio-ai"],
+    subtitle: "Adaptive check across all 8 disciplines \u2014 maps your starting tier from first principles.",
+    subjects: ["maths", "physics", "chemistry", "biology", "biotech", "bioinformatics", "biostats", "bio-ai"],
     maxQuestions: 10,
     estimatedMinutes: 5
   },
   {
     id: "phd-bio-ai",
     title: "Life Sciences PhD & Bio-AI Readiness",
-    subtitle: "Zeroes in on p-values, FDR, censoring, donor leakage, rare-event metrics, and core molecular biotech.",
-    subjects: ["biostats", "bio-ai", "biology", "biotech"],
+    subtitle: "Zeroes in on p-values, FDR, censoring, donor leakage, rare-event metrics, sequencing QC, and core biotech.",
+    subjects: ["biostats", "bio-ai", "bioinformatics", "biology", "biotech"],
     maxQuestions: 8,
     estimatedMinutes: 4
   },
@@ -27406,6 +28654,91 @@ var DIAGNOSTIC_ITEMS = [
     ],
     answerKey: "A",
     explanation: "Temperature scaling is a monotonic rescaling of logits: it preserves exact AUROC ranking while aligning predicted probabilities with real-world accuracy (cutting ECE & Brier)."
+  },
+  // ---- BIOINFORMATICS (4) ----
+  {
+    id: "diag-bioinfo-1",
+    subject: "bioinformatics",
+    tier: 1,
+    difficulty: -1.1,
+    chapterId: "bioinformatics-fundamentals",
+    episodeIndex: 0,
+    episodeId: "sam-flags-mapq",
+    conceptTag: "SAM Bitwise Flags & MAPQ",
+    misconceptionTag: "MAPQ = 0 means zero mismatches",
+    relatedCalculatorId: "bioinfo",
+    prompt: "A read in your BAM file has SAM flag 99 (0x63 = 1+2+32+64) and MAPQ = 20. Which interpretation is exact?",
+    equation: "MAPQ = \u221210\xB7log\u2081\u2080 P(mapping is wrong)",
+    options: [
+      { key: "A", label: "Properly paired R1 (mate on reverse strand) with a 1% probability that the mapping position is wrong." },
+      { key: "B", label: "Unmapped R2 read with 20 mismatches against the reference.", whyWrong: "Flag 99 contains 64 (R1) and 2 (proper pair), and MAPQ = 20 means P(wrong) = 10\u207B\xB2 = 1%." },
+      { key: "C", label: "Secondary PCR duplicate with 20% alignment error.", whyWrong: "Secondary is flag 256 and duplicate is flag 1024 \u2014 neither bit is set in 99." }
+    ],
+    answerKey: "A",
+    explanation: "Flag 99 = 1 (paired) + 2 (proper pair) + 32 (mate reverse) + 64 (first in pair/R1). MAPQ 20 corresponds to 10\u207B\xB2\u2070/\xB9\u2070 = 0.01 (1% error)."
+  },
+  {
+    id: "diag-bioinfo-2",
+    subject: "bioinformatics",
+    tier: 2,
+    difficulty: -0.2,
+    chapterId: "bioinformatics-fundamentals",
+    episodeIndex: 3,
+    episodeId: "agp-bed-coordinates",
+    conceptTag: "0-Based BED vs. 1-Based SAM/AGP",
+    misconceptionTag: "Subtracting 1 from both start and end when converting to BED",
+    relatedCalculatorId: "bioinfo",
+    prompt: "A genomic feature covers positions [1001, 2000] (1,000 bp) in a 1-based closed SAM/VCF/AGP file. What is the exact 0-based half-open BED interval?",
+    equation: "BED_start = SAM_start \u2212 1   \xB7   BED_end = SAM_end",
+    options: [
+      { key: "A", label: "1000  2000  (length = 2000 \u2212 1000 = 1000 bp)." },
+      { key: "B", label: "1000  1999  (subtract 1 from both coordinates).", whyWrong: "Half-open BED excludes the end coordinate, so [1000, 1999) is only 999 bp long!" },
+      { key: "C", label: "1001  2001  (add 1 to both coordinates).", whyWrong: "Adding 1 shifts the interval downstream by 1 base instead of converting to 0-based." }
+    ],
+    answerKey: "A",
+    explanation: "Only the start index shifts down by 1 when converting from 1-based closed [start, end] to 0-based half-open [start\u22121, end)."
+  },
+  {
+    id: "diag-bioinfo-3",
+    subject: "bioinformatics",
+    tier: 3,
+    difficulty: 0.5,
+    chapterId: "bioinformatics-fundamentals",
+    episodeIndex: 1,
+    episodeId: "hic-pair-filtering",
+    conceptTag: "Hi-C Paired-End Filtering Order",
+    misconceptionTag: "Region filters (-L) preserve distant read pairs",
+    relatedCalculatorId: "bioinfo",
+    prompt: "Why does `samtools view -b -L regions.bed hic.bam | bamtools filter -isPaired -isProperPair` often return an almost empty BAM on Hi-C data?",
+    equation: "samtools view -b -f 2 -L regions.bed input.bam",
+    options: [
+      { key: "A", label: "`-L` checks each read alone; Hi-C mates map to distant scaffolds outside the BED region, breaking pairs before proper-pair filtering." },
+      { key: "B", label: "Hi-C libraries are single-end so `-isProperPair` is invalid.", whyWrong: "Hi-C is paired-end specifically to capture 3D contacts between distant loci." },
+      { key: "C", label: "bamtools can only read uncompressed SAM, never BAM.", whyWrong: "bamtools operates directly on BAM streams; the empty output comes from broken pairs." }
+    ],
+    answerKey: "A",
+    explanation: "Apply proper-pair filtering (`-f 2`) BEFORE region filtering (`-L`), and avoid overly aggressive MAPQ cutoffs (like Q60) on chimeric Hi-C contacts."
+  },
+  {
+    id: "diag-bioinfo-4",
+    subject: "bioinformatics",
+    tier: 4,
+    difficulty: 1.2,
+    chapterId: "bioinformatics-fundamentals",
+    episodeIndex: 2,
+    episodeId: "seq-tech-depth",
+    conceptTag: "PacBio HiFi vs. Illumina & N50",
+    misconceptionTag: "Higher short-read depth overcomes repeat length limits",
+    relatedCalculatorId: "bioinfo",
+    prompt: "Tripling Illumina 150 bp depth from 20\xD7 to 60\xD7 leaves assembly N50 stuck near 7 kb, while 35\xD7 PacBio HiFi (20 kb reads) reaches >200 kb N50. Why?",
+    equation: "N50 = shortest contig at 50% cumulative assembly   \xB7   L50 = count to reach N50",
+    options: [
+      { key: "A", label: "Read length, not just depth, bridges multi-kb repeats; HiFi reads span repeats at >99.9% accuracy." },
+      { key: "B", label: "Illumina has higher base coverage than Lander\u2013Waterman predicts.", whyWrong: "Both technologies reach >99.9% base coverage at 30\xD7+, yet short reads shatter at identical repeats." },
+      { key: "C", label: "N50 measures per-base QV accuracy rather than contig length.", whyWrong: "N50 measures contiguity; base accuracy is QV (e.g., Merqury)." }
+    ],
+    answerKey: "A",
+    explanation: "Depth eliminates random dropouts, while long accurate HiFi reads resolve repetitive regions that cap short-read contig lengths."
   }
 ];
 var BASE_WEIGHT_BY_CONF = {
@@ -27843,7 +29176,7 @@ var MCP_TOOLS = [
       properties: {
         tool: {
           type: "string",
-          enum: ["power", "volcano", "km", "auroc", "leakage"],
+          enum: ["power", "volcano", "km", "auroc", "leakage", "bioinfo"],
           description: "Calculator ID."
         },
         goal: {
@@ -27971,7 +29304,7 @@ var MCP_PROMPTS = [
     name: "audit_misconception_trap",
     description: "Present a Debug-the-AI case and ask the learner to identify the hallucinated or sycophantic claim using 3D simulation evidence.",
     arguments: [
-      { name: "subject", description: "Discipline (biology, biotech, chemistry, physics, maths, biostats, bio-ai)", required: false }
+      { name: "subject", description: "Discipline (biology, biotech, bioinformatics, chemistry, physics, maths, biostats, bio-ai)", required: false }
     ]
   }
 ];
@@ -28213,6 +29546,12 @@ async function callTool(name, args, origin) {
           columns: ["donor_id", "split (optional)", "batch (optional)", "label (optional)"],
           methods: "Overlapping-donor detection, design-effect N_eff via ICC, batch\u2013label chi-squared & Cram\xE9r\u2019s V",
           relatedLab: buildSandboxDeepLink(baseOrigin, "ml-leakage-overfitting", "donor-cell-leakage")
+        },
+        bioinfo: {
+          title: "SAM Bitwise Flags, MAPQ, BED/SAM Converter & N50/AGP Validator",
+          columns: ["AGP v2 tab-delimited columns OR contig_name,length"],
+          methods: "Exact bitwise SAM flag decomposition, Phred MAPQ error probability, 1-based SAM to 0-based BED conversion, AGP v2 length & contiguity checks, N50/L50/N90/NG50",
+          relatedLab: buildSandboxDeepLink(baseOrigin, "bioinformatics-fundamentals", "sam-flags-mapq")
         }
       };
       const meta = specs[tool];
@@ -28530,7 +29869,7 @@ async function handleMcpMessage(raw, origin = DEFAULT_ORIGIN) {
               prompts: { listChanged: false }
             },
             serverInfo: MCP_SERVER_INFO,
-            instructions: "Visual STEM Atlas (v2.5.0) exposes 26 live interactive 3D STEM courses (106 labs, 165 glossary terms, 26 Debug-the-AI traps) plus 5 client-side CSV calculators, a 28-item adaptive diagnostic, and zero-login classroom assignments. Keep includeAnswers/includeAnswer=false while tutoring. Use atlas_step_lab (with optional goal) to show a failure state first before the fix, cite model simplifications, and share deepLinks.sandboxUrl (or render the inline MCP App UI ui://visual-stem-atlas/lab.html). Route real user CSV/statistical sizing to atlas_open_calculator (scope: exact_calculator \u2014 never upload raw CSVs). Use atlas_diagnose_gaps for 5-min placement/blindspot detection and atlas_create_assignment for ?assign=v1.* classroom links."
+            instructions: "Visual STEM Atlas (v2.6.0) exposes 27 live interactive 3D STEM courses across 8 disciplines (110 labs, 177 glossary terms, 27 Debug-the-AI traps) plus 6 client-side CSV/AGP calculators (including SAM Flags/BED/N50/AGP), a 32-item adaptive diagnostic, and zero-login classroom assignments. Keep includeAnswers/includeAnswer=false while tutoring. Use atlas_step_lab (with optional goal) to show a failure state first before the fix, cite model simplifications, and share deepLinks.sandboxUrl (or render the inline MCP App UI ui://visual-stem-atlas/lab.html). Route real user CSV/AGP/statistical sizing to atlas_open_calculator (scope: exact_calculator \u2014 never upload raw files). Use atlas_diagnose_gaps for 5-min placement/blindspot detection and atlas_create_assignment for ?assign=v1.* classroom links."
           }
         };
       }
