@@ -1,28 +1,68 @@
 # Visual STEM Atlas (`stem·3d`)
 
-An interactive, 100% client-side **3D STEM learning atlas** covering **20 chapters and 82 hands-on labs** across **Mathematics, Physics, Chemistry, Biology, and Biotechnology** — built with Three.js, TypeScript, and Vite.
+An interactive **3D STEM learning atlas & AI-agent lab harness** covering **26 chapters, 106 hands-on 3D labs, 165 glossary terms, and 26 anti-sycophancy Debug-the-AI cases** across **7 disciplines**: **Mathematics, Physics, Chemistry, Biology, Biotechnology, Biostatistics, and ML & AI for Bio** — built with Three.js, TypeScript, Vite, and Vercel Functions.
 
 - **Live Site:** [https://visual-stem-atlas.vercel.app](https://visual-stem-atlas.vercel.app)
+- **Remote MCP Server (Zero Auth):** `https://visual-stem-atlas.vercel.app/api/mcp` ([Discovery JSON](https://visual-stem-atlas.vercel.app/api/mcp))
 - **Debug the AI Tutor:** [https://visual-stem-atlas.vercel.app/debug-ai/](https://visual-stem-atlas.vercel.app/debug-ai/)
 - **Developer & AI Agent API Docs:** [https://visual-stem-atlas.vercel.app/docs/](https://visual-stem-atlas.vercel.app/docs/)
 - **OpenAPI 3.1 Spec:** [`/openapi.json`](https://visual-stem-atlas.vercel.app/openapi.json) · **LLM Discovery Index:** [`/llms.txt`](https://visual-stem-atlas.vercel.app/llms.txt)
+- **Agent Skill:** [`skills/visual-stem-atlas/SKILL.md`](skills/visual-stem-atlas/SKILL.md)
 
 ---
 
-## Why This Exists (Learning in the Age of AI Agents)
+## Why This Exists (Learning & Grounding in the Age of AI Agents)
 
-Text-based AI agents solve homework effortlessly while silently eroding spatial intuition, productive failure, and verified mastery. Every episode in **Visual STEM Atlas** uses a deterministic 3D physics/biology engine to enforce active learning:
+Text-based AI agents solve homework effortlessly while silently eroding spatial intuition, productive failure, and statistical rigor — and routinely hallucinate thermodynamics, p-values, or biological ML validation. Every episode in **Visual STEM Atlas** uses a deterministic 3D simulation engine for both **students** and **AI agents**:
 
 1. **Predict** — Commit to a hypothesis before the simulation runs (zero penalty for guessing).
-2. **Failure-First 3D Experiment** — Manipulate live 3D variables and break the system first (overheat the agarose gel, freeze the Haber-Bosch reactor, explode gradient descent) before locking in the working solution.
-3. **Transfer Challenge** — Apply the mechanism to a brand-new real-world scenario (4 shuffled options with specific `whyWrong` explanations).
-4. **Stateless Classroom Proof Card** — Teachers generate zero-login `?assign=v1.*` focus links (with optional **Variant Seed**) and verify tamper-evident checksum Proof Cards containing the student's **1–2 sentence Causal Explain-Back**.
-5. **Debug the AI (20/20 Cases)** — Expose realistic AI sycophancy traps, spatial-blindness errors, and law hallucinations using live 3D evidence — one dedicated challenge per chapter.
-6. **3D Formula Sandbox (`?sandbox=1&model=<id>`)** — Jump straight into any chapter's interactive 3D modes, multi-slider controls, and governing equations to sanity-check homework or AI outputs.
+2. **Failure-First 3D Experiment** — Manipulate live 3D variables and break the system first (leak patient donors across train/test, inflate AUROC on 1% prevalence, p-hack underpowered mice, overheat Haber-Bosch) before locking in the working solution.
+3. **Transfer Challenge** — Apply the mechanism to a brand-new real-world scenario with targeted `whyWrong` explanations.
+4. **Stateless Classroom Proof Card** — Teachers generate zero-login `?assign=v1.*` focus links (with optional **Variant Seed**) and verify tamper-evident checksum Proof Cards containing the student's **Causal Explain-Back**.
+5. **Debug the AI (26/26 Cases)** — Expose realistic AI sycophancy traps, spatial-blindness errors, data-leakage mirages, and law hallucinations using live 3D evidence — one dedicated challenge per chapter.
+6. **Parameterized 3D Formula Sandbox (`?sandbox=1&model=<ch>&ep=<ep>&params=k:v`)** — Jump straight into any chapter's exact episode and pre-configured slider state to sanity-check homework, inspect a failure mode, or share a live 3D state from an AI chat.
+7. **Zero-Auth Remote MCP Server (`/api/mcp`)** — AI agents (Claude, Cursor, Antigravity, ChatGPT, custom agents) can search all 106 labs, run deterministic pedagogical simulations headlessly, audit misconceptions, and hand learners parameterized interactive 3D links.
 
 ---
 
-## Curriculum Matrix (5 Disciplines × 4 Mastery Tiers = 20 Chapters · 82 Labs)
+## Connect Your AI Agent (Remote MCP Server)
+
+Visual STEM Atlas exposes a stateless Streamable HTTP **MCP Server** (`JSON-RPC 2.0`, protocol `2025-03-26`, zero API key required):
+
+```json
+{
+  "mcpServers": {
+    "visual-stem-atlas": {
+      "url": "https://visual-stem-atlas.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+### MCP Tools (6)
+
+| Tool | Purpose |
+| :--- | :--- |
+| `atlas_search` | Search all 26 courses, 106 labs, 165 glossary terms, 26 Debug-the-AI traps, and cross-subject pathways |
+| `atlas_get_lab` | Inspect sliders, bounds, governing equations, objectives, misconceptions, and model simplifications (`includeAnswers` defaults to `false` for Socratic tutoring) |
+| `atlas_step_lab` | Run a lab's deterministic pedagogical model at custom slider values and return `{ evaluation: { status, zoneId, headline, detail }, deepLinks: { sandboxUrl, embedUrl, guidedUrl } }` |
+| `atlas_get_debug_ai_case` | Fetch one or more anti-sycophancy / AI hallucination traps |
+| `atlas_get_pathway` | Retrieve curated first-principles cross-subject learning pathways |
+| `atlas_build_embed` | Build ready-to-share parameterized 3D Sandbox/Embed URLs and `<iframe>` snippets |
+
+**Quick `curl` test:**
+
+```bash
+curl -sS -X POST -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"atlas_step_lab","arguments":{"chapterId":"ml-leakage-overfitting","episodeId":"donor-cell-leakage","params":{"split":0,"effect":0.8}}}}' \
+  https://visual-stem-atlas.vercel.app/api/mcp
+```
+
+Also exposes 4 MCP Resources (`atlas://catalog`, `atlas://glossary`, `atlas://pathways`, `atlas://debug-ai`), 1 Resource Template (`atlas://chapter/{chapterId}`), and 2 Prompts (`teach_first_principles`, `audit_misconception_trap`).
+
+---
+
+## Curriculum Matrix (7 Disciplines · 26 Live Chapters · 106 3D Labs)
 
 | Discipline | Tier 1 · Foundations | Tier 2 · Mechanisms | Tier 3 · Frontiers | Tier 4 · Systems |
 | :--- | :--- | :--- | :--- | :--- |
@@ -31,29 +71,32 @@ Text-based AI agents solve homework effortlessly while silently eroding spatial 
 | **Chemistry** | Chemical Bonding & Polarity | Enzyme Catalysis & Transition States | Molecular Orbitals & Chirality | Chemical Equilibrium & Le Chatelier |
 | **Biology** | From DNA to Protein (6 eps) | Action Potentials & Neurons | Epigenetics & Gene Circuits | ATP Synthase & Cellular Respiration |
 | **Biotechnology** | PCR & DNA Amplification | CRISPR-Cas9 Gene Editing | mRNA Vaccines & Lipid Nanoparticles | DNA Sequencing & Gel Electrophoresis |
+| **Biostatistics** | Sampling, P-Values & Power | Linear Models, ANOVA & Mixed Effects | Multiple Testing, FDR, PCA & Bayes | Survival, Logistic GLMs & Causal DAGs |
+| **ML & AI for Bio** | Splits, Leakage & Overfitting | Metrics, Imbalance & Calibration | *(Wave 3 planned)* | *(Wave 4 planned)* |
 
 ---
 
-## Public API & AI-Agent Endpoints
+## Public API & Discovery Endpoints
 
 100% public, read-only, CORS-enabled (`Access-Control-Allow-Origin: *`), zero API keys required.
 
 | Endpoint | Format | Description |
 | :--- | :--- | :--- |
-| `/openapi.json` | OpenAPI 3.1 JSON | Self-describing schema for all public endpoints |
-| `/.well-known/api-catalog` | Linkset JSON | Discovery catalog linking OpenAPI, docs & `llms.txt` |
-| `/api/catalog.json` | JSON | All 5 subjects, 20 chapters, 5 pathways, deep-link URLs |
-| `/api/glossary.json` | JSON | Complete plain-English STEM glossary with chapter links |
+| `/api/mcp` | Streamable HTTP MCP | Live stateless MCP JSON-RPC 2.0 server (`GET` returns discovery JSON, `POST` runs tools/resources/prompts) |
+| `/openapi.json` | OpenAPI 3.1 JSON | Self-describing schema for all public JSON endpoints and `/api/mcp` |
+| `/.well-known/api-catalog` | Linkset JSON | RFC 9727 discovery catalog linking OpenAPI, docs, `llms.txt` & `/api/mcp` |
+| `/api/catalog.json` | JSON | All 7 subjects, 26 chapters, cross-subject pathways, deep-link URLs |
+| `/api/glossary.json` | JSON | All 165 plain-English STEM glossary definitions with chapter links |
 | `/api/chapters/{id}.json` | JSON | Episode objectives, equations, misconceptions & simplifications |
-| `/llms.txt` & `/llms-full.txt` | Markdown | Agent guidance, deep-link protocol & full curriculum compendium |
+| `/llms.txt` & `/llms-full.txt` | Markdown | Agent guidance, MCP quickstart, deep-link protocol & full curriculum compendium |
 | `/` (`Accept: text/markdown`) | Markdown | Content-negotiated agent index with `Vary: Accept` |
 
-### Deep-Link Templates
+### Parameterized Deep-Link Templates
+- Parameterized 3D Formula Sandbox: `/?sandbox=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}`
+- Parameterized Iframe Embed: `/?embed=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}`
 - Guided Episode: `/?model={chapterId}&ep={1..N}` or `/chapters/{chapterId}/{episodeId}/`
-- Multi-Mode 3D Formula Sandbox: `/?sandbox=1&model={chapterId}`
 - Debug the AI Lab: `/debug-ai/` or `/#/debug-ai?case={caseId}`
 - Daily 60-Second 3D Spark: `/spark/`
-- Clean Iframe Embed: `/?embed=1&model={chapterId}`
 - Classroom Focus Mode: `/?assign=v1.{base64urlPayload}`
 
 ---
@@ -64,8 +107,8 @@ Text-based AI agents solve homework effortlessly while silently eroding spatial 
 npm install
 npm run dev        # Start local Vite dev server
 npm run typecheck  # TypeScript check (tsc --noEmit)
-npm test           # Run Vitest suite (platform integrity, routes, Proof Cards, Debug-the-AI)
-npm run build      # Build app + generate 114+ static GEO pages, OpenAPI 3.1 & JSON APIs
+npm test           # Run Vitest suite (platform integrity + all 106 labs headlessly + MCP protocol)
+npm run build      # Build app + 144 static GEO pages + OpenAPI 3.1 + bundled api/mcp.js
 ```
 
 ---
@@ -73,11 +116,13 @@ npm run build      # Build app + generate 114+ static GEO pages, OpenAPI 3.1 & J
 ## Architecture
 
 - **`src/chapters/<subject>/<chapterId>/`** — Modular 3D stage (`stage.ts`), interactive episodes (`episodes.ts`), curriculum metadata (`curriculum.ts`), and chapter registration (`index.ts`).
+- **`src/harness/`** — Zero-DOM headless simulation engine (`headlessRunner.ts`), compact URL parameter codec (`deepLinks.ts`), transport-agnostic MCP JSON-RPC 2.0 server (`mcpServer.ts`), and Vercel Fetch entry (`mcpEntry.ts`).
+- **`api/mcp.js`** — Self-contained ESM Vercel Node.js Function bundled via `scripts/buildMcpFunction.mjs` (`esbuild`).
 - **`src/registry/`** — Single source of truth for subjects, chapters, tiers, equations, hooks, pathways, curriculum index, and dependency-free `routeManifest.ts`.
-- **`src/core/`** — `CameraRig` (with dynamic bottom-dock clearance), `SheetRunner`, `DirectorHelpers`, `AssignmentSession` (with `variantSeed` & `explainBack` checksums), `ProgressTracker`, `SpacedReview`, `Router`.
-- **`src/ui/` & `src/debugAi/` & `src/spark/` & `src/map/`** — Study Platform homepage, 3D Knowledge Map (`#/map`), Multi-Mode Formula Sandbox (`?sandbox=1`), Debug-the-AI (`#/debug-ai`), Daily Spark (`#/spark`).
+- **`src/core/`** — `CameraRig`, `SheetRunner` (Autoplay Off by default), `DirectorHelpers`, `AssignmentSession`, `ProgressTracker`, `SpacedReview`, `Router`, and `sandboxProbe`.
+- **`src/ui/` & `src/debugAi/` & `src/spark/` & `src/map/`** — Study Platform homepage, Guided Tour, 3D Knowledge Map (`#/map`), Multi-Mode Formula Sandbox (`?sandbox=1`), Debug-the-AI (`#/debug-ai`), Daily Spark (`#/spark`).
 - **`scripts/geoPlugin.ts`** — Vite build plugin generating pre-rendered static HTML, `Schema.org` JSON-LD, OpenAPI 3.1, static JSON APIs, `llms.txt`, `llms-full.txt`, `sitemap.xml`, and `robots.txt`.
-- **`middleware.ts`** — Vercel Routing Middleware providing real HTTP `404` responses (JSON `application/problem+json` for `/api/*`, Markdown for agents, HTML for browsers) and `Accept: text/markdown` negotiation with `Vary: Accept`.
+- **`middleware.ts`** — Vercel Routing Middleware providing real HTTP `404` responses (RFC 9457 `application/problem+json` for `/api/*`, Markdown for agents, HTML for browsers) and `Accept: text/markdown` negotiation with `Vary: Accept`.
 
 ## License & Privacy
 
