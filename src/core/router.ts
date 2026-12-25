@@ -1,12 +1,13 @@
 import { CHAPTER_GUIDES } from '../registry/curriculumIndex';
 import { CHAPTER_CATALOG } from '../registry/subjects';
+import { parseLabParams, serializeLabParams } from '../harness/deepLinks';
 import { decodeAssignment, encodeAssignment, type AssignmentSpec } from './assignment';
 
 export type ReferenceViewName = 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about';
 
 export type AppRoute =
-  | { mode: 'embed'; chapterId: string }
-  | { mode: 'sandbox'; chapterId: string }
+  | { mode: 'embed'; chapterId: string; episodeIndex?: number; params?: Record<string, number> }
+  | { mode: 'sandbox'; chapterId: string; episodeIndex?: number; params?: Record<string, number> }
   | { mode: 'assign'; assignment: AssignmentSpec; rawToken: string; episodeIndex: number }
   | { mode: 'episode'; chapterId: string; episodeIndex: number; eq?: boolean; labels?: boolean }
   | { mode: 'spark' }
@@ -66,14 +67,28 @@ export function parseRoute(urlStr: string): AppRoute {
   if (sp.get('embed') === '1') {
     const model = sp.get('model');
     const chapterId = isValidChapterId(model) ? model : 'central-dogma';
-    return { mode: 'embed', chapterId };
+    const epIdx = sp.has('ep') ? resolveEpisodeIndex(chapterId, sp.get('ep')) : undefined;
+    const params = parseLabParams(sp.get('params'));
+    return {
+      mode: 'embed',
+      chapterId,
+      ...(typeof epIdx === 'number' ? { episodeIndex: epIdx } : {}),
+      ...(params ? { params } : {}),
+    };
   }
 
-  // 1b. Direct 3D Formula Sandbox (homework sanity-check mode)
+  // 1b. Direct 3D Formula Sandbox (homework sanity-check & parameterized agent deep-link mode)
   if (sp.get('sandbox') === '1') {
     const model = sp.get('model');
     const chapterId = isValidChapterId(model) ? model : 'central-dogma';
-    return { mode: 'sandbox', chapterId };
+    const epIdx = sp.has('ep') ? resolveEpisodeIndex(chapterId, sp.get('ep')) : undefined;
+    const params = parseLabParams(sp.get('params'));
+    return {
+      mode: 'sandbox',
+      chapterId,
+      ...(typeof epIdx === 'number' ? { episodeIndex: epIdx } : {}),
+      ...(params ? { params } : {}),
+    };
   }
 
   // 2. Stateless Classroom Focus Mode (?assign=v1.<payload>)
@@ -107,7 +122,14 @@ export function parseRoute(urlStr: string): AppRoute {
   }
 
   if (hashParts[0]?.toLowerCase() === 'sandbox' && isValidChapterId(hashParts[1])) {
-    return { mode: 'sandbox', chapterId: hashParts[1] };
+    const epIdx = sp.has('ep') ? resolveEpisodeIndex(hashParts[1], sp.get('ep')) : undefined;
+    const params = parseLabParams(sp.get('params'));
+    return {
+      mode: 'sandbox',
+      chapterId: hashParts[1],
+      ...(typeof epIdx === 'number' ? { episodeIndex: epIdx } : {}),
+      ...(params ? { params } : {}),
+    };
   }
 
   // 4. Hash-based Spark, Debug-AI & Reference views
@@ -192,10 +214,28 @@ function normalizeRootBase(pathname = '/'): string {
 export function serializeRoute(route: AppRoute, pathname = '/'): string {
   const base = normalizeRootBase(pathname);
   switch (route.mode) {
-    case 'embed':
-      return `${base}?embed=1&model=${encodeURIComponent(route.chapterId)}`;
-    case 'sandbox':
-      return `${base}?sandbox=1&model=${encodeURIComponent(route.chapterId)}`;
+    case 'embed': {
+      const qs = new URLSearchParams();
+      qs.set('embed', '1');
+      qs.set('model', route.chapterId);
+      if (typeof route.episodeIndex === 'number' && route.episodeIndex > 0) {
+        qs.set('ep', String(route.episodeIndex + 1));
+      }
+      const p = serializeLabParams(route.params);
+      if (p) qs.set('params', p);
+      return `${base}?${qs.toString()}`;
+    }
+    case 'sandbox': {
+      const qs = new URLSearchParams();
+      qs.set('sandbox', '1');
+      qs.set('model', route.chapterId);
+      if (typeof route.episodeIndex === 'number' && route.episodeIndex > 0) {
+        qs.set('ep', String(route.episodeIndex + 1));
+      }
+      const p = serializeLabParams(route.params);
+      if (p) qs.set('params', p);
+      return `${base}?${qs.toString()}`;
+    }
     case 'assign': {
       const token = route.rawToken || encodeAssignment(route.assignment);
       const ep = route.episodeIndex > 0 ? `&ep=${route.episodeIndex + 1}` : '';

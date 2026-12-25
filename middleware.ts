@@ -2,7 +2,7 @@ import { next, rewrite } from '@vercel/functions';
 
 export const config = {
   matcher: [
-    '/((?!assets/|favicon\\.svg|og-image\\.png|robots\\.txt|sitemap\\.xml|openapi\\.json|llms\\.txt|llms-full\\.txt|\\.well-known/|google[a-z0-9]+\\.html).*)',
+    '/((?!assets/|api/mcp(?:/.*)?$|favicon\\.svg|og-image\\.png|robots\\.txt|sitemap\\.xml|openapi\\.json|llms\\.txt|llms-full\\.txt|\\.well-known/|google[a-z0-9]+\\.html).*)',
   ],
 };
 
@@ -59,6 +59,7 @@ const VALID_STATIC_PATHS = new Set<string>([
 ]);
 
 const VALID_API_PATHS = new Set<string>([
+  '/api/mcp',
   '/api/catalog.json',
   '/api/glossary.json',
   ...Object.keys(CHAPTER_EPISODE_MANIFEST).map((chId) => `/api/chapters/${chId}.json`),
@@ -175,7 +176,7 @@ export default function middleware(request: Request): Response {
       <p>No lab or page exists at <code>${url.pathname.replace(/[<>&"]/g, '')}</code> on Visual STEM Atlas.</p>
       <nav>
         <a href="/">← Study Home</a>
-        <a href="/subjects/">All 20 Courses</a>
+        <a href="/subjects/">All 26 Courses</a>
         <a href="/docs/">API Docs</a>
         <a href="/llms.txt">llms.txt</a>
       </nav>

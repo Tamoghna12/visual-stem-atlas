@@ -7,11 +7,11 @@ export class EmbedHudController {
   private linkEl = document.getElementById('embedFullLink') as HTMLAnchorElement;
   private ctrlWrap = document.getElementById('embedControl')!;
 
-  public show(chapter: ChapterModule<any>, control?: LandingControlSpec): void {
+  public show(chapter: ChapterModule<any>, control?: LandingControlSpec, episodeIndex = 0): void {
     const subj = SUBJECT_MAP[chapter.subject];
     this.root.style.setProperty('--c', subj.color);
     this.titleEl.textContent = `${subj.name}: ${chapter.title}`;
-    this.linkEl.href = `${location.origin}${location.pathname}?model=${encodeURIComponent(chapter.id)}&ep=1`;
+    this.linkEl.href = `${location.origin}${location.pathname}?model=${encodeURIComponent(chapter.id)}&ep=${episodeIndex + 1}`;
 
     this.ctrlWrap.innerHTML = '';
     if (control) {

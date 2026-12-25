@@ -787,25 +787,28 @@ export function geoStaticPlugin(): Plugin {
       <p>No API key or sign-up is required. All endpoints are statically served from Vercel's global edge CDN with <code>Cache-Control: public, max-age=3600, s-maxage=86400</code>.</p>
       <h2>Endpoints</h2>
       <ul>
+        <li><code>POST /api/mcp</code> — Stateless Streamable HTTP <strong>MCP Server</strong> (zero auth) exposing 6 tools: <code>atlas_search</code>, <code>atlas_get_lab</code>, <code>atlas_step_lab</code>, <code>atlas_get_debug_ai_case</code>, <code>atlas_get_pathway</code>, and <code>atlas_build_embed</code> (<code>GET /api/mcp</code> returns JSON discovery metadata).</li>
         <li><code>GET /openapi.json</code> — Full OpenAPI 3.1.0 specification describing all schemas and parameters.</li>
-        <li><code>GET /.well-known/api-catalog</code> — RFC 9727 API discovery linkset.</li>
+        <li><code>GET /.well-known/api-catalog</code> — RFC 9727 API discovery linkset (includes MCP server link).</li>
         <li><code>GET /api/catalog.json</code> — Index of all ${SUBJECTS.length} subjects, ${liveChapters.length} live chapters, ${CROSS_SUBJECT_PATHWAYS.length} pathways, and deep-link templates.</li>
         <li><code>GET /api/glossary.json</code> — All ${ALL_GLOSSARY_TERMS.length} plain-English STEM glossary definitions linked to chapters.</li>
         <li><code>GET /api/chapters/{chapterId}.json</code> — Full chapter payload including episode learning objectives, governing equations, misconceptions, and model simplifications.</li>
         <li><code>GET /llms.txt</code> &amp; <code>GET /llms-full.txt</code> — Markdown curriculum index and full compendium for LLM retrieval.</li>
       </ul>
       <h2>Quickstart Examples</h2>
-      <pre>curl -sS ${escHtml(siteUrl)}/api/catalog.json
-curl -sS ${escHtml(siteUrl)}/api/chapters/chemical-equilibrium.json
-curl -sS -H "Accept: text/markdown" ${escHtml(siteUrl)}/</pre>
+      <pre>curl -sS ${escHtml(siteUrl)}/api/mcp
+curl -sS -X POST -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"atlas_step_lab","arguments":{"chapterId":"ml-leakage-overfitting","episodeId":"donor-cell-leakage","params":{"split":0,"effect":0.8}}}}' \\
+  ${escHtml(siteUrl)}/api/mcp
+curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
       <h2 id="errors">Error Responses (RFC 9457)</h2>
       <p>Nonexistent API paths return HTTP <code>404</code> with <code>Content-Type: application/problem+json</code> containing <code>code</code>, <code>detail</code>, and a <code>resolution</code> hint pointing back to <code>/openapi.json</code>. Unknown site routes return HTTP <code>404</code> with Markdown when <code>Accept: text/markdown</code> is requested.</p>
       <h2>Interactive Deep-Link Protocol</h2>
       <ul>
         <li>Guided 3D Episode: <code>${escHtml(siteUrl)}/?model={chapterId}&amp;ep={1..N}</code></li>
-        <li>Multi-Mode 3D Formula Sandbox: <code>${escHtml(siteUrl)}/?sandbox=1&amp;model={chapterId}</code></li>
+        <li>Parameterized 3D Formula Sandbox: <code>${escHtml(siteUrl)}/?sandbox=1&amp;model={chapterId}&amp;ep={episodeId}&amp;params={k:v,k2:v2}</code></li>
         <li>Anti-Sycophancy Debug the AI: <code>${escHtml(siteUrl)}/debug-ai/</code></li>
-        <li>Iframe Embed: <code>${escHtml(siteUrl)}/?embed=1&amp;model={chapterId}</code></li>
+        <li>Parameterized Iframe Embed: <code>${escHtml(siteUrl)}/?embed=1&amp;model={chapterId}&amp;ep={episodeId}&amp;params={k:v,k2:v2}</code></li>
         <li>Stateless Classroom Assignment: <code>${escHtml(siteUrl)}/?assign=v1.{base64urlPayload}</code></li>
       </ul>
       <p>Source code &amp; issues: <a href="https://github.com/Tamoghna12/visual-stem-atlas">github.com/Tamoghna12/visual-stem-atlas</a></p>`,
@@ -881,23 +884,65 @@ curl -sS -H "Accept: text/markdown" ${escHtml(siteUrl)}/</pre>
       const openApiSpec = {
         openapi: '3.1.0',
         info: {
-          title: 'Visual STEM Atlas Public Curriculum API',
-          version: '2.2.0',
-          summary: 'Read-only, zero-auth STEM curriculum, equations, glossary, and deep-link metadata API.',
-          description: `Public static JSON API backing Visual STEM Atlas (stem·3d): ${SUBJECTS.length} subjects, ${liveChapters.length} live 3D chapters, ${TOTAL_EPISODES_COUNT} interactive labs, ${ALL_GLOSSARY_TERMS.length} glossary terms, and ${DEBUG_AI_CASES.length} anti-sycophancy Debug-the-AI challenges.`,
+          title: 'Visual STEM Atlas Public Curriculum & MCP API',
+          version: '2.3.0',
+          summary: 'Read-only, zero-auth STEM curriculum, headless simulation MCP server, equations, glossary, and deep-link metadata API.',
+          description: `Public JSON API & Streamable HTTP MCP server backing Visual STEM Atlas (stem·3d): ${SUBJECTS.length} subjects, ${liveChapters.length} live 3D chapters, ${TOTAL_EPISODES_COUNT} interactive labs, ${ALL_GLOSSARY_TERMS.length} glossary terms, and ${DEBUG_AI_CASES.length} anti-sycophancy Debug-the-AI challenges.`,
           contact: {
             name: 'Visual STEM Atlas',
             url: `${siteUrl}/contact/`,
             email: 'contact@visual-stem-atlas.org',
           },
         },
-        servers: [{ url: siteUrl, description: 'Production CDN' }],
+        servers: [{ url: siteUrl, description: 'Production CDN & Fluid Compute' }],
         paths: {
+          '/api/mcp': {
+            get: {
+              operationId: 'getMcpDiscovery',
+              summary: 'Get MCP server discovery metadata',
+              description: 'Returns stateless Streamable HTTP MCP server info, supported protocol versions, available tools, resources, and scope disclaimer.',
+              responses: {
+                '200': {
+                  description: 'MCP discovery document JSON',
+                  content: { 'application/json': { schema: { type: 'object' } } },
+                },
+              },
+            },
+            post: {
+              operationId: 'callMcpJsonRpc',
+              summary: 'Invoke Visual STEM Atlas MCP server (JSON-RPC 2.0)',
+              description: 'Supports initialize, ping, tools/list, tools/call (atlas_search, atlas_get_lab, atlas_step_lab, atlas_get_debug_ai_case, atlas_get_pathway, atlas_build_embed), resources/list, resources/templates/list, resources/read, prompts/list, and prompts/get.',
+              requestBody: {
+                required: true,
+                content: {
+                  'application/json': {
+                    schema: {
+                      type: 'object',
+                      required: ['jsonrpc', 'method'],
+                      properties: {
+                        jsonrpc: { type: 'string', const: '2.0' },
+                        id: { oneOf: [{ type: 'string' }, { type: 'integer' }, { type: 'null' }] },
+                        method: { type: 'string' },
+                        params: { type: 'object' },
+                      },
+                    },
+                  },
+                },
+              },
+              responses: {
+                '200': {
+                  description: 'JSON-RPC 2.0 response payload',
+                  content: { 'application/json': { schema: { type: 'object' } } },
+                },
+                '202': { description: 'Notification accepted (no response body)' },
+              },
+            },
+          },
           '/api/catalog.json': {
             get: {
               operationId: 'getCurriculumCatalog',
               summary: 'Get complete STEM curriculum catalog and deep-link templates',
-              description: 'Returns all 5 STEM disciplines, all 20 live 3D chapters with episode IDs, canonical/sandbox/embed deep links, cross-subject pathways, and platform statistics.',
+              description: `Returns all ${SUBJECTS.length} STEM disciplines, all ${liveChapters.length} live 3D chapters with episode IDs, canonical/sandbox/embed deep links, cross-subject pathways, and platform statistics.`,
               responses: {
                 '200': {
                   description: 'Complete curriculum catalog JSON',
@@ -1044,6 +1089,7 @@ curl -sS -H "Accept: text/markdown" ${escHtml(siteUrl)}/</pre>
                 'service-desc': [{ href: `${siteUrl}/openapi.json`, type: 'application/openapi+json' }],
                 'service-doc': [{ href: `${siteUrl}/docs/`, type: 'text/html' }],
                 describedby: [{ href: `${siteUrl}/llms.txt`, type: 'text/markdown' }],
+                mcp: [{ href: `${siteUrl}/api/mcp`, type: 'application/json' }],
               },
             ],
           },
@@ -1066,19 +1112,20 @@ curl -sS -H "Accept: text/markdown" ${escHtml(siteUrl)}/</pre>
         '- **AI-literacy & anti-sycophancy drills** where students expose confident-sounding AI errors in 3D via `/debug-ai/`.',
         '- **Zero-login classroom labs** producing tamper-evident Proof Cards with Causal Explain-Back via `/?assign=v1.{payload}`.',
         '',
-        '## Machine-Readable Endpoints',
-        `- [OpenAPI 3.1 Specification](${siteUrl}/openapi.json): Typed schema of all public JSON endpoints.`,
-        `- [Developer & AI Agent API Docs](${siteUrl}/docs/): Human-readable API guide, examples, and RFC 9457 error format.`,
+        '## Machine-Readable Endpoints & MCP Server',
+        `- [Remote MCP Server (Streamable HTTP)](${siteUrl}/api/mcp): Stateless zero-auth JSON-RPC 2.0 MCP endpoint with 6 tools (\`atlas_search\`, \`atlas_get_lab\`, \`atlas_step_lab\`, \`atlas_get_debug_ai_case\`, \`atlas_get_pathway\`, \`atlas_build_embed\`).`,
+        `- [OpenAPI 3.1 Specification](${siteUrl}/openapi.json): Typed schema of all public JSON endpoints and \`/api/mcp\`.`,
+        `- [Developer & AI Agent API Docs](${siteUrl}/docs/): Human-readable API guide, MCP quickstart, and RFC 9457 error format.`,
         `- [Full Curriculum Compendium (Markdown)](${siteUrl}/llms-full.txt): Complete text of all ${liveChapters.length} chapters, ${TOTAL_EPISODES_COUNT} episode objectives, equations, ${ALL_GLOSSARY_TERMS.length} glossary terms, misconceptions, and ${DEBUG_AI_CASES.length} Debug-the-AI cases.`,
         `- [Catalog JSON API](${siteUrl}/api/catalog.json): Structured index of all subjects, chapters, episode IDs, and deep-link templates.`,
         `- [Glossary JSON API](${siteUrl}/api/glossary.json): All ${ALL_GLOSSARY_TERMS.length} STEM glossary terms with chapter links.`,
         '',
         '## Deep-Link Protocol for AI Tutors & Search Citations',
         `- Guided 3D Episode: \`${siteUrl}/chapters/{chapterId}/{episodeId}/\` or \`${siteUrl}/?model={chapterId}&ep={1..N}\``,
-        `- Instant 3D Formula Sandbox (homework sanity-checker): \`${siteUrl}/?sandbox=1&model={chapterId}\``,
+        `- Parameterized 3D Formula Sandbox: \`${siteUrl}/?sandbox=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}\``,
         `- Anti-Sycophancy Debug-the-AI Lab: \`${siteUrl}/debug-ai/\``,
         `- Daily 60-Second 3D Spark: \`${siteUrl}/spark/\``,
-        `- Clean Iframe Embed: \`${siteUrl}/?embed=1&model={chapterId}\``,
+        `- Parameterized Iframe Embed: \`${siteUrl}/?embed=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}\``,
         `- Stateless Classroom Assignment: \`${siteUrl}/?assign=v1.{base64urlPayload}\``,
         '',
         `## Interactive 3D Chapters (${liveChapters.length} Live)`,

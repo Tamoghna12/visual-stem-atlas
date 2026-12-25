@@ -2,6 +2,7 @@ import type { ChapterModule, LandingControlSpec } from '../chapters/types';
 import type { CameraRig } from '../core/cameraRig';
 import { probeEpisodeLab, type ProbedSandboxLab } from '../core/sandboxProbe';
 import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
+import { buildSandboxDeepLink } from '../harness/deepLinks';
 import { EPISODE_EQUATIONS } from '../registry/equations';
 import { SUBJECT_MAP } from '../registry/subjects';
 
@@ -37,22 +38,25 @@ export class SandboxHudController {
     landingControl: LandingControlSpec | undefined,
     actors?: any,
     rig?: CameraRig,
+    initialEpIdx = 0,
+    initialParams?: Record<string, number>,
   ): void {
     this.activeChapter = chapter;
     this.fallbackControl = landingControl;
     this.activeActors = actors ?? null;
     this.activeRig = rig ?? null;
-    this.activeEpIdx = 0;
+    const clampedIdx = Math.max(0, Math.min(chapter.episodes.length - 1, initialEpIdx));
+    this.activeEpIdx = clampedIdx;
 
     const subj = SUBJECT_MAP[chapter.subject];
     this.titleEl.textContent = `${subj.name} · Multi-Mode Sandbox`;
     this.card.style.setProperty('--c', subj.color);
     this.root.classList.remove('off');
 
-    void this.loadEpisodeMode(0);
+    void this.loadEpisodeMode(clampedIdx, initialParams);
   }
 
-  private async loadEpisodeMode(epIdx: number): Promise<void> {
+  private async loadEpisodeMode(epIdx: number, initialParams?: Record<string, number>): Promise<void> {
     const chapter = this.activeChapter;
     if (!chapter) return;
     this.activeEpIdx = Math.max(0, Math.min(chapter.episodes.length - 1, epIdx));
@@ -73,10 +77,10 @@ export class SandboxHudController {
       }
     }
 
-    this.render(probed);
+    this.render(probed, initialParams);
   }
 
-  private render(probed: ProbedSandboxLab | null): void {
+  private render(probed: ProbedSandboxLab | null, initialParams?: Record<string, number>): void {
     const chapter = this.activeChapter;
     if (!chapter) return;
     const subj = SUBJECT_MAP[chapter.subject];
@@ -104,9 +108,16 @@ export class SandboxHudController {
           : [];
 
     const values: Record<string, number> = {};
-    for (const s of sliders) values[s.id] = s.value;
-
-    const shareUrl = `${location.origin}${location.pathname}?sandbox=1&model=${encodeURIComponent(chapter.id)}`;
+    for (const s of sliders) {
+      const override = initialParams?.[s.id];
+      if (typeof override === 'number' && Number.isFinite(override)) {
+        const clamped = Math.max(s.min, Math.min(s.max, override));
+        values[s.id] = clamped;
+        s.onChange(clamped);
+      } else {
+        values[s.id] = s.value;
+      }
+    }
 
     this.card.innerHTML = `
       <div class="da-head">
@@ -176,9 +187,9 @@ export class SandboxHudController {
       row.innerHTML = `
         <div class="da-sim-top">
           <span>${esc(s.label)}</span>
-          <output>${esc(fmt(s.value))}</output>
+          <output>${esc(fmt(values[s.id]))}</output>
         </div>
-        <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.value}" aria-label="${esc(s.label)}" />
+        <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${values[s.id]}" aria-label="${esc(s.label)}" />
       `;
       const input = row.querySelector('input')!;
       const out = row.querySelector('output')!;
@@ -200,6 +211,7 @@ export class SandboxHudController {
       this.onOpenDebugAi?.(chapter.id);
     });
     this.card.querySelector('#sbxCopyBtn')?.addEventListener('click', (e) => {
+      const shareUrl = buildSandboxDeepLink(location.origin, chapter.id, ep?.id, values);
       void navigator.clipboard?.writeText(shareUrl);
       const btn = e.currentTarget as HTMLButtonElement;
       btn.textContent = 'Copied ✓';

@@ -8,6 +8,8 @@ import { createDirectorHelpers } from './core/director';
 import { ProgressTracker } from './core/progress';
 import { applyRouteToHistory, parseRoute, type AppRoute } from './core/router';
 import { CancelledError, SheetRunner } from './core/runner';
+import { probeEpisodeLab } from './core/sandboxProbe';
+import { SUBJECTS } from './registry/subjects';
 import type { ConstellationStage } from './map/constellationStage';
 import { MapHudController } from './map/mapView';
 import { CHAPTER_CATALOG } from './registry/subjects';
@@ -235,17 +237,40 @@ class PlatformApp {
     };
 
     this.bindEvents();
+    this.exposeAgentBridge();
     this.animate();
     void this.bootFromRoute(parseRoute(location.href));
+  }
+
+  private exposeAgentBridge(): void {
+    (window as unknown as Record<string, unknown>).__STEM_ATLAS_AGENT__ = {
+      version: '2.3.0',
+      getCatalogSummary: () => ({
+        subjects: SUBJECTS.map((s) => ({ id: s.id, name: s.name })),
+        chapters: CHAPTER_CATALOG.filter((c) => c.status === 'live').map((c) => ({
+          id: c.id,
+          subject: c.subject,
+          title: c.title,
+          episodeCount: c.episodeCount,
+        })),
+      }),
+      openSandbox: (chapterId: string, episodeIndex = 0, params?: Record<string, number>) => {
+        void this.enterSandbox(chapterId, episodeIndex, params);
+      },
+      openEpisode: (chapterId: string, episodeIndex = 0) => {
+        void this.launchChapterEpisode(chapterId, episodeIndex);
+      },
+      getCurrentUrl: () => window.location.href,
+    };
   }
 
   private async bootFromRoute(route: AppRoute): Promise<void> {
     switch (route.mode) {
       case 'embed':
-        await this.enterEmbed(route.chapterId);
+        await this.enterEmbed(route.chapterId, route.episodeIndex, route.params);
         return;
       case 'sandbox':
-        await this.enterSandbox(route.chapterId);
+        await this.enterSandbox(route.chapterId, route.episodeIndex ?? 0, route.params);
         return;
       case 'assign':
         this.assignmentSession = new AssignmentSession(route.assignment);
@@ -320,25 +345,80 @@ class PlatformApp {
     applyRouteToHistory({ mode: 'reference', view }, true);
   }
 
-  private async enterEmbed(chapterId: string): Promise<void> {
+  private async enterEmbed(
+    chapterId: string,
+    episodeIndex?: number,
+    params?: Record<string, number>,
+  ): Promise<void> {
     this.embedActive = true;
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.add('done');
     document.getElementById('hud')!.classList.add('off');
     const mod = await this.loadChapter(chapterId);
     if (!mod || !this.mountedChapter) return;
-    this.mountedChapter.showLandingPreview(this.rig, true);
-    this.rig.shot(
-      {
-        target: new THREE.Vector3(0, 0.14, 0),
-        dir: new THREE.Vector3(0.1, 0.18, 0.98),
-        pts: [new THREE.Vector3(-1.35, -0.75, -0.75), new THREE.Vector3(1.35, 0.85, 0.75)],
-        margin: { l: 0.08, r: 0.08, t: 0.16, b: 0.24 },
-        pad: 1.08,
-      },
-      0,
-    );
-    this.embedHud.show(mod, this.mountedChapter.landingControl);
+
+    let control = this.mountedChapter.landingControl;
+    const epIdx =
+      typeof episodeIndex === 'number'
+        ? Math.max(0, Math.min(mod.episodes.length - 1, episodeIndex))
+        : 0;
+
+    if (typeof episodeIndex === 'number' || params) {
+      const ep = mod.episodes[epIdx];
+      if (ep) {
+        const probed = await probeEpisodeLab(ep, this.mountedChapter.actors, this.rig);
+        if (probed.shot) {
+          this.rig.shot(
+            {
+              ...probed.shot,
+              margin: { l: 0.08, r: 0.08, t: 0.16, b: 0.24 },
+              pad: 1.08,
+            },
+            0,
+          );
+        }
+        if (params) {
+          for (const s of probed.sliders) {
+            const override = params[s.id];
+            if (typeof override === 'number' && Number.isFinite(override)) {
+              const clamped = Math.max(s.min, Math.min(s.max, override));
+              s.onChange(clamped);
+            }
+          }
+        }
+        if (probed.sliders[0]) {
+          const s0 = probed.sliders[0];
+          const initVal =
+            typeof params?.[s0.id] === 'number' && Number.isFinite(params[s0.id])
+              ? Math.max(s0.min, Math.min(s0.max, params[s0.id]))
+              : s0.value;
+          control = {
+            label: s0.label,
+            min: s0.min,
+            max: s0.max,
+            step: s0.step,
+            value: initVal,
+            unit: s0.unit,
+            prompt: probed.instruction ?? s0.label,
+            onChange: s0.onChange,
+          };
+        }
+      }
+    } else {
+      this.mountedChapter.showLandingPreview(this.rig, true);
+      this.rig.shot(
+        {
+          target: new THREE.Vector3(0, 0.14, 0),
+          dir: new THREE.Vector3(0.1, 0.18, 0.98),
+          pts: [new THREE.Vector3(-1.35, -0.75, -0.75), new THREE.Vector3(1.35, 0.85, 0.75)],
+          margin: { l: 0.08, r: 0.08, t: 0.16, b: 0.24 },
+          pad: 1.08,
+        },
+        0,
+      );
+    }
+
+    this.embedHud.show(mod, control, epIdx);
   }
 
   private async enterSpark(): Promise<void> {
@@ -383,7 +463,11 @@ class PlatformApp {
     await this.enterAtlas(this.webglFailed ? '2d' : this.mapViewMode);
   }
 
-  private async enterSandbox(chapterId: string): Promise<void> {
+  private async enterSandbox(
+    chapterId: string,
+    episodeIndex = 0,
+    params?: Record<string, number>,
+  ): Promise<void> {
     this.tour.close(false);
     this.unmountMap();
     this.clearAssignmentMode();
@@ -399,7 +483,15 @@ class PlatformApp {
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.add('done');
     document.getElementById('hud')!.classList.add('off');
-    applyRouteToHistory({ mode: 'sandbox', chapterId }, true);
+    applyRouteToHistory(
+      {
+        mode: 'sandbox',
+        chapterId,
+        ...(episodeIndex > 0 ? { episodeIndex } : {}),
+        ...(params ? { params } : {}),
+      },
+      true,
+    );
 
     const mod = await this.loadChapter(chapterId);
     if (!this.sandboxActive || !mod || !this.mountedChapter) return;
@@ -414,7 +506,14 @@ class PlatformApp {
       },
       0,
     );
-    this.sandboxHud.show(mod, this.mountedChapter.landingControl, this.mountedChapter.actors, this.rig);
+    this.sandboxHud.show(
+      mod,
+      this.mountedChapter.landingControl,
+      this.mountedChapter.actors,
+      this.rig,
+      episodeIndex,
+      params,
+    );
   }
 
   private async enterDebugAi(caseSpec?: DebugAiCase): Promise<void> {

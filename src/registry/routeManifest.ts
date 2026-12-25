@@ -57,6 +57,7 @@ export const VALID_STATIC_PATHS: ReadonlySet<string> = new Set([
 ]);
 
 export const VALID_API_PATHS: ReadonlySet<string> = new Set([
+  '/api/mcp',
   '/api/catalog.json',
   '/api/glossary.json',
   ...Object.keys(CHAPTER_EPISODE_MANIFEST).map((chId) => `/api/chapters/${chId}.json`),

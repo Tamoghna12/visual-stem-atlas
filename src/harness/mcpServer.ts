@@ -1,0 +1,811 @@
+import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
+import {
+  ALL_GLOSSARY_TERMS,
+  CHAPTER_GUIDES,
+  TOTAL_EPISODES_COUNT,
+} from '../registry/curriculumIndex';
+import {
+  CHAPTER_CATALOG,
+  CROSS_SUBJECT_PATHWAYS,
+  SUBJECTS,
+  SUBJECT_MAP,
+} from '../registry/subjects';
+import {
+  buildEmbedDeepLink,
+  buildGuidedDeepLink,
+  buildSandboxDeepLink,
+} from './deepLinks';
+import {
+  DEFAULT_ORIGIN,
+  PEDAGOGICAL_DISCLAIMER,
+  inspectEpisodeHeadless,
+  searchAtlas,
+  stepEpisodeHeadless,
+} from './headlessRunner';
+
+export const MCP_SERVER_INFO = {
+  name: 'visual-stem-atlas',
+  version: '2.3.0',
+} as const;
+
+const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'] as const;
+
+export interface JsonRpcRequest {
+  jsonrpc: '2.0';
+  id?: string | number | null;
+  method: string;
+  params?: Record<string, unknown>;
+}
+
+export interface JsonRpcResponse {
+  jsonrpc: '2.0';
+  id: string | number | null;
+  result?: unknown;
+  error?: { code: number; message: string; data?: unknown };
+}
+
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+
+export const MCP_TOOLS = [
+  {
+    name: 'atlas_search',
+    description:
+      'Search across all 26 Visual STEM Atlas courses, 106 interactive 3D labs, 165 glossary terms, 26 Debug-the-AI misconception traps, and cross-subject learning pathways.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Search keywords (e.g. "donor leakage", "AUROC", "CRISPR", "eigenvalues", "p-value").',
+        },
+        subject: {
+          type: 'string',
+          enum: SUBJECTS.map((s) => s.id),
+          description: 'Optional discipline filter.',
+        },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 30,
+          default: 8,
+          description: 'Maximum results per category (default 8).',
+        },
+      },
+      required: ['query'],
+    },
+  },
+  {
+    name: 'atlas_get_lab',
+    description:
+      'Inspect a specific 3D lab specification headlessly: slider specs, bounds, governing equation, objectives, misconceptions, model simplifications, and deep-link templates. By default hides quiz/predict answer keys so tutoring stays Socratic.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        chapterId: {
+          type: 'string',
+          description: 'Chapter slug (e.g. "ml-leakage-overfitting", "pcr-amplification").',
+        },
+        episodeId: {
+          type: 'string',
+          description: 'Episode slug or 1-based number (e.g. "donor-cell-leakage" or "1").',
+        },
+        includeAnswers: {
+          type: 'boolean',
+          default: false,
+          description: 'Include expected predict/quiz/transfer answers (default false).',
+        },
+      },
+      required: ['chapterId', 'episodeId'],
+    },
+  },
+  {
+    name: 'atlas_step_lab',
+    description:
+      'Run a lab\'s deterministic first-principles pedagogical simulation with custom slider parameters. Returns pass/fail zone diagnostics, exact model simplifications, and parameterized 3D deep-links opening the exact state in a browser.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        chapterId: { type: 'string', description: 'Live chapter slug.' },
+        episodeId: { type: 'string', description: 'Episode slug or 1-based number.' },
+        params: {
+          type: 'object',
+          additionalProperties: { type: 'number' },
+          description: 'Map of slider id to numeric value (values are clamped to slider bounds).',
+        },
+      },
+      required: ['chapterId', 'episodeId'],
+    },
+  },
+  {
+    name: 'atlas_get_debug_ai_case',
+    description:
+      'Retrieve one or more "Debug the AI" anti-sycophancy / hallucination trap cases (26 total across all 7 disciplines). Useful for testing student or agent scientific reasoning.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        caseId: { type: 'string', description: 'Specific case ID (e.g. "ai-haber-heat").' },
+        chapterId: { type: 'string', description: 'Filter by chapter slug.' },
+        subject: {
+          type: 'string',
+          enum: SUBJECTS.map((s) => s.id),
+          description: 'Filter by discipline.',
+        },
+        includeAnswer: {
+          type: 'boolean',
+          default: false,
+          description: 'Include answerKey, explanation, and takeaway (default false).',
+        },
+      },
+    },
+  },
+  {
+    name: 'atlas_get_pathway',
+    description:
+      'Return curated first-principles cross-subject learning pathways linking Mathematics, Physics, Chemistry, Biology, Biotechnology, Biostatistics, and ML & AI for Bio.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Optional keyword filter.' },
+        subject: {
+          type: 'string',
+          enum: SUBJECTS.map((s) => s.id),
+          description: 'Optional discipline filter.',
+        },
+      },
+    },
+  },
+  {
+    name: 'atlas_build_embed',
+    description:
+      'Build ready-to-share parameterized 3D Sandbox URL, Guided Episode URL, and clean iframe embed HTML for handing an interactive simulation straight to a user.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        chapterId: { type: 'string', description: 'Live chapter slug.' },
+        episodeId: { type: 'string', description: 'Optional episode slug or 1-based number.' },
+        params: {
+          type: 'object',
+          additionalProperties: { type: 'number' },
+          description: 'Optional slider parameters to pre-load in the 3D scene.',
+        },
+        width: { type: 'string', default: '100%', description: 'Iframe width attribute.' },
+        height: { type: 'string', default: '480', description: 'Iframe height attribute.' },
+      },
+      required: ['chapterId'],
+    },
+  },
+] as const;
+
+export const MCP_RESOURCES = [
+  {
+    uri: 'atlas://catalog',
+    name: 'Visual STEM Atlas Curriculum Catalog',
+    description: 'All 7 disciplines, 26 live 3D chapters, counts, and deep-link templates.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'atlas://glossary',
+    name: 'STEM Glossary',
+    description: `All ${ALL_GLOSSARY_TERMS.length} plain-English definitions across all 7 disciplines.`,
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'atlas://pathways',
+    name: 'Cross-Subject Learning Pathways',
+    description: 'Ordered first-principles learning pathways connecting STEM topics.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'atlas://debug-ai',
+    name: 'Debug the AI Trap Index',
+    description: `Index of all ${DEBUG_AI_CASES.length} anti-sycophancy and AI hallucination cases (without answer keys).`,
+    mimeType: 'application/json',
+  },
+] as const;
+
+export const MCP_RESOURCE_TEMPLATES = [
+  {
+    uriTemplate: 'atlas://chapter/{chapterId}',
+    name: 'Chapter Curriculum Guide',
+    description: 'Objectives, misconceptions, simplifications, and episodes for a single live chapter.',
+    mimeType: 'application/json',
+  },
+] as const;
+
+export const MCP_PROMPTS = [
+  {
+    name: 'teach_first_principles',
+    description:
+      'Guide a student through a Visual STEM Atlas lab from first principles: expose the failure state first, then reveal the fix with a live parameterized 3D link.',
+    arguments: [
+      { name: 'topic', description: 'STEM concept or chapter ID to teach', required: true },
+    ],
+  },
+  {
+    name: 'audit_misconception_trap',
+    description:
+      'Present a Debug-the-AI case and ask the learner to identify the hallucinated or sycophantic claim using 3D simulation evidence.',
+    arguments: [
+      { name: 'subject', description: 'Discipline (biology, biotech, chemistry, physics, maths, biostats, bio-ai)', required: false },
+    ],
+  },
+] as const;
+
+function sanitizeOrigin(origin?: string): string {
+  return (origin || DEFAULT_ORIGIN).replace(/\/+$/, '');
+}
+
+function asNumericRecord(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+  }
+  return out;
+}
+
+function textResult(data: unknown, isError = false) {
+  return {
+    content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+    ...(isError ? { isError: true } : {}),
+  };
+}
+
+async function callTool(
+  name: string,
+  args: Record<string, unknown>,
+  origin: string,
+): Promise<ReturnType<typeof textResult>> {
+  const baseOrigin = sanitizeOrigin(origin);
+
+  switch (name) {
+    case 'atlas_search': {
+      const query = typeof args.query === 'string' ? args.query : '';
+      const subject = typeof args.subject === 'string' ? args.subject : undefined;
+      const limit = typeof args.limit === 'number' ? args.limit : 8;
+      return textResult({
+        scope: 'pedagogical_simulation',
+        ...searchAtlas(query, subject, limit),
+      });
+    }
+
+    case 'atlas_get_lab': {
+      const chapterId = String(args.chapterId ?? '');
+      const episodeId = typeof args.episodeId === 'number' ? args.episodeId : String(args.episodeId ?? '1');
+      const includeAnswers = args.includeAnswers === true;
+      const spec = await inspectEpisodeHeadless(chapterId, episodeId);
+
+      return textResult({
+        scope: spec.scope,
+        disclaimer: spec.disclaimer,
+        chapterId: spec.chapterId,
+        chapterTitle: spec.chapterTitle,
+        subject: spec.subject,
+        subjectName: spec.subjectName,
+        episodeId: spec.episodeId,
+        episodeNumber: spec.episodeNumber,
+        episodeTitle: spec.episodeTitle,
+        episodeSubtitle: spec.episodeSubtitle,
+        experimentTitle: spec.experimentTitle,
+        instruction: spec.instruction,
+        requireFailureExploration: spec.requireFailureExploration,
+        sliders: spec.sliders.map(({ id, label, min, max, step, value, unit }) => ({
+          id,
+          label,
+          min,
+          max,
+          step,
+          defaultValue: value,
+          ...(unit ? { unit } : {}),
+        })),
+        equation: spec.equation,
+        hook: spec.hook,
+        objectives: spec.objectives,
+        terms: spec.terms,
+        misconceptions: spec.misconceptions,
+        simplifications: spec.simplifications,
+        captions: spec.captions,
+        labels: spec.labels,
+        predicts: spec.predicts.map((p) =>
+          includeAnswers
+            ? p
+            : { prompt: p.prompt, options: p.options.map(({ key, label }) => ({ key, label })) },
+        ),
+        transferChallenges: spec.transferChallenges.map((t) =>
+          includeAnswers
+            ? t
+            : {
+                scenario: t.scenario,
+                prompt: t.prompt,
+                options: t.options.map(({ key, label }) => ({ key, label })),
+              },
+        ),
+        quizzes: spec.quizzes.map((q) =>
+          includeAnswers
+            ? q
+            : {
+                questions: q.questions.map((item) => ({
+                  prompt: item.prompt,
+                  options: item.options.map(({ key, label }) => ({ key, label })),
+                })),
+              },
+        ),
+        deepLinks: {
+          sandboxUrl: buildSandboxDeepLink(baseOrigin, spec.chapterId, spec.episodeId),
+          embedUrl: buildEmbedDeepLink(baseOrigin, spec.chapterId, spec.episodeId),
+          guidedUrl: buildGuidedDeepLink(baseOrigin, spec.chapterId, spec.episodeNumber),
+        },
+      });
+    }
+
+    case 'atlas_step_lab': {
+      const chapterId = String(args.chapterId ?? '');
+      const episodeId = typeof args.episodeId === 'number' ? args.episodeId : String(args.episodeId ?? '1');
+      const params = asNumericRecord(args.params);
+      const res = await stepEpisodeHeadless(chapterId, episodeId, params, baseOrigin);
+      return textResult(res);
+    }
+
+    case 'atlas_get_debug_ai_case': {
+      const caseId = typeof args.caseId === 'string' ? args.caseId.trim() : undefined;
+      const chapterId = typeof args.chapterId === 'string' ? args.chapterId.trim() : undefined;
+      const subject = typeof args.subject === 'string' ? args.subject.trim().toLowerCase() : undefined;
+      const includeAnswer = args.includeAnswer === true;
+
+      let matches = DEBUG_AI_CASES.slice();
+      if (caseId) matches = matches.filter((c) => c.id === caseId);
+      if (chapterId) matches = matches.filter((c) => c.chapterId === chapterId);
+      if (subject) matches = matches.filter((c) => c.subject.toLowerCase() === subject);
+
+      if (matches.length === 0) {
+        return textResult(
+          { error: 'No matching Debug-the-AI case found.', filters: { caseId, chapterId, subject } },
+          true,
+        );
+      }
+
+      const formatted = matches.map((c) => ({
+        id: c.id,
+        subject: c.subject,
+        subjectName: SUBJECT_MAP[c.subject]?.name ?? c.subject,
+        chapterId: c.chapterId,
+        episodeIndex: c.episodeIndex,
+        trapType: c.trapType,
+        title: c.title,
+        studentPrompt: c.studentPrompt,
+        aiClaim: c.aiClaim,
+        labPrompt: c.labPrompt,
+        equation: c.equation,
+        options: c.options.map((o) => (includeAnswer ? o : { key: o.key, label: o.label })),
+        ...(includeAnswer
+          ? { answerKey: c.answerKey, explanation: c.explanation, takeaway: c.takeaway }
+          : {}),
+        sandboxUrl: buildSandboxDeepLink(baseOrigin, c.chapterId, String(c.episodeIndex + 1)),
+        debugAiPageUrl: `${baseOrigin}/debug-ai/`,
+      }));
+
+      return textResult({
+        scope: 'pedagogical_simulation',
+        count: formatted.length,
+        cases: formatted,
+      });
+    }
+
+    case 'atlas_get_pathway': {
+      const q = typeof args.query === 'string' ? args.query.trim().toLowerCase() : '';
+      const subj = typeof args.subject === 'string' ? args.subject.trim().toLowerCase() : '';
+
+      const pathways = CROSS_SUBJECT_PATHWAYS.filter((p) => {
+        if (subj) {
+          const matchesSubj = p.steps.some((st) => st.subject.toLowerCase() === subj);
+          if (!matchesSubj) return false;
+        }
+        if (q) {
+          return (
+            p.title.toLowerCase().includes(q) ||
+            p.summary.toLowerCase().includes(q) ||
+            p.steps.some(
+              (st) => st.chapterId.toLowerCase().includes(q) || st.note.toLowerCase().includes(q),
+            )
+          );
+        }
+        return true;
+      }).map((p) => ({
+        id: p.id,
+        title: p.title,
+        summary: p.summary,
+        chapters: p.steps.map((st) => {
+          const ch = CHAPTER_CATALOG.find((c) => c.id === st.chapterId);
+          return {
+            id: st.chapterId,
+            title: ch?.title ?? st.chapterId,
+            subject: st.subject,
+            level: ch?.level ?? 'unknown',
+            note: st.note,
+            sandboxUrl: buildSandboxDeepLink(baseOrigin, st.chapterId),
+            guidedUrl: buildGuidedDeepLink(baseOrigin, st.chapterId, 1),
+          };
+        }),
+      }));
+
+      return textResult({ count: pathways.length, pathways });
+    }
+
+    case 'atlas_build_embed': {
+      const chapterId = String(args.chapterId ?? '');
+      const ch = CHAPTER_CATALOG.find((c) => c.id === chapterId && c.status === 'live');
+      if (!ch) {
+        return textResult({ error: `Unknown live chapter "${chapterId}".` }, true);
+      }
+      const params = asNumericRecord(args.params);
+      let episodeId: string | undefined;
+      let episodeNumber: number | undefined;
+      if (args.episodeId !== undefined && args.episodeId !== null && String(args.episodeId).trim() !== '') {
+        const spec = await inspectEpisodeHeadless(chapterId, String(args.episodeId));
+        episodeId = spec.episodeId;
+        episodeNumber = spec.episodeNumber;
+      }
+
+      const width = typeof args.width === 'string' && args.width.trim() ? args.width.trim() : '100%';
+      const height = typeof args.height === 'string' && args.height.trim() ? args.height.trim() : '480';
+      const sandboxUrl = buildSandboxDeepLink(baseOrigin, chapterId, episodeId, params);
+      const embedUrl = buildEmbedDeepLink(baseOrigin, chapterId, episodeId, params);
+      const guidedUrl = buildGuidedDeepLink(baseOrigin, chapterId, episodeNumber ?? 1);
+      const iframeHtml = `<iframe src="${embedUrl}" title="${ch.title} — Visual STEM Atlas" width="${width}" height="${height}" style="border:0;border-radius:12px;" loading="lazy" allow="fullscreen"></iframe>`;
+
+      return textResult({
+        scope: 'pedagogical_simulation',
+        chapterId,
+        title: ch.title,
+        episodeId: episodeId ?? null,
+        params,
+        sandboxUrl,
+        embedUrl,
+        guidedUrl,
+        iframeHtml,
+      });
+    }
+
+    default:
+      return textResult({ error: `Unknown tool "${name}".` }, true);
+  }
+}
+
+function readResource(uri: string, origin: string): { contents: Array<{ uri: string; mimeType: string; text: string }> } {
+  const baseOrigin = sanitizeOrigin(origin);
+  const liveChapters = CHAPTER_CATALOG.filter((c) => c.status === 'live');
+
+  if (uri === 'atlas://catalog') {
+    return {
+      contents: [
+        {
+          uri,
+          mimeType: 'application/json',
+          text: JSON.stringify(
+            {
+              name: 'Visual STEM Atlas',
+              version: MCP_SERVER_INFO.version,
+              siteUrl: baseOrigin,
+              scope: 'pedagogical_simulation',
+              disclaimer: PEDAGOGICAL_DISCLAIMER,
+              stats: {
+                subjects: SUBJECTS.length,
+                chapters: liveChapters.length,
+                episodes: TOTAL_EPISODES_COUNT,
+                glossaryTerms: ALL_GLOSSARY_TERMS.length,
+                debugAiCases: DEBUG_AI_CASES.length,
+              },
+              subjects: SUBJECTS,
+              chapters: liveChapters.map((c) => ({
+                id: c.id,
+                subject: c.subject,
+                title: c.title,
+                subtitle: c.subtitle,
+                level: c.level,
+                episodeCount: c.episodeCount,
+                sandboxUrl: buildSandboxDeepLink(baseOrigin, c.id),
+                guidedUrl: buildGuidedDeepLink(baseOrigin, c.id, 1),
+              })),
+            },
+            null,
+            2,
+          ),
+        },
+      ],
+    };
+  }
+
+  if (uri === 'atlas://glossary') {
+    return {
+      contents: [
+        {
+          uri,
+          mimeType: 'application/json',
+          text: JSON.stringify({ count: ALL_GLOSSARY_TERMS.length, terms: ALL_GLOSSARY_TERMS }, null, 2),
+        },
+      ],
+    };
+  }
+
+  if (uri === 'atlas://pathways') {
+    return {
+      contents: [
+        {
+          uri,
+          mimeType: 'application/json',
+          text: JSON.stringify({ count: CROSS_SUBJECT_PATHWAYS.length, pathways: CROSS_SUBJECT_PATHWAYS }, null, 2),
+        },
+      ],
+    };
+  }
+
+  if (uri === 'atlas://debug-ai') {
+    return {
+      contents: [
+        {
+          uri,
+          mimeType: 'application/json',
+          text: JSON.stringify(
+            {
+              count: DEBUG_AI_CASES.length,
+              cases: DEBUG_AI_CASES.map((c) => ({
+                id: c.id,
+                title: c.title,
+                subject: c.subject,
+                chapterId: c.chapterId,
+                trapType: c.trapType,
+                equation: c.equation,
+              })),
+            },
+            null,
+            2,
+          ),
+        },
+      ],
+    };
+  }
+
+  const chapterMatch = /^atlas:\/\/chapter\/([a-z0-9-]+)$/i.exec(uri);
+  if (chapterMatch) {
+    const chId = chapterMatch[1];
+    const ch = liveChapters.find((c) => c.id === chId);
+    const guide = CHAPTER_GUIDES[chId];
+    if (ch && guide) {
+      return {
+        contents: [
+          {
+            uri,
+            mimeType: 'application/json',
+            text: JSON.stringify(
+              {
+                id: ch.id,
+                title: ch.title,
+                subject: ch.subject,
+                subtitle: ch.subtitle,
+                scope: 'pedagogical_simulation',
+                ...guide,
+              },
+              null,
+              2,
+            ),
+          },
+        ],
+      };
+    }
+  }
+
+  throw new Error(`Resource not found: ${uri}`);
+}
+
+export function getMcpDiscoveryDocument(origin = DEFAULT_ORIGIN) {
+  const baseOrigin = sanitizeOrigin(origin);
+  return {
+    name: MCP_SERVER_INFO.name,
+    version: MCP_SERVER_INFO.version,
+    transport: 'streamable-http',
+    endpoint: `${baseOrigin}/api/mcp`,
+    protocolVersions: SUPPORTED_PROTOCOL_VERSIONS,
+    authentication: 'none',
+    scope: 'pedagogical_simulation',
+    disclaimer: PEDAGOGICAL_DISCLAIMER,
+    tools: MCP_TOOLS.map((t) => ({ name: t.name, description: t.description })),
+    resources: MCP_RESOURCES.map((r) => ({ uri: r.uri, name: r.name })),
+    docs: `${baseOrigin}/docs/`,
+    openapi: `${baseOrigin}/openapi.json`,
+    llms: `${baseOrigin}/llms.txt`,
+  };
+}
+
+/**
+ * Transport-agnostic MCP JSON-RPC 2.0 dispatcher.
+ * Returns `null` for notifications (requests without an `id`).
+ */
+export async function handleMcpMessage(
+  raw: unknown,
+  origin = DEFAULT_ORIGIN,
+): Promise<JsonRpcResponse | null> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return {
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32600, message: 'Invalid Request: expected JSON-RPC 2.0 object.' },
+    };
+  }
+
+  const msg = raw as Partial<JsonRpcRequest>;
+  const hasId = Object.prototype.hasOwnProperty.call(msg, 'id') && msg.id !== undefined;
+  const id: string | number | null = hasId ? (msg.id as string | number | null) : null;
+
+  if (msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
+    if (!hasId) return null;
+    return {
+      jsonrpc: '2.0',
+      id,
+      error: { code: -32600, message: 'Invalid Request: jsonrpc must be "2.0" and method must be a string.' },
+    };
+  }
+
+  // Notifications carry no response body
+  if (msg.method.startsWith('notifications/') || !hasId) {
+    return null;
+  }
+
+  const params = (msg.params && typeof msg.params === 'object' ? msg.params : {}) as Record<string, unknown>;
+
+  try {
+    switch (msg.method) {
+      case 'initialize': {
+        const clientVersion =
+          typeof params.protocolVersion === 'string' ? params.protocolVersion : SUPPORTED_PROTOCOL_VERSIONS[0];
+        const negotiated = (SUPPORTED_PROTOCOL_VERSIONS as readonly string[]).includes(clientVersion)
+          ? clientVersion
+          : SUPPORTED_PROTOCOL_VERSIONS[0];
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            protocolVersion: negotiated,
+            capabilities: {
+              tools: { listChanged: false },
+              resources: { listChanged: false, subscribe: false },
+              prompts: { listChanged: false },
+            },
+            serverInfo: MCP_SERVER_INFO,
+            instructions:
+              'Visual STEM Atlas exposes 26 live interactive 3D STEM courses (106 labs, 165 glossary terms, 26 Debug-the-AI traps) as pedagogical simulations. Always call atlas_step_lab to show the failure state first, then the fix, cite model simplifications, and share the returned deepLinks.sandboxUrl so learners can manipulate the 3D scene directly.',
+          },
+        };
+      }
+
+      case 'ping':
+        return { jsonrpc: '2.0', id, result: {} };
+
+      case 'tools/list':
+        return { jsonrpc: '2.0', id, result: { tools: MCP_TOOLS } };
+
+      case 'tools/call': {
+        const toolName = typeof params.name === 'string' ? params.name : '';
+        const toolArgs =
+          params.arguments && typeof params.arguments === 'object' && !Array.isArray(params.arguments)
+            ? (params.arguments as Record<string, unknown>)
+            : {};
+        if (!MCP_TOOLS.some((t) => t.name === toolName)) {
+          return {
+            jsonrpc: '2.0',
+            id,
+            error: { code: -32602, message: `Unknown tool "${toolName}".` },
+          };
+        }
+        try {
+          const result = await callTool(toolName, toolArgs, origin);
+          return { jsonrpc: '2.0', id, result };
+        } catch (err) {
+          return {
+            jsonrpc: '2.0',
+            id,
+            result: textResult(
+              { error: err instanceof Error ? err.message : String(err) },
+              true,
+            ),
+          };
+        }
+      }
+
+      case 'resources/list':
+        return { jsonrpc: '2.0', id, result: { resources: MCP_RESOURCES } };
+
+      case 'resources/templates/list':
+        return { jsonrpc: '2.0', id, result: { resourceTemplates: MCP_RESOURCE_TEMPLATES } };
+
+      case 'resources/read': {
+        const uri = typeof params.uri === 'string' ? params.uri : '';
+        try {
+          return { jsonrpc: '2.0', id, result: readResource(uri, origin) };
+        } catch (err) {
+          return {
+            jsonrpc: '2.0',
+            id,
+            error: { code: -32002, message: err instanceof Error ? err.message : String(err) },
+          };
+        }
+      }
+
+      case 'prompts/list':
+        return { jsonrpc: '2.0', id, result: { prompts: MCP_PROMPTS } };
+
+      case 'prompts/get': {
+        const promptName = typeof params.name === 'string' ? params.name : '';
+        const pArgs = (params.arguments && typeof params.arguments === 'object' ? params.arguments : {}) as Record<
+          string,
+          unknown
+        >;
+        if (promptName === 'teach_first_principles') {
+          const topic = String(pArgs.topic ?? 'biological data leakage');
+          return {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              description: 'Teach a STEM topic from first principles using failure-state exploration.',
+              messages: [
+                {
+                  role: 'user',
+                  content: {
+                    type: 'text',
+                    text: `Use atlas_search to find the best Visual STEM Atlas lab for "${topic}". Call atlas_get_lab (with includeAnswers=false) to read its sliders and misconceptions, call atlas_step_lab on a failure state first and then a passing state, note the pedagogical simplifications, and give the learner both parameterized sandboxUrl links to explore in 3D.`,
+                  },
+                },
+              ],
+            },
+          };
+        }
+        if (promptName === 'audit_misconception_trap') {
+          const subject = typeof pArgs.subject === 'string' ? pArgs.subject : 'bio-ai';
+          return {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              description: 'Run a Debug-the-AI misconception audit.',
+              messages: [
+                {
+                  role: 'user',
+                  content: {
+                    type: 'text',
+                    text: `Call atlas_get_debug_ai_case for subject "${subject}" with includeAnswer=false. Present the student prompt, the suspicious AI claim, and the options without spoiling the answer. Include the sandboxUrl so the learner can verify the law in 3D before answering.`,
+                  },
+                },
+              ],
+            },
+          };
+        }
+        return {
+          jsonrpc: '2.0',
+          id,
+          error: { code: -32602, message: `Unknown prompt "${promptName}".` },
+        };
+      }
+
+      default:
+        return {
+          jsonrpc: '2.0',
+          id,
+          error: { code: -32601, message: `Method not found: ${msg.method}` },
+        };
+    }
+  } catch (err) {
+    return {
+      jsonrpc: '2.0',
+      id,
+      error: { code: -32603, message: err instanceof Error ? err.message : 'Internal server error' },
+    };
+  }
+}
