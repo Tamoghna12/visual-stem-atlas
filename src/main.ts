@@ -129,6 +129,7 @@ class PlatformApp {
       void this.enterDebugAi(target);
     };
     this.landing.onOpenSandbox = (chId) => void this.enterSandbox(chId);
+    this.landing.onOpenSandboxWithGoal = (chId, epIdx, goal) => void this.enterSandbox(chId, epIdx, undefined, goal);
 
     this.sandboxHud.onExit = () => void this.enterHome();
     this.sandboxHud.onOpenGuided = (chId, epIdx) => {
@@ -372,7 +373,9 @@ class PlatformApp {
     this.hud.setAssignmentSession(null);
   }
 
-  private openReferenceView(view: 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools'): void {
+  private openReferenceView(
+    view: 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools' | 'diagnostic',
+  ): void {
     this.unmountMap();
     this.sparkActive = false;
     this.sparkHud.hide();

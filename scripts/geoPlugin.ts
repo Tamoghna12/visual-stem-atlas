@@ -842,6 +842,28 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
       );
       htmlPagesCount++;
 
+      const diagnosticUrl = `${siteUrl}/diagnostic/`;
+      sitemapUrls.push({ loc: diagnosticUrl, priority: '0.9' });
+      writeOut(
+        path.join(distDir, 'diagnostic', 'index.html'),
+        renderHtmlPage(baseTemplate, {
+          title: 'Adaptive 5-Min STEM & Bio-AI Diagnostic · Visual STEM Atlas',
+          description: 'Take a free adaptive 5-minute diagnostic across all 7 STEM, Biostatistics, and ML for Bio disciplines. Catch overconfident blindspots and get a personalized 3D lab study prescription.',
+          canonicalUrl: diagnosticUrl,
+          siteUrl,
+          jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Visual STEM Atlas Adaptive 5-Min Diagnostic', url: diagnosticUrl, applicationCategory: 'EducationalApplication' }],
+          bodyHtml: `
+      <h1>Adaptive 5-Minute STEM &amp; Bio-AI Diagnostic</h1>
+      <p>Calibrated 28-item adaptive diagnostic across ${escHtml(allSubjectsText)} with confidence calibration to detect overconfident blindspots and prescribe exact 3D failure-state labs and local statistical calculators.</p>
+      <ul>
+        <li><strong>Full STEM &amp; Bio-AI:</strong> 10 adaptive questions across all 7 disciplines (~5 min).</li>
+        <li><strong>Life Sciences PhD &amp; Bio-AI Readiness:</strong> 8 targeted questions covering p-values, FDR, survival censoring, donor leakage, and rare-event metrics (~4 min).</li>
+        <li><strong>7 Single-Discipline Quick-Checks:</strong> 4 questions per subject (~2 min).</li>
+      </ul>`,
+        }),
+      );
+      htmlPagesCount++;
+
       const privacyUrl = `${siteUrl}/privacy/`;
       sitemapUrls.push({ loc: privacyUrl, priority: '0.5' });
       writeOut(
@@ -1139,8 +1161,9 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         '- **Zero-login classroom labs** producing tamper-evident Proof Cards with Causal Explain-Back via `/?assign=v1.{payload}`.',
         '',
         '## Machine-Readable Endpoints & MCP Server',
+        `- [Adaptive 5-Min Diagnostic](${siteUrl}/diagnostic/): 28-item calibrated 1PL diagnostic across all 7 disciplines with blindspot detection and personalized 3D lab prescriptions.`,
         `- [BYO-Data Exact Statistical Calculators](${siteUrl}/tools/): 5 client-side in-browser calculators (Power & Sample Size, Volcano & BH-FDR, Kaplan-Meier, AUROC/AUPRC & ECE, Donor Leakage Auditor) — raw CSV never leaves the browser.`,
-        `- [Remote MCP Server (Streamable HTTP)](${siteUrl}/api/mcp): Stateless zero-auth JSON-RPC 2.0 MCP endpoint with 7 tools (\`atlas_search\`, \`atlas_get_lab\`, \`atlas_step_lab\`, \`atlas_get_debug_ai_case\`, \`atlas_get_pathway\`, \`atlas_build_embed\`, \`atlas_open_calculator\`).`,
+        `- [Remote MCP Server (Streamable HTTP)](${siteUrl}/api/mcp): Stateless zero-auth JSON-RPC 2.0 MCP endpoint with 8 tools (\`atlas_search\`, \`atlas_get_lab\`, \`atlas_step_lab\`, \`atlas_get_debug_ai_case\`, \`atlas_get_pathway\`, \`atlas_build_embed\`, \`atlas_open_calculator\`, \`atlas_diagnose_gaps\`).`,
         `- [OpenAPI 3.1 Specification](${siteUrl}/openapi.json): Typed schema of all public JSON endpoints and \`/api/mcp\`.`,
         `- [Developer & AI Agent API Docs](${siteUrl}/docs/): Human-readable API guide, MCP quickstart, and RFC 9457 error format.`,
         `- [Full Curriculum Compendium (Markdown)](${siteUrl}/llms-full.txt): Complete text of all ${liveChapters.length} chapters, ${TOTAL_EPISODES_COUNT} episode objectives, equations, ${ALL_GLOSSARY_TERMS.length} glossary terms, misconceptions, and ${DEBUG_AI_CASES.length} Debug-the-AI cases.`,

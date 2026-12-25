@@ -20,6 +20,14 @@ interface ProgressStateV1 {
   lastVisited?: { chapterId: string; episodeId: string };
 }
 
+export interface DiagnosticHistoryEntry {
+  track: string;
+  completedAt: string;
+  accuracyPct: number;
+  blindspotsCount: number;
+  topChapterId?: string;
+}
+
 export interface ProgressStateV2 {
   version: 2;
   completedEpisodes: Record<string, boolean>;
@@ -27,6 +35,7 @@ export interface ProgressStateV2 {
   quizScores: Record<string, { firstTry: number; total: number }>;
   dailySparks: Record<string, { attempts: number; solvedAt: string }>;
   debugAiSolved?: Record<string, boolean>;
+  diagnosticHistory?: DiagnosticHistoryEntry[];
   lastVisited?: { chapterId: string; episodeId: string };
 }
 
@@ -59,6 +68,7 @@ export class ProgressTracker {
           quizScores: parsed.quizScores ?? {},
           dailySparks: parsed.dailySparks ?? {},
           debugAiSolved: parsed.debugAiSolved ?? {},
+          diagnosticHistory: Array.isArray(parsed.diagnosticHistory) ? parsed.diagnosticHistory.slice(-10) : [],
           lastVisited: parsed.lastVisited,
         };
       }
@@ -268,6 +278,25 @@ export class ProgressTracker {
     return Object.keys(this.state.dailySparks).length;
   }
 
+  public recordDiagnosticResult(entry: Omit<DiagnosticHistoryEntry, 'completedAt'> & { completedAt?: string }): void {
+    const history = Array.isArray(this.state.diagnosticHistory) ? [...this.state.diagnosticHistory] : [];
+    history.push({
+      track: entry.track,
+      completedAt: entry.completedAt ?? new Date().toISOString(),
+      accuracyPct: entry.accuracyPct,
+      blindspotsCount: entry.blindspotsCount,
+      ...(entry.topChapterId ? { topChapterId: entry.topChapterId } : {}),
+    });
+    this.state.diagnosticHistory = history.slice(-10);
+    this.save();
+  }
+
+  public getLatestDiagnostic(): DiagnosticHistoryEntry | undefined {
+    const history = this.state.diagnosticHistory;
+    if (!history || history.length === 0) return undefined;
+    return history[history.length - 1];
+  }
+
   public exportState(): ProgressStateV2 {
     return JSON.parse(JSON.stringify(this.state)) as ProgressStateV2;
   }
@@ -333,6 +362,19 @@ export class ProgressTracker {
         this.state.dailySparks[dayKey] = { ...rec };
         addedSparks += 1;
       }
+    }
+
+    if (Array.isArray(incoming.diagnosticHistory) && incoming.diagnosticHistory.length > 0) {
+      const merged = [...(this.state.diagnosticHistory ?? [])];
+      const seen = new Set(merged.map((x) => x.completedAt));
+      for (const h of incoming.diagnosticHistory) {
+        if (h && typeof h.completedAt === 'string' && !seen.has(h.completedAt)) {
+          merged.push({ ...h });
+          seen.add(h.completedAt);
+        }
+      }
+      merged.sort((a, b) => a.completedAt.localeCompare(b.completedAt));
+      this.state.diagnosticHistory = merged.slice(-10);
     }
 
     if (!this.state.lastVisited && incoming.lastVisited) {

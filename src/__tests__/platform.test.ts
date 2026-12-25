@@ -670,6 +670,16 @@ describe('Phase 1 Redesign: Router, Assignments, Spaced Review & Director', () =
     expect(VALID_STATIC_PATHS.has('/privacy')).toBe(true);
     expect(VALID_STATIC_PATHS.has('/contact')).toBe(true);
     expect(VALID_STATIC_PATHS.has('/debug-ai')).toBe(true);
+    expect(VALID_STATIC_PATHS.has('/tools')).toBe(true);
+    expect(VALID_STATIC_PATHS.has('/diagnostic')).toBe(true);
+    expect(parseRoute('https://visual-stem-atlas.org/diagnostic/')).toEqual({
+      mode: 'reference',
+      view: 'diagnostic',
+    });
+    expect(parseRoute('https://visual-stem-atlas.org/#/tools?tool=volcano')).toEqual({
+      mode: 'reference',
+      view: 'tools',
+    });
 
     // Different variantSeeds deterministically produce distinct orderings
     const opts = [

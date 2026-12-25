@@ -18,6 +18,7 @@ import { CHAPTER_HOOKS } from '../registry/hooks';
 import { buildEmbedSnippet, getDailySpark } from '../spark/dailySparkData';
 import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
 import { CalculatorsView } from './calculatorsView';
+import { DiagnosticView } from './diagnosticView';
 import {
   ALL_GLOSSARY_TERMS,
   ALL_LEARNING_OBJECTIVES,
@@ -31,8 +32,8 @@ import {
   SUBJECT_MAP,
 } from '../registry/subjects';
 
-type Route = 'home' | 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools';
-const ROUTES: Route[] = ['home', 'subjects', 'episodes', 'learn', 'glossary', 'teach', 'about', 'tools'];
+type Route = 'home' | 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools' | 'diagnostic';
+const ROUTES: Route[] = ['home', 'subjects', 'episodes', 'learn', 'glossary', 'teach', 'about', 'tools', 'diagnostic'];
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -60,12 +61,15 @@ export class Landing {
   private activeChapter: ChapterModule<any> | null = null;
   private activeHomeTier: CourseTierId | 'all' = 'foundations';
   private activeHomeSubject: 'all' | (typeof SUBJECTS)[number]['id'] = 'all';
+  private calculatorsView: CalculatorsView | null = null;
+  private diagnosticView: DiagnosticView | null = null;
   public onEnterHome?: () => void;
   public onEnterMap?: () => void;
   public onEnterSpark?: () => void;
   public onEnterDebugAi?: () => void;
   public onOpenDebugAiChapter?: (chapterId: string) => void;
   public onOpenSandbox?: (chapterId: string) => void;
+  public onOpenSandboxWithGoal?: (chapterId: string, episodeIndex: number, goal?: string) => void;
 
   constructor(
     private progress: ProgressTracker,
@@ -82,7 +86,21 @@ export class Landing {
     this.renderGlossary();
     const toolsRoot = document.getElementById('toolsPageRoot');
     if (toolsRoot) {
-      new CalculatorsView(toolsRoot, (chId, epIdx) => this.onOpenChapterEpisode(chId, epIdx));
+      this.calculatorsView = new CalculatorsView(toolsRoot, (chId, epIdx) => this.onOpenChapterEpisode(chId, epIdx));
+    }
+    const diagRoot = document.getElementById('diagnosticPageRoot');
+    if (diagRoot) {
+      this.diagnosticView = new DiagnosticView(diagRoot, this.progress, {
+        onOpenLab: (chId, epIdx) => this.onOpenChapterEpisode(chId, epIdx),
+        onOpenSandbox: (chId, epIdx, goal) => {
+          if (this.onOpenSandboxWithGoal) this.onOpenSandboxWithGoal(chId, epIdx, goal);
+          else if (this.onOpenSandbox) this.onOpenSandbox(chId);
+          else this.onOpenChapterEpisode(chId, epIdx);
+        },
+        onOpenCalculator: (toolId) => {
+          location.hash = `#/tools?tool=${encodeURIComponent(toolId)}`;
+        },
+      });
     }
     this.updateCounts();
     this.updateResumeButton();
@@ -485,12 +503,12 @@ export class Landing {
   }
 
   private current(): Route {
-    const raw = location.hash.replace(/^#\/?/, '').split('/')[0] as Route;
+    const raw = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] as Route;
     return ROUTES.includes(raw) ? raw : 'home';
   }
 
   public route(): void {
-    const raw = location.hash.replace(/^#\/?/, '').split('/')[0];
+    const raw = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
     if (raw === 'map') {
       this.onEnterMap?.();
       return;
@@ -509,6 +527,15 @@ export class Landing {
       return;
     }
     const r = this.current();
+    if (r === 'tools') {
+      const q = location.hash.split('?')[1];
+      const tool = new URLSearchParams(q ?? '').get('tool') as 'power' | 'volcano' | 'km' | 'auroc' | 'leakage' | null;
+      if (tool && ['power', 'volcano', 'km', 'auroc', 'leakage'].includes(tool)) {
+        this.calculatorsView?.setTool(tool);
+      }
+    } else if (r === 'diagnostic') {
+      this.diagnosticView?.syncFromHash();
+    }
     document.querySelectorAll<HTMLElement>('#panel .page').forEach((p) => {
       p.classList.toggle('active', p.dataset.page === r);
     });

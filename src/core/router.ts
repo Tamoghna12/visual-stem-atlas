@@ -3,7 +3,7 @@ import { CHAPTER_CATALOG } from '../registry/subjects';
 import { parseLabParams, sanitizeGoalText, serializeLabParams } from '../harness/deepLinks';
 import { decodeAssignment, encodeAssignment, type AssignmentSpec } from './assignment';
 
-export type ReferenceViewName = 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools';
+export type ReferenceViewName = 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools' | 'diagnostic';
 
 export type AppRoute =
   | { mode: 'embed'; chapterId: string; episodeIndex?: number; params?: Record<string, number>; goal?: string }
@@ -24,6 +24,7 @@ const REFERENCE_VIEWS = new Set<ReferenceViewName>([
   'teach',
   'about',
   'tools',
+  'diagnostic',
 ]);
 
 function isValidChapterId(id: string | null | undefined): id is string {

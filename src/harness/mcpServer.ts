@@ -23,6 +23,16 @@ import {
   searchAtlas,
   stepEpisodeHeadless,
 } from './headlessRunner';
+import {
+  DIAGNOSTIC_ITEMS,
+  DIAGNOSTIC_TRACKS,
+  buildDiagnosticReport,
+  createDiagnosticSession,
+  getDiagnosticTrack,
+  recordDiagnosticAnswer,
+  type ConfidenceLevel,
+  type DiagnosticTrackId,
+} from '../diagnostic/diagnosticEngine';
 import { MCP_LAB_APP_HTML } from './mcpAppHtml.generated';
 
 export const MCP_APP_URI = 'ui://visual-stem-atlas/lab.html';
@@ -223,6 +233,41 @@ export const MCP_TOOLS = [
         },
       },
       required: ['tool'],
+    },
+  },
+  {
+    name: 'atlas_diagnose_gaps',
+    description:
+      'Run the adaptive 5-minute STEM & Bio-AI diagnostic. Without answers, returns starter diagnostic questions (answer keys hidden by default) and the interactive #/diagnostic URL. With answers, scores mastery, detects overconfident blindspots, and returns prioritized 3D Sandbox (&goal=) and Calculator prescriptions.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        track: {
+          type: 'string',
+          enum: DIAGNOSTIC_TRACKS.map((t) => t.id),
+          default: 'full-stem',
+          description: 'Diagnostic track (default "full-stem").',
+        },
+        answers: {
+          type: 'array',
+          description: 'Optional submitted answers to evaluate and turn into a study prescription.',
+          items: {
+            type: 'object',
+            properties: {
+              itemId: { type: 'string' },
+              chosenKey: { type: 'string' },
+              confidence: { type: 'string', enum: ['low', 'medium', 'high'], default: 'medium' },
+            },
+            required: ['itemId', 'chosenKey'],
+          },
+        },
+        includeAnswers: {
+          type: 'boolean',
+          default: false,
+          description: 'Include answerKey on returned starter questions (default false).',
+        },
+      },
     },
   },
 ] as const;
@@ -584,6 +629,74 @@ async function callTool(
         methods: meta.methods,
         related3DLabUrl: meta.relatedLab,
         ...(goal ? { goal } : {}),
+      });
+    }
+
+    case 'atlas_diagnose_gaps': {
+      const rawTrack = typeof args.track === 'string' ? args.track : 'full-stem';
+      const trackMeta = getDiagnosticTrack(rawTrack as DiagnosticTrackId);
+      const answers = Array.isArray(args.answers) ? args.answers : [];
+      const includeAnswers = args.includeAnswers === true;
+      const diagnosticUrl = `${baseOrigin}/#/diagnostic?track=${encodeURIComponent(trackMeta.id)}`;
+
+      if (answers.length === 0) {
+        const items = DIAGNOSTIC_ITEMS.filter((i) => trackMeta.subjects.includes(i.subject))
+          .slice(0, trackMeta.maxQuestions)
+          .map((i) => ({
+            id: i.id,
+            subject: i.subject,
+            tier: i.tier,
+            conceptTag: i.conceptTag,
+            prompt: i.prompt,
+            ...(i.equation ? { equation: i.equation } : {}),
+            options: i.options.map((o) => (includeAnswers ? o : { key: o.key, label: o.label })),
+            ...(includeAnswers ? { answerKey: i.answerKey, explanation: i.explanation } : {}),
+          }));
+        return textResult({
+          mode: 'questions',
+          track: trackMeta.id,
+          title: trackMeta.title,
+          maxQuestions: trackMeta.maxQuestions,
+          diagnosticUrl,
+          questions: items,
+        });
+      }
+
+      let state = createDiagnosticSession(trackMeta.id);
+      for (const row of answers) {
+        if (!row || typeof row !== 'object') continue;
+        const r = row as { itemId?: unknown; chosenKey?: unknown; confidence?: unknown };
+        const itemId = String(r.itemId ?? '');
+        const chosenKey = String(r.chosenKey ?? '');
+        const confRaw = String(r.confidence ?? 'medium');
+        const confidence: ConfidenceLevel = confRaw === 'high' || confRaw === 'low' ? confRaw : 'medium';
+        if (!DIAGNOSTIC_ITEMS.some((x) => x.id === itemId)) continue;
+        state = recordDiagnosticAnswer(state, itemId, chosenKey, confidence).nextState;
+      }
+
+      if (state.answers.length === 0) {
+        return textResult({ error: 'No valid diagnostic itemId entries found in answers.' }, true);
+      }
+
+      const report = buildDiagnosticReport(state, baseOrigin);
+      return textResult({
+        mode: 'report',
+        diagnosticUrl: `${baseOrigin}/#/diagnostic?report=${encodeURIComponent(report.shareToken)}`,
+        track: report.track,
+        totalAnswered: report.totalAnswered,
+        totalCorrect: report.totalCorrect,
+        accuracyPct: report.accuracyPct,
+        calibrationScore: report.calibrationScore,
+        blindspotsCount: report.blindspotsCount,
+        subjectScores: report.subjectScores,
+        prescriptions: report.prescriptions.map((p) => ({
+          ...p,
+          sandboxUrl: `${baseOrigin}/?sandbox=1&model=${encodeURIComponent(p.chapterId)}&ep=${encodeURIComponent(p.episodeId)}&goal=${encodeURIComponent(p.sandboxGoal)}`,
+          ...(p.relatedCalculatorId
+            ? { calculatorUrl: `${baseOrigin}/#/tools?tool=${encodeURIComponent(p.relatedCalculatorId)}` }
+            : {}),
+        })),
+        markdownPlan: report.markdownPlan,
       });
     }
 
