@@ -26,6 +26,7 @@ import {
   buildEmbedDeepLink,
   buildGuidedDeepLink,
   buildSandboxDeepLink,
+  sanitizeGoalText,
 } from './deepLinks';
 
 export const DEFAULT_ORIGIN = 'https://visual-stem-atlas.vercel.app';
@@ -387,6 +388,7 @@ export async function stepEpisodeHeadless(
   episodeIdOrIndex: string | number | undefined,
   inputParams: Record<string, number> = {},
   origin = DEFAULT_ORIGIN,
+  goal?: string,
 ): Promise<HeadlessStepResult> {
   const spec = await inspectEpisodeHeadless(chapterId, episodeIdOrIndex);
   const validIds = new Set(spec.sliders.map((s) => s.id));
@@ -422,6 +424,8 @@ export async function stepEpisodeHeadless(
 
   const evaluation = spec.evaluate ? spec.evaluate({ ...resolvedParams }) : null;
 
+  const cleanGoal = sanitizeGoalText(goal);
+
   return {
     scope: 'pedagogical_simulation',
     disclaimer: PEDAGOGICAL_DISCLAIMER,
@@ -445,8 +449,8 @@ export async function stepEpisodeHeadless(
     equation: spec.equation,
     simplifications: spec.simplifications,
     deepLinks: {
-      sandboxUrl: buildSandboxDeepLink(origin, spec.chapterId, spec.episodeId, resolvedParams),
-      embedUrl: buildEmbedDeepLink(origin, spec.chapterId, spec.episodeId, resolvedParams),
+      sandboxUrl: buildSandboxDeepLink(origin, spec.chapterId, spec.episodeId, resolvedParams, cleanGoal),
+      embedUrl: buildEmbedDeepLink(origin, spec.chapterId, spec.episodeId, resolvedParams, cleanGoal),
       guidedUrl: buildGuidedDeepLink(origin, spec.chapterId, spec.episodeNumber),
     },
   };

@@ -24,6 +24,7 @@ export class SandboxHudController {
   private activeRig: CameraRig | null = null;
   private fallbackControl: LandingControlSpec | undefined;
   private activeEpIdx = 0;
+  private activeGoal: string | undefined;
 
   public onExit?: () => void;
   public onOpenGuided?: (chapterId: string, episodeIndex: number) => void;
@@ -40,11 +41,13 @@ export class SandboxHudController {
     rig?: CameraRig,
     initialEpIdx = 0,
     initialParams?: Record<string, number>,
+    goal?: string,
   ): void {
     this.activeChapter = chapter;
     this.fallbackControl = landingControl;
     this.activeActors = actors ?? null;
     this.activeRig = rig ?? null;
+    this.activeGoal = goal;
     const clampedIdx = Math.max(0, Math.min(chapter.episodes.length - 1, initialEpIdx));
     this.activeEpIdx = clampedIdx;
 
@@ -119,7 +122,19 @@ export class SandboxHudController {
       }
     }
 
+    const hasHandoff = Boolean(this.activeGoal || (initialParams && Object.keys(initialParams).length > 0));
+    const handoffBanner = hasHandoff
+      ? `<div class="sbx-handoff-banner" role="status">
+          <div class="sbx-handoff-top">
+            <span class="sbx-handoff-badge">${this.activeGoal ? 'AI Tutor Handoff' : 'Parameterized 3D State'}</span>
+            ${this.activeEpIdx < chapter.episodes.length - 1 ? `<button type="button" id="sbxHandoffNext" class="sbx-handoff-next">Next Lab →</button>` : ''}
+          </div>
+          ${this.activeGoal ? `<p class="sbx-handoff-goal">${esc(this.activeGoal)}</p>` : '<p class="sbx-handoff-goal">Opened directly to a pre-configured simulation state. Drag any slider below to test what breaks first.</p>'}
+        </div>`
+      : '';
+
     this.card.innerHTML = `
+      ${handoffBanner}
       <div class="da-head">
         <span class="da-trap-badge" style="background:rgba(14,116,144,0.12);color:#0e7490">Multi-Mode Sandbox</span>
         <span class="da-subj" style="color:${subj.color}">${esc(subj.name)}</span>
@@ -210,8 +225,11 @@ export class SandboxHudController {
     this.card.querySelector('#sbxDebugBtn')?.addEventListener('click', () => {
       this.onOpenDebugAi?.(chapter.id);
     });
+    this.card.querySelector('#sbxHandoffNext')?.addEventListener('click', () => {
+      void this.loadEpisodeMode(this.activeEpIdx + 1);
+    });
     this.card.querySelector('#sbxCopyBtn')?.addEventListener('click', (e) => {
-      const shareUrl = buildSandboxDeepLink(location.origin, chapter.id, ep?.id, values);
+      const shareUrl = buildSandboxDeepLink(location.origin, chapter.id, ep?.id, values, this.activeGoal);
       void navigator.clipboard?.writeText(shareUrl);
       const btn = e.currentTarget as HTMLButtonElement;
       btn.textContent = 'Copied ✓';

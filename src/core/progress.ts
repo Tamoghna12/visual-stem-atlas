@@ -20,7 +20,7 @@ interface ProgressStateV1 {
   lastVisited?: { chapterId: string; episodeId: string };
 }
 
-interface ProgressStateV2 {
+export interface ProgressStateV2 {
   version: 2;
   completedEpisodes: Record<string, boolean>;
   episodeRecords: Record<string, EpisodeProgressRecord>;
@@ -262,6 +262,85 @@ export class ProgressTracker {
 
   public getLastVisited(): { chapterId: string; episodeId: string } | undefined {
     return this.state.lastVisited;
+  }
+
+  public getSparkCount(): number {
+    return Object.keys(this.state.dailySparks).length;
+  }
+
+  public exportState(): ProgressStateV2 {
+    return JSON.parse(JSON.stringify(this.state)) as ProgressStateV2;
+  }
+
+  /**
+   * Non-destructive union merge used by Portable Learning Passport sync links & JSON imports.
+   * Never deletes locally completed episodes or lowers recorded scores.
+   */
+  public mergeState(incoming: Partial<ProgressStateV2>): {
+    addedEpisodes: number;
+    addedDebugAi: number;
+    addedSparks: number;
+  } {
+    let addedEpisodes = 0;
+    let addedDebugAi = 0;
+    let addedSparks = 0;
+
+    for (const [key, isDone] of Object.entries(incoming.completedEpisodes ?? {})) {
+      if (!isDone) continue;
+      if (!this.state.completedEpisodes[key]) {
+        this.state.completedEpisodes[key] = true;
+        addedEpisodes += 1;
+      }
+    }
+
+    for (const [key, rec] of Object.entries(incoming.episodeRecords ?? {})) {
+      const existing = this.state.episodeRecords[key];
+      if (!existing) {
+        this.state.episodeRecords[key] = { ...rec };
+      } else {
+        this.state.episodeRecords[key] = {
+          completedAt: existing.completedAt < rec.completedAt ? existing.completedAt : rec.completedAt,
+          firstTry: Math.max(existing.firstTry, rec.firstTry),
+          totalChecks: Math.max(existing.totalChecks, rec.totalChecks),
+          failureStatesExplored: Math.max(existing.failureStatesExplored, rec.failureStatesExplored),
+          reviewStage: Math.max(existing.reviewStage, rec.reviewStage),
+          nextReviewAt: existing.nextReviewAt ?? rec.nextReviewAt,
+        };
+      }
+    }
+
+    for (const [key, sc] of Object.entries(incoming.quizScores ?? {})) {
+      const existing = this.state.quizScores[key];
+      if (!existing || sc.firstTry > existing.firstTry || sc.total > existing.total) {
+        this.state.quizScores[key] = {
+          firstTry: Math.max(existing?.firstTry ?? 0, sc.firstTry),
+          total: Math.max(existing?.total ?? 0, sc.total),
+        };
+      }
+    }
+
+    if (!this.state.debugAiSolved) this.state.debugAiSolved = {};
+    for (const [caseId, solved] of Object.entries(incoming.debugAiSolved ?? {})) {
+      if (!solved) continue;
+      if (!this.state.debugAiSolved[caseId]) {
+        this.state.debugAiSolved[caseId] = true;
+        addedDebugAi += 1;
+      }
+    }
+
+    for (const [dayKey, rec] of Object.entries(incoming.dailySparks ?? {})) {
+      if (!this.state.dailySparks[dayKey]) {
+        this.state.dailySparks[dayKey] = { ...rec };
+        addedSparks += 1;
+      }
+    }
+
+    if (!this.state.lastVisited && incoming.lastVisited) {
+      this.state.lastVisited = { ...incoming.lastVisited };
+    }
+
+    this.save();
+    return { addedEpisodes, addedDebugAi, addedSparks };
   }
 }
 

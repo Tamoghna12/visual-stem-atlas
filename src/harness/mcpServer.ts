@@ -14,6 +14,7 @@ import {
   buildEmbedDeepLink,
   buildGuidedDeepLink,
   buildSandboxDeepLink,
+  sanitizeGoalText,
 } from './deepLinks';
 import {
   DEFAULT_ORIGIN,
@@ -22,6 +23,9 @@ import {
   searchAtlas,
   stepEpisodeHeadless,
 } from './headlessRunner';
+import { MCP_LAB_APP_HTML } from './mcpAppHtml.generated';
+
+export const MCP_APP_URI = 'ui://visual-stem-atlas/lab.html';
 
 export const MCP_SERVER_INFO = {
   name: 'visual-stem-atlas',
@@ -109,6 +113,10 @@ export const MCP_TOOLS = [
     description:
       'Run a lab\'s deterministic first-principles pedagogical simulation with custom slider parameters. Returns pass/fail zone diagnostics, exact model simplifications, and parameterized 3D deep-links opening the exact state in a browser.',
     annotations: READ_ONLY_ANNOTATIONS,
+    _meta: {
+      ui: { resourceUri: MCP_APP_URI },
+      'ui/resourceUri': MCP_APP_URI,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -118,6 +126,10 @@ export const MCP_TOOLS = [
           type: 'object',
           additionalProperties: { type: 'number' },
           description: 'Map of slider id to numeric value (values are clamped to slider bounds).',
+        },
+        goal: {
+          type: 'string',
+          description: 'Optional learner question/goal shown in the inline UI and 3D handoff banner.',
         },
       },
       required: ['chapterId', 'episodeId'],
@@ -168,6 +180,10 @@ export const MCP_TOOLS = [
     description:
       'Build ready-to-share parameterized 3D Sandbox URL, Guided Episode URL, and clean iframe embed HTML for handing an interactive simulation straight to a user.',
     annotations: READ_ONLY_ANNOTATIONS,
+    _meta: {
+      ui: { resourceUri: MCP_APP_URI },
+      'ui/resourceUri': MCP_APP_URI,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -177,6 +193,10 @@ export const MCP_TOOLS = [
           type: 'object',
           additionalProperties: { type: 'number' },
           description: 'Optional slider parameters to pre-load in the 3D scene.',
+        },
+        goal: {
+          type: 'string',
+          description: 'Optional learner question/goal shown in the 3D handoff banner.',
         },
         width: { type: 'string', default: '100%', description: 'Iframe width attribute.' },
         height: { type: 'string', default: '480', description: 'Iframe height attribute.' },
@@ -210,6 +230,20 @@ export const MCP_RESOURCES = [
     name: 'Debug the AI Trap Index',
     description: `Index of all ${DEBUG_AI_CASES.length} anti-sycophancy and AI hallucination cases (without answer keys).`,
     mimeType: 'application/json',
+  },
+  {
+    uri: MCP_APP_URI,
+    name: 'Visual STEM Atlas Interactive Lab UI',
+    description: 'Self-contained SEP-1865 MCP App UI for stepping 3D lab parameters inline inside MCP clients.',
+    mimeType: 'text/html;profile=mcp-app',
+    _meta: {
+      ui: {
+        prefersBorder: true,
+        csp: {
+          frameDomains: ['https://visual-stem-atlas.vercel.app'],
+        },
+      },
+    },
   },
 ] as const;
 
@@ -255,8 +289,10 @@ function asNumericRecord(raw: unknown): Record<string, number> {
 }
 
 function textResult(data: unknown, isError = false) {
+  const isObj = Boolean(data && typeof data === 'object' && !Array.isArray(data));
   return {
     content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+    ...(!isError && isObj ? { structuredContent: data } : {}),
     ...(isError ? { isError: true } : {}),
   };
 }
@@ -352,8 +388,9 @@ async function callTool(
       const chapterId = String(args.chapterId ?? '');
       const episodeId = typeof args.episodeId === 'number' ? args.episodeId : String(args.episodeId ?? '1');
       const params = asNumericRecord(args.params);
-      const res = await stepEpisodeHeadless(chapterId, episodeId, params, baseOrigin);
-      return textResult(res);
+      const goal = sanitizeGoalText(typeof args.goal === 'string' ? args.goal : undefined);
+      const res = await stepEpisodeHeadless(chapterId, episodeId, params, baseOrigin, goal);
+      return textResult({ ...res, ...(goal ? { goal } : {}) });
     }
 
     case 'atlas_get_debug_ai_case': {
@@ -458,8 +495,9 @@ async function callTool(
 
       const width = typeof args.width === 'string' && args.width.trim() ? args.width.trim() : '100%';
       const height = typeof args.height === 'string' && args.height.trim() ? args.height.trim() : '480';
-      const sandboxUrl = buildSandboxDeepLink(baseOrigin, chapterId, episodeId, params);
-      const embedUrl = buildEmbedDeepLink(baseOrigin, chapterId, episodeId, params);
+      const goal = sanitizeGoalText(typeof args.goal === 'string' ? args.goal : undefined);
+      const sandboxUrl = buildSandboxDeepLink(baseOrigin, chapterId, episodeId, params, goal);
+      const embedUrl = buildEmbedDeepLink(baseOrigin, chapterId, episodeId, params, goal);
       const guidedUrl = buildGuidedDeepLink(baseOrigin, chapterId, episodeNumber ?? 1);
       const iframeHtml = `<iframe src="${embedUrl}" title="${ch.title} — Visual STEM Atlas" width="${width}" height="${height}" style="border:0;border-radius:12px;" loading="lazy" allow="fullscreen"></iframe>`;
 
@@ -469,6 +507,7 @@ async function callTool(
         title: ch.title,
         episodeId: episodeId ?? null,
         params,
+        ...(goal ? { goal } : {}),
         sandboxUrl,
         embedUrl,
         guidedUrl,
@@ -481,9 +520,30 @@ async function callTool(
   }
 }
 
-function readResource(uri: string, origin: string): { contents: Array<{ uri: string; mimeType: string; text: string }> } {
+function readResource(
+  uri: string,
+  origin: string,
+): { contents: Array<{ uri: string; mimeType: string; text: string; _meta?: Record<string, unknown> }> } {
   const baseOrigin = sanitizeOrigin(origin);
   const liveChapters = CHAPTER_CATALOG.filter((c) => c.status === 'live');
+
+  if (uri === MCP_APP_URI) {
+    return {
+      contents: [
+        {
+          uri: MCP_APP_URI,
+          mimeType: 'text/html;profile=mcp-app',
+          text: MCP_LAB_APP_HTML,
+          _meta: {
+            ui: {
+              prefersBorder: true,
+              csp: { frameDomains: ['https://visual-stem-atlas.vercel.app'] },
+            },
+          },
+        },
+      ],
+    };
+  }
 
   if (uri === 'atlas://catalog') {
     return {

@@ -1,5 +1,5 @@
 /**
- * Compact URL parameter codec for parameterized 3D lab deep-links.
+ * Compact URL parameter codec for parameterized 3D lab deep-links and AI handoff goals.
  * Supports `k:v,k2:v2` (primary compact format) and JSON `{"k":0}` fallback.
  */
 export function parseLabParams(raw: string | null | undefined): Record<string, number> | undefined {
@@ -46,6 +46,17 @@ export function serializeLabParams(params: Record<string, number> | undefined): 
   return entries.length > 0 ? entries.join(',') : undefined;
 }
 
+/**
+ * Sanitizes an optional AI-handoff goal/prompt string carried via `&goal=`.
+ * Strips angle brackets, collapses whitespace, and caps length at 180 chars.
+ */
+export function sanitizeGoalText(raw: string | null | undefined): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return undefined;
+  return cleaned.length > 180 ? `${cleaned.slice(0, 177).trimEnd()}...` : cleaned;
+}
+
 function cleanOrigin(origin: string): string {
   return (origin || 'https://visual-stem-atlas.vercel.app').replace(/\/+$/, '');
 }
@@ -55,6 +66,7 @@ export function buildSandboxDeepLink(
   chapterId: string,
   episodeId?: string,
   params?: Record<string, number>,
+  goal?: string,
 ): string {
   const qs = new URLSearchParams();
   qs.set('sandbox', '1');
@@ -62,6 +74,8 @@ export function buildSandboxDeepLink(
   if (episodeId) qs.set('ep', episodeId);
   const serialized = serializeLabParams(params);
   if (serialized) qs.set('params', serialized);
+  const cleanGoal = sanitizeGoalText(goal);
+  if (cleanGoal) qs.set('goal', cleanGoal);
   return `${cleanOrigin(origin)}/?${qs.toString()}`;
 }
 
@@ -70,6 +84,7 @@ export function buildEmbedDeepLink(
   chapterId: string,
   episodeId?: string,
   params?: Record<string, number>,
+  goal?: string,
 ): string {
   const qs = new URLSearchParams();
   qs.set('embed', '1');
@@ -77,6 +92,8 @@ export function buildEmbedDeepLink(
   if (episodeId) qs.set('ep', episodeId);
   const serialized = serializeLabParams(params);
   if (serialized) qs.set('params', serialized);
+  const cleanGoal = sanitizeGoalText(goal);
+  if (cleanGoal) qs.set('goal', cleanGoal);
   return `${cleanOrigin(origin)}/?${qs.toString()}`;
 }
 

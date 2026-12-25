@@ -20,8 +20,10 @@ import { DebugAiHudController } from './debugAi/debugAiView';
 import { EmbedHudController } from './ui/embedView';
 import { HudController } from './ui/hud';
 import { Landing } from './ui/landing';
+import { PassportModal } from './ui/passportModal';
 import { SandboxHudController } from './ui/sandboxView';
 import { GuidedTour } from './ui/tour';
+import { applyPassportToTracker, decodePassportToken } from './core/passport';
 
 const CHUNK_RELOAD_KEY = 'stem_atlas_chunk_reload_at';
 
@@ -54,6 +56,7 @@ class PlatformApp {
   private sandboxHud: SandboxHudController;
   private embedHud: EmbedHudController;
   private landing: Landing;
+  private passportModal: PassportModal;
   private tour: GuidedTour;
 
   private activeChapter: ChapterModule<any> | null = null;
@@ -109,6 +112,7 @@ class PlatformApp {
     this.debugAiHud = new DebugAiHudController(this.progress);
     this.sandboxHud = new SandboxHudController();
     this.embedHud = new EmbedHudController();
+    this.passportModal = new PassportModal(this.progress, () => this.landing.refreshProgress());
     this.tour = new GuidedTour();
     this.landing = new Landing(
       this.progress,
@@ -194,6 +198,9 @@ class PlatformApp {
     document.getElementById('startTourBtn')?.addEventListener('click', () => {
       void this.enterHome().then(() => this.tour.start(true));
     });
+    document.getElementById('openPassportBtn')?.addEventListener('click', () => {
+      this.passportModal.open();
+    });
     this.hud.onSelectEpisode = (idx) => {
       if (this.activeChapter) void this.startEpisode(idx);
     };
@@ -238,8 +245,48 @@ class PlatformApp {
 
     this.bindEvents();
     this.exposeAgentBridge();
+    this.consumePassportParam();
     this.animate();
     void this.bootFromRoute(parseRoute(location.href));
+  }
+
+  private consumePassportParam(): void {
+    try {
+      const url = new URL(window.location.href);
+      const token = url.searchParams.get('passport');
+      if (!token) return;
+      url.searchParams.delete('passport');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+
+      const passport = decodePassportToken(token);
+      if (!passport) {
+        this.showToast('Passport link could not be decoded.');
+        return;
+      }
+      if (passport.name) {
+        localStorage.setItem('stem_atlas_learner_name_v1', passport.name);
+      }
+      const merged = applyPassportToTracker(this.progress, passport);
+      this.landing.refreshProgress();
+      this.showToast(
+        `Learning Passport synced — +${merged.addedEpisodes} labs, +${merged.addedDebugAi} Debug-AI.`,
+      );
+    } catch {
+      // Ignore malformed URL
+    }
+  }
+
+  private showToast(message: string): void {
+    const el = document.createElement('div');
+    el.className = 'pp-toast';
+    el.setAttribute('role', 'status');
+    el.textContent = message;
+    document.body.appendChild(el);
+    setTimeout(() => el.classList.add('is-visible'), 20);
+    setTimeout(() => {
+      el.classList.remove('is-visible');
+      setTimeout(() => el.remove(), 300);
+    }, 4200);
   }
 
   private exposeAgentBridge(): void {
@@ -270,7 +317,7 @@ class PlatformApp {
         await this.enterEmbed(route.chapterId, route.episodeIndex, route.params);
         return;
       case 'sandbox':
-        await this.enterSandbox(route.chapterId, route.episodeIndex ?? 0, route.params);
+        await this.enterSandbox(route.chapterId, route.episodeIndex ?? 0, route.params, route.goal);
         return;
       case 'assign':
         this.assignmentSession = new AssignmentSession(route.assignment);
@@ -467,6 +514,7 @@ class PlatformApp {
     chapterId: string,
     episodeIndex = 0,
     params?: Record<string, number>,
+    goal?: string,
   ): Promise<void> {
     this.tour.close(false);
     this.unmountMap();
@@ -489,6 +537,7 @@ class PlatformApp {
         chapterId,
         ...(episodeIndex > 0 ? { episodeIndex } : {}),
         ...(params ? { params } : {}),
+        ...(goal ? { goal } : {}),
       },
       true,
     );
@@ -513,6 +562,7 @@ class PlatformApp {
       this.rig,
       episodeIndex,
       params,
+      goal,
     );
   }
 

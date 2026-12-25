@@ -1,13 +1,13 @@
 import { CHAPTER_GUIDES } from '../registry/curriculumIndex';
 import { CHAPTER_CATALOG } from '../registry/subjects';
-import { parseLabParams, serializeLabParams } from '../harness/deepLinks';
+import { parseLabParams, sanitizeGoalText, serializeLabParams } from '../harness/deepLinks';
 import { decodeAssignment, encodeAssignment, type AssignmentSpec } from './assignment';
 
 export type ReferenceViewName = 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about';
 
 export type AppRoute =
-  | { mode: 'embed'; chapterId: string; episodeIndex?: number; params?: Record<string, number> }
-  | { mode: 'sandbox'; chapterId: string; episodeIndex?: number; params?: Record<string, number> }
+  | { mode: 'embed'; chapterId: string; episodeIndex?: number; params?: Record<string, number>; goal?: string }
+  | { mode: 'sandbox'; chapterId: string; episodeIndex?: number; params?: Record<string, number>; goal?: string }
   | { mode: 'assign'; assignment: AssignmentSpec; rawToken: string; episodeIndex: number }
   | { mode: 'episode'; chapterId: string; episodeIndex: number; eq?: boolean; labels?: boolean }
   | { mode: 'spark' }
@@ -69,11 +69,13 @@ export function parseRoute(urlStr: string): AppRoute {
     const chapterId = isValidChapterId(model) ? model : 'central-dogma';
     const epIdx = sp.has('ep') ? resolveEpisodeIndex(chapterId, sp.get('ep')) : undefined;
     const params = parseLabParams(sp.get('params'));
+    const goal = sanitizeGoalText(sp.get('goal') ?? sp.get('prompt'));
     return {
       mode: 'embed',
       chapterId,
       ...(typeof epIdx === 'number' ? { episodeIndex: epIdx } : {}),
       ...(params ? { params } : {}),
+      ...(goal ? { goal } : {}),
     };
   }
 
@@ -83,11 +85,13 @@ export function parseRoute(urlStr: string): AppRoute {
     const chapterId = isValidChapterId(model) ? model : 'central-dogma';
     const epIdx = sp.has('ep') ? resolveEpisodeIndex(chapterId, sp.get('ep')) : undefined;
     const params = parseLabParams(sp.get('params'));
+    const goal = sanitizeGoalText(sp.get('goal') ?? sp.get('prompt'));
     return {
       mode: 'sandbox',
       chapterId,
       ...(typeof epIdx === 'number' ? { episodeIndex: epIdx } : {}),
       ...(params ? { params } : {}),
+      ...(goal ? { goal } : {}),
     };
   }
 
@@ -124,11 +128,13 @@ export function parseRoute(urlStr: string): AppRoute {
   if (hashParts[0]?.toLowerCase() === 'sandbox' && isValidChapterId(hashParts[1])) {
     const epIdx = sp.has('ep') ? resolveEpisodeIndex(hashParts[1], sp.get('ep')) : undefined;
     const params = parseLabParams(sp.get('params'));
+    const goal = sanitizeGoalText(sp.get('goal') ?? sp.get('prompt'));
     return {
       mode: 'sandbox',
       chapterId: hashParts[1],
       ...(typeof epIdx === 'number' ? { episodeIndex: epIdx } : {}),
       ...(params ? { params } : {}),
+      ...(goal ? { goal } : {}),
     };
   }
 
@@ -223,6 +229,8 @@ export function serializeRoute(route: AppRoute, pathname = '/'): string {
       }
       const p = serializeLabParams(route.params);
       if (p) qs.set('params', p);
+      const g = sanitizeGoalText(route.goal);
+      if (g) qs.set('goal', g);
       return `${base}?${qs.toString()}`;
     }
     case 'sandbox': {
@@ -234,6 +242,8 @@ export function serializeRoute(route: AppRoute, pathname = '/'): string {
       }
       const p = serializeLabParams(route.params);
       if (p) qs.set('params', p);
+      const g = sanitizeGoalText(route.goal);
+      if (g) qs.set('goal', g);
       return `${base}?${qs.toString()}`;
     }
     case 'assign': {

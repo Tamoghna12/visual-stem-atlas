@@ -244,7 +244,7 @@ describe('MCP Server JSON-RPC 2.0 Protocol', () => {
 
   it('serves resources, prompts, and proper JSON-RPC errors', async () => {
     const resList = await handleMcpMessage({ jsonrpc: '2.0', id: 10, method: 'resources/list' });
-    expect((resList?.result as any).resources).toHaveLength(4);
+    expect((resList?.result as any).resources).toHaveLength(5);
 
     const chRead = await handleMcpMessage({
       jsonrpc: '2.0',
