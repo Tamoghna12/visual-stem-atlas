@@ -770,7 +770,7 @@ export class Landing {
         .map((st) => {
           const subj = SUBJECT_MAP[st.subject];
           const ch = CHAPTER_CATALOG.find((c) => c.id === st.chapterId);
-          return `<li><button class="pw-step" data-ch="${esc(st.chapterId)}"><span class="pw-tag" style="--c:${subj.color}">${esc(subj.name)}</span><div><strong>${esc(ch?.title ?? st.chapterId)}</strong><span>${esc(st.note)}</span></div><span class="pw-go">Open →</span></button></li>`;
+          return `<li><button type="button" class="pw-step" data-ch="${esc(st.chapterId)}"><span class="pw-tag" style="--c:${subj.color}">${esc(subj.name)}</span><div><strong>${esc(ch?.title ?? st.chapterId)}</strong><span>${esc(st.note)}</span></div><span class="pw-go">Open →</span></button></li>`;
         })
         .join('')}</ol>
     `;
@@ -930,7 +930,7 @@ export class Landing {
         });
         subjEl.appendChild(c);
       };
-      mkSubj('all', 'All 5 Subjects');
+      mkSubj('all', `All ${SUBJECTS.length} Subjects`);
       for (const s of SUBJECTS) mkSubj(s.id, s.name, s.color);
     }
 

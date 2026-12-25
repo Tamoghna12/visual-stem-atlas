@@ -21,6 +21,21 @@ import { Landing } from './ui/landing';
 import { SandboxHudController } from './ui/sandboxView';
 import { GuidedTour } from './ui/tour';
 
+const CHUNK_RELOAD_KEY = 'stem_atlas_chunk_reload_at';
+
+function reloadForStaleChunk(targetUrl: string): boolean {
+  try {
+    const now = Date.now();
+    const last = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) ?? '0');
+    if (Number.isFinite(last) && now - last < 10_000) return false;
+    sessionStorage.setItem(CHUNK_RELOAD_KEY, String(now));
+    window.location.assign(targetUrl);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 class PlatformApp {
   private renderer: THREE.WebGLRenderer | null = null;
   private webglFailed = false;
@@ -519,7 +534,15 @@ class PlatformApp {
 
     this.mapHud.setNotice(notice ?? null, false);
     this.mapHud.resetFpsProbe();
-    const { ConstellationStage: StageCtor } = await import('./map/constellationStage');
+    let StageCtor: typeof ConstellationStage;
+    try {
+      ({ ConstellationStage: StageCtor } = await import('./map/constellationStage'));
+    } catch {
+      if (reloadForStaleChunk('/#/map')) return;
+      this.mapHud.setNotice('Could not load 3D Map bundle — switched to 2D Atlas.', true);
+      this.mapHud.setVisible(true, null, '2d');
+      return;
+    }
     if (!this.mapActive || this.mapViewMode !== '3d') return;
 
     this.mapStage?.dispose();
@@ -543,7 +566,7 @@ class PlatformApp {
     this.mapStage = null;
   }
 
-  private async loadChapter(chapterId: string): Promise<ChapterModule<any> | null> {
+  private async loadChapter(chapterId: string, fallbackUrl?: string): Promise<ChapterModule<any> | null> {
     this.unmountMap();
     if (!this.sparkActive) this.sparkHud.hide();
     if (this.activeChapter?.id === chapterId && this.mountedChapter) {
@@ -557,7 +580,14 @@ class PlatformApp {
     this.mountedChapter?.dispose();
     this.mountedChapter = null;
 
-    const mod = await entry.load();
+    let mod: ChapterModule<any>;
+    try {
+      mod = await entry.load();
+    } catch {
+      const target = fallbackUrl ?? `/?model=${encodeURIComponent(chapterId)}&ep=1`;
+      reloadForStaleChunk(target);
+      return null;
+    }
     this.activeChapter = mod;
     if (this.renderer) {
       this.mountedChapter = mod.mount(this.scene, this.renderer);
@@ -579,8 +609,15 @@ class PlatformApp {
 
   private async launchChapterEpisode(chapterId: string, episodeIndex: number): Promise<void> {
     this.tour.close(false);
-    const mod = await this.loadChapter(chapterId);
+    const epParam = Math.max(1, episodeIndex + 1);
+    const mod = await this.loadChapter(chapterId, `/?model=${encodeURIComponent(chapterId)}&ep=${epParam}`);
     if (!mod) return;
+    if (!this.mountedChapter) {
+      if (this.webglFailed) {
+        await this.enterAtlas('2d', chapterId, 'WebGL is unavailable in this browser — switched to 2D Atlas.');
+      }
+      return;
+    }
     const clampedIdx = Math.max(0, Math.min(mod.episodes.length - 1, episodeIndex));
     const soundEl = document.getElementById('landingSound') as HTMLInputElement | null;
     this.audio.enable(soundEl ? soundEl.checked : false);
@@ -953,6 +990,12 @@ class PlatformApp {
     }
   };
 }
+
+// Automatically recover from stale content-hashed dynamic import chunks after a fresh deployment
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+  reloadForStaleChunk(window.location.href);
+});
 
 // Remove static prerendered SEO fallback once the interactive 3D runtime boots
 document.getElementById('seo-prerender')?.remove();
