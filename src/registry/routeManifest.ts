@@ -14,6 +14,7 @@ export const STATIC_PAGE_PATHS: readonly string[] = [
   '/about',
   '/spark',
   '/debug-ai',
+  '/tools',
   '/docs',
   '/privacy',
   '/contact',

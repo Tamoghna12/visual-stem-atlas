@@ -3,7 +3,7 @@ import { CHAPTER_CATALOG } from '../registry/subjects';
 import { parseLabParams, sanitizeGoalText, serializeLabParams } from '../harness/deepLinks';
 import { decodeAssignment, encodeAssignment, type AssignmentSpec } from './assignment';
 
-export type ReferenceViewName = 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about';
+export type ReferenceViewName = 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools';
 
 export type AppRoute =
   | { mode: 'embed'; chapterId: string; episodeIndex?: number; params?: Record<string, number>; goal?: string }
@@ -23,6 +23,7 @@ const REFERENCE_VIEWS = new Set<ReferenceViewName>([
   'glossary',
   'teach',
   'about',
+  'tools',
 ]);
 
 function isValidChapterId(id: string | null | undefined): id is string {
@@ -147,9 +148,9 @@ export function parseRoute(urlStr: string): AppRoute {
     return { mode: 'debug-ai' };
   }
 
-  const firstHash = hashParts[0]?.toLowerCase() as ReferenceViewName | undefined;
-  if (firstHash && REFERENCE_VIEWS.has(firstHash)) {
-    return { mode: 'reference', view: firstHash };
+  const firstHashRaw = hashParts[0]?.toLowerCase().split('?')[0] as ReferenceViewName | undefined;
+  if (firstHashRaw && REFERENCE_VIEWS.has(firstHashRaw)) {
+    return { mode: 'reference', view: firstHashRaw };
   }
 
   // 5. Clean canonical static paths (/chapters/:id/:ep?, /spark, /glossary, /learn, /teach, /subjects, /about)

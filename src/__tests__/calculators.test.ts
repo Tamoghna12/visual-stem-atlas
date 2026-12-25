@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import {
+  analyzeClassifierCsv,
+  analyzeKaplanMeierCsv,
+  analyzeVolcanoCsv,
+  auditDonorLeakageCsv,
+  computePowerAnalysis,
+  SAMPLE_CLASSIFIER_CSV,
+  SAMPLE_KM_CSV,
+  SAMPLE_LEAKAGE_CSV,
+  SAMPLE_VOLCANO_CSV,
+} from '../calculators/statsEngine';
+import {
+  renderClassifierSvg,
+  renderKmSvg,
+  renderLeakageSvg,
+  renderPowerSvg,
+  renderVolcanoSvg,
+} from '../calculators/svgCharts';
+import { handleMcpMessage } from '../harness/mcpServer';
+
+describe('Wave 2: Exact Client-Side Statistical Calculators', () => {
+  it('computes textbook two-sample power and Winner\'s Curse inflation', () => {
+    const res = computePowerAnalysis({ nPerGroup: 6, cohenD: 0.5, alpha: 0.05, groups: 2 });
+    expect(res.scope).toBe('exact_calculator');
+    expect(res.requiredN80).toBeGreaterThanOrEqual(62);
+    expect(res.requiredN80).toBeLessThanOrEqual(66);
+    expect(res.achievedPower).toBeLessThan(0.25);
+    expect(res.winnersCurseRatio).toBeGreaterThan(1.5);
+    expect(renderPowerSvg(res)).toContain('<svg');
+  });
+
+  it('computes exact Benjamini-Hochberg monotonic q-values', () => {
+    const csv = ['gene,log2FC,pvalue', 'G1,2.5,0.001', 'G2,-1.8,0.01', 'G3,1.2,0.04', 'G4,0.1,0.5'].join('\n');
+    const res = analyzeVolcanoCsv(csv, { qThresh: 0.05, fcMin: 1.0 });
+    expect(res.totalGenes).toBe(4);
+    expect(res.points[0].qValue).toBeCloseTo(0.004, 4);
+    expect(res.points[1].qValue).toBeCloseTo(0.02, 4);
+    expect(res.points[2].qValue).toBeCloseTo(0.0533, 3);
+    expect(res.points[3].qValue).toBeCloseTo(0.5, 4);
+    expect(res.significantUp).toBe(1);
+    expect(res.significantDown).toBe(1);
+
+    const demo = analyzeVolcanoCsv(SAMPLE_VOLCANO_CSV);
+    expect(demo.significantUp + demo.significantDown).toBeGreaterThan(8);
+    expect(renderVolcanoSvg(demo)).toContain('<svg');
+  });
+
+  it('computes Kaplan-Meier survival curves, censoring, and log-rank test', () => {
+    const res = analyzeKaplanMeierCsv(SAMPLE_KM_CSV);
+    expect(res.groups).toHaveLength(2);
+    expect(res.logRankChi2).toBeGreaterThan(5);
+    expect(res.logRankPValue).toBeLessThan(0.05);
+    expect(renderKmSvg(res)).toContain('<svg');
+  });
+
+  it('computes exact AUROC, AUPRC, Brier score, and ECE', () => {
+    const perfect = analyzeClassifierCsv('y_true,y_prob\n1,0.95\n1,0.85\n0,0.15\n0,0.05', 0.5);
+    expect(perfect.auroc).toBe(1);
+    expect(perfect.auprc).toBe(1);
+    expect(perfect.confusion.tp).toBe(2);
+    expect(perfect.confusion.tn).toBe(2);
+
+    const demo = analyzeClassifierCsv(SAMPLE_CLASSIFIER_CSV, 0.5);
+    expect(demo.auroc).toBeGreaterThan(demo.auprc);
+    expect(demo.ece).toBeGreaterThan(0);
+    expect(renderClassifierSvg(demo)).toContain('<svg');
+  });
+
+  it('detects donor leakage, computes N_eff, and flags batch confounding', () => {
+    const leaky = auditDonorLeakageCsv(SAMPLE_LEAKAGE_CSV, 0.35);
+    expect(leaky.leakedDonors.length).toBeGreaterThan(0);
+    expect(leaky.effectiveSampleSize).toBeLessThan(leaky.totalRows);
+    expect(leaky.batchConfounding.risk).toBe('high');
+    expect(renderLeakageSvg(leaky)).toContain('<svg');
+
+    const cleanCsv = [
+      'sample_id,donor_id,batch,split,label',
+      '1,D1,B1,train,0', '2,D1,B2,train,1', '3,D2,B1,train,1', '4,D2,B2,train,0',
+      '5,D3,B1,test,0', '6,D3,B2,test,1', '7,D4,B1,test,1', '8,D4,B2,test,0',
+    ].join('\n');
+    const clean = auditDonorLeakageCsv(cleanCsv, 0.35);
+    expect(clean.leakedDonors).toEqual([]);
+    expect(clean.leakedTestPct).toBe(0);
+    expect(clean.batchConfounding.cramersV).toBe(0);
+  });
+
+  it('exposes atlas_open_calculator via MCP without uploading raw CSV data', async () => {
+    const res = await handleMcpMessage({
+      jsonrpc: '2.0',
+      id: 99,
+      method: 'tools/call',
+      params: { name: 'atlas_open_calculator', arguments: { tool: 'volcano', goal: 'Audit RNA-seq CSV' } },
+    });
+    const sc = (res?.result as any).structuredContent;
+    expect(sc.scope).toBe('exact_calculator');
+    expect(sc.calculatorUrl).toContain('#/tools?tool=volcano');
+    expect(sc.privacy).toContain('never leaves');
+  });
+});

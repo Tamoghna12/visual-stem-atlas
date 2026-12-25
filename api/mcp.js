@@ -26941,6 +26941,26 @@ var MCP_TOOLS = [
       },
       required: ["chapterId"]
     }
+  },
+  {
+    name: "atlas_open_calculator",
+    description: "Get the privacy-safe client-side URL, required CSV columns, and exact statistical methods for one of Visual STEM Atlas's 5 BYO-Data exact calculators (power, volcano, km, auroc, leakage). Raw user CSV data stays strictly in the user's browser and is never uploaded.",
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool: {
+          type: "string",
+          enum: ["power", "volcano", "km", "auroc", "leakage"],
+          description: "Calculator ID."
+        },
+        goal: {
+          type: "string",
+          description: "Optional description of what the user wants to audit."
+        }
+      },
+      required: ["tool"]
+    }
   }
 ];
 var MCP_RESOURCES = [
@@ -27210,6 +27230,56 @@ async function callTool(name, args, origin) {
         embedUrl,
         guidedUrl,
         iframeHtml
+      });
+    }
+    case "atlas_open_calculator": {
+      const tool = String(args.tool ?? "power");
+      const goal = sanitizeGoalText(typeof args.goal === "string" ? args.goal : void 0);
+      const specs = {
+        power: {
+          title: "Power & Sample Size Calculator",
+          columns: [],
+          methods: "Two-sided two-sample t-test & 1-way ANOVA power, Type S error, Winner\u2019s Curse exaggeration factor",
+          relatedLab: buildSandboxDeepLink(baseOrigin, "sampling-pvalues", "power-winners-curse")
+        },
+        volcano: {
+          title: "Volcano Plot & Exact Benjamini\u2013Hochberg FDR Auditor",
+          columns: ["gene", "log2FC", "pvalue"],
+          methods: "Exact BH step-up adjusted q-values, up/down/nominal-only counts, publication SVG & LaTeX",
+          relatedLab: buildSandboxDeepLink(baseOrigin, "high-dim-fdr-pca", "fdr-volcano-plot")
+        },
+        km: {
+          title: "Kaplan\u2013Meier Survival & Mantel\u2013Cox Log-Rank Calculator",
+          columns: ["time", "event", "group (optional)"],
+          methods: "Product-limit S(t), Greenwood 95% CIs, right-censoring ticks, two-sided log-rank chi-squared test",
+          relatedLab: buildSandboxDeepLink(baseOrigin, "survival-causal-bio", "kaplan-meier-censoring")
+        },
+        auroc: {
+          title: "AUROC vs. AUPRC, Brier Score & Calibration ECE Auditor",
+          columns: ["y_true", "y_prob"],
+          methods: "Exact Mann\u2013Whitney AUROC, step-wise AUPRC + prevalence baseline, Brier score, 10-bin ECE",
+          relatedLab: buildSandboxDeepLink(baseOrigin, "ml-metrics-calibration", "auroc-vs-auprc")
+        },
+        leakage: {
+          title: "Donor-Split Leakage, Pseudoreplication & Batch Confounding Auditor",
+          columns: ["donor_id", "split (optional)", "batch (optional)", "label (optional)"],
+          methods: "Overlapping-donor detection, design-effect N_eff via ICC, batch\u2013label chi-squared & Cram\xE9r\u2019s V",
+          relatedLab: buildSandboxDeepLink(baseOrigin, "ml-leakage-overfitting", "donor-cell-leakage")
+        }
+      };
+      const meta = specs[tool];
+      if (!meta) return textResult({ error: `Unknown calculator "${tool}".` }, true);
+      const calculatorUrl = `${baseOrigin}/#/tools?tool=${encodeURIComponent(tool)}`;
+      return textResult({
+        scope: "exact_calculator",
+        privacy: "100% client-side in-browser math \u2014 user CSV never leaves their browser.",
+        tool,
+        title: meta.title,
+        calculatorUrl,
+        requiredColumns: meta.columns,
+        methods: meta.methods,
+        related3DLabUrl: meta.relatedLab,
+        ...goal ? { goal } : {}
       });
     }
     default:

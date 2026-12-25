@@ -17,6 +17,7 @@ import {
 import { CHAPTER_HOOKS } from '../registry/hooks';
 import { buildEmbedSnippet, getDailySpark } from '../spark/dailySparkData';
 import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
+import { CalculatorsView } from './calculatorsView';
 import {
   ALL_GLOSSARY_TERMS,
   ALL_LEARNING_OBJECTIVES,
@@ -30,8 +31,8 @@ import {
   SUBJECT_MAP,
 } from '../registry/subjects';
 
-type Route = 'home' | 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about';
-const ROUTES: Route[] = ['home', 'subjects', 'episodes', 'learn', 'glossary', 'teach', 'about'];
+type Route = 'home' | 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools';
+const ROUTES: Route[] = ['home', 'subjects', 'episodes', 'learn', 'glossary', 'teach', 'about', 'tools'];
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -79,6 +80,10 @@ export class Landing {
     this.renderSubjectsPage();
     this.renderLearn();
     this.renderGlossary();
+    const toolsRoot = document.getElementById('toolsPageRoot');
+    if (toolsRoot) {
+      new CalculatorsView(toolsRoot, (chId, epIdx) => this.onOpenChapterEpisode(chId, epIdx));
+    }
     this.updateCounts();
     this.updateResumeButton();
     window.addEventListener('hashchange', () => this.route());

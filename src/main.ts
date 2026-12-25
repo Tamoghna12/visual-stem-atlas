@@ -372,7 +372,7 @@ class PlatformApp {
     this.hud.setAssignmentSession(null);
   }
 
-  private openReferenceView(view: 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about'): void {
+  private openReferenceView(view: 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools'): void {
     this.unmountMap();
     this.sparkActive = false;
     this.sparkHud.hide();

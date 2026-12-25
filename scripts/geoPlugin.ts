@@ -818,6 +818,30 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
       );
       htmlPagesCount++;
 
+      const toolsUrl = `${siteUrl}/tools/`;
+      sitemapUrls.push({ loc: toolsUrl, priority: '0.9' });
+      writeOut(
+        path.join(distDir, 'tools', 'index.html'),
+        renderHtmlPage(baseTemplate, {
+          title: 'BYO-Data Lab Calculators (100% In-Browser) · Visual STEM Atlas',
+          description: 'Five exact client-side statistical calculators for life sciences PhDs and Bio-AI researchers: Power & Sample Size, Volcano & BH-FDR, Kaplan-Meier & Log-Rank, AUROC/AUPRC & ECE, and Donor-Split Leakage Auditor. Your CSV never leaves your browser.',
+          canonicalUrl: toolsUrl,
+          siteUrl,
+          jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Visual STEM Atlas BYO-Data Lab Calculators', url: toolsUrl, applicationCategory: 'EducationalApplication' }],
+          bodyHtml: `
+      <h1>BYO-Data Lab Calculators (100% Client-Side)</h1>
+      <p>Exact in-browser statistical calculators — <strong>your CSV never leaves your browser</strong>. Export publication-ready SVG charts and LaTeX summaries directly.</p>
+      <ul>
+        <li><strong>Power &amp; Sample Size:</strong> Two-sample t-test &amp; 1-way ANOVA power, Type S error, Winner's Curse inflation.</li>
+        <li><strong>Volcano &amp; BH-FDR (CSV):</strong> Exact Benjamini–Hochberg adjusted q-values.</li>
+        <li><strong>Kaplan–Meier &amp; Log-Rank (CSV):</strong> Product-limit survival, Greenwood 95% CIs, right-censoring ticks, Mantel–Cox p-value.</li>
+        <li><strong>AUROC / AUPRC &amp; Calibration ECE (CSV):</strong> Rare-event PR curve, Brier score, and 10-bin reliability diagram.</li>
+        <li><strong>Donor-Split Leakage &amp; Batch Auditor (CSV):</strong> Overlapping-donor detection, design-effect N_eff via ICC, and Cramér's V batch confounding.</li>
+      </ul>`,
+        }),
+      );
+      htmlPagesCount++;
+
       const privacyUrl = `${siteUrl}/privacy/`;
       sitemapUrls.push({ loc: privacyUrl, priority: '0.5' });
       writeOut(
@@ -1115,7 +1139,8 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         '- **Zero-login classroom labs** producing tamper-evident Proof Cards with Causal Explain-Back via `/?assign=v1.{payload}`.',
         '',
         '## Machine-Readable Endpoints & MCP Server',
-        `- [Remote MCP Server (Streamable HTTP)](${siteUrl}/api/mcp): Stateless zero-auth JSON-RPC 2.0 MCP endpoint with 6 tools (\`atlas_search\`, \`atlas_get_lab\`, \`atlas_step_lab\`, \`atlas_get_debug_ai_case\`, \`atlas_get_pathway\`, \`atlas_build_embed\`).`,
+        `- [BYO-Data Exact Statistical Calculators](${siteUrl}/tools/): 5 client-side in-browser calculators (Power & Sample Size, Volcano & BH-FDR, Kaplan-Meier, AUROC/AUPRC & ECE, Donor Leakage Auditor) — raw CSV never leaves the browser.`,
+        `- [Remote MCP Server (Streamable HTTP)](${siteUrl}/api/mcp): Stateless zero-auth JSON-RPC 2.0 MCP endpoint with 7 tools (\`atlas_search\`, \`atlas_get_lab\`, \`atlas_step_lab\`, \`atlas_get_debug_ai_case\`, \`atlas_get_pathway\`, \`atlas_build_embed\`, \`atlas_open_calculator\`).`,
         `- [OpenAPI 3.1 Specification](${siteUrl}/openapi.json): Typed schema of all public JSON endpoints and \`/api/mcp\`.`,
         `- [Developer & AI Agent API Docs](${siteUrl}/docs/): Human-readable API guide, MCP quickstart, and RFC 9457 error format.`,
         `- [Full Curriculum Compendium (Markdown)](${siteUrl}/llms-full.txt): Complete text of all ${liveChapters.length} chapters, ${TOTAL_EPISODES_COUNT} episode objectives, equations, ${ALL_GLOSSARY_TERMS.length} glossary terms, misconceptions, and ${DEBUG_AI_CASES.length} Debug-the-AI cases.`,

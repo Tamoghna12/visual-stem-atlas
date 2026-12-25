@@ -4,6 +4,7 @@ An interactive **3D STEM learning atlas & AI-agent lab harness** covering **26 c
 
 - **Live Site:** [https://visual-stem-atlas.vercel.app](https://visual-stem-atlas.vercel.app)
 - **Remote MCP Server (Zero Auth):** `https://visual-stem-atlas.vercel.app/api/mcp` ([Discovery JSON](https://visual-stem-atlas.vercel.app/api/mcp))
+- **Lab Calculators (100% Local CSV):** [https://visual-stem-atlas.vercel.app/tools/](https://visual-stem-atlas.vercel.app/tools/)
 - **Debug the AI Tutor:** [https://visual-stem-atlas.vercel.app/debug-ai/](https://visual-stem-atlas.vercel.app/debug-ai/)
 - **Developer & AI Agent API Docs:** [https://visual-stem-atlas.vercel.app/docs/](https://visual-stem-atlas.vercel.app/docs/)
 - **OpenAPI 3.1 Spec:** [`/openapi.json`](https://visual-stem-atlas.vercel.app/openapi.json) · **LLM Discovery Index:** [`/llms.txt`](https://visual-stem-atlas.vercel.app/llms.txt)
@@ -20,8 +21,10 @@ Text-based AI agents solve homework effortlessly while silently eroding spatial 
 3. **Transfer Challenge** — Apply the mechanism to a brand-new real-world scenario with targeted `whyWrong` explanations.
 4. **Stateless Classroom Proof Card** — Teachers generate zero-login `?assign=v1.*` focus links (with optional **Variant Seed**) and verify tamper-evident checksum Proof Cards containing the student's **Causal Explain-Back**.
 5. **Debug the AI (26/26 Cases)** — Expose realistic AI sycophancy traps, spatial-blindness errors, data-leakage mirages, and law hallucinations using live 3D evidence — one dedicated challenge per chapter.
-6. **Parameterized 3D Formula Sandbox (`?sandbox=1&model=<ch>&ep=<ep>&params=k:v`)** — Jump straight into any chapter's exact episode and pre-configured slider state to sanity-check homework, inspect a failure mode, or share a live 3D state from an AI chat.
-7. **Zero-Auth Remote MCP Server (`/api/mcp`)** — AI agents (Claude, Cursor, Antigravity, ChatGPT, custom agents) can search all 106 labs, run deterministic pedagogical simulations headlessly, audit misconceptions, and hand learners parameterized interactive 3D links.
+6. **Parameterized 3D Formula Sandbox (`?sandbox=1&model=<ch>&ep=<ep>&params=k:v&goal=...`)** — Jump straight into any chapter's exact episode, pre-configured slider state, and contextual `&goal=` banner from an AI chat to sanity-check homework or inspect a failure mode.
+7. **Zero-Auth Remote MCP Server + Inline MCP App UI (`/api/mcp`)** — AI agents (Claude, Cursor, Antigravity, ChatGPT, custom agents) can search all 106 labs, run deterministic pedagogical simulations headlessly, render an interactive SEP-1865 MCP App inline (`ui://visual-stem-atlas/lab.html`), open privacy-safe local calculators, and hand learners parameterized 3D links.
+8. **5 Client-Side BYO-Data Exact Calculators (`#/tools`)** — Paste or upload your own CSV for **Power & Sample Size**, **Volcano / BH-FDR**, **Kaplan–Meier + Log-Rank**, **ROC / PR / Calibration**, and **Donor Leakage & Batch Audit** (`scope: "exact_calculator"` — *your CSV never leaves your browser*), with publication SVG export and LaTeX summaries.
+9. **Portable Learning Passport & Verifiable SVG Certificates** — Zero-login cross-device progress sync (`p1.*` tokens & JSON export/import) plus `CERT-XXXXXX` checksum-verified SVG mastery certificates.
 
 ---
 
@@ -39,16 +42,17 @@ Visual STEM Atlas exposes a stateless Streamable HTTP **MCP Server** (`JSON-RPC 
 }
 ```
 
-### MCP Tools (6)
+### MCP Tools (7)
 
 | Tool | Purpose |
 | :--- | :--- |
 | `atlas_search` | Search all 26 courses, 106 labs, 165 glossary terms, 26 Debug-the-AI traps, and cross-subject pathways |
 | `atlas_get_lab` | Inspect sliders, bounds, governing equations, objectives, misconceptions, and model simplifications (`includeAnswers` defaults to `false` for Socratic tutoring) |
-| `atlas_step_lab` | Run a lab's deterministic pedagogical model at custom slider values and return `{ evaluation: { status, zoneId, headline, detail }, deepLinks: { sandboxUrl, embedUrl, guidedUrl } }` |
+| `atlas_step_lab` | Run a lab's deterministic pedagogical model at custom slider values and return `{ evaluation, deepLinks }` (supports optional `goal` & inline MCP App `structuredContent`) |
 | `atlas_get_debug_ai_case` | Fetch one or more anti-sycophancy / AI hallucination traps |
 | `atlas_get_pathway` | Retrieve curated first-principles cross-subject learning pathways |
-| `atlas_build_embed` | Build ready-to-share parameterized 3D Sandbox/Embed URLs and `<iframe>` snippets |
+| `atlas_build_embed` | Build ready-to-share parameterized 3D Sandbox/Embed URLs and `<iframe>` snippets (supports optional `goal` & inline MCP App UI) |
+| `atlas_open_calculator` | Open one of 5 privacy-safe client-side BYO-Data exact statistical calculators (`#/tools?tool=<id>`, `scope: "exact_calculator"`) — raw CSV data is never uploaded |
 
 **Quick `curl` test:**
 
@@ -58,7 +62,7 @@ curl -sS -X POST -H "Content-Type: application/json" \
   https://visual-stem-atlas.vercel.app/api/mcp
 ```
 
-Also exposes 4 MCP Resources (`atlas://catalog`, `atlas://glossary`, `atlas://pathways`, `atlas://debug-ai`), 1 Resource Template (`atlas://chapter/{chapterId}`), and 2 Prompts (`teach_first_principles`, `audit_misconception_trap`).
+Also exposes 5 MCP Resources (`atlas://catalog`, `atlas://glossary`, `atlas://pathways`, `atlas://debug-ai`, and SEP-1865 MCP App `ui://visual-stem-atlas/lab.html`), 1 Resource Template (`atlas://chapter/{chapterId}`), and 2 Prompts (`teach_first_principles`, `audit_misconception_trap`).
 
 ---
 
