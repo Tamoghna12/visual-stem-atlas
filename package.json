@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "vite build && node scripts/buildMcpFunction.mjs",
+    "bench": "node scripts/runBench.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

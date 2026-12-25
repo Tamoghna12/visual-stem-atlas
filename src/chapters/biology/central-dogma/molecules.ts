@@ -8,6 +8,16 @@ function getBadgeTexture(letter: BaseLetter, alert = false): THREE.CanvasTexture
   const cached = badgeCache.get(key);
   if (cached) return cached;
 
+  if (typeof document === 'undefined') {
+    const tex = new THREE.DataTexture(
+      new Uint8Array([255, 255, 255, 255]),
+      1,
+      1,
+    ) as unknown as THREE.CanvasTexture;
+    badgeCache.set(key, tex);
+    return tex;
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;

@@ -151,6 +151,7 @@ export interface AtlasSearchResult {
 }
 
 const labCache = new Map<string, HeadlessLabSpec>();
+const mountedActorsCache = new Map<string, Record<string, unknown>>();
 
 /**
  * Recursive callable Proxy that safely absorbs Three.js actor calls in pure Node.js
@@ -312,12 +313,25 @@ export async function inspectEpisodeHeadless(
     hideLabels: () => {},
   };
 
+  let actors = mountedActorsCache.get(chapterId);
+  if (!actors) {
+    try {
+      const dummyScene = new THREE.Scene();
+      const dummyRenderer = createHeadlessActorProxy() as unknown as THREE.WebGLRenderer;
+      const mounted = mod.mount(dummyScene, dummyRenderer);
+      actors = (mounted.actors ?? {}) as Record<string, unknown>;
+    } catch {
+      actors = createHeadlessActorProxy();
+    }
+    mountedActorsCache.set(chapterId, actors);
+  }
+
   const actorProxy = createHeadlessActorProxy();
-  // Ensure `Object.assign` copies property accessors cleanly by supplying common actor names via Proxy get
   const ctx = new Proxy(helpers as unknown as Record<string, unknown>, {
     get(target, prop, receiver) {
       if (prop in target) return Reflect.get(target, prop, receiver);
       if (prop === 'then') return undefined;
+      if (actors && prop in actors) return actors[prop as string];
       return (actorProxy as Record<string | symbol, unknown>)[prop];
     },
   }) as unknown as DirectorHelpers & Record<string, unknown>;
@@ -395,6 +409,15 @@ export async function stepEpisodeHeadless(
 
   for (const k of Object.keys(inputParams)) {
     if (!validIds.has(k)) unknownParams.push(k);
+  }
+
+  // Sync stage state via each slider's onChange before evaluating (safe for headless actors)
+  for (const s of spec.sliders) {
+    try {
+      s.onChange(resolvedParams[s.id]);
+    } catch {
+      // Ignore visual-only side effects in headless mode
+    }
   }
 
   const evaluation = spec.evaluate ? spec.evaluate({ ...resolvedParams }) : null;

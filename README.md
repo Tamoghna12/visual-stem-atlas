@@ -107,9 +107,21 @@ Also exposes 4 MCP Resources (`atlas://catalog`, `atlas://glossary`, `atlas://pa
 npm install
 npm run dev        # Start local Vite dev server
 npm run typecheck  # TypeScript check (tsc --noEmit)
-npm test           # Run Vitest suite (platform integrity + all 106 labs headlessly + MCP protocol)
+npm test           # Run Vitest suite (platform integrity + all 106 labs headlessly + MCP + STEM-Lab-Bench)
 npm run build      # Build app + 144 static GEO pages + OpenAPI 3.1 + bundled api/mcp.js
 ```
+
+## STEM-Lab-Bench (Eval & RL Gym)
+
+Evaluate LLMs, agents, or RL policies across **252 deterministic headless tasks** (`94` interactive 3D labs, `26` Daily Sparks control tasks, `26` Debug-the-AI anti-sycophancy traps, `106` transfer challenges) — full methodology & measured baselines in [`docs/BENCHMARK.md`](docs/BENCHMARK.md):
+
+```bash
+npm run bench -- --policy=heuristic --seed=42
+npm run bench -- --export-jsonl=datasets/stem-lab-bench.jsonl
+OPENAI_API_KEY=sk-... npm run bench -- --policy=llm --model=gpt-4o-mini
+```
+
+Measured reference baselines (`seed=42`): `random-baseline` **57.3 / 100** · `heuristic-control` **61.6 / 100** (`95.7%` labs, `100.0%` sparks) · `oracle-verifier` **100.0 / 100** (`252/252` verified solvable).
 
 ---
 

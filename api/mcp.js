@@ -2825,6 +2825,15 @@ function getBadgeTexture(letter, alert = false) {
   const key = `${letter}_${alert ? "a" : "n"}`;
   const cached = badgeCache.get(key);
   if (cached) return cached;
+  if (typeof document === "undefined") {
+    const tex2 = new THREE2.DataTexture(
+      new Uint8Array([255, 255, 255, 255]),
+      1,
+      1
+    );
+    badgeCache.set(key, tex2);
+    return tex2;
+  }
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 256;
@@ -26385,6 +26394,7 @@ var EPISODE_HOOKS = {
 var DEFAULT_ORIGIN = "https://visual-stem-atlas.vercel.app";
 var PEDAGOGICAL_DISCLAIMER = "First-principles pedagogical simulation for conceptual intuition; not calibrated for clinical, diagnostic, or wet-lab production sizing.";
 var labCache = /* @__PURE__ */ new Map();
+var mountedActorsCache = /* @__PURE__ */ new Map();
 function createHeadlessActorProxy() {
   const defaultBounds = () => [
     new THREE56.Vector3(-1, -1, -1),
@@ -26521,11 +26531,24 @@ async function inspectEpisodeHeadless(chapterId, episodeIdOrIndex) {
     hideLabels: () => {
     }
   };
+  let actors = mountedActorsCache.get(chapterId);
+  if (!actors) {
+    try {
+      const dummyScene = new THREE56.Scene();
+      const dummyRenderer = createHeadlessActorProxy();
+      const mounted = mod.mount(dummyScene, dummyRenderer);
+      actors = mounted.actors ?? {};
+    } catch {
+      actors = createHeadlessActorProxy();
+    }
+    mountedActorsCache.set(chapterId, actors);
+  }
   const actorProxy = createHeadlessActorProxy();
   const ctx = new Proxy(helpers, {
     get(target, prop, receiver) {
       if (prop in target) return Reflect.get(target, prop, receiver);
       if (prop === "then") return void 0;
+      if (actors && prop in actors) return actors[prop];
       return actorProxy[prop];
     }
   });
@@ -26587,6 +26610,12 @@ async function stepEpisodeHeadless(chapterId, episodeIdOrIndex, inputParams = {}
   }
   for (const k of Object.keys(inputParams)) {
     if (!validIds.has(k)) unknownParams.push(k);
+  }
+  for (const s of spec.sliders) {
+    try {
+      s.onChange(resolvedParams[s.id]);
+    } catch {
+    }
   }
   const evaluation = spec.evaluate ? spec.evaluate({ ...resolvedParams }) : null;
   return {
