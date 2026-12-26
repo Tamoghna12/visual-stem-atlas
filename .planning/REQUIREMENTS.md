@@ -37,16 +37,16 @@ The following capabilities are live in `v2.6.0` and preserved as non-regression 
 
 ### Scientific Audit Parity, Benchmark & Documentation Alignment (`REQ-AUD`)
 
-- [ ] **REQ-AUD-01: Chapter 27 & `bioinfo` Calculator External-Tool Differential Audit**  
+- [x] **REQ-AUD-01: Chapter 27 & `bioinfo` Calculator External-Tool Differential Audit**  
   Differentially verify all 4 episodes of `bioinformatics-fundamentals` and the `bioinfo` calculator functions in `src/calculators/statsEngine.ts` (`decodeSamFlag`, `computeMapqErrorProb`, `convertSamToBed`, `analyzeBioinfoAssembly`) against external reference tools (`samtools flags`, `agp-validator`, `assembly-stats`), codifying reference test assertions in Vitest and updating `docs/SCIENTIFIC_AUDIT.md` to 27/27 live chapters and 6/6 calculators.
 
-- [ ] **REQ-AUD-02: Refresh 262-Task `STEM-Lab-Bench` Reference Baselines**  
+- [x] **REQ-AUD-02: Refresh 262-Task `STEM-Lab-Bench` Reference Baselines**  
   Re-run `random`, `heuristic`, and `oracle` policies at `seed=42` on the live 262-task suite (98 labs, 27 sparks, 27 Debug-AI, 110 transfer) and replace the stale 252-task Reference Baselines table in `docs/BENCHMARK.md` (`L44-L50`), adding an automated count-consistency check.
 
-- [ ] **REQ-AUD-03: Canonical Positioning, Free-Core & Formative Checksum Copy Alignment (`VARIANT-01`, `VARIANT-02`, `VARIANT-03`)**  
+- [x] **REQ-AUD-03: Canonical Positioning, Free-Core & Formative Checksum Copy Alignment (`VARIANT-01`, `VARIANT-02`, `VARIANT-03`)**  
   Standardize Proof Card and Certificate terminology across `src/ui/passportModal.ts`, `src/ui/educatorStudio.ts`, `AGENTS.md`, and `PRODUCT.md` to *"formative integrity checksum (deters casual edits; not cryptographic proctoring)"* (`VARIANT-03`), reflect co-equal dual-persona positioning (`VARIANT-01`), and state the exact free-forever v2.6.0–v3.0.0 core boundary (`VARIANT-02`).
 
-- [ ] **REQ-AUD-04: Superseded Doc Archival & Stale Source Comment Cleanup**  
+- [x] **REQ-AUD-04: Superseded Doc Archival & Stale Source Comment Cleanup**  
   Add explicit supersession/archive headers to `PRODUCT.md`, `docs/SPEC.md` (v0 desk art direction), `docs/MASTERCLASS_BLUEPRINT.md`, and `docs/designs/student-first-learning-engine.md` citing the 2026-12-26 `BLOCKER-01`..`BLOCKER-04` resolutions, and update stale count/tier comments in `src/core/router.ts`, `src/registry/courseTiers.ts`, `src/map/constellationData.ts`, `src/map/constellationStage.ts`, `src/debugAi/debugAiData.ts`, `src/spark/dailySparkData.ts`, `src/harness/headlessRunner.ts`, and `src/bench/gymEnv.ts`.
 
 ### Legacy Lab Parity & Runtime Scalability Hardening (`REQ-LAB`)
@@ -115,10 +115,10 @@ The following capabilities are live in `v2.6.0` and preserved as non-regression 
 | `REQ-ENG-03` | v2.7.0 | Phase 1 | Complete |
 | `REQ-ENG-04` | v2.7.0 | Phase 1 | Complete |
 | `REQ-ENG-05` | v2.7.0 | Phase 1 | Complete |
-| `REQ-AUD-01` | v2.7.0 | Phase 2 | Pending |
-| `REQ-AUD-02` | v2.7.0 | Phase 2 | Pending |
-| `REQ-AUD-03` | v2.7.0 | Phase 2 | Pending |
-| `REQ-AUD-04` | v2.7.0 | Phase 2 | Pending |
+| `REQ-AUD-01` | v2.7.0 | Phase 2 | Complete |
+| `REQ-AUD-02` | v2.7.0 | Phase 2 | Complete |
+| `REQ-AUD-03` | v2.7.0 | Phase 2 | Complete |
+| `REQ-AUD-04` | v2.7.0 | Phase 2 | Complete |
 | `REQ-LAB-01` | v2.7.0 | Phase 3 | Pending |
 | `REQ-LAB-02` | v2.7.0 | Phase 3 | Pending |
 | `REQ-LAB-03` | v2.7.0 | Phase 3 | Pending |
