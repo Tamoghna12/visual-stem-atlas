@@ -51,19 +51,19 @@ The following capabilities are live in `v2.6.0` and preserved as non-regression 
 
 ### Legacy Lab Parity & Runtime Scalability Hardening (`REQ-LAB`)
 
-- [ ] **REQ-LAB-01: Migrate 12 Legacy Episodes to `c.experiment()` & `c.transferChallenge()` (`VARIANT-04`)**  
+- [x] **REQ-LAB-01: Migrate 12 Legacy Episodes to `c.experiment()` & `c.transferChallenge()` (`VARIANT-04`)**  
   Identify all 12 live episodes missing from `listAllInteractiveLabIds()` (including `central-dogma`) and migrate every one onto deterministic `c.experiment()` failure-zone evaluators and `c.transferChallenge()` checks so 110/110 episodes return non-null `evaluation` in `atlas_step_lab` and execute in `StemLabEnv` (expanding `STEM-Lab-Bench` from 262 to 274 tasks).
 
-- [ ] **REQ-LAB-02: Compact Bitmask Encoding for `?passport=p1.*` Sync URLs**  
+- [x] **REQ-LAB-02: Compact Bitmask Encoding for `?passport=p1.*` Sync URLs**  
   Implement compact canonical-manifest bitmask encoding for Learning Passport URLs (`v: 2` payload while preserving full backward-compatible decoding of existing `v: 1` `p1.*` tokens), shrinking a 100%-complete passport URL from ~4.7 KB to `<250 bytes` so LMS/QR sharing scales cleanly past 130+ episodes.
 
-- [ ] **REQ-LAB-03: Large-CSV Volcano File Guard, Input Debounce & SVG Downsampling**  
+- [x] **REQ-LAB-03: Large-CSV Volcano File Guard, Input Debounce & SVG Downsampling**  
   Add a `>10 MB` file-size guard and `200 ms` debounced textarea handler in `src/ui/calculatorsView.ts`, plus background `ns` point downsampling in `renderVolcanoSvg()` (`src/calculators/svgCharts.ts`) when `points.length > 3,000` while retaining exact BH-FDR computation across all rows and plotting all significant/nominal hits without UI freezes.
 
-- [ ] **REQ-LAB-04: Headless MCP Runner Concurrency Isolation & Bundle Minification**  
+- [x] **REQ-LAB-04: Headless MCP Runner Concurrency Isolation & Bundle Minification**  
   Guard `inspectEpisodeHeadless()` in `src/harness/headlessRunner.ts` with an in-flight promise map, isolate `stepEpisodeHeadless()` evaluation from shared mutable actor state for pure evaluators, dispose dummy `THREE.Scene` allocations, add a concurrent multi-chapter Vitest isolation test, and minify `api/mcp.js` in `scripts/buildMcpFunction.mjs`.
 
-- [ ] **REQ-LAB-05: App Mode State Machine, Tab Decomposition & Route CSS Splitting**  
+- [x] **REQ-LAB-05: App Mode State Machine, Tab Decomposition & Route CSS Splitting**  
   Replace parallel boolean mode flags in `src/main.ts` with a single discriminated `activeMode` state machine (`'home' | 'map' | 'episode' | 'spark' | 'debug-ai' | 'sandbox' | 'embed'`), decompose `src/ui/educatorStudio.ts` into per-tab modules, and extract route-specific CSS (`calculators`, `diagnostic`, `educatorStudio`, `map`) from the monolithic 8,535-line `src/style.css` into lazy-loaded stylesheets.
 
 ---
@@ -119,11 +119,11 @@ The following capabilities are live in `v2.6.0` and preserved as non-regression 
 | `REQ-AUD-02` | v2.7.0 | Phase 2 | Complete |
 | `REQ-AUD-03` | v2.7.0 | Phase 2 | Complete |
 | `REQ-AUD-04` | v2.7.0 | Phase 2 | Complete |
-| `REQ-LAB-01` | v2.7.0 | Phase 3 | Pending |
-| `REQ-LAB-02` | v2.7.0 | Phase 3 | Pending |
-| `REQ-LAB-03` | v2.7.0 | Phase 3 | Pending |
-| `REQ-LAB-04` | v2.7.0 | Phase 3 | Pending |
-| `REQ-LAB-05` | v2.7.0 | Phase 3 | Pending |
+| `REQ-LAB-01` | v2.7.0 | Phase 3 | Complete |
+| `REQ-LAB-02` | v2.7.0 | Phase 3 | Complete |
+| `REQ-LAB-03` | v2.7.0 | Phase 3 | Complete |
+| `REQ-LAB-04` | v2.7.0 | Phase 3 | Complete |
+| `REQ-LAB-05` | v2.7.0 | Phase 3 | Complete |
 | `REQ-BIOAI-01` | v3.0.0 | Phase 4 | Pending |
 | `REQ-BIOAI-02` | v3.0.0 | Phase 4 | Pending |
 | `REQ-BIOINFO-01` | v3.0.0 | Phase 5 | Pending |

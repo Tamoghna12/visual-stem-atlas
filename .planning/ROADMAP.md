@@ -3,7 +3,7 @@
 ## Milestones
 
 - ✅ **v2.6.0 Baseline & Hardening** — Shipped 2026-12-26 (8 disciplines, 27 live chapters, 110 episodes, 6 exact calculators, 32-item diagnostic, MCP v2.6.0, 151 GEO pages, 262-task `STEM-Lab-Bench`, security/GPU/parity hardening, 64/64 tests)
-- 🚧 **v2.7.0 Engineering Hardening, Scientific Audit Parity & Legacy Lab Completion** — Phases 1–3 (Active)
+- ✅ **v2.7.0 Engineering Hardening, Scientific Audit Parity & Legacy Lab Completion** — Phases 1–3 Complete (2026-12-26)
 - 📋 **v3.0.0 Complete 4-Tier Bio-AI & Bioinformatics Matrix (32/32 Live Chapters)** — Phases 4–5 (Planned)
 
 ## Phases
@@ -11,7 +11,7 @@
 ### Milestone v2.7.0 — Hardening, Audit Parity & Legacy Lab Completion
 - [x] **Phase 1: CI Pipeline, Node Typecheck & Middleware/GEO/DOM Test Coverage** - Gate every PR with automated CI, Node-surface typechecks, middleware/GEO/UI regression tests, and pinned/clean MCP App dependencies. *(Completed 2026-12-26 — 4/4 plans verified)*
 - [x] **Phase 2: Chapter 27 + `bioinfo` Scientific Audit & 262-Task Benchmark Re-Baseline** - Differentially verify Bioinformatics against external tools, refresh 262-task benchmark baselines, and align docs/copy to locked 2026-12-26 decisions. *(Completed 2026-12-26 — 3/3 plans verified)*
-- [ ] **Phase 3: Legacy 12-Episode `c.experiment()` Migration & Runtime Scalability Hardening** - Achieve 110/110 headless lab parity and resolve URL-length, large-CSV, headless-concurrency, mode-state, and CSS-bundle scaling limits.
+- [x] **Phase 3: Legacy 12-Episode `c.experiment()` Migration & Runtime Scalability Hardening** - Achieve 110/110 headless lab parity and resolve URL-length, large-CSV, headless-concurrency, mode-state, and CSS-bundle scaling limits. *(Completed 2026-12-26 — 5/5 plans verified)*
 
 ### Milestone v3.0.0 — Completing the 4-Tier Bio-AI & Bioinformatics Matrix
 - [ ] **Phase 4: Bio-AI Wave 3–4 Planned Chapters** - Ship `bio-ai-frontiers` and `bio-ai-systems` to complete 4/4 live Bio-AI tiers across SPA, MCP, GEO, and `STEM-Lab-Bench`.
@@ -63,7 +63,14 @@ Plans:
   3. Uploading a 50,000-row DESeq2 CSV into `#/tools?tool=volcano` computes exact BH-FDR statistics across all rows, guards files over 10 MB, debounces edits, and renders a responsive SVG by downsampling non-significant background points (`>3,000` rows) without browser freezes.
   4. Concurrent `atlas_step_lab` requests across chapters execute without actor state bleed or leaked dummy `THREE.Scene` memory in `src/harness/headlessRunner.ts`, and `api/mcp.js` builds cleanly in minified form.
   5. `src/main.ts` routes all view transitions through a single discriminated `activeMode` state machine with no overlapping overlays, `src/ui/educatorStudio.ts` is cleanly modularized by tab, and route-specific CSS loads lazily outside the core first-paint stylesheet.
-**Plans**: TBD
+**Plans**: 5/5 complete (verified in `03-VERIFICATION.md`)
+
+Plans:
+- [x] 03-01-PLAN.md — Wave 1: Migrate 12 legacy episodes across 8 chapters to `c.experiment()` (110/110 parity) & refresh 274-task `docs/BENCHMARK.md` baselines
+- [x] 03-02-PLAN.md — Wave 2: Compact canonical-manifest bitmask encoding (`v: 2`, `<250 B` URL, backward-compatible `v: 1` decode) for `?passport=p1.*`
+- [x] 03-03-PLAN.md — Wave 2: Volcano `>10 MB` CSV upload guard, `200 ms` textarea debounce & `>3,000`-row `ns` SVG downsampling
+- [x] 03-04-PLAN.md — Wave 2: `headlessRunner.ts` in-flight promise deduplication, pure-evaluator isolation, dummy `THREE.Scene` disposal & minified `api/mcp.js`
+- [x] 03-05-PLAN.md — Wave 3: `src/main.ts` discriminated `activeMode` state machine, `src/ui/educatorStudio.ts` tab split & lazy route CSS extraction
 **UI hint**: yes
 
 ### Phase 4: Bio-AI Wave 3–4 Planned Chapters
@@ -94,6 +101,6 @@ Plans:
 |-------|-----------|----------------|--------|-----------|
 | 1. CI Pipeline, Node Typecheck & Middleware/GEO/DOM Test Coverage | v2.7.0 | 4/4 | Complete | 2026-12-26 |
 | 2. Chapter 27 + `bioinfo` Scientific Audit & 262-Task Benchmark Re-Baseline | v2.7.0 | 3/3 | Complete | 2026-12-26 |
-| 3. Legacy 12-Episode `c.experiment()` Migration & Runtime Scalability Hardening | v2.7.0 | 0/TBD | Not started | - |
+| 3. Legacy 12-Episode `c.experiment()` Migration & Runtime Scalability Hardening | v2.7.0 | 5/5 | Complete | 2026-12-26 |
 | 4. Bio-AI Wave 3–4 Planned Chapters | v3.0.0 | 0/TBD | Not started | - |
 | 5. Bioinformatics Tier 2–4 Planned Chapters | v3.0.0 | 0/TBD | Not started | - |
