@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { disposeObject3D } from '../kit/stageStudio';
 import type {
   ChapterEpisode,
   ChoiceOption,
@@ -152,7 +153,49 @@ export interface AtlasSearchResult {
 }
 
 const labCache = new Map<string, HeadlessLabSpec>();
+const inFlightLabs = new Map<string, Promise<HeadlessLabSpec>>();
 const mountedActorsCache = new Map<string, Record<string, unknown>>();
+const inFlightActors = new Map<string, Promise<Record<string, unknown>>>();
+
+async function mountChapterActorsHeadless(
+  chapterId: string,
+  mod: Awaited<ReturnType<NonNullable<(typeof CHAPTER_CATALOG)[number]['load']>>>,
+): Promise<Record<string, unknown>> {
+  const cached = mountedActorsCache.get(chapterId);
+  if (cached) return cached;
+  const pending = inFlightActors.get(chapterId);
+  if (pending) return pending;
+
+  const task = (async () => {
+    let actors: Record<string, unknown>;
+    const dummyScene = new THREE.Scene();
+    let mountedDispose: (() => void) | undefined;
+    try {
+      const dummyRenderer = createHeadlessActorProxy() as unknown as THREE.WebGLRenderer;
+      const mounted = mod.mount(dummyScene, dummyRenderer);
+      actors = (mounted.actors ?? {}) as Record<string, unknown>;
+      mountedDispose = mounted.dispose;
+    } catch {
+      actors = createHeadlessActorProxy();
+    } finally {
+      try {
+        disposeObject3D(dummyScene);
+      } catch {
+        // Safe cleanup for headless dummy scene
+      }
+      void mountedDispose;
+    }
+    mountedActorsCache.set(chapterId, actors);
+    return actors;
+  })();
+
+  inFlightActors.set(chapterId, task);
+  try {
+    return await task;
+  } finally {
+    inFlightActors.delete(chapterId);
+  }
+}
 
 /**
  * Recursive callable Proxy that safely absorbs Three.js actor calls in pure Node.js
@@ -253,7 +296,11 @@ export async function inspectEpisodeHeadless(
   const cached = labCache.get(cacheKey);
   if (cached) return cached;
 
-  const captions: string[] = [];
+  const pending = inFlightLabs.get(cacheKey);
+  if (pending) return pending;
+
+  const task = (async (): Promise<HeadlessLabSpec> => {
+    const captions: string[] = [];
   const labels: Array<{ id: string; text: string }> = [];
   const predicts: CapturedPredict[] = [];
   const transferChallenges: TransferChallengeSpec[] = [];
@@ -314,18 +361,7 @@ export async function inspectEpisodeHeadless(
     hideLabels: () => {},
   };
 
-  let actors = mountedActorsCache.get(chapterId);
-  if (!actors) {
-    try {
-      const dummyScene = new THREE.Scene();
-      const dummyRenderer = createHeadlessActorProxy() as unknown as THREE.WebGLRenderer;
-      const mounted = mod.mount(dummyScene, dummyRenderer);
-      actors = (mounted.actors ?? {}) as Record<string, unknown>;
-    } catch {
-      actors = createHeadlessActorProxy();
-    }
-    mountedActorsCache.set(chapterId, actors);
-  }
+  const actors = await mountChapterActorsHeadless(chapterId, mod);
 
   const actorProxy = createHeadlessActorProxy();
   const ctx = new Proxy(helpers as unknown as Record<string, unknown>, {
@@ -377,6 +413,14 @@ export async function inspectEpisodeHeadless(
 
   labCache.set(cacheKey, spec);
   return spec;
+  })();
+
+  inFlightLabs.set(cacheKey, task);
+  try {
+    return await task;
+  } finally {
+    inFlightLabs.delete(cacheKey);
+  }
 }
 
 /**
@@ -413,16 +457,20 @@ export async function stepEpisodeHeadless(
     if (!validIds.has(k)) unknownParams.push(k);
   }
 
-  // Sync stage state via each slider's onChange before evaluating (safe for headless actors)
-  for (const s of spec.sliders) {
-    try {
-      s.onChange(resolvedParams[s.id]);
-    } catch {
-      // Ignore visual-only side effects in headless mode
+  // Pure evaluators depend solely on resolvedParams — avoid mutating shared cached actors
+  // during concurrent requests. Fall back to invoking onChange only when no pure evaluator exists.
+  if (!spec.evaluate) {
+    for (const s of spec.sliders) {
+      try {
+        s.onChange(resolvedParams[s.id]);
+      } catch {
+        // Ignore visual-only side effects in headless mode
+      }
     }
   }
 
-  const evaluation = spec.evaluate ? spec.evaluate({ ...resolvedParams }) : null;
+  const rawEval = spec.evaluate ? spec.evaluate({ ...resolvedParams }) : null;
+  const evaluation = rawEval ? { ...rawEval } : null;
 
   const cleanGoal = sanitizeGoalText(goal);
 

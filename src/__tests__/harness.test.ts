@@ -153,6 +153,30 @@ describe('Headless Simulation Core (All 27 Chapters / 110 Labs)', () => {
     expect(res.clampedParams).toHaveLength(2);
   });
 
+  it('isolates concurrent multi-chapter stepEpisodeHeadless calls with zero state bleed', async () => {
+    const jobs: Array<{ ch: string; ep: string; p: Record<string, number>; status: string; zone: string }> = [
+      { ch: 'ml-leakage-overfitting', ep: 'donor-cell-leakage', p: { split: 0, effect: 0.8 }, status: 'fail', zone: 'cell-leakage' },
+      { ch: 'ml-leakage-overfitting', ep: 'donor-cell-leakage', p: { split: 1, effect: 0.8 }, status: 'pass', zone: 'donor-grouped' },
+      { ch: 'bioinformatics-fundamentals', ep: 'hic-pair-filtering', p: { order: 0, mapqCutoff: 60 }, status: 'fail', zone: 'pairs-broken' },
+      { ch: 'bioinformatics-fundamentals', ep: 'hic-pair-filtering', p: { order: 1, mapqCutoff: 20 }, status: 'pass', zone: 'hic-preserved' },
+      { ch: 'central-dogma', ep: 'transcription', p: { bubble: 20, useUracil: 0 }, status: 'fail', zone: 'promoter-closed' },
+      { ch: 'central-dogma', ep: 'transcription', p: { bubble: 80, useUracil: 1 }, status: 'pass', zone: 'mrna-transcribed' },
+      { ch: 'em-induction', ep: 'lenz-law', p: { plungeRate: 0 }, status: 'fail', zone: 'no-flux-change' },
+      { ch: 'em-induction', ep: 'lenz-law', p: { plungeRate: 80 }, status: 'pass', zone: 'lenz-opposition' },
+    ];
+    // Fire 24 concurrent calls (3x wave) interleaved across chapters
+    const batch = [...jobs, ...jobs, ...jobs];
+    const results = await Promise.all(batch.map((j) => stepEpisodeHeadless(j.ch, j.ep, j.p)));
+    results.forEach((res, idx) => {
+      const exp = batch[idx];
+      expect(res.chapterId).toBe(exp.ch);
+      expect(res.episodeId).toBe(exp.ep);
+      expect(res.evaluation?.status).toBe(exp.status);
+      expect(res.evaluation?.zoneId).toBe(exp.zone);
+      expect(res.resolvedParams).toEqual(exp.p);
+    });
+  });
+
   it('searches across chapters, labs, glossary, Debug-the-AI, and pathways', () => {
     const hits = searchAtlas('leakage', 'bio-ai', 5);
     expect(hits.chapters.some((c) => c.id === 'ml-leakage-overfitting')).toBe(true);
