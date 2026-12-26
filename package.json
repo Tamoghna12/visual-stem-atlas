@@ -5,21 +5,22 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
     "test": "vitest run",
     "build": "vite build && node scripts/buildMcpFunction.mjs",
     "bench": "node scripts/runBench.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@vercel/functions": "^4.0.7",
-    "three": "^0.175.0"
+    "@vercel/functions": "4.0.7",
+    "three": "0.175.0"
   },
   "devDependencies": {
-    "@modelcontextprotocol/ext-apps": "^2.2.0",
-    "@types/three": "^0.175.0",
-    "typescript": "^5.7.3",
-    "vite": "^6.2.0",
-    "vitest": "^4.1.12"
+    "@types/node": "22.20.8",
+    "@types/three": "0.175.0",
+    "happy-dom": "21.0.4",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
   }
 }

@@ -1,9 +1,5 @@
-import {
-  App,
-  applyDocumentTheme,
-  applyHostStyleVariables,
-} from '@modelcontextprotocol/ext-apps';
-import { APP_VERSION } from '../registry/routeManifest';
+import { escapeHtml } from '../core/html';
+import { APP_VERSION } from '../registry/version';
 
 interface SliderMeta {
   id: string;
@@ -18,255 +14,255 @@ interface SliderMeta {
 interface LabPayload {
   chapterId?: string;
   episodeId?: string;
-  episodeNumber?: number;
   episodeTitle?: string;
   title?: string;
   goal?: string;
   params?: Record<string, number>;
   resolvedParams?: Record<string, number>;
   sliders?: SliderMeta[];
-  evaluation?: {
-    status: 'pass' | 'fail';
-    zoneId: string;
-    headline: string;
-    detail: string;
-  } | null;
+  evaluation?: { status: 'pass' | 'fail'; zoneId: string; headline: string; detail: string } | null;
   equation?: { formula?: string } | null;
   simplifications?: string[];
-  deepLinks?: {
-    sandboxUrl?: string;
-    embedUrl?: string;
-    guidedUrl?: string;
-  };
+  deepLinks?: { sandboxUrl?: string; embedUrl?: string; guidedUrl?: string };
   sandboxUrl?: string;
   guidedUrl?: string;
 }
 
-const root = document.getElementById('app')!;
-const app = new App({ name: 'Visual STEM Atlas Lab', version: APP_VERSION }, {});
-
-let currentPayload: LabPayload = {};
-let currentValues: Record<string, number> = {};
-let debounceTimer: ReturnType<typeof setTimeout> | null = null;
-let inFlight = false;
-
-function esc(s: string): string {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+export interface McpAppMountOptions {
+  targetWindow?: Window;
+  requestTimeoutMs?: number;
 }
 
-function fmtVal(v: number, unit?: string): string {
-  const num = Number.isInteger(v) ? String(v) : Number(v.toFixed(3)).toString();
-  return `${num}${unit ?? ''}`;
+export interface McpAppHandle {
+  destroy(): void;
+  initialized: Promise<void>;
 }
 
-function openExternal(url: string): void {
-  if (!url) return;
+const N = 'ui/notifications/';
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
+const docEl = () => document.documentElement;
+const link = (p: LabPayload, k: 'sandboxUrl' | 'guidedUrl') => p.deepLinks?.[k] ?? p[k];
+const fmt = (v: number, u = '') => +v.toFixed(3) + u;
+const div = (c: string, b: string) => `<div class=${c}>${b}</div>`;
+const B = (id: string, c: string, u: string, t: string) =>
+  `<button id=open${id}Btn class=btn-${c} data-url="${escapeHtml(u)}">${t} ↗</button>`;
+
+export const applyDocumentTheme = (t: unknown): void => {
+  if (t === 'light' || t === 'dark') {
+    const d = docEl();
+    d.dataset.theme = d.style.colorScheme = t;
+  }
+};
+
+export const applyHostStyleVariables = (v?: Record<string, string | undefined>): void => {
+  if (isObj(v))
+    for (const k in v) if (/^--/.test(k) && typeof v[k] === 'string') docEl().style.setProperty(k, v[k]!);
+};
+
+export const isSafeHttpUrl = (url: string): boolean => /^https?:\/\//i.test(url.trim());
+
+const extract = (r: unknown): LabPayload | undefined => {
   try {
-    void app.openLink({ url });
-  } catch {
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
-}
+    const x = r as { structuredContent?: unknown; content?: Array<{ type?: string; text?: string }> };
+    const p = isObj(x.structuredContent)
+      ? x.structuredContent
+      : JSON.parse(x.content!.find((b) => b?.type === 'text')!.text!);
+    if (isObj(p)) return p as LabPayload;
+  } catch {}
+};
 
-function renderLoading(args: Record<string, unknown> | undefined): void {
-  const ch = typeof args?.chapterId === 'string' ? args.chapterId : 'Visual STEM Atlas';
-  const ep = typeof args?.episodeId === 'string' ? args.episodeId : '';
-  root.innerHTML = `
-    <div class="card">
-      <div class="top">
-        <span class="badge">Pedagogical Simulation</span>
-        <span class="muted">${esc(ch)}</span>
-      </div>
-      <h2>Loading ${esc(ep || ch)}…</h2>
-      <p class="detail">Preparing interactive sliders and model diagnostics.</p>
-    </div>
-  `;
-}
+export const mountMcpLabApp = (
+  root: HTMLElement,
+  { targetWindow: target = window.parent, requestTimeoutMs: timeoutMs = 15000 }: McpAppMountOptions = {},
+): McpAppHandle => {
+  const W = window;
+  const qa = <T extends Element>(s: string) => root.querySelectorAll<T>(s);
+  const q = <T extends Element>(s: string) => qa<T>(s)[0];
+  const post = (m: Record<string, unknown>) => target.postMessage({ jsonrpc: '2.0', ...m }, '*');
+  const ct = clearTimeout;
+  const st = setTimeout;
+  const show = (tag: string, head: string, body = '') => {
+    rendered = 1;
+    root.innerHTML = div(
+      'card',
+      div('top', `<span class=badge>Lab</span><span id=syncStatus class=muted>${escapeHtml(tag)}</span>`) +
+        `<h2>${escapeHtml(head)}</h2>` +
+        body,
+    );
+  };
+  const applyCtx = (c: unknown) => {
+    const ctx = c as { theme?: unknown; styles?: { variables?: Record<string, string | undefined> } } | undefined;
+    applyDocumentTheme(ctx?.theme);
+    applyHostStyleVariables(ctx?.styles?.variables);
+  };
 
-function updateDiagOnly(payload: LabPayload): void {
-  const diagEl = document.getElementById('diagBox');
-  if (diagEl && payload.evaluation) {
-    const safeStatus = payload.evaluation.status === 'pass' ? 'pass' : 'fail';
-    diagEl.className = `diag is-${safeStatus}`;
-    diagEl.innerHTML = `<strong>${esc(payload.evaluation.headline)}</strong><span>${esc(payload.evaluation.detail)}</span>`;
-  }
-  const sbxBtn = document.getElementById('openSandboxBtn') as HTMLButtonElement | null;
-  const url = payload.deepLinks?.sandboxUrl ?? payload.sandboxUrl;
-  if (sbxBtn && url) {
-    sbxBtn.dataset.url = url;
-  }
-}
+  let cur: LabPayload = {};
+  let vals: Record<string, number> = {};
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let busy = 0;
+  let conn = 0;
+  let dead = 0;
+  let rendered = 0;
+  let nextId = 1;
+  const pend: Record<
+    number,
+    [(v: Record<string, unknown>) => void, (e: Error) => void, ReturnType<typeof setTimeout>]
+  > = {};
 
-async function stepServer(): Promise<void> {
-  if (!currentPayload.chapterId || !currentPayload.episodeId) return;
-  if (inFlight) return;
-  inFlight = true;
-  const statusEl = document.getElementById('syncStatus');
-  if (statusEl) statusEl.textContent = 'Updating…';
-  try {
-    const res = await app.callServerTool({
+  const pop = (id: unknown) => {
+    const e = typeof id === 'number' ? pend[id] : undefined;
+    if (e) {
+      ct(e[2]);
+      delete pend[id as number];
+    }
+    return e;
+  };
+
+  const req = (method: string, params: Record<string, unknown>): Promise<Record<string, unknown>> =>
+    new Promise((res, rej) => {
+      const id = nextId++;
+      post({ id, method, params });
+      pend[id] = [res, rej, st(() => pop(id)?.[1](Error()), timeoutMs)];
+    });
+
+  const openLink = (u: string) => {
+    if (!dead && isSafeHttpUrl(u)) {
+      const fb = () => W.open(u, '_blank', 'noopener,noreferrer');
+      conn ? req('ui/open-link', { url: u }).then((r) => r.isError && fb(), fb) : fb();
+    }
+  };
+
+  const setDiag = (p: LabPayload) => {
+    const d = q('#diagBox');
+    const ev = p.evaluation;
+    if (d && ev) {
+      d.className = 'diag is-' + (ev.status === 'pass' ? 'pass' : 'fail');
+      d.innerHTML = `<strong>${escapeHtml(ev.headline)}</strong><span>${escapeHtml(ev.detail)}</span>`;
+    }
+    const b = q<HTMLButtonElement>('#openSandboxBtn');
+    const u = link(p, 'sandboxUrl');
+    if (b && u) b.dataset.url = u;
+  };
+
+  const step = () => {
+    const { chapterId, episodeId, goal } = cur;
+    if (dead || busy || !chapterId || !episodeId) return;
+    busy = 1;
+    const el = q('#syncStatus');
+    const done = (msg: string, r?: Record<string, unknown>) => {
+      busy = 0;
+      if (!dead) {
+        const n = r && extract(r);
+        if (n) setDiag((cur = { ...cur, ...n, goal: n.goal ?? goal }));
+        if (el) el.textContent = msg;
+      }
+    };
+    if (el) el.textContent = 'Updating…';
+    void req('tools/call', {
       name: 'atlas_step_lab',
-      arguments: {
-        chapterId: currentPayload.chapterId,
-        episodeId: currentPayload.episodeId,
-        params: { ...currentValues },
-        ...(currentPayload.goal ? { goal: currentPayload.goal } : {}),
-      },
-    });
-    const nextData = (res.structuredContent ?? null) as LabPayload | null;
-    if (nextData && typeof nextData === 'object') {
-      currentPayload = {
-        ...currentPayload,
-        ...nextData,
-        goal: nextData.goal ?? currentPayload.goal,
+      arguments: { chapterId, episodeId, params: { ...vals }, ...(goal && { goal }) },
+    }).then(
+      (r) => done('Synced', r),
+      () => done('Preview only'),
+    );
+  };
+
+  const render = (p: LabPayload) => {
+    const { sliders = [], simplifications = [], goal, equation } = (cur = p);
+    const init = p.resolvedParams ?? p.params ?? {};
+    const sbx = link(p, 'sandboxUrl') ?? 'https://visual-stem-atlas.vercel.app';
+    vals = {};
+
+    show(
+      p.chapterId ?? 'stem·3d',
+      p.episodeTitle ?? p.title ?? p.chapterId ?? 'Lab',
+      (goal ? div('goal', `<strong>Goal:</strong> ${escapeHtml(goal)}`) : '') +
+        `<div id=diagBox class="diag is-neutral"><strong>Ready</strong></div>` +
+        (equation?.formula ? `<code class=eq>${escapeHtml(equation.formula)}</code>` : '') +
+        (sliders.length
+          ? div(
+              'sliders',
+              sliders
+                .map((s) => {
+                  const iv = init[s.id];
+                  const v = (vals[s.id] = Number.isFinite(iv) ? iv : s.defaultValue);
+                  const k = escapeHtml(s.id);
+                  return `<label class=slider-row>${div('slider-top', `<span>${escapeHtml(s.label)}</span><output data-out="${k}">${escapeHtml(fmt(v, s.unit))}</output>`)}<input type=range data-id="${k}" min=${+s.min} max=${+s.max} step=${+s.step} value=${+v}></label>`;
+                })
+                .join(''),
+            )
+          : '') +
+        (simplifications.length
+          ? `<details class=notes><summary>Notes (${simplifications.length})</summary><ul>${simplifications.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul></details>`
+          : '') +
+        div('actions', B('Sandbox', 'primary', sbx, 'Open 3D') + B('Guided', 'line', link(p, 'guidedUrl') ?? sbx, 'Lesson')),
+    );
+    setDiag(p);
+
+    const outs = qa('output');
+    qa<HTMLInputElement>('input').forEach((el, i) => {
+      el.oninput = () => {
+        const s = sliders[i];
+        outs[i].textContent = fmt((vals[s.id] = +el.value), s.unit);
+        ct(timer);
+        timer = st(step, 140);
       };
-      updateDiagOnly(currentPayload);
-    }
-    if (statusEl) statusEl.textContent = 'Synced';
-  } catch {
-    if (statusEl) statusEl.textContent = 'Preview only';
-  } finally {
-    inFlight = false;
-  }
-}
-
-function scheduleStep(): void {
-  if (debounceTimer) clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(() => {
-    void stepServer();
-  }, 140);
-}
-
-function render(payload: LabPayload): void {
-  currentPayload = payload;
-  const sliders = payload.sliders ?? [];
-  const initMap = payload.resolvedParams ?? payload.params ?? {};
-  currentValues = {};
-  for (const s of sliders) {
-    const val = initMap[s.id];
-    currentValues[s.id] = typeof val === 'number' && Number.isFinite(val) ? val : s.defaultValue;
-  }
-
-  const title = payload.episodeTitle ?? payload.title ?? payload.chapterId ?? 'Interactive 3D Lab';
-  const sandboxUrl = payload.deepLinks?.sandboxUrl ?? payload.sandboxUrl ?? 'https://visual-stem-atlas.vercel.app';
-  const guidedUrl = payload.deepLinks?.guidedUrl ?? payload.guidedUrl ?? sandboxUrl;
-  const ev = payload.evaluation;
-  const eq = payload.equation?.formula;
-  const simplifications = payload.simplifications ?? [];
-
-  root.innerHTML = `
-    <div class="card">
-      <div class="top">
-        <span class="badge">Pedagogical Simulation</span>
-        <span id="syncStatus" class="muted">${esc(payload.chapterId ?? 'stem·3d')}</span>
-      </div>
-      <h2>${esc(title)}</h2>
-      ${payload.goal ? `<div class="goal"><strong>Goal:</strong> ${esc(payload.goal)}</div>` : ''}
-      ${
-        ev
-          ? `<div id="diagBox" class="diag is-${ev.status === 'pass' ? 'pass' : 'fail'}">
-              <strong>${esc(ev.headline)}</strong>
-              <span>${esc(ev.detail)}</span>
-            </div>`
-          : `<div id="diagBox" class="diag is-neutral">
-              <strong>Interactive 3D Sandbox Ready</strong>
-              <span>Open the full 3D view below to drag, orbit, and explore failure states.</span>
-            </div>`
-      }
-      ${eq ? `<code class="eq">${esc(eq)}</code>` : ''}
-      ${
-        sliders.length > 0
-          ? `<div class="sliders">
-              ${sliders
-                .map(
-                  (s) => `
-                <label class="slider-row">
-                  <div class="slider-top">
-                    <span>${esc(s.label)}</span>
-                    <output data-out="${esc(s.id)}">${esc(fmtVal(currentValues[s.id], s.unit))}</output>
-                  </div>
-                  <input type="range" data-id="${esc(s.id)}" min="${s.min}" max="${s.max}" step="${s.step}" value="${currentValues[s.id]}" />
-                </label>`,
-                )
-                .join('')}
-            </div>`
-          : ''
-      }
-      ${
-        simplifications.length > 0
-          ? `<details class="notes">
-              <summary>Model simplifications (${simplifications.length})</summary>
-              <ul>${simplifications.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
-            </details>`
-          : ''
-      }
-      <div class="actions">
-        <button id="openSandboxBtn" class="btn-primary" data-url="${esc(sandboxUrl)}" type="button">Open Full 3D Simulation ↗</button>
-        <button id="openGuidedBtn" class="btn-line" data-url="${esc(guidedUrl)}" type="button">Guided Lesson ↗</button>
-      </div>
-    </div>
-  `;
-
-  root.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach((input) => {
-    input.addEventListener('input', () => {
-      const id = input.dataset.id ?? '';
-      const meta = sliders.find((s) => s.id === id);
-      const v = Number(input.value);
-      currentValues[id] = v;
-      const out = root.querySelector<HTMLOutputElement>(`output[data-out="${id}"]`);
-      if (out) out.textContent = fmtVal(v, meta?.unit);
-      scheduleStep();
     });
-  });
+    qa<HTMLButtonElement>('button').forEach((b) => {
+      b.onclick = () => openLink(b.dataset.url!);
+    });
+  };
 
-  root.querySelector<HTMLButtonElement>('#openSandboxBtn')?.addEventListener('click', (e) => {
-    openExternal((e.currentTarget as HTMLButtonElement).dataset.url ?? sandboxUrl);
-  });
-  root.querySelector<HTMLButtonElement>('#openGuidedBtn')?.addEventListener('click', (e) => {
-    openExternal((e.currentTarget as HTMLButtonElement).dataset.url ?? guidedUrl);
-  });
-}
-
-// Register handlers BEFORE connecting so no host notification is missed
-app.ontoolinput = ({ arguments: args }) => {
-  renderLoading(args as Record<string, unknown> | undefined);
-};
-
-app.ontoolresult = (result) => {
-  const sc = result.structuredContent as LabPayload | undefined;
-  if (sc && typeof sc === 'object') {
-    render(sc);
-    return;
-  }
-  const textBlock = result.content?.find((b): b is { type: 'text'; text: string } => b.type === 'text');
-  if (textBlock) {
-    try {
-      render(JSON.parse(textBlock.text) as LabPayload);
-      return;
-    } catch {
-      // fall through
+  const onMsg = ({ source, data: d }: MessageEvent) => {
+    if (source !== target || d?.jsonrpc !== '2.0') return;
+    const m = d.method;
+    if (!m) {
+      const e = pop(d.id);
+      if (e) d.error ? e[1](Error()) : e[0](isObj(d.result) ? d.result : {});
+    } else if (m === 'ping' && 'id' in d) {
+      post({ id: d.id, result: {} });
+    } else if (m === N + 'tool-input') {
+      const a = d.params?.arguments;
+      const ch = typeof a?.chapterId === 'string' ? a.chapterId : 'Atlas';
+      show(ch, `Loading ${typeof a?.episodeId === 'string' ? a.episodeId : ch}…`);
+    } else if (m === N + 'tool-result') {
+      render(extract(d.params) ?? {});
+    } else if (m === N + 'host-context-changed') {
+      applyCtx(d.params);
     }
-  }
-  render({});
+  };
+
+  W.addEventListener('message', onMsg);
+
+  const initialized = req('ui/initialize', {
+    appInfo: { name: 'Visual STEM Atlas Lab', version: APP_VERSION },
+    appCapabilities: {},
+    protocolVersion: '2026-01-26',
+  }).then(
+    (r) => {
+      if (!dead) {
+        applyCtx(r.hostContext);
+        conn = 1;
+        post({ method: N + 'initialized', params: {} });
+      }
+    },
+    () => {
+      if (!dead && !rendered) render({});
+    },
+  );
+
+  return {
+    destroy() {
+      dead = 1;
+      W.removeEventListener('message', onMsg);
+      ct(timer);
+      for (const k in pend) pop(+k)?.[1](Error());
+    },
+    initialized,
+  };
 };
 
-app.onhostcontextchanged = (ctx) => {
-  if (ctx.theme) applyDocumentTheme(ctx.theme);
-  if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
-};
-
-void (async () => {
-  try {
-    await app.connect();
-    const ctx = app.getHostContext();
-    if (ctx?.theme) applyDocumentTheme(ctx.theme);
-    if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
-  } catch {
-    render({});
-  }
-})();
+if (typeof document !== 'undefined') {
+  const r = document.getElementById('app');
+  if (r) mountMcpLabApp(r);
+}

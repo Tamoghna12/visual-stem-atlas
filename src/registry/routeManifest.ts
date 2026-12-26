@@ -4,7 +4,7 @@
  *
  * Keeping this module free of Three.js/DOM imports keeps Edge/Node middleware tiny (<4 KB).
  */
-export const APP_VERSION = '2.6.0';
+export { APP_VERSION } from './version';
 
 export const STATIC_PAGE_PATHS: readonly string[] = [
   '/',

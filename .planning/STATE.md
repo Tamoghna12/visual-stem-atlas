@@ -12,9 +12,9 @@ See: [.planning/PROJECT.md](.planning/PROJECT.md) (bootstrapped 2026-12-26)
 ## Current Position
 
 Phase: 1 of 5 (CI Pipeline, Node Typecheck & Middleware/GEO/DOM Test Coverage)  
-Plan: 0 of TBD in current phase  
-Status: Ready to discuss / plan Phase 1 (`/gsd-discuss-phase 1` or `/gsd-plan-phase 1`)  
-Last activity: 2026-12-26 — Completed `/gsd-ingest-docs` bootstrap (`PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`) after resolving all 4 blockers with Option A
+Plan: 0 of 4 in current phase (4 plans verified)  
+Status: Phase 1 planned & verified (`01-01`..`01-04-PLAN.md`, `gsd-plan-checker` PASS) — ready for `/gsd-execute-phase 1`
+Last activity: 2026-12-26 — Completed `/gsd-plan-phase 1` (`01-RESEARCH.md`, 4 wave-structured `PLAN.md` files, checker verification PASS)
 
 Progress: [░░░░░░░░░░] 0% (0/5 roadmap phases executed; v2.6.0 baseline shipped & verified)
 
@@ -45,7 +45,7 @@ Progress: [░░░░░░░░░░] 0% (0/5 roadmap phases executed; v2.6
 
 ### Pending Todos
 
-- Run `/gsd-discuss-phase 1` or `/gsd-plan-phase 1` to begin Phase 1 (CI Pipeline, Node Typecheck & Middleware/GEO/DOM Test Coverage).
+- Run `/gsd-execute-phase 1` to execute Waves 1–3 (`01-01` foundation → parallel `01-02` + `01-03` tests → `01-04` CI pipeline).
 
 ### Blockers / Concerns
 
