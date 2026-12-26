@@ -1,10 +1,11 @@
-# Visual STEM Atlas — Comprehensive 3-Area Scientific & Numerical Audit
+# Visual STEM Atlas — Comprehensive 4-Area Scientific & Numerical Audit
 
-**Date:** 2026-12-25  
+**Date:** 2026-12-26 *(Areas 1–3 audited 2026-12-25; Area 4 audited 2026-12-26)*  
 **Scope:**
-1. **Area 1 — Exact Statistical Calculators:** `src/calculators/statsEngine.ts` benchmarked differentially against `scipy 1.18.1` and `scikit-learn 1.9.0`.
+1. **Area 1 — Exact Statistical Calculators:** `src/calculators/statsEngine.ts` (Calculators 1–5) benchmarked differentially against `scipy 1.18.1` and `scikit-learn 1.9.0`.
 2. **Area 2 — Biology, Biotechnology & Chemistry:** All 12 chapters + cross-cutting entries in `src/registry/equations.ts`, `src/debugAi/debugAiData.ts`, `src/diagnostic/diagnosticEngine.ts`, and `src/spark/dailySparkData.ts`, cross-checked against primary databases (`Ensembl ENST00000335295`, `RCSB PDB 2XND`).
 3. **Area 3 — Physics, Mathematics, Biostatistics & ML for Bio:** All 14 chapters + `stage.ts` `evaluate()` math + cross-cutting entries in `debugAiData.ts`, `diagnosticEngine.ts`, and `dailySparkData.ts`.
+4. **Area 4 — Bioinformatics (`bioinformatics-fundamentals` & `bioinfo` Calculator #6):** All 4 episodes of Chapter 27 (`27/27` live chapters), cross-cutting entries, and all `bioinfo` calculator functions (`6/6` exact calculators) verified against **SAM/BAM v1.6**, **NCBI AGP v2.1**, **BED 0-based half-open spec**, **`assembly-stats`**, and **Lander–Waterman** coverage (`1 − e^(−d)`).
 
 ---
 
@@ -53,11 +54,26 @@
 
 ---
 
+## Area 4 — Bioinformatics (`bioinformatics-fundamentals` & `bioinfo` Calculator #6)
+
+Audited **2026-12-26** against **SAM/BAM v1.6**, **NCBI AGP v2.1**, **BED 0-based half-open spec**, **`assembly-stats`**, and **Lander–Waterman** (`1 − e^(−d)`). Reference test vectors codified in `src/__tests__/calculators.test.ts` (zero external binary dependencies).
+
+| Severity | Component / Check | Finding | Fix Applied / Verification |
+| :--- | :--- | :--- | :--- |
+| **CRITICAL** | `bioinformatics-fundamentals/episodes.ts` (Ep 4) | AGP type `U` falsely described as a gap of *known* length | Fixed `VALID-GAP`, `whyWrong`, and `explanation`: **`U` = unknown-length gap** (conventionally `gap_length = 100` bp), **`N` = known/specified-length gap**, `W` = WGS contig |
+| **MODERATE** | `bioinformatics-fundamentals/stage.ts` (`computeSamMapqMetrics`) | `errorProb >= 0.0001` threshold printed `'<0.0001%'` at `Q50` (actual `0.001%`, off by 10×) | Fixed formatting threshold to `errorProb >= 1e-6` so `Q30` = `0.1%`, `Q40` = `0.01%`, `Q50` = `0.001%`, `Q60` = `0.0001%` |
+| **MODERATE** | `statsEngine.ts` (`computeMapqErrorProb`) | SAMv1.6 missing-quality sentinel `MAPQ = 255` evaluated as `10^(-25.5)` | Returns `NaN` for `Math.round(q) === 255`; verified `Q0/Q10/Q20/Q30/Q40/Q60/255` |
+| **MODERATE** | `statsEngine.ts` (`analyzeBioinfoAssembly`) | Missing AGP v2.1 `U == 100` bp rule & column-9 orientation validation | Added `compType === 'U' && gapLen !== 100` check and `['+','-','?','0','na']` orientation check while preserving partial snippets starting at `objBeg > 1` |
+| **MINOR** | `episodes.ts` (Ep 2) & `debugAiData.ts` (`ai-hic-region-filter`) | Clarify pair-aware region extraction semantics | Qualified `samtools view -P -L` (`samtools 1.13+`) alongside proper-pair filtering (`-f 2`) |
+| **VERIFIED** | `decodeSamFlag`, `convertSamToBed`, `N50`/`L50`/`N90`/`L90`/`NG50`, CIGAR `50M5I45M`, Lander–Waterman | Bitmasks `0..4095`, `[1,1]→[0,1)` & `[1001,2000]→[1000,2000)`, contig-only `N50`/`L50`/`N90`/`L90`/`NG50`, `100` read / `95` ref bp, `1 − e^(−d)` | Codified in `src/__tests__/calculators.test.ts` (**exact match**; note: `analyzeBioinfoAssembly` reports *contig* metrics excluding `N`/`U` gap bases) |
+
+---
+
 ## Reproducible Verification Commands
 
 ```bash
-npm run typecheck                                # 0 errors
-npm test                                         # 7/7 test files (incl. scipy reference checks)
-npm run bench -- --policy=oracle --seed=42       # 100.0 / 100 (252/252 tasks)
-npm run build                                    # 146 static GEO pages + bundled api/mcp.js
+npm run typecheck                                        # 0 errors (browser + tsconfig.node.json)
+npm test                                                 # 13/13 test files, 87+ tests (incl. scipy & bioinfo specs)
+npm run bench -- --policy=oracle --seed=42 --min-score=100  # 100.0 / 100 (262/262 tasks)
+npm run build                                            # 151 static GEO pages + 29 JSON APIs + bundled api/mcp.js
 ```

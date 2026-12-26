@@ -46,7 +46,12 @@ Plans:
   2. `docs/BENCHMARK.md` reports freshly measured `seed=42` `random`, `heuristic`, and `oracle` baselines across all 262 tasks (98 labs, 27 sparks, 27 Debug-AI, 110 transfer) with zero 252-task contradictions.
   3. Learner- and educator-facing surfaces (`passportModal.ts`, `educatorStudio.ts`, `AGENTS.md`, `PRODUCT.md`) consistently describe Proof Cards/Certificates as formative integrity checksums (not cryptographic proctoring) and reflect the locked dual-persona and free-forever core positioning (`VARIANT-01`–`VARIANT-03`).
   4. Superseded docs (`PRODUCT.md`, `docs/SPEC.md`, `docs/MASTERCLASS_BLUEPRINT.md`, `docs/designs/student-first-learning-engine.md`) carry clear supersession headers citing `BLOCKER-01`..`BLOCKER-04` Option A, and stale count/tier comments in source files are cleaned up.
-**Plans**: TBD
+**Plans**: 3 plans (`02-01`..`02-03`, ready for execution)
+
+Plans:
+- [ ] 02-01-PLAN.md — Wave 1: Chapter 27 (`bioinformatics-fundamentals`) & `bioinfo` scientific audit fixes (`U` vs `N`, `Q50` `errorPct`, `MAPQ=255`, AGP v2.1 `U==100` & orientation, `samtools -P -L`), differential reference vectors in `calculators.test.ts`, Area 4 in `docs/SCIENTIFIC_AUDIT.md`
+- [ ] 02-02-PLAN.md — Wave 2: Re-measure `seed=42` `random`/`heuristic`/`oracle` baselines across all 262 tasks, refresh `docs/BENCHMARK.md`, add automated denominator sync test in `src/__tests__/bench.test.ts`
+- [ ] 02-03-PLAN.md — Wave 2: Standardize formative-checksum / dual-persona / free-forever copy (`VARIANT-01`–`03`), add Supersession Banners to `PRODUCT.md` (committed) & historical `docs/*`, clean 9 source comments, rebuild MCP bundles & verify CI mirror
 
 ### Phase 3: Legacy 12-Episode `c.experiment()` Migration & Runtime Scalability Hardening
 **Goal**: Every live episode (110/110) delivers failure-first `c.experiment()` evaluation across browser, MCP, and `STEM-Lab-Bench`, and client/serverless runtime surfaces remain fast, isolated, and resilient under large real-world inputs and future catalog growth.
@@ -88,7 +93,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1. CI Pipeline, Node Typecheck & Middleware/GEO/DOM Test Coverage | v2.7.0 | 4/4 | Complete | 2026-12-26 |
-| 2. Chapter 27 + `bioinfo` Scientific Audit & 262-Task Benchmark Re-Baseline | v2.7.0 | 0/TBD | Not started | - |
+| 2. Chapter 27 + `bioinfo` Scientific Audit & 262-Task Benchmark Re-Baseline | v2.7.0 | 0/3 | Planned | - |
 | 3. Legacy 12-Episode `c.experiment()` Migration & Runtime Scalability Hardening | v2.7.0 | 0/TBD | Not started | - |
 | 4. Bio-AI Wave 3–4 Planned Chapters | v3.0.0 | 0/TBD | Not started | - |
 | 5. Bioinformatics Tier 2–4 Planned Chapters | v3.0.0 | 0/TBD | Not started | - |

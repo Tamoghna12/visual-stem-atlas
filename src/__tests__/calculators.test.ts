@@ -24,6 +24,7 @@ import {
   renderPowerSvg,
   renderVolcanoSvg,
 } from '../calculators/svgCharts';
+import { computeSamMapqMetrics } from '../chapters/bioinformatics/bioinformatics-fundamentals/stage';
 import { handleMcpMessage } from '../harness/mcpServer';
 
 describe('Wave 2: Exact Client-Side Statistical Calculators', () => {
@@ -156,5 +157,80 @@ describe('Wave 2: Exact Client-Side Statistical Calculators', () => {
     expect(badAgp.agpValid).toBe(false);
     expect(badAgp.agpErrors.length).toBeGreaterThanOrEqual(1);
     expect(badAgp.agpErrors[0]).toContain('obj_len 5000 bp != comp_len 4999 bp');
+
+    // Differential SAMv1.6 bitwise flag table reference vectors
+    const flagCases: Array<[number, number[]]> = [
+      [0, []],
+      [4, [4]],
+      [16, [16]],
+      [83, [1, 2, 16, 64]],
+      [99, [1, 2, 32, 64]],
+      [147, [1, 2, 16, 128]],
+      [163, [1, 2, 32, 128]],
+      [256, [256]],
+      [1024, [1024]],
+      [2048, [2048]],
+      [4095, [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]],
+    ];
+    for (const [flag, expectedBits] of flagCases) {
+      expect(decodeSamFlag(flag).bits.map((b) => b.bit)).toEqual(expectedBits);
+    }
+
+    // Phred MAPQ error probability vectors including SAMv1.6 sentinel 255
+    expect(computeMapqErrorProb(0)).toBe(1);
+    expect(computeMapqErrorProb(10)).toBeCloseTo(0.1, 10);
+    expect(computeMapqErrorProb(20)).toBeCloseTo(0.01, 10);
+    expect(computeMapqErrorProb(30)).toBeCloseTo(0.001, 10);
+    expect(computeMapqErrorProb(40)).toBeCloseTo(0.0001, 10);
+    expect(computeMapqErrorProb(60)).toBeCloseTo(1e-6, 12);
+    expect(Number.isNaN(computeMapqErrorProb(255))).toBe(true);
+
+    // Chapter 27 stage MAPQ formatting accuracy (no 10x error at Q50)
+    expect(computeSamMapqMetrics(30, 1).errorPct).toBe('0.1%');
+    expect(computeSamMapqMetrics(40, 1).errorPct).toBe('0.01%');
+    expect(computeSamMapqMetrics(50, 1).errorPct).toBe('0.001%');
+    expect(computeSamMapqMetrics(60, 1).errorPct).toBe('0.0001%');
+
+    // BED 0-based half-open boundary vectors
+    expect(convertSamToBed(1, 1)).toEqual({ bedStart: 0, bedEnd: 1, lengthBp: 1, valid: true });
+    expect(convertSamToBed(5, 3).valid).toBe(false);
+
+    // AGP v2.1: type N known gap accepts arbitrary length; type U unknown gap requires 100 bp
+    const knownNGap = analyzeBioinfoAssembly(
+      [
+        'chr1\t1\t1000\t1\tW\tctg_1\t1\t1000\t+',
+        'chr1\t1001\t1250\t2\tN\t250\tscaffold\tyes\tpaired-ends',
+        'chr1\t1251\t2000\t3\tW\tctg_2\t1\t750\t-',
+      ].join('\n'),
+    );
+    expect(knownNGap.agpValid).toBe(true);
+    expect(knownNGap.gapCount).toBe(1);
+    expect(knownNGap.totalBp).toBe(1750);
+
+    const badUGap = analyzeBioinfoAssembly(
+      [
+        'chr1\t1\t1000\t1\tW\tctg_1\t1\t1000\t+',
+        'chr1\t1001\t1250\t2\tU\t250\tscaffold\tyes\tproximity_ligation',
+      ].join('\n'),
+    );
+    expect(badUGap.agpValid).toBe(false);
+    expect(badUGap.agpErrors.some((e) => e.includes('type U unknown-length gaps'))).toBe(true);
+
+    // AGP v2.1: invalid orientation & non-contiguous start
+    const badOrientAndContig = analyzeBioinfoAssembly(
+      [
+        'chr1\t1\t1000\t1\tW\tctg_1\t1\t1000\t!',
+        'chr1\t1050\t2049\t2\tW\tctg_2\t1\t1000\t+',
+      ].join('\n'),
+    );
+    expect(badOrientAndContig.agpValid).toBe(false);
+    expect(badOrientAndContig.agpErrors.some((e) => e.includes('invalid AGP v2.1 orientation'))).toBe(true);
+    expect(badOrientAndContig.agpErrors.some((e) => e.includes('non-contiguous start 1050'))).toBe(true);
+
+    // Partial AGP snippet starting > 1 remains valid
+    const partialSnippet = analyzeBioinfoAssembly(
+      'chr1\t5001\t5100\t2\tU\t100\tscaffold\tyes\tproximity_ligation\nchr1\t5101\t6100\t3\tW\tctg_9\t1\t1000\t+',
+    );
+    expect(partialSnippet.agpValid).toBe(true);
   });
 });

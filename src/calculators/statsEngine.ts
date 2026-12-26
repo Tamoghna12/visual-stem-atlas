@@ -1279,8 +1279,13 @@ export function decodeSamFlag(rawFlag: number): SamFlagDecoded {
   return { flag, bits, summary, recommendedCmd };
 }
 
+/**
+ * Converts a Phred-scaled SAM MAPQ score to mapping error probability `10^(-MAPQ/10)`.
+ * Returns `NaN` for SAMv1.6 sentinel `MAPQ = 255` (mapping quality unavailable/missing).
+ */
 export function computeMapqErrorProb(mapq: number): number {
   const q = Number.isFinite(mapq) ? Math.max(0, mapq) : 0;
+  if (Math.round(q) === 255) return Number.NaN;
   return Math.pow(10, -q / 10);
 }
 
@@ -1392,6 +1397,11 @@ export function analyzeBioinfoAssembly(rawText: string, genomeSizeBp?: number): 
         if (!Number.isInteger(gapLen) || gapLen !== objLen) {
           agpErrors.push(`Line ${idx + 1} (${obj}): gap length ${cols[5]} != object span ${objLen}.`);
         }
+        if (compType === 'U' && gapLen !== 100) {
+          agpErrors.push(
+            `Line ${idx + 1} (${obj}): AGP v2.1 requires type U unknown-length gaps to use gap_length = 100 (got ${cols[5]}).`,
+          );
+        }
         gapCount += 1;
       } else {
         const compId = cols[5];
@@ -1400,6 +1410,11 @@ export function analyzeBioinfoAssembly(rawText: string, genomeSizeBp?: number): 
         if (!Number.isInteger(compBeg) || !Number.isInteger(compEnd) || compBeg < 1 || compEnd < compBeg) {
           agpErrors.push(`Line ${idx + 1} (${compId}): invalid component coordinates [${cols[6]}, ${cols[7]}].`);
           return;
+        }
+        if (cols.length >= 9 && !['+', '-', '?', '0', 'na'].includes(cols[8])) {
+          agpErrors.push(
+            `Line ${idx + 1} (${compId}): invalid AGP v2.1 orientation "${cols[8]}" (expected +, -, ?, 0, or na).`,
+          );
         }
         const compLen = compEnd - compBeg + 1;
         if (objLen !== compLen) {

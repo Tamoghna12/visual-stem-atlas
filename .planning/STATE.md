@@ -12,9 +12,9 @@ See: [.planning/PROJECT.md](.planning/PROJECT.md) (bootstrapped 2026-12-26)
 ## Current Position
 
 Phase: 2 of 5 (Chapter 27 + `bioinfo` Scientific Audit & 262-Task Benchmark Re-Baseline)  
-Plan: 0 of TBD in current phase  
-Status: Phase 1 complete & verified (`01-VERIFICATION.md`) — ready for `/gsd-discuss-phase 2` or `/gsd-plan-phase 2`
-Last activity: 2026-12-26 — Completed Phase 1 (`01-01`..`01-04`, 13/13 Vitest suites / 87 tests, zero-Zod MCP App bridge, dual `tsconfig`, CI workflow, `01-VERIFICATION.md` PASS)
+Plan: 0 of 3 in current phase (3 plans ready)  
+Status: Phase 2 planned (`02-01`..`02-03-PLAN.md`) — ready for `/gsd-execute-phase 2`
+Last activity: 2026-12-26 — Completed `/gsd-plan-phase 2` (`02-RESEARCH.md` + 3 wave-structured `PLAN.md` files; found real AGP v2.1 `U` vs `N` inversion & `Q50` `errorPct` bugs)
 
 Progress: [██░░░░░░░░] 20% (1/5 roadmap phases complete)
 
@@ -47,7 +47,7 @@ Progress: [██░░░░░░░░] 20% (1/5 roadmap phases complete)
 
 ### Pending Todos
 
-- Run `/gsd-discuss-phase 2` or `/gsd-plan-phase 2` to start Phase 2 (Chapter 27 + `bioinfo` Scientific Audit & 262-Task Benchmark Re-Baseline).
+- Run `/gsd-execute-phase 2` to execute Waves 1–2 (`02-01` bioinformatics audit & fixes → parallel `02-02` benchmark re-baseline + `02-03` copy/banners/comment cleanup).
 
 ### Blockers / Concerns
 

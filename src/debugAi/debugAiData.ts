@@ -870,6 +870,6 @@ export const DEBUG_AI_CASES: DebugAiCase[] = [
     ],
     answerKey: 'PAIR-FIRST',
     explanation: 'Hi-C pairs intentionally link distant scaffolds. Running `-L` before proper-pair checks orphans mates outside the BED interval and breaks pair synchronization.',
-    takeaway: 'Always enforce proper-pair flags (`-f 2`) BEFORE region filtering (`-L`) and verify with `samtools flagstat`.',
+    takeaway: 'Enforce proper-pair flags (`-f 2`) and pair-aware region filtering (`samtools view -P -L` in samtools 1.13+) BEFORE downstream pair tools, and verify with `samtools flagstat`.',
   },
 ];

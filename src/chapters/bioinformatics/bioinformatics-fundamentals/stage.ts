@@ -20,8 +20,8 @@ export function computeSamMapqMetrics(
   const errorPct =
     errorProb >= 0.01
       ? `${(errorProb * 100).toFixed(1)}%`
-      : errorProb >= 0.0001
-        ? `${(errorProb * 100).toFixed(3)}%`
+      : errorProb >= 1e-6
+        ? `${(errorProb * 100).toFixed(4).replace(/\.?0+$/, '')}%`
         : '<0.0001%';
 
   // Realistic read-pool curve: primary proper pairs stay high until Q50+
