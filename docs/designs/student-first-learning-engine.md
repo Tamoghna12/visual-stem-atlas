@@ -1,5 +1,11 @@
 # Student-First Learning Engine & Progressive Map Navigation Redesign
 
+> [!NOTE]
+> **Supersession Notice (2026-12-26):** This `2026-12-22` proposal captures an earlier `15-chapter / 62-episode` milestone. Three locked items below are formally superseded by user decisions in [`.planning/INGEST-CONFLICTS.md`](../../.planning/INGEST-CONFLICTS.md):
+> - **BLOCKER-02 (Option A):** `/` and `#/home` keep the **Editorial Study Portal** + `#rail`; the 3D/2D Knowledge Map lives at `#/map`, `/map`, and `?view=2d` (superseding `SFLE-03`).
+> - **BLOCKER-03 (Option A):** **Zero-Database / Stateless Architecture** locks stateless read-only `/api/mcp` & `middleware.ts` alongside 100% client-side learning/calculators (superseding literal zero-server phrasing in `SFLE-01`).
+> - **BLOCKER-04 (Option A):** Live `src/core/assignment.ts` Proof Card schema (`STEM3D_V1_FORMATIVE_SALT_2026` + optional `seed:` / `exp:`) supersedes the 9-field `STEM3D_V1_SALT` spec in `SFLE-05`.
+
 *   **Author:** Benzoic
 *   **Status:** Proposed
 *   **Date:** 2026-12-22

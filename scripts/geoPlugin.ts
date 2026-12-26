@@ -542,7 +542,7 @@ export function geoStaticPlugin(): Plugin {
         renderHtmlPage(baseTemplate, {
           title: 'Educator Studio, Authoring Kit & Misconceptions · Visual STEM Atlas',
           description:
-            `Build distraction-free 3D STEM assignments, assign ${EDUCATOR_COURSE_PACKS.length} curated Course Packs, batch-grade tamper-evident Proof Cards locally, or author custom interactive labs with zero eval().`,
+            `Build distraction-free 3D STEM assignments, assign ${EDUCATOR_COURSE_PACKS.length} curated Course Packs, batch-grade Proof Cards locally using formative integrity checksums (deters casual edits; not cryptographic proctoring), or author custom interactive labs with zero eval().`,
           canonicalUrl: teachUrl,
           jsonLd: [
             {
@@ -1170,7 +1170,7 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         '- **Homework sanity-checking** via the Multi-Mode 3D Formula Sandbox (`/?sandbox=1&model={chapterId}`).',
         '- **Verified AP/NGSS equations, learning objectives, and common misconceptions** without hallucinations via `GET /api/chapters/{chapterId}.json`.',
         '- **AI-literacy & anti-sycophancy drills** where students expose confident-sounding AI errors in 3D via `/debug-ai/`.',
-        '- **Zero-login classroom labs** producing tamper-evident Proof Cards with Causal Explain-Back via `/?assign=v1.{payload}`.',
+        '- **Zero-login classroom labs** producing formative integrity checksum Proof Cards with Causal Explain-Back via `/?assign=v1.{payload}` (deters casual edits; not cryptographic proctoring).',
         '',
         '## Machine-Readable Endpoints & MCP Server',
         `- [Adaptive 5-Min Diagnostic](${siteUrl}/diagnostic/): 32-item calibrated 1PL diagnostic across all 8 disciplines with blindspot detection and personalized 3D lab prescriptions.`,

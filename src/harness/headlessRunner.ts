@@ -471,8 +471,8 @@ function scoreMatch(tokens: string[], fields: Array<{ text: string; weight: numb
 }
 
 /**
- * Token-scored search across all 26 courses, 106 labs, 165 glossary terms,
- * 26 Debug-the-AI traps, and cross-subject learning pathways.
+ * Token-scored search across all 27 courses, 110 labs, 177 glossary terms,
+ * 27 Debug-the-AI traps, and cross-subject learning pathways.
  */
 export function searchAtlas(query: string, subject?: string, limit = 10): AtlasSearchResult {
   const tokens = query

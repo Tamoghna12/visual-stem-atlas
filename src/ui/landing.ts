@@ -357,7 +357,7 @@ export class Landing {
           badge: 'Educator Studio',
           color: '#0e7490',
           title: 'Batch Proof Card Grader',
-          sub: 'Verify tamper-evident STEM-XXXXXX Proof Cards and export RFC-4180 gradebook CSV.',
+          sub: 'Verify formative integrity checksums on STEM-XXXXXX Proof Cards and export RFC-4180 gradebook CSV.',
           keywords: 'educator teacher proof card grader batch csv checksum verify gradebook',
           action: () => { location.hash = '#/teach?tab=grader'; },
         },

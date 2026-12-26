@@ -21,12 +21,12 @@ Text-based AI agents solve homework effortlessly while silently eroding spatial 
 1. **Predict** — Commit to a hypothesis before the simulation runs (zero penalty for guessing).
 2. **Failure-First 3D Experiment** — Manipulate live 3D variables and break the system first (leak patient donors across train/test, inflate AUROC on 1% prevalence, p-hack underpowered mice, overheat Haber-Bosch) before locking in the working solution.
 3. **Transfer Challenge** — Apply the mechanism to a brand-new real-world scenario with targeted `whyWrong` explanations.
-4. **Stateless Classroom Proof Card** — Teachers generate zero-login `?assign=v1.*` focus links (with optional **Variant Seed**) and verify tamper-evident checksum Proof Cards containing the student's **Causal Explain-Back**.
+4. **Stateless Classroom Proof Card** — Teachers generate zero-login `?assign=v1.*` focus links (with optional **Variant Seed**) and check Proof Cards locally using **formative integrity checksums** (deters casual edits; not cryptographic proctoring) alongside the student's **Causal Explain-Back**.
 5. **Debug the AI (27/27 Cases)** — Expose realistic AI sycophancy traps, spatial-blindness errors, data-leakage mirages, and law hallucinations using live 3D evidence — one dedicated challenge per chapter.
 6. **Parameterized 3D Formula Sandbox (`?sandbox=1&model=<ch>&ep=<ep>&params=k:v&goal=...`)** — Jump straight into any chapter's exact episode, pre-configured slider state, and contextual `&goal=` banner from an AI chat to sanity-check homework or inspect a failure mode.
 7. **Zero-Auth Remote MCP Server + Inline MCP App UI (`/api/mcp`)** — AI agents (Claude, Cursor, Antigravity, ChatGPT, custom agents) can search all 110 labs, run deterministic pedagogical simulations headlessly, render an interactive SEP-1865 MCP App inline (`ui://visual-stem-atlas/lab.html`), open privacy-safe local calculators, and hand learners parameterized 3D links.
 8. **6 Client-Side BYO-Data Exact Calculators (`#/tools`)** — Paste or upload your own CSV/AGP for **Power & Sample Size**, **Volcano / BH-FDR**, **Kaplan–Meier + Log-Rank**, **ROC / PR / Calibration**, **Donor Leakage & Batch Audit**, and **SAM Flags, BED & N50/AGP** (`scope: "exact_calculator"` — *your data never leaves your browser*), with publication SVG export and LaTeX summaries.
-9. **Portable Learning Passport & Verifiable SVG Certificates** — Zero-login cross-device progress sync (`p1.*` tokens & JSON export/import) plus `CERT-XXXXXX` checksum-verified SVG mastery certificates.
+9. **Portable Learning Passport & Formative SVG Certificates** — Zero-login cross-device progress sync (`p1.*` tokens & JSON export/import) plus `CERT-XXXXXX` formative integrity checksum SVG mastery certificates.
 10. **Adaptive 5-Min Diagnostic (`#/diagnostic`)** — Calibrated 32-item 1PL check across all 8 disciplines with confidence calibration to detect overconfident blindspots and prescribe exact 3D Sandbox (`&goal=`) labs & calculators.
 11. **Educator Studio & Custom Lab Authoring Kit (`#/teach`)** — 7 curated Course Packs, local Batch Proof Card Grader with RFC-4180 CSV export, and a zero-`eval()` Custom Lab Authoring Kit with live SVG response curves and TypeScript PR boilerplate.
 
@@ -184,7 +184,7 @@ npm run bench -- --export-jsonl=datasets/stem-lab-bench.jsonl
 OPENAI_API_KEY=sk-... npm run bench -- --policy=llm --model=gpt-4o-mini
 ```
 
-Measured reference baselines (`seed=42`): `random-baseline` **57.3 / 100** · `heuristic-control` **61.6 / 100** (`95.7%` labs, `100.0%` sparks) · `oracle-verifier` **100.0 / 100** (`252/252` verified solvable).
+Measured reference baselines (`seed=42`, 262 tasks): `random-baseline` **55.1 / 100** · `heuristic-control` **61.5 / 100** (`96.9%` labs, `100.0%` sparks) · `oracle-verifier` **100.0 / 100** (`262/262` verified solvable).
 
 ---
 
@@ -201,6 +201,6 @@ Measured reference baselines (`seed=42`): `random-baseline` **57.3 / 100** · `h
 - **`scripts/geoPlugin.ts`** — Vite build plugin generating pre-rendered static HTML, `Schema.org` JSON-LD, OpenAPI 3.1, static JSON APIs, `llms.txt`, `llms-full.txt`, `sitemap.xml`, and `robots.txt`.
 - **`middleware.ts`** — Vercel Routing Middleware providing real HTTP `404` responses (RFC 9457 `application/problem+json` for `/api/*`, Markdown for agents, HTML for browsers) and `Accept: text/markdown` negotiation with `Vary: Accept`.
 
-## License & Privacy
+## Audience, License & Privacy
 
-100% free, zero tracking cookies, zero accounts, zero backend storage. Learner progress lives locally in `localStorage` and classroom assignments are encoded statelessly inside the URL.
+Co-equal support for **Foundational STEM learners & educators** (high school, AP, IB, intro college) and **Graduate / PhD Bio-AI & Bioinformatics researchers**, plus AI-agent and evaluation teams. All `v2.6.0`–`v3.0.0` chapters, 3D labs, calculators, diagnostics, Educator Studio tools, standard `?embed=1`, and `/api/mcp` are 100% free and zero-login. Zero tracking cookies, zero accounts, zero backend database — learner progress lives locally in `localStorage`, classroom assignments are encoded statelessly inside the URL, and `STEM-XXXXXX` / `CERT-XXXXXX` codes are formative integrity checksums (deters casual edits; not cryptographic proctoring).

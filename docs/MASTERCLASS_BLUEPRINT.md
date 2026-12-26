@@ -1,5 +1,8 @@
 # Comparative Analysis & Masterclass Blueprint — Making People Fall in Love with Science
 
+> [!NOTE]
+> **Supersession Notice (2026-12-26):** Original Phases A–D outlined in this blueprint are **shipped in `v2.6.0`**, and the catalog has expanded from a 5×3 matrix to **8 disciplines × 4 mastery tiers (27 live chapters + 5 planned Tier 3–4 chapters scheduled for Phases 4–5)**. Canonical state lives in [`.planning/PROJECT.md`](../.planning/PROJECT.md) and [`.planning/ROADMAP.md`](../.planning/ROADMAP.md).
+
 > [!IMPORTANT]
 > **Core Insight:** People do not fall in love with science because a textbook is "organized" or "standards-aligned." People fall in love with science at the exact moment **an invisible mystery suddenly clicks under their own fingertips**—when they realize *"Wait… THAT'S why noise-canceling headphones work?!"* or *"Wait… 1 letter swap in 3 billion bases bends a red blood cell?!"*
 

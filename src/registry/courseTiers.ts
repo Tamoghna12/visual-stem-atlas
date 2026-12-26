@@ -51,8 +51,8 @@ export interface MasterclassCourseSpec {
 }
 
 /**
- * Complete 3-tier Masterclass curriculum (Foundations -> Mechanisms -> Frontiers)
- * across all 5 STEM disciplines.
+ * Complete 4-tier Masterclass curriculum (Foundations -> Mechanisms -> Frontiers -> Systems)
+ * across all 8 STEM & Life Sciences disciplines.
  */
 export const MASTERCLASS_COURSES: MasterclassCourseSpec[] = [
   // Biology

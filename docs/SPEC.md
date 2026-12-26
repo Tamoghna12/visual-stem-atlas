@@ -1,5 +1,8 @@
 # Technical & Creative Specification — *From Tape to Shape*
 
+> [!NOTE]
+> **Supersession Notice (2026-12-26):** This is a historical `v0` single-chapter creative specification preserved for reference. Its "Sunlit Tactile Workshop" desk art direction and standalone diorama framing are superseded by **BLOCKER-01 (Option A)** (live **Frosted Clinical Daylight / Lab-Paper** design system) and the modular 27-chapter plugin architecture in [`.planning/PROJECT.md`](../.planning/PROJECT.md). The `CameraRig` binary-search framing solver and zero-asset procedural Web Audio API invariants remain active.
+
 **Topic:** The Central Dogma of Molecular Biology (`DNA → RNA → Protein`)  
 **Format:** Interactive 3D Web Chapter (Zero-Scroll, Directed-Shot Diorama)  
 **Stack:** Vite · TypeScript · Three.js · Procedural Web Audio API

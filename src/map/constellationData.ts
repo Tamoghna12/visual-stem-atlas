@@ -62,7 +62,7 @@ export const DISCIPLINE_PILLARS: DisciplinePillar[] = [
   { subject: 'bio-ai', order: '08', name: 'ML & AI for Bio', color: '#ea580c', x: 7.7 },
 ];
 
-/** Backward-compatible alias for the 5 discipline columns */
+/** Backward-compatible alias for the 8 discipline columns */
 export const CONSTELLATION_CLUSTERS = DISCIPLINE_PILLARS;
 
 const PILLAR_X = new Map<SubjectId, number>(DISCIPLINE_PILLARS.map((p) => [p.subject, p.x]));
@@ -86,7 +86,7 @@ function formatEpisodeLabel(episodeId: string, num: number): string {
   return `Ep ${String(num).padStart(2, '0')} · ${words.join(' ')}`;
 }
 
-/** Data-driven 15 chapter clusters (5 disciplines × 3 tiers) */
+/** Data-driven 27 chapter clusters (8 disciplines × up to 4 tiers) */
 export const ATLAS_CLUSTERS: AtlasCluster[] = MASTERCLASS_COURSES.flatMap((mc) => {
   const chId = mc.liveChapterId;
   if (!chId) return [];
@@ -117,7 +117,7 @@ export const ATLAS_CLUSTERS: AtlasCluster[] = MASTERCLASS_COURSES.flatMap((mc) =
 
 const CLUSTER_BY_CHAPTER = new Map<string, AtlasCluster>(ATLAS_CLUSTERS.map((c) => [c.chapterId, c]));
 
-/** Data-driven 62 orbital episode stars across all 15 live chapters */
+/** Data-driven 110 orbital episode stars across all 27 live chapters */
 export const CONSTELLATION_NODES: ConstellationNode[] = ATLAS_CLUSTERS.flatMap((cl) => {
   const guide = CHAPTER_GUIDES[cl.chapterId];
   if (!guide) return [];
@@ -168,7 +168,7 @@ const SEQUENCE_EDGES: ConstellationEdge[] = ATLAS_CLUSTERS.flatMap((cl) => {
   return edges;
 });
 
-/** Curated cross-subject causal bridges linking all 5 disciplines & tiers */
+/** Curated cross-subject causal bridges linking all 8 disciplines & 4 tiers */
 const CAUSAL_BRIDGES: ConstellationEdge[] = [
   {
     id: 'bridge-vec-wave',

@@ -301,7 +301,7 @@ export interface SparkStepResult {
 }
 
 /**
- * 1D continuous/discrete control environment wrapping any of the 26 Daily Sparks.
+ * 1D continuous/discrete control environment wrapping any of the 27 Daily Sparks.
  */
 export class SparkControlEnv {
   readonly spec: DailySparkSpec;

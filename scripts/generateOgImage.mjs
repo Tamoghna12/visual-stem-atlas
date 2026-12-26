@@ -186,8 +186,8 @@ drawText('STEM · 3D', 88, 128, 6, hexToRgb('#38bdf8'));
 drawText('VISUAL STEM', 88, 210, 10, [248, 250, 252]);
 drawText('ATLAS', 88, 300, 10, [248, 250, 252]);
 
-drawText('20 CHAPTERS · 82 3D LABS', 88, 418, 4, hexToRgb('#f59e0b'));
-drawText('MATHS · PHYSICS · CHEM · BIO · BIOTECH', 88, 474, 2, [148, 163, 184]);
+drawText('27 CHAPTERS · 110 3D LABS', 88, 418, 4, hexToRgb('#f59e0b'));
+drawText('MATHS · PHYS · CHEM · BIO · BIOTECH · BIOINFO · BIOSTATS · AI', 88, 474, 2, [148, 163, 184]);
 drawText('FREE · ZERO SIGN-UP · AI-ERA READY', 88, 514, 2, hexToRgb('#34d399'));
 
 const ihdr = Buffer.alloc(13);

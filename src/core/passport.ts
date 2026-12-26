@@ -222,7 +222,7 @@ export function renderMasteryCertificateSvg(cert: MasteryCertificateData): strin
   <rect x="28" y="28" width="1144" height="704" rx="22" fill="#fffdf8" stroke="#141413" stroke-width="5"/>
   <rect x="46" y="46" width="1108" height="668" rx="14" fill="none" stroke="#0e7490" stroke-width="2" stroke-dasharray="8 6"/>
 
-  <text x="600" y="128" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="700" letter-spacing="4" fill="#ea580c">VISUAL STEM ATLAS · VERIFIABLE MASTERY RECORD</text>
+  <text x="600" y="128" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="700" letter-spacing="4" fill="#ea580c">VISUAL STEM ATLAS · FORMATIVE MASTERY RECORD</text>
   <text x="600" y="198" text-anchor="middle" font-family="Georgia, serif" font-size="56" font-weight="700" fill="#141413">Certificate of First-Principles Practice</text>
   <text x="600" y="264" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#5a5850">This certifies that</text>
   <text x="600" y="336" text-anchor="middle" font-family="Georgia, serif" font-size="48" font-weight="700" fill="#0f202e">${escXml(cert.learnerName)}</text>
@@ -253,7 +253,7 @@ export function renderMasteryCertificateSvg(cert: MasteryCertificateData): strin
   <text x="120" y="656" font-family="sans-serif" font-size="15" fill="#6e6c64">visual-stem-atlas.vercel.app · Zero-login client-side record</text>
 
   <rect x="810" y="592" width="270" height="72" rx="12" fill="#0f202e"/>
-  <text x="945" y="622" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#94a3b8">VERIFICATION CHECKSUM</text>
+  <text x="945" y="622" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#94a3b8">FORMATIVE CHECKSUM</text>
   <text x="945" y="650" text-anchor="middle" font-family="ui-monospace, monospace" font-size="22" font-weight="700" fill="#38bdf8">${escXml(cert.code)}</text>
 </svg>`;
 }

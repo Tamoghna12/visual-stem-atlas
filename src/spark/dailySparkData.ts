@@ -21,8 +21,8 @@ export interface DailySparkSpec {
 }
 
 /**
- * Curated rotating pool of 15 interactive 60-second challenges — covering ALL 15 live chapters
- * across all 5 subjects & 3 tiers, with zero target numbers leaked in prompt text.
+ * Curated rotating pool of 27 interactive 60-second challenges — covering ALL 27 live chapters
+ * across all 8 subjects & 4 tiers, with zero target numbers leaked in prompt text.
  */
 export const DAILY_SPARKS: DailySparkSpec[] = [
   {

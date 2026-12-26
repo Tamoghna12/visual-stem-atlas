@@ -49,8 +49,9 @@ function resolveEpisodeIndex(chapterId: string, token: string | null | undefined
 
 /**
  * Single canonical URL parser enforcing strict precedence:
- * ?embed=1 > ?assign=v1.<payload> > ?model=<id>&ep=<n> / #/chapter/<id>/ep/<n> / /chapters/<id>/<ep>
- * > #/spark or /spark > reference views > / or #/home or #/map -> AtlasRoute.
+ * ?embed=1 > ?sandbox=1 > ?assign=v1.<payload> > ?model=<id>&ep=<n> / #/chapter/<id>/ep/<n> / /chapters/<id>/<ep>
+ * > #/spark or /spark > #/debug-ai or /debug-ai > reference views > / or #/home (Editorial Study Portal),
+ * while #/map, /map, and ?view=2d route to AtlasRoute.
  */
 export function parseRoute(urlStr: string): AppRoute {
   let url: URL;

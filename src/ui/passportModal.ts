@@ -15,7 +15,7 @@ import { escapeHtml as esc } from '../core/html';
  * Zero-login Portable Learning Passport modal:
  * - Magic Sync Link (?passport=p1.*)
  * - JSON backup export & union-merge import
- * - Downloadable verifiable SVG Mastery Certificate (CERT-XXXXXX)
+ * - Downloadable formative SVG Mastery Certificate (CERT-XXXXXX checksum)
  */
 export class PassportModal {
   private overlay: HTMLDivElement | null = null;
@@ -111,7 +111,7 @@ export class PassportModal {
 
         <div class="pp-cert-bar">
           <div>
-            <small>Certificate Checksum</small>
+            <small>Formative Integrity Checksum (deters casual edits; not cryptographic proctoring)</small>
             <code id="ppCertCode">${esc(cert.code)}</code>
           </div>
           <button id="ppDownloadCertBtn" class="btn-ink sm" type="button">Download Cert (.svg)</button>

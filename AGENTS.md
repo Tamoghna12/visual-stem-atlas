@@ -93,7 +93,7 @@ curl -sS -X POST -H "Content-Type: application/json" \
 | Analyze real user CSV / AGP / wet-lab / bio-AI stats | `atlas_open_calculator` (`power`, `volcano`, `km`, `auroc`, `leakage`, `bioinfo`) | `/#/tools?tool=<id>` | `exact_calculator` — **NEVER upload raw CSV/AGP** |
 | Place learner / detect blindspots in 5 min | `atlas_diagnose_gaps` (starter mode → scored mode) | `/#/diagnostic?track=<track>` | 1PL + confidence calibration |
 | Audit AI misconception or sycophancy | `atlas_get_debug_ai_case` (`includeAnswer: false`) | `/debug-ai/` | 27 traps (1 per chapter) |
-| Assign zero-login classroom homework | `atlas_create_assignment` | `?assign=v1.*` & `/#/teach?tab=grader` | Tamper-evident `STEM-XXXXXX` Proof Cards |
+| Assign zero-login classroom homework | `atlas_create_assignment` | `?assign=v1.*` & `/#/teach?tab=grader` | Formative-checksum `STEM-XXXXXX` Proof Cards (not cryptographic proctoring) |
 | Author a custom interactive lab | *(browser studio)* | `/#/teach?tab=author` | Zero-`eval()` parser, `c1.*` links, TS boilerplate |
 | Build a structured multi-course curriculum | `atlas_get_pathway` | `/subjects/` | 7 curated pathways |
 | Embed a live 3D simulation in LMS/docs | `atlas_build_embed` (with optional `params` & `goal`) | `?embed=1&model=...` | Returns ready-to-paste `<iframe>` |
@@ -155,6 +155,11 @@ curl -sS -X POST -H "Content-Type: application/json" \
 2. **Never upload raw user CSVs or PHI through MCP:** Only pass the calculator ID and optional conceptual `goal` to `atlas_open_calculator`. Tell the user explicitly: *"Your CSV never leaves your browser."*
 3. **Preserve Socratic learning:** Keep `includeAnswers: false` (`atlas_get_lab`, `atlas_diagnose_gaps`) and `includeAnswer: false` (`atlas_get_debug_ai_case`) unless the user explicitly asks for the answer key.
 4. **Failure-first pedagogy:** When stepping a lab with `atlas_step_lab`, show a **failure state** first, then the **passing fix**, cite `simplifications`, and give the learner both `deepLinks.sandboxUrl` links.
+
+### Positioning, Free-Forever Core & Checksum Integrity
+- **Dual-track audience (`VARIANT-01`):** Co-equal support for (1) **Foundational STEM** (high school, AP, IB, intro college, wiped Chromebooks) and (2) **Graduate / PhD Bio-AI & Bioinformatics** researchers, plus AI-agent / `STEM-Lab-Bench` consumers.
+- **Free-forever core (`VARIANT-02`):** All v2.6.0–v3.0.0 chapters, 3D labs, 6 exact calculators, 32-item diagnostic, Educator Studio tools, standard `?embed=1`, and zero-auth `/api/mcp` remain 100% free and zero-login.
+- **Formative integrity checksums (`VARIANT-03`):** `STEM-XXXXXX` Proof Cards and `CERT-XXXXXX` certificates use public-salt FNV-1a checksums that deter casual text edits — they are **not** cryptographic anti-cheat or proctoring.
 
 ---
 

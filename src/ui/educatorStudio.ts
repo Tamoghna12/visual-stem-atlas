@@ -131,7 +131,7 @@ export class EducatorStudioView {
           <div>
             <span class="edu-kicker">Educator Studio · 100% Client-Side · Zero Student Accounts</span>
             <h1>Classroom Teaching &amp; Lab Authoring Studio</h1>
-            <p class="edu-sub">Assign distraction-free Focus Mode labs, batch-grade tamper-evident Proof Cards locally, or author your own safe custom interactive lab with zero <code>eval()</code>.</p>
+            <p class="edu-sub">Assign distraction-free Focus Mode labs, batch-grade Proof Cards locally using formative integrity checksums (deters casual edits; not cryptographic proctoring), or author your own safe custom interactive lab with zero <code>eval()</code>.</p>
           </div>
           <button type="button" class="btn-line sm" id="eduPrintBtn">Print Kit</button>
         </header>

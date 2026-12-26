@@ -23764,7 +23764,7 @@ function computeSamMapqMetrics(mapq, filterMode) {
   const q = Math.max(0, Math.min(60, mapq));
   const strictFlags = Math.round(filterMode) >= 1;
   const errorProb = Math.pow(10, -q / 10);
-  const errorPct = errorProb >= 0.01 ? `${(errorProb * 100).toFixed(1)}%` : errorProb >= 1e-4 ? `${(errorProb * 100).toFixed(3)}%` : "<0.0001%";
+  const errorPct = errorProb >= 0.01 ? `${(errorProb * 100).toFixed(1)}%` : errorProb >= 1e-6 ? `${(errorProb * 100).toFixed(4).replace(/\.?0+$/, "")}%` : "<0.0001%";
   const retainedPct = Math.round(
     Math.max(52, Math.min(98, (strictFlags ? 92 : 100) - q * 0.48 - (q > 40 ? (q - 40) * 0.35 : 0)))
   );
@@ -24456,7 +24456,7 @@ var init_episodes27 = __esm({
           ],
           answerKey: "PROPER",
           explanation: "Always filter at the pair level and enforce synchronized extraction (`samtools fastx -1 R1.fq.gz -2 R2.fq.gz --i1-flags 2`).",
-          closingFact: "Checking `samtools flagstat` before and after every step catches broken pairs in seconds."
+          closingFact: "Checking `samtools flagstat` before and after every step catches broken pairs in seconds; in `samtools 1.13+`, pass `-P` (`--pairs`) alongside `-L` for pair-aware region extraction."
         });
         c.offerNext("Next: Sequencing Tech, Coverage & N50 \u2192");
       }
@@ -24653,7 +24653,7 @@ var init_episodes27 = __esm({
           scenario: "An AGP row reads: `chr1  5001  5100  2  U  100  scaffold  yes  proximity_ligation` right after contig_1 ends at 5000.",
           prompt: "What does this line describe and is its length valid?",
           options: [
-            { key: "VALID-GAP", label: "A valid 100 bp scaffold gap (U) linking contig_1 across a proximity-ligation join (5100 \u2212 5001 + 1 = 100)", color: "#10b981" },
+            { key: "VALID-GAP", label: "A valid 100 bp unknown-length scaffold gap (U, default 100 bp) linking contig_1 across a proximity-ligation join (5100 \u2212 5001 + 1 = 100)", color: "#10b981" },
             {
               key: "OFF-BY-ONE",
               label: "Invalid \u2014 it should be 99 bp because 5100 \u2212 5001 = 99",
@@ -24664,11 +24664,11 @@ var init_episodes27 = __esm({
               key: "CONTIG",
               label: "A 100 bp reversed DNA contig sequence",
               color: "#f59e0b",
-              whyWrong: "Type U indicates a gap of known length; W indicates a WGS contig."
+              whyWrong: "Type U indicates a gap of unknown length (conventionally 100 bp); type N indicates a gap of known/specified length; W indicates a WGS contig."
             }
           ],
           answerKey: "VALID-GAP",
-          explanation: "In AGP v2, type U encodes a gap with known length (`gap_length = 100`), matching the 1-based closed span `5100 \u2212 5001 + 1 = 100`.",
+          explanation: "In NCBI AGP v2.1, type U encodes a gap of unknown length (conventionally `gap_length = 100` bp), while type N encodes a gap of known length \u2014 both matching the 1-based closed span `5100 \u2212 5001 + 1 = 100`.",
           closingFact: "Test your own AGP files and SAM flags offline in the new Bioinformatics QC Calculator (#/tools?tool=bioinfo)!"
         });
         c.offerNext("Finish \xB7 Open the Bioinformatics QC Calculator \u2192");
@@ -25598,7 +25598,7 @@ var DEBUG_AI_CASES = [
     ],
     answerKey: "PAIR-FIRST",
     explanation: "Hi-C pairs intentionally link distant scaffolds. Running `-L` before proper-pair checks orphans mates outside the BED interval and breaks pair synchronization.",
-    takeaway: "Always enforce proper-pair flags (`-f 2`) BEFORE region filtering (`-L`) and verify with `samtools flagstat`."
+    takeaway: "Enforce proper-pair flags (`-f 2`) and pair-aware region filtering (`samtools view -P -L` in samtools 1.13+) BEFORE downstream pair tools, and verify with `samtools flagstat`."
   }
 ];
 

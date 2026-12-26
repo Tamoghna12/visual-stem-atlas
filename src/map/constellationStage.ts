@@ -58,7 +58,7 @@ interface BridgeVisual {
 
 /**
  * Two-Level Semantic-Zoom 3D Atlas:
- * - Level 1 (Overview): Renders 15 lightweight Chapter Clusters (5 discipline columns × 3 tiers)
+ * - Level 1 (Overview): Renders 27 lightweight Chapter Clusters (8 discipline columns × 4 tiers)
  *   + curated cross-subject Causal Bridges + amber spaced-review pulse rings.
  * - Level 2 (Zoomed Chapter): Lazily mounts only the zoomed chapter's 4–6 orbital Episode Stars.
  */
@@ -142,7 +142,7 @@ export class ConstellationStage {
       }
     }
 
-    // Level 1: Build the 15 lightweight Chapter Clusters
+    // Level 1: Build the 27 lightweight Chapter Clusters
     const coreGeo = new THREE.SphereGeometry(0.26, 22, 22);
     const haloGeo = new THREE.SphereGeometry(0.42, 16, 16);
     const progRingGeo = new THREE.TorusGeometry(0.36, 0.022, 12, 42);
