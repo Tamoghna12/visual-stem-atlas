@@ -1,0 +1,84 @@
+{
+  "path": "docs/MASTERCLASS_BLUEPRINT.md",
+  "type": "PRD",
+  "precedenceRank": 3,
+  "title": "Comparative Analysis & Masterclass Blueprint — Making People Fall in Love with Science",
+  "date": null,
+  "status": "Phase A Active (no document-level status field)",
+  "scopeSummary": "Product and architectural roadmap benchmarking seven science/education platforms to define how Visual STEM Atlas (stem·3d) hooks and teaches learners. Identifies five strategic gaps—mystery hooks, a 3-second tactile 3D slider, a Tree of Science skill map, Predict-Before-You-Slide (Generation Effect), and organic reach loops—and organizes implementation into a four-phase engineering roadmap (Phases A–D).",
+  "quantitativeClaims": {
+    "benchmarkedPlatforms": 7,
+    "firstHookWindowSeconds": 10,
+    "strategicGaps": 5,
+    "tactileHookTargetSeconds": 3,
+    "targetFrameRateFps": 60,
+    "dailySparkDurationSeconds": 60,
+    "roadmapPhases": 4,
+    "disciplinesInSkillMap": 5,
+    "courseTiers": 3
+  },
+  "lockedDecisions": [
+    {
+      "id": "MB-01",
+      "topic": "Real-world mystery hooks",
+      "statement": "Lead chapters and episodes with human-wonder real-world mystery hooks via a decoupled src/registry/hooks.ts registry instead of dry academic titles.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 25
+    },
+    {
+      "id": "MB-02",
+      "topic": "3-second tactile home hook",
+      "statement": "Place a live, zero-friction 60fps interactive 3D micro-slider on #/home powered by a typed LandingControlSpec per MountedChapter.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 26
+    },
+    {
+      "id": "MB-03",
+      "topic": "Tree of Science skill constellation",
+      "statement": "Connect Mathematics, Physics, Chemistry, Biology, and Biotechnology in a visual cross-subject dependency graph with live mastery unlocking.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 27
+    },
+    {
+      "id": "MB-04",
+      "topic": "Predict-Before-You-Slide Generation Effect",
+      "statement": "Add a non-punitive predict() beat in DirectorHelpers asking learners for a low-stakes intuition prediction before interactive 3D slider experiments.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 28
+    },
+    {
+      "id": "MB-05",
+      "topic": "Organic reach loops (embed, SEO, daily spark)",
+      "statement": "Support an embed-anywhere ?embed=1 iframe mode with a Copy Embed snippet in Educator Kit & HUD, SEO-ready concept URLs, and a shareable daily 60-second 3D puzzle.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 29
+    },
+    {
+      "id": "MB-06",
+      "topic": "Engineering baseline",
+      "statement": "Maintain vendor bundle splitting in vite.config.ts and automated unit/integrity tests with vitest.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 38
+    },
+    {
+      "id": "MB-07",
+      "topic": "Multi-tier courses and synced narration",
+      "statement": "Expand each discipline into three tiers (Foundations, Mechanisms, Frontiers) with optional voiceover/transcript sync.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 45
+    }
+  ],
+  "plannedOrOpenItems": [
+    "Phase A (marked Active in doc): Typed LandingControlSpec per MountedChapter powering a live interactive 3D slider on #/home",
+    "Phase A (marked Active in doc): Decoupled src/registry/hooks.ts mapping every chapter and episode to real-world human mysteries and applications",
+    "Phase A (marked Active in doc): Non-punitive predict() beat in DirectorHelpers implementing the Generation Effect before slider experiments",
+    "Phase A (marked Active in doc): Vendor bundle splitting (vite.config.ts) and automated unit/integrity tests (vitest)",
+    "Phase B: Interactive 'Tree of Science' Skill Constellation connecting Maths -> Physics -> Chemistry -> Biology -> Biotechnology with live mastery unlocking",
+    "Phase C: Viral Distribution Kit with clean iframe embed mode (?embed=1), Copy Embed snippet in Educator Kit & HUD, SEO-ready concept URLs, and a shareable daily 60-second 3D Spark puzzle",
+    "Phase D: Masterclass Depth expanding each discipline into Foundations -> Mechanisms -> Frontiers (e.g., CRISPR, Quantum Wave-Particle Duality, Eigenvalues, Enzyme Catalysis, Action Potentials) with optional voiceover/transcript sync"
+  ],
+  "crossReferences": [
+    "src/registry/hooks.ts",
+    "vite.config.ts"
+  ]
+}

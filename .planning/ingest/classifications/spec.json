@@ -1,0 +1,85 @@
+{
+  "path": "docs/SPEC.md",
+  "type": "SPEC",
+  "precedenceRank": 2,
+  "title": "Technical & Creative Specification — From Tape to Shape",
+  "date": null,
+  "status": null,
+  "scopeSummary": "Technical and creative specification for the 'From Tape to Shape' interactive 3D web chapter covering the Central Dogma of Molecular Biology (DNA -> RNA -> Protein) built with Vite, TypeScript, Three.js, and the Procedural Web Audio API. Defines the 'Sunlit Tactile Workshop' physical metaphor, environment lighting, color and typography tokens, framing-aware camera solver, molecular kinematics, 4-playlist / 6-sheet three-act instructional loop, and zero-asset procedural audio synthesis.",
+  "quantitativeClaims": {
+    "sheets": 6,
+    "playlists": 4,
+    "physicalInstrumentZones": 3,
+    "baseKeys": 4,
+    "colorTokenRows": 9,
+    "proteinPastelColors": 6,
+    "cameraBinarySearchIterations": 28,
+    "pointerParallaxDampingRate": 3.5,
+    "pointerParallaxYawRad": 0.035,
+    "pointerParallaxPitchRad": 0.02,
+    "basesPerCodonStep": 3,
+    "teachBeatsPerSheet": "4-5",
+    "wordsPerCaption": "8-14",
+    "progressDots": 5,
+    "checkQuestionsPerSheet": 2,
+    "checkQuestionOptions": "3-4",
+    "externalAudioAssets": 0,
+    "keyClackFrequencyRangeHz": "140 -> 65"
+  },
+  "lockedDecisions": [
+    {
+      "id": "SPEC-01",
+      "topic": "chapter-format-and-stack",
+      "statement": "Implement 'From Tape to Shape' (Central Dogma: DNA -> RNA -> Protein) as a zero-scroll, directed-shot interactive 3D diorama chapter using Vite, TypeScript, Three.js, and the Procedural Web Audio API.",
+      "strength": "LOCKED",
+      "evidenceLine": "L3-L5"
+    },
+    {
+      "id": "SPEC-02",
+      "topic": "framing-aware-camera-solver",
+      "statement": "Avoid hardcoded (x, y, z) camera presets; define every shot by target, viewing direction, actor bounding points, and safe viewport margins solved via a 28-iteration binary search and quintic smootherstep interpolation in src/core/cameraRig.ts.",
+      "strength": "LOCKED",
+      "evidenceLine": "L44-L52"
+    },
+    {
+      "id": "SPEC-03",
+      "topic": "zero-asset-procedural-audio",
+      "statement": "Ship zero external .mp3 or .wav audio assets; synthesize all mechanical clacks, base pings, tape/snip transients, and answer feedback chimes on-demand via Web Audio API in src/core/audio.ts.",
+      "strength": "LOCKED",
+      "evidenceLine": "L82-L87"
+    },
+    {
+      "id": "SPEC-04",
+      "topic": "sunlit-tactile-workshop-art-direction",
+      "statement": "Stage the Central Dogma on a warm sunlit mid-century study desk as one three-zone physical instrument (DNA Vault Reel, Transcription Platen & mRNA Tape, Ribosome Shuttle) with Carrara marble desk, sage wainscot backdrop, and ACESFilmicToneMapping rather than floating neon molecules in a black void.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L9-L21"
+    },
+    {
+      "id": "SPEC-05",
+      "topic": "color-and-typography-tokens",
+      "statement": "Use the specified hex palette for nucleotide bases (A #FFB52E, T #FF5A4A, U #FF8533, C #20D3BD, G #9B6BFF), paper cream/espresso/crimson UI chrome, and six protein pastel bead colors paired with Fraunces display serif and Courier Prime monospace.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L23-L38"
+    },
+    {
+      "id": "SPEC-06",
+      "topic": "idle-motion-and-molecular-kinematics",
+      "statement": "Provide exponentially damped pointer parallax sway (±0.035 rad yaw, ±0.02 rad pitch), physical spring-recovered 3D keycap strikes, and continuous kinematics across helix unzipping, mRNA tape feed, intron lariat splicing, codon-by-codon ribosome/tRNA stepping, and protein folding/misfolding.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L54-L62"
+    },
+    {
+      "id": "SPEC-07",
+      "topic": "playlist-and-three-act-micro-loop",
+      "statement": "Structure the chapter into 4 playlists covering 6 sheets, with each sheet following a Teach (4-5 beats of 8-14 words on a 5-dot ticker), Try (hands-on base keys or choice pills), and Check (2 quick 3-4 option questions with immediate feedback) micro-loop.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L66-L78"
+    }
+  ],
+  "plannedOrOpenItems": [],
+  "crossReferences": [
+    "src/core/cameraRig.ts",
+    "src/core/audio.ts"
+  ]
+}

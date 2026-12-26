@@ -1,0 +1,104 @@
+{
+  "path": "docs/SCIENTIFIC_AUDIT.md",
+  "type": "SPEC",
+  "precedenceRank": 2,
+  "confidence": "medium",
+  "title": "Visual STEM Atlas — Comprehensive 3-Area Scientific & Numerical Audit",
+  "date": "2026-12-25",
+  "status": null,
+  "locked": false,
+  "scopeSummary": "Records a 2026-12-25 3-area scientific and numerical audit of Visual STEM Atlas, benchmarking src/calculators/statsEngine.ts differentially against scipy 1.18.1 and scikit-learn 1.9.0, cross-checking 12 Biology/Biotechnology/Chemistry chapters against primary databases (Ensembl ENST00000335295, RCSB PDB 2XND), and auditing 14 Physics/Mathematics/Biostatistics/ML chapters plus cross-cutting data modules. Documents exact statistical algorithms, numerical error bounds, 12 CRITICAL and 4 MODERATE-row domain fixes applied, and reproducible verification baselines across typecheck, tests, oracle benchmark, and static GEO build.",
+  "quantitativeClaims": {
+    "auditAreas": 3,
+    "bioBiotechChemChaptersAudited": 12,
+    "physicsMathBiostatsMlChaptersAudited": 14,
+    "totalChaptersAudited": 26,
+    "area1FunctionsMetricsAudited": 8,
+    "area2CriticalFindings": 5,
+    "area2ModerateFindingRows": 3,
+    "area3CriticalFindings": 7,
+    "area3ModerateFindingRows": 1,
+    "referenceSoftwareVersions": {
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.0"
+    },
+    "chiSquarePValueMaxAbsErr": "7.08e-16",
+    "twoSampleTTestPowerMaxErr": "4.04e-05",
+    "twoSampleTTestReqN80Exact": "100%",
+    "gelmanCarlinTypeSMatch": "4-decimal exact match",
+    "oneWayAnovaPowerMaxErr": "4.43e-05",
+    "oneWayAnovaReqN80Exact": "100%",
+    "bhFdrQValuesMaxAbsErr": "0.00e+00",
+    "classifierAurocAuprcBrierDiff": "0.0000",
+    "kaplanMeierLogRankTailP": "7.08e-05",
+    "donorSplitLeakageNeffBenchmark": "2.5 for [10,1,1], ICC=0.5",
+    "typecheckErrors": 0,
+    "testFilesPassing": "7/7",
+    "benchOracleScore": "100.0 / 100",
+    "benchOracleTasksPassed": "252/252",
+    "staticGeoPagesBuilt": 146
+  },
+  "lockedDecisions": [
+    {
+      "id": "AUDIT-01",
+      "topic": "chiSquarePValue exact gammaQ implementation",
+      "statement": "Compute chiSquarePValue(chi2, df) using the exact regularized upper incomplete gamma Q(df/2, chi2/2) (logGamma + series/Lentz CF) rather than Wilson–Hilferty cube-root approximation, achieving max abs error 7.08e-16 vs scipy 1.18.1 and exact Kaplan–Meier log-rank tail p-values.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L15, L21"
+    },
+    {
+      "id": "AUDIT-02",
+      "topic": "Exact non-central t power and Type S error",
+      "statement": "Compute 2-sample t-test power (n=3..64) and Gelman–Carlin Type S error (n=3..10) using exact non-central t (nonCentralTCdf AS 243 parity-split Poisson series + studentTQuantile) and tail ratio pNeg / (pPos + pNeg), achieving max error 4.04e-05 (reqN80 100% exact) and 4-decimal Type S match.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L16-L17"
+    },
+    {
+      "id": "AUDIT-03",
+      "topic": "Exact non-central F one-way ANOVA power",
+      "statement": "Compute 1-way ANOVA power (k=3..5) using exact non-central F (nonCentralFCdf + fQuantile) instead of normal approximation, achieving max error 4.43e-05 (reqN80 100% exact).",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L18"
+    },
+    {
+      "id": "AUDIT-04",
+      "topic": "Donor-split leakage Kish effective cluster size",
+      "statement": "Compute donor-split leakage effective sample size N_eff using Kish unequal-cluster m_eff = Σmᵢ² / N instead of equal-cluster m̄ so skewed donor counts are properly penalized (exact 2.5 for [10,1,1], ICC=0.5).",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L22"
+    },
+    {
+      "id": "AUDIT-05",
+      "topic": "Primary database and domain standards for Biology, Biotech & Chemistry",
+      "statement": "Enforce primary-source scientific accuracy across biology, biotechnology, and chemistry content: stable heavy-isotope 15N (non-radioactive), neutral acetyl amide charge balance (Lys+ + Ac), explicit antiparallel 3'->5' tRNA anticodon labeling, E_Na ≈ +55 to +65 mV, semi-log gel migration d = a - b·log10(bp), human HBB GAG -> GUG (Ensembl ENST00000335295), and yeast c10 vs mammalian c8 ATP synthase stoichiometry (RCSB PDB 2XND).",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L6, L30-L37"
+    },
+    {
+      "id": "AUDIT-06",
+      "topic": "Mathematical and statistical model invariants for Physics, Math, Biostats & ML",
+      "statement": "Enforce mathematical correctness across chapter stages: unadjusted collider is blocked (distinct from mediator overadjustment); gradient descent divergence begins at exact alpha >= 2.0 (with 1.5 < alpha < 2.0 damped overshooting); ml-metrics-calibration uses exact Bayes posterior cutoff tau* = 1/(1+c_FN) and d/2 - 1.036 for 85% TPR; PCA variance uses 9 + 82 cos^2 summing to 100%; Second Law states non-decrease of entropy (Delta S_universe >= 0), not conservation.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L45-L52"
+    },
+    {
+      "id": "AUDIT-07",
+      "topic": "Reproducible differential verification baseline",
+      "statement": "Verify numerical and curriculum integrity via npm run typecheck (0 errors), npm test (including scipy reference checks), npm run bench -- --policy=oracle --seed=42 (100.0/100), and npm run build.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L5, L58-L62"
+    }
+  ],
+  "plannedOrOpenItems": [],
+  "crossReferences": [
+    "src/calculators/statsEngine.ts",
+    "src/registry/equations.ts",
+    "src/debugAi/debugAiData.ts",
+    "src/diagnostic/diagnosticEngine.ts",
+    "src/spark/dailySparkData.ts",
+    "ml-metrics-calibration/stage.ts",
+    "high-dim-fdr-pca/stage.ts",
+    "api/mcp.js"
+  ],
+  "notes": "Classified as SPEC (precedenceRank 2, medium confidence) via the ambiguity precedence rule (SPEC > DOC): while formatted as a retrospective audit report with no explicit Status header (DOC signal), it is table-driven and establishes concrete non-functional numerical accuracy tolerances against scipy 1.18.1 / scikit-learn 1.9.0, exact statistical algorithms, and primary-database scientific invariants (SPEC signal). All extracted constraints are marked GUIDELINE rather than LOCKED because the document is not an Accepted ADR. Note point-in-time counts (26 audited chapters, 7/7 test files, 252/252 bench tasks, 146 static GEO pages) reflect the 2026-12-25 snapshot."
+}

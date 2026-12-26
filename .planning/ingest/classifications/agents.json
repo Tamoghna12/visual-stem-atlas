@@ -1,0 +1,135 @@
+{
+  "path": "AGENTS.md",
+  "type": "SPEC",
+  "precedenceRank": 2,
+  "title": "Visual STEM Atlas — AI Agent Guide (`AGENTS.md`)",
+  "date": null,
+  "status": null,
+  "scopeSummary": "Canonical integration specification and contributor guide for Visual STEM Atlas (stem·3d), defining its zero-auth Streamable HTTP MCP server (v2.6.0, 9 read-only tools, 5 resources, 1 resource template, 2 prompts) and stateless deep-link/token URL protocol. Establishes strict pedagogical and data-privacy guardrails for tutoring/research agents alongside repository architecture, CLI workflows, and non-negotiable engineering invariants for coding agents.",
+  "quantitativeClaims": {
+    "disciplines": 8,
+    "chapters": 27,
+    "labs": 110,
+    "glossary": 177,
+    "debugAi": 27,
+    "sparks": null,
+    "pathways": 7,
+    "calculators": 6,
+    "diagnosticItems": 32,
+    "staticPages": 151,
+    "benchTasks": 262,
+    "version": "2.6.0",
+    "mcpTools": 9,
+    "mcpResources": 5,
+    "mcpResourceTemplates": 1,
+    "mcpPrompts": 2,
+    "mcpProtocolVersion": "2025-03-26"
+  },
+  "lockedDecisions": [
+    {
+      "id": "AGENTS-LD-01",
+      "topic": "MCP server read-only & zero-auth contract",
+      "statement": "Remote MCP server at /api/mcp uses zero-auth Streamable HTTP JSON-RPC 2.0 (protocol 2025-03-26) with GET discovery JSON, and all 9 exposed tools are read-only, idempotent, and closed-world (readOnlyHint: true, idempotentHint: true, openWorldHint: false).",
+      "strength": "LOCKED",
+      "evidenceLine": 99
+    },
+    {
+      "id": "AGENTS-LD-02",
+      "topic": "Separate pedagogical simulation from exact computation",
+      "statement": "The 110 3D labs are pedagogical_simulation only; never cite simulated curves for clinical decisions, publication p-values, or wet-lab sizing—route real datasets to the 6 client-side calculators (scope: exact_calculator).",
+      "strength": "LOCKED",
+      "evidenceLine": 154
+    },
+    {
+      "id": "AGENTS-LD-03",
+      "topic": "Zero raw CSV/AGP/PHI upload over MCP",
+      "statement": "Never upload raw user CSVs, AGP files, or PHI through MCP; pass only the calculator ID and optional conceptual goal to atlas_open_calculator, and explicitly tell the user that their CSV never leaves their browser.",
+      "strength": "LOCKED",
+      "evidenceLine": 155
+    },
+    {
+      "id": "AGENTS-LD-04",
+      "topic": "Preserve Socratic learning by hiding answer keys by default",
+      "statement": "Keep includeAnswers: false (atlas_get_lab, atlas_diagnose_gaps) and includeAnswer: false (atlas_get_debug_ai_case) unless the user explicitly asks for the answer key.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 156
+    },
+    {
+      "id": "AGENTS-LD-05",
+      "topic": "Failure-first pedagogy in lab stepping",
+      "statement": "When stepping a lab with atlas_step_lab, show a failure state first, then the passing fix, cite simplifications, and provide the learner with both deepLinks.sandboxUrl links.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 157
+    },
+    {
+      "id": "AGENTS-LD-06",
+      "topic": "Route parity between routeManifest and middleware",
+      "statement": "Whenever adding or removing a static route or chapter episode, keep src/registry/routeManifest.ts and middleware.ts (STATIC_PAGE_PATHS and CHAPTER_EPISODE_MANIFEST) strictly identical.",
+      "strength": "LOCKED",
+      "evidenceLine": 189
+    },
+    {
+      "id": "AGENTS-LD-07",
+      "topic": "Zero-DOM server and test modules",
+      "statement": "Keep src/harness/, src/diagnostic/diagnosticEngine.ts, src/calculators/statsEngine.ts, src/core/assignment.ts, src/core/educatorKit.ts, and src/core/authorKit.ts free of top-level window/document usage so api/mcp.js and Vitest run cleanly in pure Node.",
+      "strength": "LOCKED",
+      "evidenceLine": 190
+    },
+    {
+      "id": "AGENTS-LD-08",
+      "topic": "No @types/node in browser tsconfig or src modules",
+      "statement": "tsconfig.json must not include @types/node (src/bench/cli.ts is excluded), and Node-only imports must not be added to browser src/ modules.",
+      "strength": "LOCKED",
+      "evidenceLine": 191
+    },
+    {
+      "id": "AGENTS-LD-09",
+      "topic": "Zero eval() or new Function() in custom lab authoring",
+      "statement": "All custom lab formula parsing must use the zero-eval recursive-descent parser evaluateSafeFormula in src/core/authorKit.ts instead of eval() or new Function().",
+      "strength": "LOCKED",
+      "evidenceLine": 192
+    },
+    {
+      "id": "AGENTS-LD-10",
+      "topic": "Rebuild MCP bundle after harness or engine edits",
+      "statement": "Always run npm run build after modifying src/harness/*, src/diagnostic/*, src/core/assignment.ts, or src/core/educatorKit.ts so api/mcp.js and src/harness/mcpAppHtml.generated.ts stay synced.",
+      "strength": "LOCKED",
+      "evidenceLine": 193
+    },
+    {
+      "id": "AGENTS-LD-11",
+      "topic": "Autoplay disabled by default",
+      "statement": "SheetRunner.autoplay must default to false so students advance manually unless they explicitly opt in.",
+      "strength": "LOCKED",
+      "evidenceLine": 194
+    }
+  ],
+  "plannedOrOpenItems": [],
+  "crossReferences": [
+    "skills/visual-stem-atlas/SKILL.md",
+    ".vscode/mcp.json",
+    "src/chapters/<subject>/<chapterId>/",
+    "src/harness/",
+    "src/harness/mcpAppHtml.generated.ts",
+    "api/mcp.js",
+    "scripts/buildMcpFunction.mjs",
+    "src/bench/",
+    "src/bench/cli.ts",
+    "scripts/runBench.mjs",
+    "docs/BENCHMARK.md",
+    "src/calculators/",
+    "src/calculators/statsEngine.ts",
+    "src/diagnostic/",
+    "src/diagnostic/diagnosticEngine.ts",
+    "src/core/",
+    "src/core/assignment.ts",
+    "src/core/educatorKit.ts",
+    "src/core/authorKit.ts",
+    "src/registry/",
+    "src/registry/routeManifest.ts",
+    "src/ui/",
+    "scripts/geoPlugin.ts",
+    "middleware.ts",
+    "tsconfig.json"
+  ]
+}

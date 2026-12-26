@@ -1,0 +1,106 @@
+{
+  "path": "PRODUCT.md",
+  "type": "PRD",
+  "precedenceRank": 3,
+  "confidence": "high",
+  "title": "Product",
+  "date": null,
+  "status": null,
+  "scopeSummary": "Defines Visual STEM Atlas (stem·3d), a 100% client-side interactive 3D WebGL web platform for high school, AP, IB, and introductory college STEM students and teachers across five disciplines (Mathematics, Physics, Chemistry, Biology, Biotechnology). Establishes product positioning around deterministic 3D simulations, failure-first pedagogy, anti-sycophancy Debug-the-AI labs, and stateless checksum-signed Proof Cards without user accounts or surveillance. Records binding brand aesthetic, free-core, zero-login, and accessibility constraints alongside planned monetization paths that preserve free access.",
+  "quantitativeClaims": {
+    "productSchemaVersion": 1,
+    "clientSidePercentage": 100,
+    "userAccounts": 0,
+    "trackingCookies": 0,
+    "backendDatabasesForCoreLearning": 0,
+    "chapters": 20,
+    "interactive3dLabs": 82,
+    "episodes": 82,
+    "disciplines": 5,
+    "masteryTiers": 4,
+    "crossSubjectCausalBridges": 16,
+    "masterclassPathways": 5,
+    "debugAiCases": 20,
+    "dailySparks": 20,
+    "openApiVersion": "3.1",
+    "preRenderedStaticHtmlPages": 114,
+    "jsonApiFiles": 22
+  },
+  "lockedDecisions": [
+    {
+      "id": "PROD-01",
+      "topic": "Visual aesthetic",
+      "statement": "Minimal dark research-lab / observatory aesthetic across all pages; no clutter or childish game visuals (explicitly volunteered as binding).",
+      "strength": "LOCKED",
+      "evidenceLine": "L29 (also L42)"
+    },
+    {
+      "id": "PROD-02",
+      "topic": "Free and zero-login core",
+      "statement": "Keep all core chapters (20 asserted), guided 3D labs (82 asserted), and basic Proof Cards free and zero-login for students, teachers, and AI-agent citations.",
+      "strength": "LOCKED",
+      "evidenceLine": "L23 (also L17, L40)"
+    },
+    {
+      "id": "PROD-03",
+      "topic": "Client-side static architecture and privacy",
+      "statement": "100% client-side static web application (Three.js, TypeScript, Vite) hosted on Vercel with zero user accounts, zero tracking cookies, and zero backend database for core learning.",
+      "strength": "LOCKED",
+      "evidenceLine": "L21"
+    },
+    {
+      "id": "PROD-04",
+      "topic": "Monetization boundary",
+      "statement": "Planned monetization paths (commercial white-label embed licenses, printable lab packets, optional Teacher Pro workflow tools) must preserve the free core.",
+      "strength": "LOCKED",
+      "evidenceLine": "L24"
+    },
+    {
+      "id": "PROD-05",
+      "topic": "Anti-surveillance accountability",
+      "statement": "Enforce process-verified accountability via stateless checksum-signed Proof Cards and Causal Explain-Back without surveillance or AI detectors.",
+      "strength": "LOCKED",
+      "evidenceLine": "L43 (also L14)"
+    },
+    {
+      "id": "PROD-06",
+      "topic": "Brand identity",
+      "statement": "Official product name is Visual STEM Atlas (stem·3d).",
+      "strength": "LOCKED",
+      "evidenceLine": "L28"
+    },
+    {
+      "id": "PROD-07",
+      "topic": "Pedagogical loop",
+      "statement": "Use deterministic 3D evidence and productive failure (Predict → Failure-First Experiment → Transfer Challenge) before revealing solutions.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L41 (also L14)"
+    },
+    {
+      "id": "PROD-08",
+      "topic": "Accessibility and school device compatibility",
+      "statement": "Provide a keyboard-accessible 2D Atlas fallback (?view=2d), automatic mobile/portrait framing with touch pinch-to-zoom and safe-area insets, and zero-cost, low-bandwidth static delivery compatible with school Chromebooks.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "L46-L48"
+    }
+  ],
+  "plannedOrOpenItems": [
+    "Commercial white-label embed licenses (?embed=1) preserving the free core (L24)",
+    "Printable lab packets preserving the free core (L24)",
+    "Optional Teacher Pro workflow tools preserving the free core (L24)"
+  ],
+  "crossReferences": [
+    "src/chapters/<subject>/<chapterId>/",
+    "src/registry/subjects.ts",
+    "src/debugAi/debugAiData.ts",
+    "src/spark/dailySparkData.ts",
+    "scripts/geoPlugin.ts",
+    "public/favicon.svg",
+    "public/og-image.png",
+    "/llms.txt",
+    "/openapi.json",
+    "/api/*.json",
+    "https://github.com/Tamoghna12/visual-stem-atlas",
+    "https://visual-stem-atlas.vercel.app"
+  ]
+}

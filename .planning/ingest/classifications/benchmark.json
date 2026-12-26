@@ -1,0 +1,135 @@
+{
+  "path": "docs/BENCHMARK.md",
+  "type": "SPEC",
+  "precedenceRank": 2,
+  "title": "STEM-Lab-Bench — Eval & RL Gym",
+  "date": null,
+  "status": null,
+  "scopeSummary": "Technical specification for STEM-Lab-Bench, Visual STEM Atlas's zero-dependency pure-Node evaluation suite and Gymnasium-style RL environment built on top of the headless Three.js simulation engine (src/harness/headlessRunner.ts). It defines 4 weighted benchmark tracks across 8 STEM disciplines (262 tasks total), RL reward shaping for failure-first scientific exploration, deterministic anti-contamination seeding, measured reference baselines, CLI flags, and the programmatic TypeScript API.",
+  "quantitativeClaims": {
+    "chapters": 27,
+    "disciplines": 8,
+    "totalTasks": 262,
+    "tracks": 4,
+    "trackBreakdown": {
+      "interactive3DLabs": { "count": 98, "weightPct": 35 },
+      "dailySparks": { "count": 27, "weightPct": 15 },
+      "debugTheAI": { "count": 27, "weightPct": 25 },
+      "transferChallenges": { "count": 110, "weightPct": 25 }
+    },
+    "debugAiTrapCategories": 5,
+    "fullRunLatencyMs": 270,
+    "seedNonPassingMaxAttempts": 8,
+    "rewardShaping": {
+      "newFailureZoneWhenRequired": 0.25,
+      "newFailureZoneOtherwise": 0.1,
+      "solvedWithFailureBase": 0.55,
+      "solvedWithFailureEfficiencyBonusMax": 0.2,
+      "solvedWithoutFailureWhenRequired": 0.35,
+      "outOfBoundsOrUnknownKeyPenalty": -0.05
+    },
+    "referenceBaselines": {
+      "seed": 42,
+      "maxSteps": 10,
+      "tableTaskDenominators": {
+        "labs": 94,
+        "sparks": 26,
+        "debugAi": 26,
+        "transfer": 106,
+        "impliedTotal": 252
+      },
+      "randomBaseline": {
+        "composite": 57.3,
+        "labsSolved": "74/94",
+        "labsPct": 78.7,
+        "failFirstPct": 53.2,
+        "meanLabSteps": 4.67,
+        "meanReward": 0.639,
+        "sparksSolved": "21/26",
+        "sparksPct": 80.8,
+        "meanSparkSteps": 5.04,
+        "debugAiSolved": "11/26",
+        "debugAiPct": 42.3,
+        "transferSolved": "30/106",
+        "transferPct": 28.3
+      },
+      "heuristicControl": {
+        "composite": 61.6,
+        "labsSolved": "90/94",
+        "labsPct": 95.7,
+        "failFirstPct": 88.3,
+        "meanLabSteps": 2.87,
+        "meanReward": 0.89,
+        "sparksSolved": "26/26",
+        "sparksPct": 100.0,
+        "meanSparkSteps": 2.46,
+        "debugAiSolved": "7/26",
+        "debugAiPct": 26.9,
+        "transferSolved": "27/106",
+        "transferPct": 25.5
+      },
+      "oracleVerifier": {
+        "composite": 100.0,
+        "labsSolved": "94/94",
+        "labsPct": 100.0,
+        "failFirstPct": 100.0,
+        "meanLabSteps": 2.0,
+        "meanReward": 0.98,
+        "sparksSolved": "26/26",
+        "sparksPct": 100.0,
+        "meanSparkSteps": 1.0,
+        "debugAiSolved": "26/26",
+        "debugAiPct": 100.0,
+        "transferSolved": "106/106",
+        "transferPct": 100.0
+      }
+    },
+    "internalCountDiscrepancy": "Overview and track table report 262 tasks (98 labs, 27 sparks, 27 debug-AI, 110 transfer), whereas the Measured Reference Baselines table reports denominators of 94 labs, 26 sparks, 26 debug-AI, and 106 transfer (252 total)."
+  },
+  "lockedDecisions": [
+    {
+      "id": "BENCH-01",
+      "topic": "Headless pure-Node execution architecture",
+      "statement": "STEM-Lab-Bench runs as a zero-dependency, pure-Node suite directly on src/harness/headlessRunner.ts by mounting real Three.js chapter actors in a headless THREE.Scene with a callable renderer proxy, requiring zero WebGL, zero GPU, and zero browser startup.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "lines 3-5"
+    },
+    {
+      "id": "BENCH-02",
+      "topic": "Pedagogical simulation scope boundary",
+      "statement": "All benchmark tasks are pedagogical_simulation models for first-principles conceptual intuition, scientific-method exploration, and anti-sycophancy testing — not clinical or wet-lab production sizing.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "line 7"
+    },
+    {
+      "id": "BENCH-03",
+      "topic": "Composite benchmark track weighting",
+      "statement": "The composite score weights 4 tracks as: Interactive 3D Labs 35%, Daily Sparks (Control) 15%, Debug the AI (Traps) 25%, and Transfer Challenges 25%.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "lines 11-18"
+    },
+    {
+      "id": "BENCH-04",
+      "topic": "Failure-first RL reward shaping contract",
+      "statement": "StemLabEnv rewards discovering a first failure zone (+0.25 when requireFailureExploration is enabled, +0.10 otherwise), solving after failure exploration (+0.55 + 0.20 * (1 - (step - 1) / maxSteps)), gives a reduced terminal reward (+0.35, flagged passedWithoutFailureExploration: true) for solving without failure exploration on requireFailureExploration labs, and penalizes out-of-bounds clamping or unknown slider keys (-0.05).",
+      "strength": "GUIDELINE",
+      "evidenceLine": "lines 24-31"
+    },
+    {
+      "id": "BENCH-05",
+      "topic": "Deterministic anti-contamination seeding protocol",
+      "statement": "Evaluations use deterministic mulberry32 PRNG and FNV-1a task-ID hashing via --seed=<int>: lab sliders start in a seeded non-passing state (up to 8 attempts), SparkControlEnv starts outside targetValue ± tolerance, and Debug-the-AI and Transfer MCQ options are deterministically shuffled and re-keyed (A-D) per seed.",
+      "strength": "GUIDELINE",
+      "evidenceLine": "lines 35-40"
+    }
+  ],
+  "plannedOrOpenItems": [],
+  "crossReferences": [
+    "src/harness/headlessRunner.ts",
+    "src/bench/gymEnv.ts",
+    "src/bench/evaluator.ts",
+    "src/bench/prng.ts",
+    "src/bench/cli.ts",
+    "scripts/runBench.mjs"
+  ]
+}

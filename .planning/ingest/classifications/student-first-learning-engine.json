@@ -1,0 +1,178 @@
+{
+  "path": "docs/designs/student-first-learning-engine.md",
+  "type": "SPEC",
+  "precedenceRank": 2,
+  "title": "Student-First Learning Engine & Progressive Map Navigation Redesign",
+  "date": "2026-12-22",
+  "status": "Proposed",
+  "scopeSummary": "Specifies the Phase 1 engine and navigation redesign for Visual STEM Atlas (stem·3d) across 15 live chapters (62 episodes) in 5 disciplines, replacing the multi-panel landing portal with a data-driven 15-cluster 3D Atlas (with automatic 2D fallback) and a 4-control episode HUD. Defines a canonical URL router, stateless ?assign=v1.<payload> Classroom Focus Mode with locally verifiable STEM-XXXXXX Proof Cards, cancellable SheetRunner active-learning primitives (c.experiment() and c.transferChallenge()), ProgressTracker v2 local spaced review (1d/3d/7d/21d), an expanded 15-chapter Daily Spark, and an end-to-end pcr-amplification vertical slice.",
+  "quantitativeClaims": {
+    "clientSidePercent": 100,
+    "disciplines": 5,
+    "liveChapters": 15,
+    "foundationChaptersBeforeExpansion": 5,
+    "totalEpisodes": 62,
+    "foundationEpisodesBeforeExpansion": 22,
+    "legacySkillMapEpisodes": 22,
+    "legacyDailySparkChapters": 5,
+    "legacyDailySparkPrompts": 10,
+    "targetDailySparkPromptsMin": 15,
+    "phase1VerticalSliceChapters": 1,
+    "phase1VerticalSliceEpisodes": 4,
+    "phase2DeferredChapters": 14,
+    "phase2DeferredEpisodes": 58,
+    "legacySidebarLinks": 9,
+    "legacyEpisodeTopbarButtons": 12,
+    "targetEpisodeTopbarControls": 4,
+    "atlasClusters": 15,
+    "atlasDisciplineColumns": 5,
+    "atlasTierElevations": 3,
+    "orbitalEpisodeStarsPerChapter": "4-6",
+    "orbitalRingRadius": 1.05,
+    "webglFallbackFpsThreshold": 15,
+    "webglFallbackSampleWindowSeconds": 2,
+    "webglFallbackWarmupFramesIgnored": 3,
+    "spacedReviewIntervalsDays": [1, 3, 7, 21],
+    "spacedReviewStages": 5,
+    "spacedReviewCheckDurationSeconds": 30,
+    "transferChallengeOptions": "3-4",
+    "proofCardChecksumBits": 30,
+    "proofCardCodeChars": 6,
+    "mainTsLinesBeforeRefactor": 764,
+    "landingTsLinesBeforeRefactor": 1083,
+    "extractedCoreModules": 4,
+    "targetFilesModifiedOrCreated": 18,
+    "existingVitestTests": 14,
+    "targetBranchCoveragePercent": 85
+  },
+  "lockedDecisions": [
+    {
+      "id": "SFLE-01",
+      "topic": "zero-backend-privacy",
+      "statement": "100% client-side, zero-backend architecture: zero servers, user accounts, databases, external telemetry, or LMS OAuth/LTI integrations; student names entered for Proof Cards remain strictly in tab memory/DOM and are never transmitted.",
+      "strength": "LOCKED",
+      "evidenceLine": 38
+    },
+    {
+      "id": "SFLE-02",
+      "topic": "canonical-route-precedence",
+      "statement": "Single canonical router (src/core/router.ts) evaluates routes in strict precedence order (?embed=1 > ?assign=v1.<payload> > ?model=... / #/chapter/... > #/spark > reference views > / Atlas), redirects #/home and #/map to the 15-cluster 3D Atlas, and makes serializeRoute() the sole URL writer.",
+      "strength": "LOCKED",
+      "evidenceLine": 51
+    },
+    {
+      "id": "SFLE-03",
+      "topic": "map-first-root-route",
+      "statement": "Boot / directly into the 15-cluster 3D Atlas rather than keeping the progressive home portal on / (Alternative A rejected by author).",
+      "strength": "LOCKED",
+      "evidenceLine": 193
+    },
+    {
+      "id": "SFLE-04",
+      "topic": "chromebook-webgl-fallback-option-c",
+      "statement": "Author decision Option C: automatically switch from the 3D Atlas to the keyboard-navigable 2D Atlas List on WebGL failure/context loss or if foreground median FPS stays below 15 FPS over 2.0 seconds (skipping 3 warmup frames), with a manual Try 3D Atlas session override.",
+      "strength": "LOCKED",
+      "evidenceLine": 52
+    },
+    {
+      "id": "SFLE-05",
+      "topic": "proof-card-canonical-checksum",
+      "statement": "Proof Cards compute a deterministic 30-bit client-side checksum (STEM-<6-char Base32>) over canonical v1|id|student|chapter|eps|failures|score|mins|STEM3D_V1_SALT verifiable locally in #/teach, explicitly scoped as a formative integrity check rather than cryptographic exam proctoring.",
+      "strength": "LOCKED",
+      "evidenceLine": 53
+    },
+    {
+      "id": "SFLE-06",
+      "topic": "phase1-vertical-slice-pcr",
+      "statement": "Rewrite all 4 episodes of pcr-amplification end-to-end on c.experiment() and c.transferChallenge() as the Phase 1 reference vertical slice instead of waves-optics (Alternative F rejected by author).",
+      "strength": "LOCKED",
+      "evidenceLine": 229
+    },
+    {
+      "id": "SFLE-07",
+      "topic": "non-destructive-v2-migration-and-backward-compat",
+      "statement": "ProgressTracker v2 (stem_visual_progress_v2) migrates stem_visual_progress_v1 non-destructively (leaving v1 untouched for rollback), and all 58 unrewritten episodes remain playable via backward-compatible DirectorHelpers wrappers with zero breaking changes.",
+      "strength": "LOCKED",
+      "evidenceLine": 236
+    },
+    {
+      "id": "SFLE-08",
+      "topic": "lazy-chunking-and-two-level-atlas-mounting",
+      "statement": "Preserve lazy per-chapter Vite chunking and render at most 15 chapter cluster cores at overview load, mounting each chapter's 4-6 orbital episode stars lazily only when zoomed into that cluster.",
+      "strength": "LOCKED",
+      "evidenceLine": 235
+    },
+    {
+      "id": "SFLE-09",
+      "topic": "four-control-episode-hud",
+      "statement": "Reduce the episode topbar from 12 always-visible buttons to 4 controls (Journey Breadcrumb, Play/Pause, Audio Mute, Tools popover) and keep #playlistDrawer collapsed by default on all viewports while shifting CameraRig left margin dynamically when opened on desktop.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 132
+    },
+    {
+      "id": "SFLE-10",
+      "topic": "cancellable-experiment-and-transfer-primitives",
+      "statement": "Add SheetRunner abort hooks and fastForward-safe step-back; implement c.experiment() (sliders remain live across full range without auto-hiding, require explicit Test/Commit, log failure zoneIds) and c.transferChallenge() (3-4 shuffled options recording first-try accuracy), while auto-upgrading runQuiz() across existing episodes.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 142
+    },
+    {
+      "id": "SFLE-11",
+      "topic": "fixed-four-step-spaced-review",
+      "statement": "Use a fixed 4-step local spaced-review schedule (1d -> 3d -> 7d -> 21d, resetting to 1d on miss) instead of SM-2/FSRS or standalone flashcard decks, surfaced as amber Atlas pulses in Explore mode only and suppressed in ?assign=... and ?embed=1 modes.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 172
+    },
+    {
+      "id": "SFLE-12",
+      "topic": "stateless-classroom-focus-session",
+      "statement": "Hold ?assign=v1.<base64url> Classroom Focus Mode session state in tab memory mirrored to sessionStorage without requiring pre-existing localStorage, suppressing off-assignment switching until completion.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 154
+    },
+    {
+      "id": "SFLE-13",
+      "topic": "daily-spark-no-target-leaks",
+      "statement": "Expand DAILY_SPARKS to at least 15 challenges covering all 15 live chapters across Tiers 1-3 and rewrite prompts that leak numeric target values into conceptual physical mysteries.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 177
+    },
+    {
+      "id": "SFLE-14",
+      "topic": "full-keyboard-accessibility",
+      "statement": "Support full keyboard navigation (Tab, Enter, Escape, arrow keys) and visible focus outlines (:focus-visible) across the 2D Atlas List, Journey Breadcrumb, Tools popover, experiment() controls, and Proof Card.",
+      "strength": "GUIDELINE",
+      "evidenceLine": 237
+    }
+  ],
+  "plannedOrOpenItems": [
+    "Phase 1 implementation (Status: Proposed as of 2026-12-22): create/modify 18 files covering router.ts, assignment.ts, spacedReview.ts, director.ts, progress.ts v2, runner.ts abort registry, cameraRig.ts viewport inset, data-driven 15-cluster/62-episode Atlas + Option C fallback, 4-control HUD, #/teach Assignment Builder & Proof Card Verifier, 15-chapter Daily Spark, pcr-amplification 4-episode rewrite, and Vitest suite (>=85% branch coverage on new core modules).",
+    "Phase 2 Content Rewrites (Remaining 14 Chapters / 58 Episodes): migrate the other 14 chapters onto c.experiment() and c.transferChallenge() using the rewritten pcr-amplification chapter as the reference pattern.",
+    "Direct 3D Manipulation Probes: extend ConstellationStage and chapter stages with raycast click/drag probes directly on 3D actors (e.g., clicking nucleotides or dragging vectors in canvas space) alongside slider controls.",
+    "Manual browser verification across 5 scenarios on Brave (1080p and 13-inch viewports) including low-FPS/WebGL-disabled Option C fallback, incognito assignment/Proof Card flow, step-back cancellation, ?embed=1, and 15-chapter #/spark."
+  ],
+  "crossReferences": [
+    "../MASTERCLASS_BLUEPRINT.md",
+    "src/core/router.ts",
+    "src/core/assignment.ts",
+    "src/core/progress.ts",
+    "src/core/spacedReview.ts",
+    "src/core/runner.ts",
+    "src/core/director.ts",
+    "src/core/cameraRig.ts",
+    "src/chapters/types.ts",
+    "src/chapters/biotech/pcr-amplification/stage.ts",
+    "src/chapters/biotech/pcr-amplification/episodes.ts",
+    "src/map/constellationData.ts",
+    "src/map/constellationStage.ts",
+    "src/map/mapView.ts",
+    "src/ui/hud.ts",
+    "src/ui/landing.ts",
+    "src/spark/dailySparkData.ts",
+    "src/main.ts",
+    "vite.config.ts",
+    "index.html",
+    "src/style.css",
+    "src/__tests__/platform.test.ts"
+  ]
+}
