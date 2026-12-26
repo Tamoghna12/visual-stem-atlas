@@ -6,6 +6,8 @@ import {
   encodePassportToken,
   exportPassportJson,
   importPassportJson,
+  PASSPORT_DEBUG_AI_MANIFEST,
+  PASSPORT_EPISODE_MANIFEST,
   renderMasteryCertificateSvg,
   verifyMasteryCertificate,
 } from '../core/passport';
@@ -148,5 +150,56 @@ describe('Wave 1C: Portable Learning Passport & Verifiable Mastery Certificates'
     expect(svg).toContain('<svg');
     expect(svg).toContain('Dr. Grace Hopper');
     expect(svg).toContain(cert.code);
+  });
+
+  it('encodes 100%-complete passport URLs under 250 bytes using v2 bitmask while decoding legacy v1', () => {
+    const tracker = new ProgressTracker();
+    for (const key of PASSPORT_EPISODE_MANIFEST) {
+      const [ch, ep] = key.split('/');
+      tracker.markCompleted(ch, ep);
+    }
+    for (const id of PASSPORT_DEBUG_AI_MANIFEST) {
+      tracker.recordDebugAiSolved(id);
+    }
+    tracker.recordSparkSolved('2026-12-26', 1);
+
+    const token = encodePassportToken(tracker.exportState(), 'Dr. Grace Hopper');
+    const url = `https://visual-stem-atlas.vercel.app/?passport=${encodeURIComponent(token)}`;
+    expect(url.length).toBeLessThan(250);
+
+    const decoded = decodePassportToken(token);
+    expect(decoded?.name).toBe('Dr. Grace Hopper');
+    expect(decoded?.completed).toHaveLength(PASSPORT_EPISODE_MANIFEST.length);
+    expect(decoded?.debugAi).toHaveLength(PASSPORT_DEBUG_AI_MANIFEST.length);
+
+    // Custom/future keys survive via xe/xd overflow arrays
+    const customState = tracker.exportState();
+    customState.completedEpisodes['future-chapter/ep-1'] = true;
+    customState.debugAiSolved = { ...(customState.debugAiSolved ?? {}), 'ai-future-trap': true };
+    const customDecoded = decodePassportToken(encodePassportToken(customState, 'Ada'));
+    expect(customDecoded?.completed).toContain('future-chapter/ep-1');
+    expect(customDecoded?.debugAi).toContain('ai-future-trap');
+
+    // Legacy v1 array payload still decodes cleanly
+    const legacyJson = JSON.stringify({
+      v: 1,
+      name: 'Legacy User',
+      completed: ['pcr-amplification/denaturation'],
+      debugAi: ['ai-haber-heat'],
+      sparks: 3,
+      issuedAt: '2026-01-01',
+    });
+    const bytes = new TextEncoder().encode(legacyJson);
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    const legacyToken = `p1.${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')}`;
+    expect(decodePassportToken(legacyToken)).toEqual({
+      v: 1,
+      name: 'Legacy User',
+      completed: ['pcr-amplification/denaturation'],
+      debugAi: ['ai-haber-heat'],
+      sparks: 3,
+      issuedAt: '2026-01-01',
+    });
   });
 });

@@ -130,7 +130,7 @@ describe('Stateless URL Token Adversarial & Fuzz Suite (v1.*, p1.*, d1.*, c1.*)'
     expect(cappedAssign?.title.length).toBeLessThanOrEqual(64);
     expect(cappedAssign?.variantSeed!.length).toBeLessThanOrEqual(16);
 
-    // p1 passport
+    // p1 passport (legacy v1 array payload & compact v2 bitmask adversarial payloads)
     const dirtyPassport = decodePassportToken(
       `p1.${b64url(
         JSON.stringify({
@@ -146,6 +146,24 @@ describe('Stateless URL Token Adversarial & Fuzz Suite (v1.*, p1.*, d1.*, c1.*)'
     expect(dirtyPassport?.completed).toEqual(['pcr-amplification/denaturation']);
     expect(dirtyPassport?.debugAi).toEqual(['ai-haber-heat']);
     expect(dirtyPassport?.sparks).toBe(0);
+
+    expect(decodePassportToken(`p1.${b64url(JSON.stringify({ v: 2, c: '!!!', d: '', s: 1 }))}`)).toBeNull();
+    expect(decodePassportToken(`p1.${b64url(JSON.stringify({ v: 2, c: 'A'.repeat(300), d: '', s: 1 }))}`)).toBeNull();
+    const dirtyV2 = decodePassportToken(
+      `p1.${b64url(
+        JSON.stringify({
+          v: 2,
+          c: 'AQ',
+          d: '',
+          s: -9,
+          n: 'Z'.repeat(120),
+          xe: ['noslash', 42, 'ch/ep'],
+        }),
+      )}`,
+    );
+    expect(dirtyV2?.sparks).toBe(0);
+    expect(dirtyV2?.name?.length).toBeLessThanOrEqual(64);
+    expect(dirtyV2?.completed).toContain('ch/ep');
 
     // d1 diagnostic
     expect(

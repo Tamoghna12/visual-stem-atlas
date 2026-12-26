@@ -1,6 +1,6 @@
 import type { ProgressStateV2, ProgressTracker } from './progress';
 import { CHAPTER_CATALOG, SUBJECTS } from '../registry/subjects';
-import { TOTAL_EPISODES_COUNT } from '../registry/curriculumIndex';
+import { CHAPTER_GUIDES, TOTAL_EPISODES_COUNT } from '../registry/curriculumIndex';
 import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
 
 export interface PortablePassportV1 {
@@ -11,6 +11,51 @@ export interface PortablePassportV1 {
   sparks: number;
   issuedAt: string;
 }
+
+/**
+ * Compact canonical-manifest bitmask wire format (encoded under the `p1.` prefix).
+ * - `c`: base64url bitmask indexed by `PASSPORT_EPISODE_MANIFEST`
+ * - `d`: base64url bitmask indexed by `PASSPORT_DEBUG_AI_MANIFEST`
+ * - `s`: Daily Sparks solved count
+ * - `t`: ISO issue date (YYYY-MM-DD)
+ * - `n`: optional learner display name (max 64 chars)
+ * - `xe` / `xd`: optional overflow arrays preserving any unknown/custom keys
+ */
+export interface PortablePassportV2 {
+  v: 2;
+  c: string;
+  d: string;
+  s: number;
+  t: string;
+  n?: string;
+  xe?: string[];
+  xd?: string[];
+}
+
+/**
+ * Append-only canonical manifest of live episodes ("chapterId/episodeId").
+ * IMPORTANT: Future chapters MUST append at the end of CHAPTER_CATALOG so bit
+ * indices of existing episodes never shift.
+ */
+export const PASSPORT_EPISODE_MANIFEST: readonly string[] = CHAPTER_CATALOG.flatMap((ch) => {
+  const guide = CHAPTER_GUIDES[ch.id];
+  if (!guide) return [];
+  return guide.episodes.map((ep) => `${ch.id}/${ep.episodeId}`);
+});
+
+/**
+ * Append-only canonical manifest of Debug-the-AI case IDs.
+ */
+export const PASSPORT_DEBUG_AI_MANIFEST: readonly string[] = DEBUG_AI_CASES.map((c) => c.id);
+
+const EPISODE_INDEX_MAP = new Map<string, number>(
+  PASSPORT_EPISODE_MANIFEST.map((key, idx) => [key, idx]),
+);
+const DEBUG_AI_INDEX_MAP = new Map<string, number>(
+  PASSPORT_DEBUG_AI_MANIFEST.map((id, idx) => [id, idx]),
+);
+
+const MAX_BITMASK_B64_LEN = 256;
 
 export interface MasteryCertificateData {
   code: string;
@@ -28,19 +73,58 @@ export interface MasteryCertificateData {
 const CERT_SALT = 'STEM_ATLAS_CERT_V1_2026';
 const BASE32 = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
-function toBase64Url(input: string): string {
-  const bytes = new TextEncoder().encode(input);
+function bytesToBase64Url(bytes: Uint8Array): string {
   let bin = '';
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
-function fromBase64Url(encoded: string): string {
+function base64UrlToBytes(encoded: string): Uint8Array {
   const padded = encoded.replace(/-/g, '+').replace(/_/g, '/');
   const bin = atob(padded);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
+  return bytes;
+}
+
+function toBase64Url(input: string): string {
+  return bytesToBase64Url(new TextEncoder().encode(input));
+}
+
+function fromBase64Url(encoded: string): string {
+  return new TextDecoder().decode(base64UrlToBytes(encoded));
+}
+
+function packBitmask(
+  keys: readonly string[],
+  indexMap: Map<string, number>,
+  manifestLen: number,
+): { mask: string; extras: string[] } {
+  const bytes = new Uint8Array(Math.ceil(manifestLen / 8));
+  const extras: string[] = [];
+  for (const k of keys) {
+    const idx = indexMap.get(k);
+    if (idx === undefined) {
+      extras.push(k);
+    } else {
+      bytes[idx >>> 3] |= 1 << (idx & 7);
+    }
+  }
+  return { mask: bytesToBase64Url(bytes), extras };
+}
+
+function unpackBitmask(encoded: unknown, manifest: readonly string[]): string[] | null {
+  if (typeof encoded !== 'string' || encoded.length > MAX_BITMASK_B64_LEN) return null;
+  if (!/^[A-Za-z0-9_-]*$/.test(encoded)) return null;
+  const bytes = base64UrlToBytes(encoded);
+  const maxBits = Math.min(bytes.length * 8, manifest.length);
+  const out: string[] = [];
+  for (let i = 0; i < maxBits; i += 1) {
+    if ((bytes[i >>> 3] & (1 << (i & 7))) !== 0) {
+      out.push(manifest[i]);
+    }
+  }
+  return out;
 }
 
 function hashToCode6(canonical: string): string {
@@ -90,7 +174,20 @@ export function buildPassportPayload(
 }
 
 export function encodePassportToken(state: ProgressStateV2, learnerName?: string): string {
-  const payload = buildPassportPayload(state, learnerName);
+  const base = buildPassportPayload(state, learnerName);
+  const ep = packBitmask(base.completed, EPISODE_INDEX_MAP, PASSPORT_EPISODE_MANIFEST.length);
+  const da = packBitmask(base.debugAi, DEBUG_AI_INDEX_MAP, PASSPORT_DEBUG_AI_MANIFEST.length);
+
+  const payload: PortablePassportV2 = {
+    v: 2,
+    c: ep.mask,
+    d: da.mask,
+    s: base.sparks,
+    t: base.issuedAt,
+    ...(base.name ? { n: base.name } : {}),
+    ...(ep.extras.length ? { xe: ep.extras } : {}),
+    ...(da.extras.length ? { xd: da.extras } : {}),
+  };
   return `p1.${toBase64Url(JSON.stringify(payload))}`;
 }
 
@@ -99,7 +196,43 @@ export function decodePassportToken(raw: string | null | undefined): PortablePas
   const trimmed = raw.trim();
   if (!trimmed.startsWith('p1.')) return null;
   try {
-    const parsed = JSON.parse(fromBase64Url(trimmed.slice(3))) as Partial<PortablePassportV1>;
+    const parsed = JSON.parse(fromBase64Url(trimmed.slice(3))) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== 'object') return null;
+
+    if (parsed.v === 2) {
+      const epList = unpackBitmask(parsed.c, PASSPORT_EPISODE_MANIFEST);
+      const daList = unpackBitmask(parsed.d, PASSPORT_DEBUG_AI_MANIFEST);
+      if (!epList || !daList) return null;
+
+      const xe = Array.isArray(parsed.xe)
+        ? parsed.xe.filter((x): x is string => typeof x === 'string' && x.includes('/') && x.length <= 128).slice(0, 200)
+        : [];
+      const xd = Array.isArray(parsed.xd)
+        ? parsed.xd.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 128).slice(0, 100)
+        : [];
+
+      const completed = Array.from(new Set([...epList, ...xe])).sort();
+      const debugAi = Array.from(new Set([...daList, ...xd])).sort();
+      const name =
+        typeof parsed.n === 'string' && parsed.n.trim() ? parsed.n.trim().slice(0, 64) : undefined;
+      const sparks =
+        typeof parsed.s === 'number' && Number.isFinite(parsed.s)
+          ? Math.max(0, Math.floor(parsed.s))
+          : 0;
+      const issuedAt =
+        typeof parsed.t === 'string' ? parsed.t.slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+      return {
+        v: 1,
+        ...(name ? { name } : {}),
+        completed,
+        debugAi,
+        sparks,
+        issuedAt,
+      };
+    }
+
+    // Legacy v: 1 array payload (backward compatible)
     if (parsed.v !== 1 || !Array.isArray(parsed.completed) || !Array.isArray(parsed.debugAi)) {
       return null;
     }
