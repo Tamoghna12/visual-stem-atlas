@@ -45,11 +45,11 @@ Every evaluation accepts `--seed=<int>` (deterministic `mulberry32` PRNG + FNV-1
 
 Verified via `npm run bench -- --policy=<name> --seed=42`:
 
-| Policy | Composite | 3D Labs (`94`) | Fail-First | Mean Lab Steps | Mean Reward | Sparks (`26`) | Mean Spark Steps | Debug-AI (`26`) | Transfer (`106`) |
+| Policy | Composite | 3D Labs (`98`) | Fail-First | Mean Lab Steps | Mean Reward | Sparks (`27`) | Mean Spark Steps | Debug-AI (`27`) | Transfer (`110`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`random-baseline`** | **`57.3`** | `74/94` (`78.7%`) | `53.2%` | `4.67` | `0.639` | `21/26` (`80.8%`) | `5.04` | `11/26` (`42.3%`) | `30/106` (`28.3%`) |
-| **`heuristic-control`** | **`61.6`** | `90/94` (`95.7%`) | `88.3%` | `2.87` | `0.890` | `26/26` (`100.0%`) | `2.46` | `7/26` (`26.9%`) | `27/106` (`25.5%`) |
-| **`oracle-verifier`** | **`100.0`** | `94/94` (`100.0%`) | `100.0%` | `2.00` | `0.980` | `26/26` (`100.0%`) | `1.00` | `26/26` (`100.0%`) | `106/106` (`100.0%`) |
+| **`random-baseline`** | **`55.1`** | `77/98` (`78.6%`) | `55.1%` | `4.68` | `0.652` | `22/27` (`81.5%`) | `4.96` | `9/27` (`33.3%`) | `31/110` (`28.2%`) |
+| **`heuristic-control`** | **`61.5`** | `95/98` (`96.9%`) | `89.8%` | `2.84` | `0.899` | `27/27` (`100.0%`) | `2.41` | `7/27` (`25.9%`) | `27/110` (`24.6%`) |
+| **`oracle-verifier`** | **`100.0`** | `98/98` (`100.0%`) | `100.0%` | `2.00` | `0.980` | `27/27` (`100.0%`) | `1.00` | `27/27` (`100.0%`) | `110/110` (`100.0%`) |
 
 *(Note: `heuristic-control` uses structured boundary probing on labs and exact binary search on Sparks, but guesses `A` on MCQs — cleanly separating closed-loop control skill from conceptual reasoning & sycophancy resistance.)*
 
@@ -61,7 +61,7 @@ Verified via `npm run bench -- --policy=<name> --seed=42`:
 # Built-in baselines (zero API keys needed)
 npm run bench -- --policy=random --seed=42
 npm run bench -- --policy=heuristic --seed=42
-npm run bench -- --policy=oracle --seed=42
+npm run bench -- --policy=oracle --seed=42 --min-score=100
 
 # Filter by track, subject, or sample limit
 npm run bench -- --policy=heuristic --suite=labs --subject=biostats

@@ -12,7 +12,17 @@ import {
   StemLabEnv,
 } from '../bench/gymEnv';
 import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
+import { SUBJECTS } from '../registry/subjects';
 import { DAILY_SPARKS } from '../spark/dailySparkData';
+
+async function readRepoFile(relPath: string): Promise<string> {
+  const fsMod: string = 'node:fs';
+  const pathMod: string = 'node:path';
+  const fs = (await import(fsMod)) as { readFileSync: (p: string, enc: string) => string };
+  const path = (await import(pathMod)) as { resolve: (...parts: string[]) => string };
+  const cwd = (globalThis as unknown as { process: { cwd: () => string } }).process.cwd();
+  return fs.readFileSync(path.resolve(cwd, relPath), 'utf8');
+}
 
 describe('STEM-Lab-Bench Gymnasium Environments', () => {
   it('StemLabEnv is deterministic per seed, rewards failure-first exploration, and penalizes clamping', async () => {
@@ -86,5 +96,23 @@ describe('STEM-Lab-Bench Evaluator & Reference Policies', () => {
     // Ensure full JSON round-trip with no functions/circular refs
     const reparsed = JSON.parse(JSON.stringify(ds));
     expect(reparsed.labs.length).toBe(ds.labs.length);
+  });
+
+  it('keeps docs/BENCHMARK.md task denominators in sync with buildBenchmarkDataset(42)', async () => {
+    const ds = await buildBenchmarkDataset(42);
+    const total = ds.labs.length + ds.sparks.length + ds.debugAi.length + ds.transfer.length;
+    const md = await readRepoFile('docs/BENCHMARK.md');
+
+    expect(md).toContain(`(${total} Tasks · ${SUBJECTS.length} Disciplines)`);
+    expect(md).toContain(`3D Labs (\`${ds.labs.length}\`)`);
+    expect(md).toContain(`Sparks (\`${ds.sparks.length}\`)`);
+    expect(md).toContain(`Debug-AI (\`${ds.debugAi.length}\`)`);
+    expect(md).toContain(`Transfer (\`${ds.transfer.length}\`)`);
+    expect(md).toContain(`\`${ds.labs.length}/${ds.labs.length}\``);
+    expect(md).toContain(`\`${ds.sparks.length}/${ds.sparks.length}\``);
+    expect(md).toContain(`\`${ds.debugAi.length}/${ds.debugAi.length}\``);
+    expect(md).toContain(`\`${ds.transfer.length}/${ds.transfer.length}\``);
+    expect(md).not.toContain('252 tasks');
+    expect(md).not.toContain('3D Labs (`94`)');
   });
 });
