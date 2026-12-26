@@ -89,11 +89,12 @@ async function main() {
         'Options:',
         '  --policy=random|heuristic|oracle|llm   (default: heuristic)',
         '  --suite=all|labs|sparks|debug-ai|transfer (default: all)',
-        '  --subject=biology|biotech|chemistry|physics|maths|biostats|bio-ai',
+        '  --subject=biology|biotech|chemistry|physics|maths|biostats|bio-ai|bioinformatics',
         '  --limit=N                              Limit tasks per track',
         '  --seed=42                              Deterministic seed',
         '  --max-lab-steps=10                     Max slider probes per lab',
         '  --max-spark-steps=10                   Max steps per Spark',
+        '  --min-score=100                        Fail with exit code 1 if compositeScore < N',
         '  --model=gpt-4o-mini                    Model ID (for --policy=llm)',
         '  --base-url=https://api.openai.com/v1   OpenAI-compatible endpoint',
         '  --export-jsonl=path.jsonl              Export all 4 tracks as JSONL',
@@ -104,6 +105,13 @@ async function main() {
   }
 
   const seed = args.seed ? Number(args.seed) : 42;
+  let minScore: number | undefined;
+  if (args['min-score'] !== undefined) {
+    minScore = Number(args['min-score']);
+    if (!Number.isFinite(minScore) || minScore < 0 || minScore > 100) {
+      throw new Error(`Invalid --min-score="${args['min-score']}". Use a number between 0 and 100.`);
+    }
+  }
 
   if (args['export-jsonl']) {
     const outPath = path.resolve(args['export-jsonl']);
@@ -151,6 +159,14 @@ async function main() {
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, JSON.stringify(report, null, 2), 'utf8');
     console.log(`[bench] Saved JSON report -> ${outPath}`);
+  }
+
+  if (minScore !== undefined && report.summary.compositeScore < minScore) {
+    const s = report.summary;
+    console.error(
+      `[bench] FAIL: compositeScore ${s.compositeScore.toFixed(1)} < --min-score=${minScore} (labs=${s.labsSolved}/${s.labsTotal}, sparks=${s.sparksSolved}/${s.sparksTotal}, debugAi=${s.debugAiCorrect}/${s.debugAiTotal}, transfer=${s.transferCorrect}/${s.transferTotal})`,
+    );
+    process.exit(1);
   }
 }
 
