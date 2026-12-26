@@ -41,6 +41,8 @@ function reloadForStaleChunk(targetUrl: string): boolean {
   }
 }
 
+type AppMode = 'home' | 'map' | 'episode' | 'spark' | 'debug-ai' | 'sandbox' | 'embed';
+
 class PlatformApp {
   private renderer: THREE.WebGLRenderer | null = null;
   private webglFailed = false;
@@ -66,12 +68,8 @@ class PlatformApp {
   private assignmentSession: AssignmentSession | null = null;
   private assignRawToken = '';
 
-  private mapActive = false;
+  private activeMode: AppMode = 'home';
   private mapViewMode: '3d' | '2d' = '3d';
-  private sparkActive = false;
-  private debugAiActive = false;
-  private sandboxActive = false;
-  private embedActive = false;
   private currentEpIdx = 0;
   private currentStepIdx = 0;
   private activeKeyHandler: ((key: string) => void) | null = null;
@@ -95,7 +93,7 @@ class PlatformApp {
       this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
         e.preventDefault();
         this.webglFailed = true;
-        if (this.mapActive) {
+        if (this.activeMode === 'map') {
           void this.enterAtlas('2d', undefined, 'WebGL context lost — switched to 2D Atlas.');
         }
       });
@@ -134,29 +132,24 @@ class PlatformApp {
 
     this.sandboxHud.onExit = () => void this.enterHome();
     this.sandboxHud.onOpenGuided = (chId, epIdx) => {
-      this.sandboxActive = false;
-      this.sandboxHud.hide();
+      this.transitionMode('episode');
       void this.launchChapterEpisode(chId, epIdx);
     };
     this.sandboxHud.onOpenDebugAi = (chId) => {
-      this.sandboxActive = false;
-      this.sandboxHud.hide();
       const target = this.debugAiHud.selectCaseByChapter(chId);
       void this.enterDebugAi(target);
     };
 
     this.sparkHud.onExitSpark = () => void this.enterHome();
     this.sparkHud.onOpenFullCourse = (chId) => {
-      this.sparkActive = false;
-      this.sparkHud.hide();
+      this.transitionMode('episode');
       void this.launchChapterEpisode(chId, 0);
     };
 
     this.debugAiHud.onExit = () => void this.enterHome();
     this.debugAiHud.onSelectCase = (spec) => void this.enterDebugAi(spec);
     this.debugAiHud.onOpenFullLab = (chId, epIdx) => {
-      this.debugAiActive = false;
-      this.debugAiHud.hide();
+      this.transitionMode('episode');
       void this.launchChapterEpisode(chId, epIdx);
     };
 
@@ -397,19 +390,26 @@ class PlatformApp {
     this.hud.setAssignmentSession(null);
   }
 
-  private openReferenceView(
-    view: 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools' | 'diagnostic',
-  ): void {
-    this.unmountMap();
-    this.sparkActive = false;
-    this.sparkHud.hide();
-    this.debugAiActive = false;
-    this.debugAiHud.hide();
-    this.sandboxActive = false;
-    this.sandboxHud.hide();
+  private isMode(mode: AppMode): boolean {
+    return this.activeMode === mode;
+  }
+
+  private transitionMode(next: AppMode): void {
+    if (next !== 'map') this.unmountMap();
+    if (next !== 'spark') this.sparkHud.hide();
+    if (next !== 'debug-ai') this.debugAiHud.hide();
+    if (next !== 'sandbox') this.sandboxHud.hide();
+    if (next !== 'embed') this.embedHud.hide();
     this.runner.nextToken();
     this.activeKeyHandler = null;
     this.hud.clearTransient();
+    this.activeMode = next;
+  }
+
+  private openReferenceView(
+    view: 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools' | 'diagnostic',
+  ): void {
+    this.transitionMode('home');
     this.hud.setLandingVisible(true);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.remove('done', 'is-map-mode');
@@ -424,7 +424,7 @@ class PlatformApp {
     episodeIndex?: number,
     params?: Record<string, number>,
   ): Promise<void> {
-    this.embedActive = true;
+    this.transitionMode('embed');
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.add('done');
     document.getElementById('hud')!.classList.add('off');
@@ -496,18 +496,10 @@ class PlatformApp {
   }
 
   private async enterSpark(): Promise<void> {
-    if (this.sparkActive) return;
+    if (this.activeMode === 'spark') return;
     this.tour.close(false);
-    this.unmountMap();
     this.clearAssignmentMode();
-    this.debugAiActive = false;
-    this.debugAiHud.hide();
-    this.sandboxActive = false;
-    this.sandboxHud.hide();
-    this.sparkActive = true;
-    this.runner.nextToken();
-    this.activeKeyHandler = null;
-    this.hud.clearTransient();
+    this.transitionMode('spark');
     this.hud.setLandingVisible(true);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.add('done');
@@ -516,7 +508,7 @@ class PlatformApp {
 
     const daily = getDailySpark();
     await this.loadChapter(daily.spec.chapterId);
-    if (!this.sparkActive || !this.mountedChapter) return;
+    if (!this.isMode('spark') || !this.mountedChapter) return;
     this.mountedChapter.showLandingPreview(this.rig, true);
     this.rig.shot(
       {
@@ -532,7 +524,6 @@ class PlatformApp {
   }
 
   private async exitSpark(): Promise<void> {
-    this.sparkActive = false;
     this.sparkHud.hide();
     await this.enterAtlas(this.webglFailed ? '2d' : this.mapViewMode);
   }
@@ -544,16 +535,8 @@ class PlatformApp {
     goal?: string,
   ): Promise<void> {
     this.tour.close(false);
-    this.unmountMap();
     this.clearAssignmentMode();
-    this.sparkActive = false;
-    this.sparkHud.hide();
-    this.debugAiActive = false;
-    this.debugAiHud.hide();
-    this.sandboxActive = true;
-    this.runner.nextToken();
-    this.activeKeyHandler = null;
-    this.hud.clearTransient();
+    this.transitionMode('sandbox');
     this.hud.setLandingVisible(true);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.add('done');
@@ -570,7 +553,7 @@ class PlatformApp {
     );
 
     const mod = await this.loadChapter(chapterId);
-    if (!this.sandboxActive || !mod || !this.mountedChapter) return;
+    if (this.activeMode !== 'sandbox' || !mod || !this.mountedChapter) return;
     this.mountedChapter.showLandingPreview(this.rig, true);
     this.rig.shot(
       {
@@ -595,16 +578,8 @@ class PlatformApp {
 
   private async enterDebugAi(caseSpec?: DebugAiCase): Promise<void> {
     this.tour.close(false);
-    this.unmountMap();
     this.clearAssignmentMode();
-    this.sparkActive = false;
-    this.sparkHud.hide();
-    this.sandboxActive = false;
-    this.sandboxHud.hide();
-    this.debugAiActive = true;
-    this.runner.nextToken();
-    this.activeKeyHandler = null;
-    this.hud.clearTransient();
+    this.transitionMode('debug-ai');
     this.hud.setLandingVisible(true);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.add('done');
@@ -613,7 +588,7 @@ class PlatformApp {
 
     const spec = caseSpec ?? this.debugAiHud.getCurrentCase() ?? DEBUG_AI_CASES[0];
     await this.loadChapter(spec.chapterId);
-    if (!this.debugAiActive || !this.mountedChapter) return;
+    if (this.activeMode !== 'debug-ai' || !this.mountedChapter) return;
     this.mountedChapter.showLandingPreview(this.rig, true);
     this.rig.shot(
       {
@@ -629,17 +604,8 @@ class PlatformApp {
   }
 
   private async enterHome(): Promise<void> {
-    this.unmountMap();
     this.clearAssignmentMode();
-    this.sparkActive = false;
-    this.sparkHud.hide();
-    this.debugAiActive = false;
-    this.debugAiHud.hide();
-    this.sandboxActive = false;
-    this.sandboxHud.hide();
-    this.runner.nextToken();
-    this.activeKeyHandler = null;
-    this.hud.clearTransient();
+    this.transitionMode('home');
     this.hud.setLandingVisible(true);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     document.getElementById('landing')!.classList.remove('done', 'is-map-mode');
@@ -650,15 +616,11 @@ class PlatformApp {
 
     const preferredId = this.activeChapter?.id ?? this.progress.getLastVisited()?.chapterId ?? 'central-dogma';
     const mod = await this.loadChapter(preferredId);
-    if (mod && this.mountedChapter && !this.mapActive && !this.sparkActive) {
+    if (mod && this.mountedChapter && this.activeMode === 'home') {
       this.mountedChapter.showLandingPreview(this.rig, true);
     }
     if (
-      !this.mapActive &&
-      !this.sparkActive &&
-      !this.debugAiActive &&
-      !this.sandboxActive &&
-      !this.embedActive &&
+      this.activeMode === 'home' &&
       document.getElementById('hud')?.classList.contains('off') &&
       this.tour.shouldAutoStart()
     ) {
@@ -670,15 +632,9 @@ class PlatformApp {
     this.tour.close(false);
     const effectiveMode = this.webglFailed ? '2d' : mode;
     this.clearAssignmentMode();
-    this.sparkActive = false;
-    this.sparkHud.hide();
-    this.debugAiActive = false;
-    this.debugAiHud.hide();
-    this.sandboxActive = false;
-    this.sandboxHud.hide();
-    this.runner.nextToken();
-    this.activeKeyHandler = null;
-    this.hud.clearTransient();
+    this.transitionMode('map');
+    await import('./styles/map.css');
+    if (this.activeMode !== 'map') return;
     this.hud.setLandingVisible(true);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     const landingEl = document.getElementById('landing')!;
@@ -695,7 +651,6 @@ class PlatformApp {
     this.mountedChapter?.dispose();
     this.mountedChapter = null;
 
-    this.mapActive = true;
     this.mapViewMode = effectiveMode;
     this.rig.setViewportInset({ left: 0, right: 0, bottom: 0 });
     applyRouteToHistory({ mode: 'atlas', view: effectiveMode, focusChapterId }, true);
@@ -719,7 +674,7 @@ class PlatformApp {
       this.mapHud.setVisible(true, null, '2d');
       return;
     }
-    if (!this.mapActive || this.mapViewMode !== '3d') return;
+    if (this.activeMode !== 'map' || this.mapViewMode !== '3d') return;
 
     this.mapStage?.dispose();
     this.mapStage = new StageCtor(this.scene, this.progress);
@@ -735,8 +690,7 @@ class PlatformApp {
 
   private unmountMap(): void {
     document.getElementById('landing')?.classList.remove('is-map-mode');
-    if (!this.mapActive && !this.mapStage) return;
-    this.mapActive = false;
+    if (this.activeMode !== 'map' && !this.mapStage) return;
     this.mapHud.setVisible(false, null, this.mapViewMode);
     this.mapStage?.dispose();
     this.mapStage = null;
@@ -744,7 +698,7 @@ class PlatformApp {
 
   private async loadChapter(chapterId: string, fallbackUrl?: string): Promise<ChapterModule<any> | null> {
     this.unmountMap();
-    if (!this.sparkActive) this.sparkHud.hide();
+    if (this.activeMode !== 'spark') this.sparkHud.hide();
     if (this.activeChapter?.id === chapterId && this.mountedChapter) {
       return this.activeChapter;
     }
@@ -797,6 +751,7 @@ class PlatformApp {
     const clampedIdx = Math.max(0, Math.min(mod.episodes.length - 1, episodeIndex));
     const soundEl = document.getElementById('landingSound') as HTMLInputElement | null;
     this.audio.enable(soundEl ? soundEl.checked : false);
+    this.transitionMode('episode');
     this.hud.setLandingVisible(false);
     this.rig.setViewportInset({ left: 0, right: 0, bottom: this.measureCaptionDockFrac() });
     await this.startEpisode(clampedIdx);
@@ -886,9 +841,9 @@ class PlatformApp {
 
     window.addEventListener('hashchange', () => {
       const next = parseRoute(location.href);
-      if (next.mode === 'atlas' && this.mapActive) return;
-      if (next.mode === 'spark' && this.sparkActive) return;
-      if (next.mode === 'debug-ai' && this.debugAiActive) return;
+      if (next.mode === 'atlas' && this.activeMode === 'map') return;
+      if (next.mode === 'spark' && this.activeMode === 'spark') return;
+      if (next.mode === 'debug-ai' && this.activeMode === 'debug-ai') return;
       void this.bootFromRoute(next);
     });
 
@@ -909,9 +864,9 @@ class PlatformApp {
     let lastY = 0;
     let movedDist = 0;
     const isInteractive3D = () =>
-      (this.mapActive && this.mapViewMode === '3d') ||
-      this.sparkActive ||
-      this.embedActive ||
+      (this.activeMode === 'map' && this.mapViewMode === '3d') ||
+      this.activeMode === 'spark' ||
+      this.activeMode === 'embed' ||
       !document.getElementById('hud')!.classList.contains('off');
 
     stageEl.addEventListener('pointerdown', (e) => {
@@ -935,7 +890,7 @@ class PlatformApp {
     });
 
     stageEl.addEventListener('pointermove', (e) => {
-      if (this.mapActive && this.mapViewMode === '3d' && this.mapStage && activePointers.size === 0) {
+      if (this.activeMode === 'map' && this.mapViewMode === '3d' && this.mapStage && activePointers.size === 0) {
         const rect = stageEl.getBoundingClientRect();
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -978,7 +933,7 @@ class PlatformApp {
       if (!dragging && !wasSingle) return;
       dragging = false;
       const tapThreshold = e.pointerType === 'touch' ? 14 : 7;
-      if (this.mapActive && this.mapViewMode === '3d' && this.mapStage && movedDist < tapThreshold) {
+      if (this.activeMode === 'map' && this.mapViewMode === '3d' && this.mapStage && movedDist < tapThreshold) {
         const rect = stageEl.getBoundingClientRect();
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1010,11 +965,11 @@ class PlatformApp {
       }
 
       const k = e.key.toUpperCase();
-      if (this.sparkActive) {
+      if (this.activeMode === 'spark') {
         if (e.key === 'Escape' || k === 'H') void this.exitSpark();
         return;
       }
-      if (this.mapActive) {
+      if (this.activeMode === 'map') {
         if (e.key === 'Escape' && this.mapStage?.getZoomedChapterId()) {
           this.mapHud.selectHit(null);
         } else if (e.key === '+' || e.key === '=') this.rig.addZoom(-0.12);
@@ -1148,7 +1103,7 @@ class PlatformApp {
     this.runner.tick(dt);
     this.rig.update(dt);
 
-    if (this.mapActive && this.mapViewMode === '3d' && this.mapStage) {
+    if (this.activeMode === 'map' && this.mapViewMode === '3d' && this.mapStage) {
       const switched = this.mapHud.sampleFrame(dt);
       if (!switched && this.mapStage) {
         this.mapStage.update(dt);
@@ -1161,7 +1116,7 @@ class PlatformApp {
       }
     }
 
-    if (this.renderer && !(this.mapActive && this.mapViewMode === '2d')) {
+    if (this.renderer && !(this.activeMode === 'map' && this.mapViewMode === '2d')) {
       this.renderer.render(this.scene, this.camera);
     }
   };

@@ -689,6 +689,10 @@ export class Landing {
   }
 
   public showReferenceView(view: Exclude<Route, 'home'>): void {
+    if (view === 'tools') void import('../styles/calculators.css');
+    else if (view === 'diagnostic') void import('../styles/diagnostic.css');
+    else if (view === 'teach') void import('../styles/educatorStudio.css');
+
     document.querySelectorAll<HTMLElement>('#panel .page').forEach((p) => {
       p.classList.toggle('active', p.dataset.page === view);
     });

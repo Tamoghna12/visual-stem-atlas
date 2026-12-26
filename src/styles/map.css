@@ -1,0 +1,939 @@
+/* Fullscreen #mapHud Observatory Overlay */
+#mapHud {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  color: #f8fafc;
+  transition: opacity 0.25s ease, visibility 0s 0.25s;
+}
+
+#mapHud.off {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#mapTopbar {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.map-top-left,
+.map-top-right,
+.map-focus-pills {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0.46rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  font: 700 0.82rem/1 "JetBrains Mono", monospace;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.map-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.map-stat-pill {
+  padding: 0.46rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  color: #6ee7b7;
+  font: 700 0.76rem/1 "JetBrains Mono", monospace;
+  white-space: nowrap;
+}
+
+.map-pill-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  padding: 0.46rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #e2e8f0;
+  font: 600 0.8rem/1 "Plus Jakarta Sans", sans-serif;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.map-pill-btn:hover {
+  background: rgba(30, 41, 59, 0.94);
+  border-color: rgba(148, 163, 184, 0.5);
+  color: #fff;
+}
+
+.map-pill-btn.is-on {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #e0f2fe;
+}
+
+.map-focus-pills {
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.mf-pill {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  font: 600 0.78rem/1 "Plus Jakarta Sans", sans-serif;
+  color: #94a3b8;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mf-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.mf-pill:hover {
+  color: #f8fafc;
+}
+
+.mf-pill.is-active {
+  background: rgba(248, 250, 252, 0.14);
+  color: #fff;
+}
+
+/* Projected 3D Labels inside Dark Observatory */
+#mapLabels3d {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+#mapLabels3d.off {
+  opacity: 0;
+}
+
+#mapLabels3d .label3d {
+  background: rgba(9, 16, 29, 0.84);
+  color: #f8fafc;
+  border: 1px solid color-mix(in srgb, var(--lc, #38bdf8) 55%, rgba(148, 163, 184, 0.25));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+}
+
+/* Right Dark-Glass Inspector Panel */
+.map-inspector {
+  pointer-events: auto;
+  position: absolute;
+  top: 66px;
+  right: 16px;
+  bottom: 16px;
+  width: min(350px, calc(100vw - 32px));
+  padding: 1.15rem;
+  border-radius: 16px;
+  background: rgba(11, 18, 32, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  scrollbar-width: thin;
+  z-index: 92;
+}
+
+.mi-kicker {
+  display: block;
+  font: 700 0.66rem/1 "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #38bdf8;
+  margin-bottom: 0.4rem;
+}
+
+.mi-head h2 {
+  margin: 0 0 0.35rem;
+  font: 700 1.28rem/1.18 "Plus Jakarta Sans", sans-serif;
+  color: #f8fafc;
+}
+
+.mi-head p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+
+.mi-hook strong {
+  color: #fbbf24;
+}
+
+.mi-back {
+  all: unset;
+  cursor: pointer;
+  align-self: flex-start;
+  font: 600 0.76rem/1 "JetBrains Mono", monospace;
+  color: #94a3b8;
+  padding: 4px 8px;
+  margin: -4px 0 -4px -8px;
+  border-radius: 6px;
+}
+
+.mi-back:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mi-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 0.5rem;
+}
+
+.mi-subj-pill {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c, #38bdf8) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c, #38bdf8) 45%, transparent);
+  color: var(--c, #38bdf8);
+  font: 700 0.68rem/1 "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.mi-done-pill {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+  font: 700 0.68rem/1 "JetBrains Mono", monospace;
+}
+
+.mi-score-pill {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.16);
+  color: #fcd34d;
+  font: 700 0.68rem/1 "JetBrains Mono", monospace;
+}
+
+.mi-eq {
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.7);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.mi-eq code {
+  display: block;
+  margin-top: 5px;
+  font: 600 0.8rem/1.4 "JetBrains Mono", monospace;
+  color: #38bdf8;
+}
+
+.mi-launch {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  background: var(--c, #0ea5e9);
+  color: #fff;
+  font: 700 0.9rem/1 "Plus Jakarta Sans", sans-serif;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.mi-launch:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.mi-sec-label {
+  display: block;
+  font: 700 0.66rem/1 "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+  margin-bottom: 0.5rem;
+}
+
+.mi-cl-list,
+.mi-bridge-list,
+.mi-conn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mi-cl-row {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 9px 96px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.mi-cl-row:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--c, #38bdf8);
+}
+
+.mi-cl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c, #38bdf8);
+}
+
+.mi-cl-name {
+  font: 600 0.8rem/1 "Plus Jakarta Sans", sans-serif;
+  color: #e2e8f0;
+}
+
+.mi-cl-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+
+.mi-cl-bar i {
+  display: block;
+  height: 100%;
+  background: var(--c, #38bdf8);
+  border-radius: 999px;
+}
+
+.mi-cl-cnt {
+  text-align: right;
+  font: 600 0.72rem/1 "JetBrains Mono", monospace;
+  color: #94a3b8;
+}
+
+.mi-bridge-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.06);
+  border: 1px solid rgba(251, 191, 36, 0.18);
+  font-size: 0.79rem;
+  color: #e2e8f0;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.mi-bridge-btn:hover {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.48);
+}
+
+.mi-br-ic {
+  font-size: 0.76rem;
+}
+
+.mi-br-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mi-br-go {
+  font-family: "JetBrains Mono", monospace;
+  color: #fbbf24;
+  font-size: 0.74rem;
+}
+
+.mi-conn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.52rem 0.7rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-left: 3px solid var(--c, #38bdf8);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.mi-conn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.mi-conn-dir {
+  font: 600 0.68rem/1 "JetBrains Mono", monospace;
+  color: var(--c, #38bdf8);
+}
+
+.mi-conn strong {
+  font-size: 0.84rem;
+  color: #f8fafc;
+}
+
+.mi-tip {
+  margin-top: auto;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  font: 500 0.72rem/1.35 "JetBrains Mono", monospace;
+  color: #94a3b8;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .map-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mb-stars {
+    display: none;
+  }
+  .mb-cta {
+    align-items: flex-start;
+    flex-direction: row;
+  }
+  .map-inspector {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-height: 44dvh;
+  }
+}
+
+
+
+/* Atlas Notice, Spaced Review Banner & Accessible 2D Atlas List */
+.atlas-notice[hidden],
+.review-banner[hidden] {
+  display: none !important;
+}
+
+.atlas-notice,
+.review-banner {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: var(--shadow-md);
+  font: 500 0.78rem/1.2 "Plus Jakarta Sans", sans-serif;
+  max-width: min(740px, 92vw);
+}
+
+.review-banner {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.rb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+.rb-go,
+.atlas-try3d-btn {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #0f172a;
+  font: 700 0.74rem/1.1 "Plus Jakarta Sans", sans-serif;
+  white-space: nowrap;
+}
+
+.rb-x {
+  all: unset;
+  cursor: pointer;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  padding: 2px 4px;
+}
+
+.atlas-2d {
+  pointer-events: auto;
+  position: fixed;
+  inset: 64px 0 0 0;
+  overflow-y: auto;
+  padding: 1.5rem 1.75rem 3rem;
+  background: #0b1324;
+  color: #f8fafc;
+  z-index: 26;
+}
+
+.atlas-2d.off {
+  display: none;
+}
+
+.a2d-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+.a2d-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.a2d-col-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.2rem;
+  border-bottom: 2px solid color-mix(in srgb, var(--c, #38bdf8) 55%, transparent);
+}
+
+.a2d-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.a2d-col-head h2 {
+  margin: 0;
+  font: 700 0.98rem/1.2 "Plus Jakarta Sans", sans-serif;
+  flex: 1;
+}
+
+.a2d-col-head span {
+  font: 600 0.68rem/1 "JetBrains Mono", monospace;
+  color: #94a3b8;
+}
+
+.a2d-card {
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 14px;
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.a2d-card.is-due {
+  border-color: #f59e0b;
+}
+
+.a2d-card-top {
+  display: flex;
+  justify-content: space-between;
+  font: 700 0.67rem/1 "JetBrains Mono", monospace;
+  color: #94a3b8;
+}
+
+.a2d-card h3 {
+  margin: 0;
+  font: 700 0.94rem/1.25 "Plus Jakarta Sans", sans-serif;
+  color: #fff;
+}
+
+.a2d-hook {
+  margin: 0;
+  font: 400 0.75rem/1.4 "Plus Jakarta Sans", sans-serif;
+  color: #cbd5e1;
+}
+
+.a2d-eps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 0.25rem;
+}
+
+.a2d-ep {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.58);
+  font: 500 0.76rem/1.2 "Plus Jakarta Sans", sans-serif;
+  color: #e2e8f0;
+}
+
+.a2d-ep:hover,
+.a2d-ep:focus-visible {
+  background: color-mix(in srgb, var(--c, #38bdf8) 28%, #0f172a);
+  outline: 2px solid var(--c, #38bdf8);
+}
+
+.a2d-ep.done b {
+  color: #34d399;
+}
+
+/* Atlas Inspector Episode Quick List */
+.mi-ep-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0.65rem 0;
+}
+
+.mi-ep-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.55);
+  color: #e2e8f0;
+  font: 500 0.78rem/1.2 "Plus Jakarta Sans", sans-serif;
+}
+
+.mi-ep-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+}
+
+.mi-ep-btn.is-done b {
+  color: #34d399;
+}
+
+.mi-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+
+/* ==========================================================================
+   Unified Light Architectural 3D Map (#mapHud shares #rail seamlessly)
+   ========================================================================== */
+#landing.is-map-mode {
+  pointer-events: none;
+}
+
+#landing.is-map-mode #panel {
+  display: none;
+}
+
+#mapHud {
+  left: calc(clamp(256px, 17vw, 308px) + clamp(10px, 0.85vw, 20px) * 2);
+  top: clamp(10px, 0.85vw, 20px);
+  right: clamp(10px, 0.85vw, 20px);
+  bottom: clamp(10px, 0.85vw, 20px);
+  color: var(--ink);
+}
+
+#mapTopbar {
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.map-focus-pills {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+}
+
+.mf-pill {
+  color: var(--ink-muted);
+}
+
+.mf-pill:hover {
+  color: var(--ink);
+}
+
+.mf-pill.is-active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.map-pill-btn {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.map-pill-btn:hover {
+  background: #fff;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.map-pill-btn.is-on {
+  background: rgba(14, 116, 144, 0.12);
+  border-color: rgba(14, 116, 144, 0.42);
+  color: #0e7490;
+}
+
+.map-pill-btn:focus-visible,
+.mf-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Light Studio 3D Labels */
+#mapLabels3d .label3d {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--lc, var(--accent)) 45%, var(--rule));
+  box-shadow: 0 4px 14px rgba(15, 32, 46, 0.1);
+}
+
+/* Light Review Reminder Pill */
+.review-banner {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(217, 119, 6, 0.36);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.rb-txt strong {
+  color: #b45309;
+}
+
+.rb-go {
+  background: #b45309;
+  color: #fff;
+}
+
+.rb-x {
+  color: var(--ink-muted);
+}
+
+/* Light Architectural Right Inspector */
+.map-inspector {
+  top: 54px;
+  right: 0;
+  bottom: 0;
+  width: min(340px, calc(100% - 16px));
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+}
+
+.map-inspector h3,
+.mi-head h2 {
+  color: var(--ink);
+}
+
+.mi-sub,
+.mi-head p {
+  color: var(--ink-muted);
+}
+
+.mi-sub strong {
+  color: var(--ink);
+}
+
+.mi-stats > div {
+  background: #f8fafc;
+  border: 1px solid var(--rule-soft);
+}
+
+.mi-stats strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.mi-stats span {
+  color: var(--ink-muted);
+}
+
+.mi-quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mi-quick-links .btn-ink,
+.mi-quick-links .btn-line {
+  box-sizing: border-box;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  min-height: 40px;
+  padding: 0.55rem 1rem;
+  font-size: 0.86rem;
+}
+
+.mi-tips {
+  border-top-color: var(--rule-soft);
+  color: var(--ink-muted);
+}
+
+.mi-tips b {
+  color: var(--ink);
+}
+
+.mi-ep-btn {
+  background: #f8fafc;
+  border: 1px solid var(--rule-soft);
+  color: var(--ink);
+}
+
+.mi-ep-btn:hover {
+  background: #fff;
+  border-color: var(--accent);
+}
+
+.mi-ep-btn b {
+  color: var(--accent);
+}
+
+.mi-ep-btn.is-done b {
+  color: var(--success);
+}
+
+.mi-close-btn {
+  color: var(--ink-muted);
+  background: rgba(15, 32, 46, 0.06);
+}
+
+.mi-close-btn:hover {
+  color: var(--ink);
+  background: rgba(15, 32, 46, 0.12);
+}
+
+.mi-eq {
+  background: #f1f5f9;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.mi-mini {
+  background: #f8fafc;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.mi-mini strong {
+  color: var(--ink);
+}
+
+.mi-arrow {
+  color: var(--ink-muted);
+}
+
+/* Light Accessible 2D List View inside #mapHud */
+.atlas-2d {
+  top: 54px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: clamp(14px, 1vw, 24px);
+  background: rgba(248, 250, 252, 0.96);
+  border: 1px solid var(--rule);
+}
+
+.a2d-col {
+  background: #fff;
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+}
+
+.a2d-col-head h2 {
+  color: var(--ink);
+}
+
+.a2d-col-head span {
+  color: var(--ink-muted);
+}
+
+.a2d-card {
+  background: #f8fafc;
+  border: 1px solid var(--rule-soft);
+}
+
+.a2d-card h3 {
+  color: var(--ink);
+}
+
+.a2d-hook,
+.a2d-prog,
+.a2d-tier {
+  color: var(--ink-muted);
+}
+
+.a2d-ep {
+  background: #fff;
+  border: 1px solid var(--rule-soft);
+  color: var(--ink);
+}
+
+.a2d-ep:hover {
+  border-color: var(--accent);
+}
+
