@@ -5,3 +5,9 @@ dist/
 .env.local
 .DS_Store
 Thumbs.db
+.gemini/
+.impeccable/
+promo-*/
+bang-promo/
+datasets/
+reports/

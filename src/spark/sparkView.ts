@@ -8,7 +8,7 @@ import {
   type DailySparkSpec,
 } from './dailySparkData';
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeHtml as esc } from '../core/html';
 
 export class SparkHudController {
   private root = document.getElementById('sparkHud')!;

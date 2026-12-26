@@ -3,7 +3,7 @@ import type { ProgressTracker } from '../core/progress';
 import { SUBJECT_MAP } from '../registry/subjects';
 import { DEBUG_AI_CASES, type DebugAiCase } from './debugAiData';
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeHtml as esc } from '../core/html';
 
 export class DebugAiHudController {
   private root = document.getElementById('debugAiHud')!;

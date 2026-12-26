@@ -24,7 +24,7 @@ import {
   renderVolcanoSvg,
 } from '../calculators/svgCharts';
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeHtml as esc } from '../core/html';
 
 const TABS: Array<{
   id: CalculatorId;

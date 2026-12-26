@@ -6,7 +6,7 @@ import { buildSandboxDeepLink } from '../harness/deepLinks';
 import { EPISODE_EQUATIONS } from '../registry/equations';
 import { SUBJECT_MAP } from '../registry/subjects';
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeHtml as esc } from '../core/html';
 
 /**
  * Multi-Mode 3D Formula Sandbox overlay (?sandbox=1&model=<id> or #/sandbox/<id>).

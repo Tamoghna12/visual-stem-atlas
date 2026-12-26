@@ -1,4 +1,5 @@
 import type { ChapterModule, LandingControlSpec } from '../chapters/types';
+import { escapeHtml } from '../core/html';
 import { SUBJECT_MAP } from '../registry/subjects';
 
 export class EmbedHudController {
@@ -16,12 +17,13 @@ export class EmbedHudController {
     this.ctrlWrap.innerHTML = '';
     if (control) {
       const fmt = (v: number) => `${Number(v.toFixed(2))}${control.unit ?? ''}`;
+      const safeLabel = escapeHtml(control.label);
       this.ctrlWrap.innerHTML = `
         <div class="emb-ctrl-top">
-          <span>${control.label}</span>
-          <output>${fmt(control.value)}</output>
+          <span>${safeLabel}</span>
+          <output>${escapeHtml(fmt(control.value))}</output>
         </div>
-        <input type="range" min="${control.min}" max="${control.max}" step="${control.step}" value="${control.value}" aria-label="${control.label}" />
+        <input type="range" min="${control.min}" max="${control.max}" step="${control.step}" value="${control.value}" aria-label="${safeLabel}" />
       `;
       const slider = this.ctrlWrap.querySelector('input')!;
       const out = this.ctrlWrap.querySelector('output')!;

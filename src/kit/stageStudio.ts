@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const envCache = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
+const sharedEnvTextures = new WeakSet<THREE.Texture>();
 
 export interface StudioOptions {
   background?: string;
@@ -20,6 +21,7 @@ export function ensureStudioEnvironment(
     envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     envCache.set(renderer, envTex);
+    sharedEnvTextures.add(envTex);
   }
   scene.environment = envTex;
 
@@ -75,17 +77,34 @@ export function ensureStudioEnvironment(
   return studioGroup;
 }
 
+function disposeMaterialAndTextures(mat: THREE.Material): void {
+  for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+    if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
+      const tex = val as THREE.Texture;
+      if (!sharedEnvTextures.has(tex)) {
+        tex.dispose();
+      }
+    }
+  }
+  mat.dispose();
+}
+
 export function disposeObject3D(root: THREE.Object3D): void {
   root.traverse((obj) => {
+    const light = obj as THREE.Light & { shadow?: { map?: THREE.WebGLRenderTarget | null } };
+    if (light.isLight && light.shadow?.map) {
+      light.shadow.map.dispose();
+      light.shadow.map = null;
+    }
     const mesh = obj as THREE.Mesh;
     if (mesh.geometry) {
       mesh.geometry.dispose();
     }
     const mat = (mesh as { material?: THREE.Material | THREE.Material[] }).material;
     if (Array.isArray(mat)) {
-      mat.forEach((m) => m.dispose());
+      mat.forEach(disposeMaterialAndTextures);
     } else if (mat) {
-      mat.dispose();
+      disposeMaterialAndTextures(mat);
     }
   });
 }

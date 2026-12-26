@@ -13,6 +13,7 @@ import type { CameraRig, ShotDefinition } from './cameraRig';
 import type { SliderSpec } from '../kit/controls';
 import type { PlotConfig } from '../kit/graphOverlay';
 import type { Label3DSpec } from '../kit/labels3d';
+import { escapeHtml } from './html';
 import { CancelledError, type SheetRunner } from './runner';
 
 export interface ExperimentDockBinding {
@@ -269,7 +270,7 @@ export function createDirectorHelpers(ctx: DirectorContext): DirectorHelpers {
               }
               audio.wrong();
               hud.shakeCaption();
-              hud.setHint(`<strong>${zone.headline}:</strong> ${zone.detail}`);
+              hud.setHint(`<strong>${escapeHtml(zone.headline)}:</strong> ${escapeHtml(zone.detail)}`);
               return;
             }
             if (spec.requireFailureExploration && failureZones.size === 0) {

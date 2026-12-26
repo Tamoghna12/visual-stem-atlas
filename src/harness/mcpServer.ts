@@ -35,14 +35,26 @@ import {
 } from '../diagnostic/diagnosticEngine';
 import { encodeAssignment, generateAssignmentId } from '../core/assignment';
 import { buildLmsAssignmentMarkdown } from '../core/educatorKit';
+import { escapeHtml } from '../core/html';
+import { APP_VERSION } from '../registry/routeManifest';
 import { MCP_LAB_APP_HTML } from './mcpAppHtml.generated';
 
 export const MCP_APP_URI = 'ui://visual-stem-atlas/lab.html';
 
 export const MCP_SERVER_INFO = {
   name: 'visual-stem-atlas',
-  version: '2.5.0',
+  version: APP_VERSION,
 } as const;
+
+const LIVE_CHAPTERS_COUNT = CHAPTER_CATALOG.filter((c) => c.status === 'live').length;
+const DISCIPLINE_NAMES_LIST = SUBJECTS.map((s) => s.name).join(', ');
+const SAFE_IFRAME_DIM_RE = /^\d{1,4}(?:%|px)?$/;
+
+function sanitizeIframeDimension(raw: unknown, fallback: string): string {
+  if (typeof raw !== 'string') return fallback;
+  const trimmed = raw.trim();
+  return SAFE_IFRAME_DIM_RE.test(trimmed) ? trimmed : fallback;
+}
 
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'] as const;
 
@@ -70,7 +82,7 @@ export const MCP_TOOLS = [
   {
     name: 'atlas_search',
     description:
-      'Search across all 26 Visual STEM Atlas courses, 106 interactive 3D labs, 165 glossary terms, 26 Debug-the-AI misconception traps, and cross-subject learning pathways.',
+      `Search across all ${LIVE_CHAPTERS_COUNT} Visual STEM Atlas courses, ${TOTAL_EPISODES_COUNT} interactive 3D labs, ${ALL_GLOSSARY_TERMS.length} glossary terms, ${DEBUG_AI_CASES.length} Debug-the-AI misconception traps, and cross-subject learning pathways across ${SUBJECTS.length} disciplines.`,
     annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
@@ -150,7 +162,7 @@ export const MCP_TOOLS = [
   {
     name: 'atlas_get_debug_ai_case',
     description:
-      'Retrieve one or more "Debug the AI" anti-sycophancy / hallucination trap cases (26 total across all 7 disciplines). Useful for testing student or agent scientific reasoning.',
+      `Retrieve one or more "Debug the AI" anti-sycophancy / hallucination trap cases (${DEBUG_AI_CASES.length} total across all ${SUBJECTS.length} disciplines). Useful for testing student or agent scientific reasoning.`,
     annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
@@ -173,7 +185,7 @@ export const MCP_TOOLS = [
   {
     name: 'atlas_get_pathway',
     description:
-      'Return curated first-principles cross-subject learning pathways linking Mathematics, Physics, Chemistry, Biology, Biotechnology, Biostatistics, and ML & AI for Bio.',
+      `Return curated first-principles cross-subject learning pathways linking ${DISCIPLINE_NAMES_LIST}.`,
     annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
@@ -219,7 +231,7 @@ export const MCP_TOOLS = [
   {
     name: 'atlas_open_calculator',
     description:
-      'Get the privacy-safe client-side URL, required CSV columns, and exact statistical methods for one of Visual STEM Atlas\'s 5 BYO-Data exact calculators (power, volcano, km, auroc, leakage). Raw user CSV data stays strictly in the user\'s browser and is never uploaded.',
+      "Get the privacy-safe client-side URL, required CSV/AGP columns, and exact statistical/bioinformatics methods for one of Visual STEM Atlas's 6 BYO-Data exact calculators (power, volcano, km, auroc, leakage, bioinfo). Raw user files stay strictly in the user's browser and are never uploaded.",
     annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
@@ -301,13 +313,13 @@ export const MCP_RESOURCES = [
   {
     uri: 'atlas://catalog',
     name: 'Visual STEM Atlas Curriculum Catalog',
-    description: 'All 7 disciplines, 26 live 3D chapters, counts, and deep-link templates.',
+    description: `All ${SUBJECTS.length} disciplines, ${LIVE_CHAPTERS_COUNT} live 3D chapters, counts, and deep-link templates.`,
     mimeType: 'application/json',
   },
   {
     uri: 'atlas://glossary',
     name: 'STEM Glossary',
-    description: `All ${ALL_GLOSSARY_TERMS.length} plain-English definitions across all 7 disciplines.`,
+    description: `All ${ALL_GLOSSARY_TERMS.length} plain-English definitions across all ${SUBJECTS.length} disciplines.`,
     mimeType: 'application/json',
   },
   {
@@ -584,13 +596,13 @@ async function callTool(
         episodeNumber = spec.episodeNumber;
       }
 
-      const width = typeof args.width === 'string' && args.width.trim() ? args.width.trim() : '100%';
-      const height = typeof args.height === 'string' && args.height.trim() ? args.height.trim() : '480';
+      const width = sanitizeIframeDimension(args.width, '100%');
+      const height = sanitizeIframeDimension(args.height, '480');
       const goal = sanitizeGoalText(typeof args.goal === 'string' ? args.goal : undefined);
       const sandboxUrl = buildSandboxDeepLink(baseOrigin, chapterId, episodeId, params, goal);
       const embedUrl = buildEmbedDeepLink(baseOrigin, chapterId, episodeId, params, goal);
       const guidedUrl = buildGuidedDeepLink(baseOrigin, chapterId, episodeNumber ?? 1);
-      const iframeHtml = `<iframe src="${embedUrl}" title="${ch.title} — Visual STEM Atlas" width="${width}" height="${height}" style="border:0;border-radius:12px;" loading="lazy" allow="fullscreen"></iframe>`;
+      const iframeHtml = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(ch.title)} — Visual STEM Atlas" width="${escapeHtml(width)}" height="${escapeHtml(height)}" style="border:0;border-radius:12px;" loading="lazy" allow="fullscreen"></iframe>`;
 
       return textResult({
         scope: 'pedagogical_simulation',
@@ -1011,7 +1023,7 @@ export async function handleMcpMessage(
             },
             serverInfo: MCP_SERVER_INFO,
             instructions:
-              'Visual STEM Atlas (v2.6.0) exposes 27 live interactive 3D STEM courses across 8 disciplines (110 labs, 177 glossary terms, 27 Debug-the-AI traps) plus 6 client-side CSV/AGP calculators (including SAM Flags/BED/N50/AGP), a 32-item adaptive diagnostic, and zero-login classroom assignments. Keep includeAnswers/includeAnswer=false while tutoring. Use atlas_step_lab (with optional goal) to show a failure state first before the fix, cite model simplifications, and share deepLinks.sandboxUrl (or render the inline MCP App UI ui://visual-stem-atlas/lab.html). Route real user CSV/AGP/statistical sizing to atlas_open_calculator (scope: exact_calculator — never upload raw files). Use atlas_diagnose_gaps for 5-min placement/blindspot detection and atlas_create_assignment for ?assign=v1.* classroom links.',
+              `Visual STEM Atlas (v${APP_VERSION}) exposes ${LIVE_CHAPTERS_COUNT} live interactive 3D STEM courses across ${SUBJECTS.length} disciplines (${TOTAL_EPISODES_COUNT} labs, ${ALL_GLOSSARY_TERMS.length} glossary terms, ${DEBUG_AI_CASES.length} Debug-the-AI traps) plus 6 client-side CSV/AGP calculators (including SAM Flags/BED/N50/AGP), a ${DIAGNOSTIC_ITEMS.length}-item adaptive diagnostic, and zero-login classroom assignments. Keep includeAnswers/includeAnswer=false while tutoring. Use atlas_step_lab (with optional goal) to show a failure state first before the fix, cite model simplifications, and share deepLinks.sandboxUrl (or render the inline MCP App UI ui://visual-stem-atlas/lab.html). Route real user CSV/AGP/statistical sizing to atlas_open_calculator (scope: exact_calculator — never upload raw files). Use atlas_diagnose_gaps for 5-min placement/blindspot detection and atlas_create_assignment for ?assign=v1.* classroom links.`,
           },
         };
       }

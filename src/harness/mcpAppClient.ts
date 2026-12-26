@@ -3,6 +3,7 @@ import {
   applyDocumentTheme,
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
+import { APP_VERSION } from '../registry/routeManifest';
 
 interface SliderMeta {
   id: string;
@@ -42,7 +43,7 @@ interface LabPayload {
 }
 
 const root = document.getElementById('app')!;
-const app = new App({ name: 'Visual STEM Atlas Lab', version: '2.3.0' }, {});
+const app = new App({ name: 'Visual STEM Atlas Lab', version: APP_VERSION }, {});
 
 let currentPayload: LabPayload = {};
 let currentValues: Record<string, number> = {};
@@ -50,7 +51,12 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let inFlight = false;
 
 function esc(s: string): string {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function fmtVal(v: number, unit?: string): string {
@@ -85,7 +91,8 @@ function renderLoading(args: Record<string, unknown> | undefined): void {
 function updateDiagOnly(payload: LabPayload): void {
   const diagEl = document.getElementById('diagBox');
   if (diagEl && payload.evaluation) {
-    diagEl.className = `diag is-${payload.evaluation.status}`;
+    const safeStatus = payload.evaluation.status === 'pass' ? 'pass' : 'fail';
+    diagEl.className = `diag is-${safeStatus}`;
     diagEl.innerHTML = `<strong>${esc(payload.evaluation.headline)}</strong><span>${esc(payload.evaluation.detail)}</span>`;
   }
   const sbxBtn = document.getElementById('openSandboxBtn') as HTMLButtonElement | null;
@@ -156,13 +163,13 @@ function render(payload: LabPayload): void {
     <div class="card">
       <div class="top">
         <span class="badge">Pedagogical Simulation</span>
-        <span id="syncStatus" class="muted">${payload.chapterId ?? 'stem·3d'}</span>
+        <span id="syncStatus" class="muted">${esc(payload.chapterId ?? 'stem·3d')}</span>
       </div>
       <h2>${esc(title)}</h2>
       ${payload.goal ? `<div class="goal"><strong>Goal:</strong> ${esc(payload.goal)}</div>` : ''}
       ${
         ev
-          ? `<div id="diagBox" class="diag is-${ev.status}">
+          ? `<div id="diagBox" class="diag is-${ev.status === 'pass' ? 'pass' : 'fail'}">
               <strong>${esc(ev.headline)}</strong>
               <span>${esc(ev.detail)}</span>
             </div>`

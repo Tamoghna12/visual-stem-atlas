@@ -4,6 +4,8 @@ import type { ShotDefinition } from '../core/cameraRig';
 import type { ProgressTracker } from '../core/progress';
 import { disposeObject3D } from '../kit/stageStudio';
 import { CHAPTER_GUIDES } from '../registry/curriculumIndex';
+
+const _tmpScale = new THREE.Vector3();
 import {
   ATLAS_CAUSAL_BRIDGES,
   ATLAS_CLUSTERS,
@@ -490,8 +492,10 @@ export class ConstellationStage {
       cv.progressRing.rotation.z += dt * (cv.doneRatio > 0 ? 0.65 : 0.2);
 
       const targetScale = isZoomed ? 1.32 : isSel ? 1.26 : isHov ? 1.18 : 1.0;
-      cv.core.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), k);
-      cv.halo.scale.lerp(new THREE.Vector3(targetScale * 1.12, targetScale * 1.12, targetScale * 1.12), k);
+      _tmpScale.setScalar(targetScale);
+      cv.core.scale.lerp(_tmpScale, k);
+      _tmpScale.setScalar(targetScale * 1.12);
+      cv.halo.scale.lerp(_tmpScale, k);
       (cv.core.material as THREE.MeshStandardMaterial).emissiveIntensity =
         isZoomed || isSel ? 0.5 : isHov ? 0.35 : 0.18;
 
@@ -508,7 +512,8 @@ export class ConstellationStage {
       nv.group.position.y = nv.basePos.y + Math.sin(this.clock * 1.8 + nv.phase) * 0.035;
       nv.ring.rotation.z += dt * 0.8;
       const s = isSel ? 1.35 : isHov ? 1.2 : 1.0;
-      nv.core.scale.lerp(new THREE.Vector3(s, s, s), k);
+      _tmpScale.setScalar(s);
+      nv.core.scale.lerp(_tmpScale, k);
     }
 
     for (const bv of this.bridges) {

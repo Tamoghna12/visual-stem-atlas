@@ -434,29 +434,112 @@ export function validateCustomLabSpec(
     return { valid: false, errors: ['Spec must be a JSON object.'] };
   }
   const o = raw as Partial<CustomLabSpecV1>;
+  const validComparators = new Set(['<', '<=', '>', '>=']);
+  const validStatuses = new Set(['fail', 'pass']);
+
   if (o.v !== 1) errors.push('Spec version "v" must equal 1.');
-  if (!o.title || typeof o.title !== 'string') errors.push('Missing title.');
+  if (typeof o.id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(o.id)) {
+    errors.push('Spec "id" must be 1–80 alphanumeric, hyphen, or underscore characters.');
+  }
+  if (!o.title || typeof o.title !== 'string' || o.title.length > 160) {
+    errors.push('Missing or invalid title (1–160 chars).');
+  }
   if (!o.subject || !SUBJECTS.some((s) => s.id === o.subject)) errors.push('Invalid subject id.');
-  if (!o.metricExpr || typeof o.metricExpr !== 'string') errors.push('Missing metricExpr formula.');
+  if (typeof o.subtitle !== 'string' || o.subtitle.length > 240) {
+    errors.push('Invalid subtitle (must be a string <= 240 chars).');
+  }
+  if (typeof o.equation !== 'string' || o.equation.length > 240) {
+    errors.push('Invalid equation (must be a string <= 240 chars).');
+  }
+  if (!o.metricName || typeof o.metricName !== 'string' || o.metricName.length > 80) {
+    errors.push('Missing or invalid metricName (1–80 chars).');
+  }
+  if (typeof o.metricUnit !== 'string' || o.metricUnit.length > 24) {
+    errors.push('Invalid metricUnit (must be a string <= 24 chars).');
+  }
+  if (!o.metricExpr || typeof o.metricExpr !== 'string' || o.metricExpr.length > MAX_EXPR_LEN) {
+    errors.push('Missing or invalid metricExpr formula.');
+  }
+  if (typeof o.goal !== 'string' || o.goal.length > 300) {
+    errors.push('Invalid goal (must be a string <= 300 chars).');
+  }
   if (!Array.isArray(o.sliders) || o.sliders.length === 0 || o.sliders.length > 4) {
     errors.push('Sliders must be an array of 1 to 4 entries.');
   }
-  if (!Array.isArray(o.rules) || o.rules.length === 0) {
-    errors.push('Rules must contain at least 1 pass/fail threshold rule.');
+  if (!Array.isArray(o.rules) || o.rules.length === 0 || o.rules.length > 12) {
+    errors.push('Rules must contain 1 to 12 pass/fail threshold rules.');
+  }
+  if (
+    !o.defaultZone ||
+    typeof o.defaultZone !== 'object' ||
+    Array.isArray(o.defaultZone) ||
+    !validStatuses.has(o.defaultZone.status) ||
+    typeof o.defaultZone.zoneId !== 'string' ||
+    !o.defaultZone.zoneId ||
+    o.defaultZone.zoneId.length > 80 ||
+    typeof o.defaultZone.headline !== 'string' ||
+    o.defaultZone.headline.length > 160 ||
+    typeof o.defaultZone.detail !== 'string' ||
+    o.defaultZone.detail.length > 400
+  ) {
+    errors.push('Missing or invalid defaultZone.');
   }
   if (errors.length > 0) return { valid: false, errors };
 
   const defaultVars: Record<string, number> = {};
   for (const s of o.sliders!) {
-    if (!s.id || !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(s.id)) {
-      errors.push(`Slider id "${s.id}" must be alphanumeric/underscore.`);
+    if (!s || typeof s !== 'object' || Array.isArray(s)) {
+      errors.push('Each slider must be an object.');
       continue;
     }
+    if (!s.id || typeof s.id !== 'string' || !/^[a-zA-Z_][a-zA-Z0-9_]{0,31}$/.test(s.id)) {
+      errors.push(`Slider id "${String(s.id)}" must be alphanumeric/underscore.`);
+      continue;
+    }
+    if (typeof s.label !== 'string' || !s.label.trim() || s.label.length > 80) {
+      errors.push(`Slider "${s.id}" requires a label (1–80 chars).`);
+    }
     if (!Number.isFinite(s.min) || !Number.isFinite(s.max) || s.min >= s.max) {
-      errors.push(`Slider "${s.id}" requires min < max.`);
+      errors.push(`Slider "${s.id}" requires finite min < max.`);
+    }
+    if (!Number.isFinite(s.step) || s.step <= 0) {
+      errors.push(`Slider "${s.id}" requires finite step > 0.`);
+    }
+    if (!Number.isFinite(s.value)) {
+      errors.push(`Slider "${s.id}" requires a finite default value.`);
+    }
+    if (s.unit !== undefined && (typeof s.unit !== 'string' || s.unit.length > 24)) {
+      errors.push(`Slider "${s.id}" unit must be a string <= 24 chars.`);
     }
     defaultVars[s.id] = Number.isFinite(s.value) ? s.value : (s.min + s.max) / 2;
   }
+
+  for (const r of o.rules!) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) {
+      errors.push('Each rule must be an object.');
+      continue;
+    }
+    if (!validComparators.has(r.comparator)) {
+      errors.push(`Invalid rule comparator "${String(r.comparator)}".`);
+    }
+    if (!Number.isFinite(r.threshold)) {
+      errors.push('Rule threshold must be a finite number.');
+    }
+    if (!validStatuses.has(r.status)) {
+      errors.push(`Invalid rule status "${String(r.status)}".`);
+    }
+    if (typeof r.zoneId !== 'string' || !r.zoneId || r.zoneId.length > 80) {
+      errors.push('Rule requires a zoneId (1–80 chars).');
+    }
+    if (typeof r.headline !== 'string' || r.headline.length > 160) {
+      errors.push('Rule requires a headline string (<= 160 chars).');
+    }
+    if (typeof r.detail !== 'string' || r.detail.length > 400) {
+      errors.push('Rule requires a detail string (<= 400 chars).');
+    }
+  }
+
+  if (errors.length > 0) return { valid: false, errors };
 
   const testEval = tryEvaluateSafeFormula(o.metricExpr!, defaultVars);
   if (!testEval.ok) errors.push(`Formula error: ${testEval.error}`);
@@ -550,7 +633,7 @@ export function renderCustomLabCurveSvg(
       const ty = mapY(r.threshold);
       const col = r.status === 'pass' ? '#059669' : '#dc2626';
       return `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${w - padR}" y2="${ty.toFixed(1)}" stroke="${col}" stroke-dasharray="5 4" stroke-width="1.4" opacity="0.85" />
-      <text x="${w - padR - 4}" y="${(ty - 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="${col}">${r.status.toUpperCase()} ${r.comparator} ${r.threshold}</text>`;
+      <text x="${w - padR - 4}" y="${(ty - 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="${col}">${escXml(r.status.toUpperCase())} ${escXml(r.comparator)} ${r.threshold}</text>`;
     })
     .join('');
 

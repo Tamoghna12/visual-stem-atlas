@@ -14,7 +14,8 @@ import { GraphOverlay, type PlotConfig } from '../kit/graphOverlay';
 import { Label3DOverlay, type Label3DSpec } from '../kit/labels3d';
 import { EPISODE_EQUATIONS } from '../registry/equations';
 import { EPISODE_HOOKS } from '../registry/hooks';
-import { getCoursesByTier } from '../registry/courseTiers';
+import { escapeHtml } from '../core/html';
+import { MASTERCLASS_COURSES, getCoursesByTier } from '../registry/courseTiers';
 import { CHAPTER_CATALOG, SUBJECTS, SUBJECT_MAP } from '../registry/subjects';
 
 export class HudController implements DirectorHudBridge {
@@ -412,15 +413,15 @@ export class HudController implements DirectorHudBridge {
       chemistry: 'Chem',
       physics: 'Phys',
       maths: 'Maths',
+      biostats: 'Biostats',
+      'bio-ai': 'Bio-AI',
+      bioinformatics: 'Bioinfo',
     };
     const activeEntry = CHAPTER_CATALOG.find((c) => c.id === activeId);
     const activeSubj = activeEntry?.subject ?? 'biology';
-    const tierOrder = ['foundations', 'mechanisms', 'frontiers'] as const;
-    const activeTierCourse = getCoursesByTier('foundations').find((c) => c.liveChapterId === activeId)
-      ? 'foundations'
-      : getCoursesByTier('mechanisms').find((c) => c.liveChapterId === activeId)
-        ? 'mechanisms'
-        : 'frontiers';
+    const tierOrder = ['foundations', 'mechanisms', 'frontiers', 'systems'] as const;
+    const activeTierCourse =
+      MASTERCLASS_COURSES.find((c) => c.liveChapterId === activeId)?.tier ?? 'foundations';
 
     this.hudModelPills.innerHTML = '';
     for (const s of SUBJECTS) {
@@ -496,7 +497,7 @@ export class HudController implements DirectorHudBridge {
 
       const head = document.createElement('div');
       head.className = 'pl-label';
-      head.innerHTML = `<span>${pl.code} · ${pl.title}</span><span>${pl.episodeIds.length} ${pl.episodeIds.length === 1 ? 'ep' : 'eps'}</span>`;
+      head.innerHTML = `<span>${this.escapeHtml(pl.code)} · ${this.escapeHtml(pl.title)}</span><span>${pl.episodeIds.length} ${pl.episodeIds.length === 1 ? 'ep' : 'eps'}</span>`;
       sec.appendChild(head);
 
       for (const epId of pl.episodeIds) {
@@ -719,6 +720,6 @@ export class HudController implements DirectorHudBridge {
   }
 
   private escapeHtml(str: string): string {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return escapeHtml(str);
   }
 }

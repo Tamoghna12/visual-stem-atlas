@@ -18,7 +18,7 @@ import {
 } from '../diagnostic/diagnosticEngine';
 import { SUBJECT_MAP } from '../registry/subjects';
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeHtml as esc } from '../core/html';
 
 const CALC_LABELS: Record<CalculatorId, string> = {
   power: 'Power & Sample Size',

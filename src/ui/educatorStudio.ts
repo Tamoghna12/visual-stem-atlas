@@ -30,7 +30,7 @@ import { CHAPTER_CATALOG, SUBJECTS, SUBJECT_MAP } from '../registry/subjects';
 
 type StudioTab = 'assign' | 'grader' | 'author' | 'guides';
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeHtml as esc } from '../core/html';
 
 function cloneSpec(spec: CustomLabSpecV1): CustomLabSpecV1 {
   return JSON.parse(JSON.stringify(spec)) as CustomLabSpecV1;
@@ -263,7 +263,7 @@ export class EducatorStudioView {
         </div>
       </div>
 
-      <h3 class="edu-sec-title">Pre-Built Classroom Course Packs (6 Curated Syllabi)</h3>
+      <h3 class="edu-sec-title">Pre-Built Classroom Course Packs (${EDUCATOR_COURSE_PACKS.length} Curated Syllabi)</h3>
       <div class="edu-packs-grid">
         ${EDUCATOR_COURSE_PACKS.map(
           (p) => `

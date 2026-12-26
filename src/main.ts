@@ -9,6 +9,7 @@ import { ProgressTracker } from './core/progress';
 import { applyRouteToHistory, parseRoute, type AppRoute } from './core/router';
 import { CancelledError, SheetRunner } from './core/runner';
 import { probeEpisodeLab } from './core/sandboxProbe';
+import { APP_VERSION } from './registry/routeManifest';
 import { SUBJECTS } from './registry/subjects';
 import type { ConstellationStage } from './map/constellationStage';
 import { MapHudController } from './map/mapView';
@@ -315,7 +316,7 @@ class PlatformApp {
 
   private exposeAgentBridge(): void {
     (window as unknown as Record<string, unknown>).__STEM_ATLAS_AGENT__ = {
-      version: '2.3.0',
+      version: APP_VERSION,
       getCatalogSummary: () => ({
         subjects: SUBJECTS.map((s) => ({ id: s.id, name: s.name })),
         chapters: CHAPTER_CATALOG.filter((c) => c.status === 'live').map((c) => ({

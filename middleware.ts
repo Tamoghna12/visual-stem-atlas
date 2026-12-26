@@ -179,7 +179,7 @@ export default function middleware(request: Request): Response {
       <p>No lab or page exists at <code>${url.pathname.replace(/[<>&"]/g, '')}</code> on Visual STEM Atlas.</p>
       <nav>
         <a href="/">← Study Home</a>
-        <a href="/subjects/">All 26 Courses</a>
+        <a href="/subjects/">All ${Object.keys(CHAPTER_EPISODE_MANIFEST).length} Courses</a>
         <a href="/docs/">API Docs</a>
         <a href="/llms.txt">llms.txt</a>
       </nav>

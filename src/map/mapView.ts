@@ -18,7 +18,7 @@ import {
 } from './constellationData';
 import type { ConstellationStage, PickHit } from './constellationStage';
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeHtml as esc } from '../core/html';
 
 export class MapHudController {
   private root = document.getElementById('mapHud')!;

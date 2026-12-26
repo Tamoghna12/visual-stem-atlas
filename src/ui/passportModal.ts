@@ -9,7 +9,7 @@ import {
 
 const LEARNER_NAME_KEY = 'stem_atlas_learner_name_v1';
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeHtml as esc } from '../core/html';
 
 /**
  * Zero-login Portable Learning Passport modal:
@@ -140,6 +140,7 @@ export class PassportModal {
     document.addEventListener('keydown', this.handleKeyDown);
 
     const nameInput = overlay.querySelector<HTMLInputElement>('#ppNameInput')!;
+    nameInput.value = name;
     const codeEl = overlay.querySelector<HTMLElement>('#ppCertCode')!;
     const statusEl = overlay.querySelector<HTMLElement>('#ppStatus')!;
     const importLabel = overlay.querySelector<HTMLLabelElement>('.pp-file-lbl');

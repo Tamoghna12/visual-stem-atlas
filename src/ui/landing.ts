@@ -31,7 +31,7 @@ import {
 type Route = 'home' | 'subjects' | 'episodes' | 'learn' | 'glossary' | 'teach' | 'about' | 'tools' | 'diagnostic';
 const ROUTES: Route[] = ['home', 'subjects', 'episodes', 'learn', 'glossary', 'teach', 'about', 'tools', 'diagnostic'];
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { escapeHtml as esc } from '../core/html';
 
 function artHtml(code: string): string {
   // If it's a biology base-chip sequence (only A/T/U/C/G/|/>// and lowercase intron letters)

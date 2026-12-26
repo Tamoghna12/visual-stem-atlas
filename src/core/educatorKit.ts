@@ -227,7 +227,8 @@ export function parseBatchProofCards(
 }
 
 function csvCell(val: string | number | undefined): string {
-  const s = val === undefined ? '' : String(val);
+  const raw = val === undefined ? '' : String(val);
+  const s = typeof val === 'string' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   if (/[",\r\n]/.test(s)) {
     return `"${s.replace(/"/g, '""')}"`;
   }

@@ -9,6 +9,8 @@ import {
 } from '../src/registry/curriculumIndex';
 import { EPISODE_EQUATIONS } from '../src/registry/equations';
 import { DEBUG_AI_CASES } from '../src/debugAi/debugAiData';
+import { EDUCATOR_COURSE_PACKS } from '../src/core/educatorKit';
+import { APP_VERSION } from '../src/registry/routeManifest';
 import { CHAPTER_CATALOG, CROSS_SUBJECT_PATHWAYS, SUBJECT_MAP, SUBJECTS } from '../src/registry/subjects';
 
 function escHtml(str: string): string {
@@ -124,12 +126,15 @@ export function geoStaticPlugin(): Plugin {
           ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
           : process.env.VERCEL_URL
             ? `https://${process.env.VERCEL_URL}`
-            : 'https://visual-stem-atlas.org');
+            : 'https://visual-stem-atlas.vercel.app');
       const siteUrl = rawSiteUrl.replace(/\/+$/, '');
       const buildDate = new Date().toISOString().slice(0, 10);
       const liveChapters = CHAPTER_CATALOG.filter((c) => c.status === 'live');
+      const subjectNames = SUBJECTS.map((s) => s.name);
       const allSubjectsText =
-        'Biology, Biotechnology, Chemistry, Physics, Mathematics, Biostatistics, and ML & AI for Bio';
+        subjectNames.length > 1
+          ? `${subjectNames.slice(0, -1).join(', ')}, and ${subjectNames[subjectNames.length - 1]}`
+          : subjectNames[0] ?? 'STEM';
 
       const sitemapUrls: Array<{ loc: string; priority: string }> = [];
       let htmlPagesCount = 0;
@@ -185,11 +190,7 @@ export function geoStaticPlugin(): Plugin {
               description: `Free, 100% client-side interactive 3D STEM learning atlas with ${liveChapters.length} chapters, ${TOTAL_EPISODES_COUNT} hands-on failure-state simulations, ${DEBUG_AI_CASES.length} anti-sycophancy Debug-the-AI labs, and stateless classroom Proof Cards.`,
               keywords: 'interactive 3D STEM labs, virtual science simulations, AP Physics, AP Chemistry, AP Biology, Calculus visualization, AI literacy',
               knowsAbout: [
-                'Mathematics',
-                'Physics',
-                'Chemistry',
-                'Biology',
-                'Biotechnology',
+                ...SUBJECTS.map((s) => s.name),
                 'Interactive 3D Simulations',
                 'Active Learning',
               ],
@@ -505,7 +506,7 @@ export function geoStaticPlugin(): Plugin {
         renderHtmlPage(baseTemplate, {
           title: `Learning Objectives (${ALL_LEARNING_OBJECTIVES.length} Episodes) · Visual STEM Atlas`,
           description:
-            'Complete measurable learning objectives across all 15 interactive 3D STEM chapters and 62 episodes.',
+            `Complete measurable learning objectives across all ${liveChapters.length} interactive 3D STEM chapters and ${TOTAL_EPISODES_COUNT} episodes.`,
           canonicalUrl: learnUrl,
           jsonLd: [
             {
@@ -516,7 +517,7 @@ export function geoStaticPlugin(): Plugin {
             },
           ],
           bodyHtml: `
-      <h1>Learning Objectives Across All 5 STEM Disciplines</h1>
+      <h1>Learning Objectives Across All ${SUBJECTS.length} STEM Disciplines</h1>
       ${ALL_LEARNING_OBJECTIVES.map(
         (item) => `<section>
         <h2><a href="/chapters/${item.chapterId}/${item.episodeId}/">${escHtml(item.chapterTitle)} · Ep ${item.episodeNumber} (${escHtml(titleFromSlug(item.episodeId))})</a></h2>
@@ -541,7 +542,7 @@ export function geoStaticPlugin(): Plugin {
         renderHtmlPage(baseTemplate, {
           title: 'Educator Studio, Authoring Kit & Misconceptions · Visual STEM Atlas',
           description:
-            'Build distraction-free 3D STEM assignments, assign 6 curated Course Packs, batch-grade tamper-evident Proof Cards locally, or author custom interactive labs with zero eval().',
+            `Build distraction-free 3D STEM assignments, assign ${EDUCATOR_COURSE_PACKS.length} curated Course Packs, batch-grade tamper-evident Proof Cards locally, or author custom interactive labs with zero eval().`,
           canonicalUrl: teachUrl,
           jsonLd: [
             {
@@ -556,7 +557,7 @@ export function geoStaticPlugin(): Plugin {
           ],
           bodyHtml: `
       <h1>Educator Studio &amp; Custom Lab Authoring Kit</h1>
-      <p>Create zero-login Classroom Focus Mode links (<code>?assign=v1.&lt;payload&gt;</code>), load 6 curated Course Packs, batch-grade student Completion Proof Cards offline (CSV export), and author custom interactive labs with zero <code>eval()</code>.</p>
+      <p>Create zero-login Classroom Focus Mode links (<code>?assign=v1.&lt;payload&gt;</code>), load ${EDUCATOR_COURSE_PACKS.length} curated Course Packs, batch-grade student Completion Proof Cards offline (CSV export), and author custom interactive labs with zero <code>eval()</code>.</p>
       <h2>Common Student Misconceptions Across ${liveChapters.length} Chapters</h2>
       <dl>${allMyths
         .map(
@@ -573,7 +574,7 @@ export function geoStaticPlugin(): Plugin {
       writeOut(
         path.join(distDir, 'subjects', 'index.html'),
         renderHtmlPage(baseTemplate, {
-          title: 'All 15 Interactive 3D STEM Courses & Pathways · Visual STEM Atlas',
+          title: `All ${liveChapters.length} Interactive 3D STEM Courses & Pathways · Visual STEM Atlas`,
           description:
             `Browse all ${liveChapters.length} interactive 3D courses across ${allSubjectsText}.`,
           canonicalUrl: subjectsUrl,
@@ -692,7 +693,7 @@ export function geoStaticPlugin(): Plugin {
         JSON.stringify(
           {
             name: 'Visual STEM Atlas (stem·3d)',
-            version: '2.5.0',
+            version: APP_VERSION,
             generatedAt: buildDate,
             siteUrl,
             debugAiUrl,
@@ -766,12 +767,12 @@ export function geoStaticPlugin(): Plugin {
         path.join(distDir, 'map', 'index.html'),
         renderHtmlPage(baseTemplate, {
           title: '3D Knowledge Map · Visual STEM Atlas',
-          description: `Explore all ${liveChapters.length} chapters and ${TOTAL_EPISODES_COUNT} interactive 3D labs connected across 5 STEM discipline pillars and 4 mastery tiers.`,
+          description: `Explore all ${liveChapters.length} chapters and ${TOTAL_EPISODES_COUNT} interactive 3D labs connected across ${SUBJECTS.length} STEM discipline pillars and 4 mastery tiers.`,
           canonicalUrl: mapUrl,
           siteUrl,
           jsonLd: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '3D Knowledge Map', url: mapUrl }],
           bodyHtml: `
-      <h1>3D Knowledge Map — ${liveChapters.length} Chapters Across 5 STEM Pillars</h1>
+      <h1>3D Knowledge Map — ${liveChapters.length} Chapters Across ${SUBJECTS.length} STEM Pillars</h1>
       <p>Navigate ${escHtml(allSubjectsText)} from Tier 1 Foundations up to Tier 4 Systems, connected by cross-subject causal bridges.</p>
       <ul>${liveChapters.map((ch) => `<li><a href="/chapters/${ch.id}/">${escHtml(ch.title)}</a> (${escHtml(SUBJECT_MAP[ch.subject].name)})</li>`).join('')}</ul>`,
         }),
@@ -944,7 +945,7 @@ curl -sS ${escHtml(siteUrl)}/api/catalog.json</pre>
         openapi: '3.1.0',
         info: {
           title: 'Visual STEM Atlas Public Curriculum & MCP API',
-          version: '2.5.0',
+          version: APP_VERSION,
           summary: 'Read-only, zero-auth STEM curriculum, headless simulation MCP server, equations, glossary, and deep-link metadata API.',
           description: `Public JSON API & Streamable HTTP MCP server backing Visual STEM Atlas (stem·3d): ${SUBJECTS.length} subjects, ${liveChapters.length} live 3D chapters, ${TOTAL_EPISODES_COUNT} interactive labs, ${ALL_GLOSSARY_TERMS.length} glossary terms, and ${DEBUG_AI_CASES.length} anti-sycophancy Debug-the-AI challenges.`,
           contact: {
