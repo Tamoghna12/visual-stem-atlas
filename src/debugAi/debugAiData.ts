@@ -31,8 +31,8 @@ export interface DebugAiCase {
 }
 
 /**
- * 20 realistic "Debug the AI" cases (1 per live chapter across all 5 STEM disciplines)
- * exposing AI sycophancy, spatial blindness, and physics/chemistry hallucinations using live 3D simulations.
+ * 27 realistic "Debug the AI" cases (1 per live chapter across all 8 STEM & Life Sciences disciplines)
+ * exposing AI sycophancy, spatial blindness, and physics/chemistry/biology/stats hallucinations using live 3D simulations.
  */
 export const DEBUG_AI_CASES: DebugAiCase[] = [
   {
