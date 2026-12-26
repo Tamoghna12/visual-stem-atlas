@@ -20,19 +20,19 @@ The following capabilities are live in `v2.6.0` and preserved as non-regression 
 
 ### Engineering Quality, CI & Automated Coverage (`REQ-ENG`)
 
-- [ ] **REQ-ENG-01: Automated GitHub Actions CI Pipeline**  
+- [x] **REQ-ENG-01: Automated GitHub Actions CI Pipeline**  
   Add `.github/workflows/ci.yml` running on every push and pull request: `npm run typecheck`, `npm test`, `npm run build`, `npm run bench -- --policy=oracle --seed=42`, and a generated-artifact freshness check verifying committed `api/mcp.js` and `src/harness/mcpAppHtml.generated.ts` match freshly built outputs.
 
-- [ ] **REQ-ENG-02: Node-Surface TypeScript Checking (`tsconfig.node.json`)**  
+- [x] **REQ-ENG-02: Node-Surface TypeScript Checking (`tsconfig.node.json`)**  
   Create a dedicated `tsconfig.node.json` covering `middleware.ts`, `scripts/geoPlugin.ts`, and `src/bench/cli.ts`, and wire it into `npm run typecheck` without introducing `@types/node` into browser `tsconfig.json`.
 
-- [ ] **REQ-ENG-03: Middleware & Static GEO Build Automated Tests**  
+- [x] **REQ-ENG-03: Middleware & Static GEO Build Automated Tests**  
   Add Vitest test suites that (a) invoke `middleware.ts` directly to verify real HTTP `404` HTML/Markdown/RFC 9457 `application/problem+json` responses and `Accept: text/markdown` rewrites to `/llms.txt`, and (b) validate `scripts/geoPlugin.ts` build outputs (151+ static HTML pages, parseable JSON-LD, OpenAPI 3.1 schema, `llms.txt`, `sitemap.xml`, and canonical `.vercel.app` URLs).
 
-- [ ] **REQ-ENG-04: DOM / UI Controller & Adversarial Token Test Suite**  
+- [x] **REQ-ENG-04: DOM / UI Controller & Adversarial Token Test Suite**  
   Add jsdom-based automated regression tests for critical interactive UI controllers (`src/ui/hud.ts` Tier 1–4 switcher, `src/ui/educatorStudio.ts`, `src/ui/passportModal.ts`, `src/harness/mcpAppClient.ts`, `src/main.ts` mode transitions) plus adversarial/fuzz tests for malformed and XSS-bearing `v1.*`, `p1.*`, `d1.*`, and `c1.*` stateless URL tokens.
 
-- [ ] **REQ-ENG-05: Dependency Pinning & MCP App Zero-`new Function()` Resolution (`VARIANT-06`)**  
+- [x] **REQ-ENG-05: Dependency Pinning & MCP App Zero-`new Function()` Resolution (`VARIANT-06`)**  
   Pin `three`, `@types/three`, `vitest`, and `@modelcontextprotocol/ext-apps` exact/minor versions in `package.json`. Resolve `VARIANT-06` by replacing the heavy `@modelcontextprotocol/ext-apps` Zod v4 runtime (~230 KB including `Br.compile()` `new Function()`) in `src/harness/mcpAppClient.ts` with a lightweight `<4 KB` zero-Zod `postMessage` JSON-RPC bridge (or, if protocol compatibility requires retaining the SDK, formally scoping zero-`new Function()` to first-party code with a documented CSP verification test).
 
 ### Scientific Audit Parity, Benchmark & Documentation Alignment (`REQ-AUD`)
@@ -110,11 +110,11 @@ The following capabilities are live in `v2.6.0` and preserved as non-regression 
 
 | Requirement | Milestone | Phase | Status |
 | :--- | :--- | :--- | :--- |
-| `REQ-ENG-01` | v2.7.0 | Phase 1 | Pending |
-| `REQ-ENG-02` | v2.7.0 | Phase 1 | Pending |
-| `REQ-ENG-03` | v2.7.0 | Phase 1 | Pending |
-| `REQ-ENG-04` | v2.7.0 | Phase 1 | Pending |
-| `REQ-ENG-05` | v2.7.0 | Phase 1 | Pending |
+| `REQ-ENG-01` | v2.7.0 | Phase 1 | Complete |
+| `REQ-ENG-02` | v2.7.0 | Phase 1 | Complete |
+| `REQ-ENG-03` | v2.7.0 | Phase 1 | Complete |
+| `REQ-ENG-04` | v2.7.0 | Phase 1 | Complete |
+| `REQ-ENG-05` | v2.7.0 | Phase 1 | Complete |
 | `REQ-AUD-01` | v2.7.0 | Phase 2 | Pending |
 | `REQ-AUD-02` | v2.7.0 | Phase 2 | Pending |
 | `REQ-AUD-03` | v2.7.0 | Phase 2 | Pending |

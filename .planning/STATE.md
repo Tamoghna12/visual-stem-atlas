@@ -7,29 +7,31 @@ See: [.planning/PROJECT.md](.planning/PROJECT.md) (bootstrapped 2026-12-26)
 **Core value:** Make complex scientific mechanisms spatially tangible through failure-first 3D experimentation while keeping real-data computation exact, local, and zero-friction.  
 **Current baseline:** `v2.6.0` (live codebase onboarded, hardened, and verified 2026-12-26)  
 **Active milestone:** `v2.7.0` — Engineering Hardening, Scientific Audit Parity & Legacy Lab Completion (Phases 1–3), followed by `v3.0.0` — Complete 4-Tier Bio-AI & Bioinformatics Matrix (Phases 4–5)  
-**Current focus:** Phase 1 — CI Pipeline, Node Typecheck & Middleware/GEO/DOM Test Coverage (ready to discuss/plan)
+**Current focus:** Phase 2 — Chapter 27 + `bioinfo` Scientific Audit & 262-Task Benchmark Re-Baseline (ready to discuss/plan)
 
 ## Current Position
 
-Phase: 1 of 5 (CI Pipeline, Node Typecheck & Middleware/GEO/DOM Test Coverage)  
-Plan: 0 of 4 in current phase (4 plans verified)  
-Status: Phase 1 planned & verified (`01-01`..`01-04-PLAN.md`, `gsd-plan-checker` PASS) — ready for `/gsd-execute-phase 1`
-Last activity: 2026-12-26 — Completed `/gsd-plan-phase 1` (`01-RESEARCH.md`, 4 wave-structured `PLAN.md` files, checker verification PASS)
+Phase: 2 of 5 (Chapter 27 + `bioinfo` Scientific Audit & 262-Task Benchmark Re-Baseline)  
+Plan: 0 of TBD in current phase  
+Status: Phase 1 complete & verified (`01-VERIFICATION.md`) — ready for `/gsd-discuss-phase 2` or `/gsd-plan-phase 2`
+Last activity: 2026-12-26 — Completed Phase 1 (`01-01`..`01-04`, 13/13 Vitest suites / 87 tests, zero-Zod MCP App bridge, dual `tsconfig`, CI workflow, `01-VERIFICATION.md` PASS)
 
-Progress: [░░░░░░░░░░] 0% (0/5 roadmap phases executed; v2.6.0 baseline shipped & verified)
+Progress: [██░░░░░░░░] 20% (1/5 roadmap phases complete)
 
-## Verification Snapshot (v2.6.0 Baseline — 2026-12-26)
+## Verification Snapshot (Phase 1 Complete — 2026-12-26)
 
-- **TypeScript (`npm run typecheck`):** PASS (0 errors across browser `src/`)
-- **Unit & Integration Tests (`npm test`):** PASS (64/64 Vitest tests across 8 test files, including `src/__tests__/securityAndParity.test.ts`)
-- **Production Build (`npm run build`):** PASS (Vite SPA + 151 static GEO pages + `/openapi.json` + `/llms*.txt` + rebuilt `api/mcp.js` and `src/harness/mcpAppHtml.generated.ts`)
+- **TypeScript (`npm run typecheck`):** PASS (0 errors across browser `tsconfig.json` `types: []` and Node `tsconfig.node.json` `types: ["node"]`)
+- **Unit, Node & DOM Tests (`npm test`):** PASS (87/87 Vitest tests across 13 test files, including `middleware.test.ts`, `geoPlugin.test.ts`, `uiControllers.dom.test.ts`, `mcpAppClient.dom.test.ts`, and `tokenFuzz.test.ts`)
+- **Production Build (`npm run build`):** PASS (Vite SPA + 151 static GEO pages + 29 JSON APIs + `/openapi.json` + `/llms*.txt` + `api/mcp.js` + zero-Zod `mcpAppHtml.generated.ts` at 7,972 B / 4,275 B JS raw / 2,391 B gz)
+- **Benchmark Gate (`npm run bench -- --policy=oracle --seed=42 --min-score=100`):** PASS (`100.0 / 100` across 262 tasks: 98 labs, 27 sparks, 27 Debug-AI, 110 transfer)
+- **Bundle Freshness (`git diff --exit-code api/mcp.js src/harness/mcpAppHtml.generated.ts`):** PASS (exit `0`)
 - **Live Catalog Counts:** 8 disciplines · 4 mastery tiers · 27 live chapters (+5 planned) · 110 episodes (98 `c.experiment()`, 12 legacy) · 177 glossary terms · 27 Debug-AI · 27 Daily Sparks · 7 pathways · 7 educator packs · 6 exact calculators · 32 diagnostic items · 262 `STEM-Lab-Bench` tasks
 
 ## Performance Metrics
 
 **Velocity:**
-- Total roadmap phases completed: 0 / 5
-- Total plans completed: 0
+- Total roadmap phases completed: 1 / 5
+- Total plans completed: 4 (Phase 1: `01-01`..`01-04`)
 - v2.6.0 baseline hardening completed prior to GSD Phase 1 execution
 
 ## Accumulated Context
@@ -45,13 +47,13 @@ Progress: [░░░░░░░░░░] 0% (0/5 roadmap phases executed; v2.6
 
 ### Pending Todos
 
-- Run `/gsd-execute-phase 1` to execute Waves 1–3 (`01-01` foundation → parallel `01-02` + `01-03` tests → `01-04` CI pipeline).
+- Run `/gsd-discuss-phase 2` or `/gsd-plan-phase 2` to start Phase 2 (Chapter 27 + `bioinfo` Scientific Audit & 262-Task Benchmark Re-Baseline).
 
 ### Blockers / Concerns
 
 - **Active Blockers:** None (all 4 ingest blockers resolved by user on 2026-12-26).
 - **Watch Items (Scoped to Upcoming Phases):**
-  - `@modelcontextprotocol/ext-apps` bundles Zod v4 (`new Function()`) into `mcpAppHtml.generated.ts` (239 KB) → addressed in Phase 1 (`REQ-ENG-05`).
+  - ~~`@modelcontextprotocol/ext-apps` bundles Zod v4 (`new Function()`) into `mcpAppHtml.generated.ts` (239 KB)~~ → **RESOLVED in Phase 1 (`01-01`, `REQ-ENG-05`)**: replaced with zero-Zod SEP-1865 bridge (7,972 B HTML / 4,275 B JS raw / 2,391 B gz, zero `new Function`/`eval(`).
   - Chapter 27 (`bioinformatics-fundamentals`) and `bioinfo` calculator lack external-tool differential verification → addressed in Phase 2 (`REQ-AUD-01`).
   - 12 legacy episodes lack `c.experiment()` failure zones, and `?passport=p1.*` URLs approach ~4.7 KB at 110 episodes → addressed in Phase 3 (`REQ-LAB-01`, `REQ-LAB-02`).
 
