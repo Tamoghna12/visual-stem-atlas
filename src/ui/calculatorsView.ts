@@ -41,11 +41,15 @@ const TABS: Array<{
   { id: 'bioinfo', label: 'SAM Flags, BED & N50/AGP', chapterId: 'bioinformatics-fundamentals', epIndex: 0, labLabel: 'Bioinformatics Fundamentals 3D Lab' },
 ];
 
+const MAX_CSV_BYTES = 10 * 1024 * 1024;
+const VOLCANO_DEBOUNCE_MS = 200;
+
 export class CalculatorsView {
   private activeTool: CalculatorId = 'power';
   private powerState = { nPerGroup: 10, cohenD: 0.5, alpha: 0.05, groups: 2 };
   private volcanoCsv = SAMPLE_VOLCANO_CSV;
   private volcanoOpts = { qThresh: 0.05, fcMin: 1.0 };
+  private volcanoDebounceTimer: ReturnType<typeof setTimeout> | null = null;
   private kmCsv = SAMPLE_KM_CSV;
   private clfCsv = SAMPLE_CLASSIFIER_CSV;
   private clfThreshold = 0.5;
@@ -96,6 +100,10 @@ export class CalculatorsView {
   }
 
   private render(): void {
+    if (this.volcanoDebounceTimer !== null) {
+      clearTimeout(this.volcanoDebounceTimer);
+      this.volcanoDebounceTimer = null;
+    }
     const tabMeta = TABS.find((t) => t.id === this.activeTool) ?? TABS[0];
 
     this.root.innerHTML = `
@@ -174,8 +182,20 @@ export class CalculatorsView {
   private wireCsvUpload(ctrl: HTMLElement, onText: (text: string) => void, onSample: () => void): void {
     ctrl.querySelector('#calcSampleBtn')?.addEventListener('click', onSample);
     ctrl.querySelector<HTMLInputElement>('#calcFileInput')?.addEventListener('change', async (e) => {
-      const f = (e.target as HTMLInputElement).files?.[0];
+      const input = e.target as HTMLInputElement;
+      const f = input.files?.[0];
       if (!f) return;
+      if (f.size > MAX_CSV_BYTES) {
+        const mb = (f.size / (1024 * 1024)).toFixed(1);
+        input.value = '';
+        this.setOutput(
+          [],
+          '',
+          `<strong>File too large (${esc(mb)} MB):</strong> <span>Maximum in-browser upload size is 10 MB to keep your tab responsive. Pre-filter columns to required fields and try again.</span>`,
+          '',
+        );
+        return;
+      }
       onText(await f.text());
     });
   }
@@ -249,7 +269,14 @@ export class CalculatorsView {
         res.latexSummary,
       );
     };
-    ta.addEventListener('input', () => { this.volcanoCsv = ta.value; refresh(); });
+    ta.addEventListener('input', () => {
+      this.volcanoCsv = ta.value;
+      if (this.volcanoDebounceTimer !== null) clearTimeout(this.volcanoDebounceTimer);
+      this.volcanoDebounceTimer = setTimeout(() => {
+        this.volcanoDebounceTimer = null;
+        refresh();
+      }, VOLCANO_DEBOUNCE_MS);
+    });
     ctrl.querySelector('#vlQ')?.addEventListener('input', (e) => { this.volcanoOpts.qThresh = Number((e.target as HTMLInputElement).value) || 0.05; refresh(); });
     ctrl.querySelector('#vlFc')?.addEventListener('input', (e) => { this.volcanoOpts.fcMin = Number((e.target as HTMLInputElement).value) || 0; refresh(); });
     this.wireCsvUpload(ctrl, (t) => { this.volcanoCsv = t; ta.value = t; refresh(); }, () => { this.volcanoCsv = SAMPLE_VOLCANO_CSV; ta.value = SAMPLE_VOLCANO_CSV; refresh(); });

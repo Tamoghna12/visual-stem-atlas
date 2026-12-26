@@ -64,14 +64,24 @@ export function renderPowerSvg(r: PowerResult): string {
   );
 }
 
+const VOLCANO_SVG_DOWNSAMPLE_THRESHOLD = 3000;
+const VOLCANO_MAX_NS_DOTS = 2000;
+
 export function renderVolcanoSvg(r: VolcanoResult): string {
   if (r.points.length === 0) return svgShell('Volcano Plot & BH-FDR', 'Paste CSV to plot', '');
   const x0 = 66;
   const x1 = 720;
   const y0 = 330;
   const y1 = 84;
-  const maxAbsFc = Math.max(2, r.fcMin + 0.5, ...r.points.map((p) => Math.abs(p.log2FC))) * 1.1;
-  const maxY = Math.max(2.5, ...r.points.map((p) => p.negLog10P)) * 1.12;
+  let maxAbsFc = Math.max(2, r.fcMin + 0.5);
+  let maxY = 2.5;
+  for (const p of r.points) {
+    const absFc = Math.abs(p.log2FC);
+    if (absFc > maxAbsFc) maxAbsFc = absFc;
+    if (p.negLog10P > maxY) maxY = p.negLog10P;
+  }
+  maxAbsFc *= 1.1;
+  maxY *= 1.12;
   const sx = (fc: number) => x0 + ((fc + maxAbsFc) / (2 * maxAbsFc)) * (x1 - x0);
   const sy = (nl: number) => y0 - (Math.min(maxY, nl) / maxY) * (y0 - y1);
 
@@ -82,7 +92,21 @@ export function renderVolcanoSvg(r: VolcanoResult): string {
     ns: 'rgba(100,116,139,0.45)',
   };
 
-  const dots = r.points
+  const highlighted = r.points.filter((p) => p.status !== 'ns');
+  const nsAll = r.points.filter((p) => p.status === 'ns');
+  let nsPlotted = nsAll;
+  let downsampleNote = '';
+  if (r.points.length > VOLCANO_SVG_DOWNSAMPLE_THRESHOLD && nsAll.length > VOLCANO_MAX_NS_DOTS) {
+    const stride = nsAll.length / VOLCANO_MAX_NS_DOTS;
+    const sampled: typeof nsAll = [];
+    for (let i = 0; i < VOLCANO_MAX_NS_DOTS; i += 1) {
+      sampled.push(nsAll[Math.floor(i * stride)]);
+    }
+    nsPlotted = sampled;
+    downsampleNote = ` · bg ns downsampled (${sampled.length}/${nsAll.length} plotted)`;
+  }
+
+  const dots = [...nsPlotted, ...highlighted]
     .map(
       (p) =>
         `<circle cx="${sx(p.log2FC).toFixed(1)}" cy="${sy(p.negLog10P).toFixed(1)}" r="${p.status === 'ns' ? 3.5 : 5}" fill="${colorMap[p.status]}" opacity="${p.status === 'ns' ? 0.65 : 0.92}"/>`,
@@ -113,7 +137,7 @@ export function renderVolcanoSvg(r: VolcanoResult): string {
   `;
   return svgShell(
     'Volcano Plot & Exact Benjamini–Hochberg FDR',
-    `m = ${r.totalGenes} features · ${r.significantUp} up · ${r.significantDown} down · ${r.nominalOnlyCount} filtered (q ≤ ${r.qThresh})`,
+    `m = ${r.totalGenes} features · ${r.significantUp} up · ${r.significantDown} down · ${r.nominalOnlyCount} filtered (q ≤ ${r.qThresh})${downsampleNote}`,
     body,
   );
 }

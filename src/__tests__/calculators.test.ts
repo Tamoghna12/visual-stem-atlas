@@ -233,4 +233,27 @@ describe('Wave 2: Exact Client-Side Statistical Calculators', () => {
     );
     expect(partialSnippet.agpValid).toBe(true);
   });
+
+  it('computes exact BH-FDR over 50,000 Volcano rows and downsamples only bg ns SVG dots', () => {
+    const rows = ['gene,log2FC,pvalue'];
+    // 10 strong up, 10 strong down, 10 nominal-only, rest non-significant
+    for (let i = 0; i < 10; i += 1) rows.push(`UP${i},${(2.5 + i * 0.1).toFixed(2)},1e-12`);
+    for (let i = 0; i < 10; i += 1) rows.push(`DN${i},${(-2.5 - i * 0.1).toFixed(2)},1e-12`);
+    for (let i = 0; i < 10; i += 1) rows.push(`NOM${i},1.50,0.03`);
+    for (let i = 30; i < 50000; i += 1) {
+      const fc = (((i * 37) % 100) / 100 - 0.5) * 1.2;
+      rows.push(`NS${i},${fc.toFixed(2)},0.65`);
+    }
+    const res = analyzeVolcanoCsv(rows.join('\n'), { qThresh: 0.05, fcMin: 1.0 });
+    expect(res.error).toBeUndefined();
+    expect(res.totalGenes).toBe(50000);
+    expect(res.significantUp).toBe(10);
+    expect(res.significantDown).toBe(10);
+    expect(res.nominalOnlyCount).toBe(10);
+
+    const svg = renderVolcanoSvg(res);
+    const circleCount = (svg.match(/<circle\b/g) ?? []).length;
+    expect(circleCount).toBe(2030); // 2000 downsampled ns + 30 highlighted (10 up + 10 down + 10 nominal)
+    expect(svg).toContain('bg ns downsampled (2000/49970 plotted)');
+  });
 });
