@@ -28,6 +28,49 @@ const ep1: ChapterEpisode<ChemActors> = {
     await c.caption('Reaching a full valence shell drives atoms to transfer or share electrons.', 2, 3);
     await c.wait(2.1);
 
+    await c.experiment({
+      title: 'Complete the Valence Octet',
+      instruction: 'Observe how partial valence shells (1–7 e⁻) stay chemically reactive, then dial to a filled 8-electron octet.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Stable Octet',
+      sliders: [
+        {
+          id: 'valence',
+          label: 'Outer-Shell Valence Electrons',
+          min: 1,
+          max: 8,
+          step: 1,
+          value: 7,
+          unit: ' e⁻',
+          onChange: (v) => c.stage.setParam((v - 1) / 7),
+        },
+      ],
+      evaluate: ({ valence }) => {
+        if (valence <= 2) {
+          return {
+            status: 'fail',
+            zoneId: 'electron-donor',
+            headline: `${valence} Valence e⁻ — Reactive Donor (Unstable)`,
+            detail: 'Like Sodium (1 e⁻), loosely held outer electrons are readily surrendered during reactions.',
+          };
+        }
+        if (valence < 8) {
+          return {
+            status: 'fail',
+            zoneId: 'incomplete-octet',
+            headline: `${valence}/8 Valence e⁻ — Incomplete Octet`,
+            detail: `Still needs ${8 - valence} electron(s) via ionic transfer or covalent sharing to reach a low-energy noble-gas shell.`,
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'filled-octet',
+          headline: '8/8 Filled Octet — Chemically Inert!',
+          detail: 'A complete outer valence shell mimics a noble gas (Ar/Ne), leaving no energetic drive to gain, lose, or share electrons.',
+        };
+      },
+    });
+
     await c.transferChallenge({
       scenario: 'A deep-sea diver’s breathing mix replaces nitrogen with Helium (2 valence e⁻, full 1s shell) or Argon (8 valence e⁻, full 3s/3p shell) because they do not react with lung tissue.',
       prompt: 'Why are noble gases chemically inert while neighboring Sodium (1 valence e⁻) explodes on contact with water?',

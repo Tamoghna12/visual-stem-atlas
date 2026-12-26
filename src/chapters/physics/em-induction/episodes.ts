@@ -241,6 +241,49 @@ const ep3: ChapterEpisode<EmActors> = {
     await c.caption('Push a North pole IN and the coil’s induced current creates a repelling North face; pull it OUT and the coil attracts it back.', 1, 3);
     await c.wait(2.2);
 
+    await c.experiment({
+      title: 'Test Lenz’s Law Opposition',
+      instruction: 'Hold the magnet stationary (zero flux change), then plunge it swiftly to induce an opposing Lenz magnetic pushback.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Opposing Pushback',
+      sliders: [
+        {
+          id: 'plungeRate',
+          label: 'Magnet Speed (|dΦ_B / dt|)',
+          min: 0,
+          max: 100,
+          step: 5,
+          value: 0,
+          unit: '%',
+          onChange: (v) => c.stage.setMagnetX(-0.75 + (v / 100) * 1.1),
+        },
+      ],
+      evaluate: ({ plungeRate }) => {
+        if (plungeRate < 20) {
+          return {
+            status: 'fail',
+            zoneId: 'no-flux-change',
+            headline: 'Zero Motion — Zero Induced Current',
+            detail: 'Even a strong stationary magnet yields dΦ_B/dt = 0, so no eddy current or Lenz braking force develops.',
+          };
+        }
+        if (plungeRate < 55) {
+          return {
+            status: 'fail',
+            zoneId: 'weak-pushback',
+            headline: `Weak Pushback (${plungeRate}%) — Modest Braking`,
+            detail: 'Slow flux change induces only slight opposing EMF (−N dΦ_B/dt). Increase speed to feel strong Lenz opposition.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'lenz-opposition',
+          headline: `Strong Opposing Field (${plungeRate}%) — Braking Active!`,
+          detail: 'Rapid flux change induces strong circular currents whose B_induced pushes back to conserve energy.',
+        };
+      },
+    });
+
     await c.transferChallenge({
       scenario: 'Roller Coaster Magnetic Brakes & EVs',
       prompt: 'A heavy neodymium magnet dropped straight down a vertical copper pipe falls weirdly slowly — even though copper is non-magnetic. What brakes the magnet?',
@@ -298,6 +341,54 @@ const ep4: ChapterEpisode<EmActors> = {
 
     await c.caption('Maxwell united electricity and magnetism: a changing B induces E, and a changing E induces B — forever leapfrogging through vacuum!', 0, 3);
     await c.wait(2.3);
+
+    await c.experiment({
+      title: 'Couple E and B Fields in Vacuum',
+      instruction: 'Misalign the phase offset between oscillating E and B fields (breaking self-regeneration), then lock in 0° in-phase propagation.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In EM Wave',
+      sliders: [
+        {
+          id: 'phaseOffset',
+          label: 'E–B Phase Offset',
+          min: 0,
+          max: 90,
+          step: 15,
+          value: 90,
+          unit: '°',
+          onChange: (v) => c.stage.setWaveSpeed(v === 0 ? 1.2 : 0.35),
+        },
+        {
+          id: 'speedMult',
+          label: 'Wave Speed Multiplier',
+          min: 0.3,
+          max: 2.2,
+          step: 0.1,
+          value: 1.0,
+          unit: '×',
+          onChange: (v) => {
+            spd = v;
+            c.stage.setWaveSpeed(v);
+          },
+        },
+      ],
+      evaluate: ({ phaseOffset }) => {
+        if (phaseOffset > 15) {
+          return {
+            status: 'fail',
+            zoneId: 'fields-decoupled',
+            headline: `Out of Phase (${phaseOffset}°) — Self-Regeneration Fails`,
+            detail: 'A vacuum electromagnetic wave requires perpendicular E and B fields oscillating together in phase to sustain travel at c.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'em-wave-propagating',
+          headline: 'In-Phase Coupling (0°) — Racing at c!',
+          detail: 'Changing E and perpendicular B mutually regenerate each other across empty vacuum with zero material medium needed.',
+        };
+      },
+    });
 
     await c.transferChallenge({
       scenario: 'Space Communications & Polarized Sunglasses',

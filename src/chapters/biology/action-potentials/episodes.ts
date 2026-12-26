@@ -60,6 +60,53 @@ const ep1: ChapterEpisode<NeuronActors> = {
       'Check the gradient — Na⁺ is concentrated outside and attracted to the negative interior, so it surges INSIDE.',
     );
 
+    await c.experiment({
+      title: 'Charge the Resting Ion Battery',
+      instruction: 'Simulate ouabain poisoning (0% pump activity) to watch the resting gradient drain toward 0 mV, then restore ATP-driven Na⁺/K⁺ pumping to hold −70 mV.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Resting Battery',
+      sliders: [
+        {
+          id: 'pump',
+          label: 'Na⁺/K⁺-ATPase Pump Activity',
+          min: 0,
+          max: 100,
+          step: 5,
+          value: 20,
+          unit: '%',
+          onChange: (v) => {
+            c.stage.setPhase(v < 50 ? 0.42 : 0);
+            drawVmPlot(c, v < 50 ? 0.42 : 0, c.stage);
+          },
+        },
+      ],
+      evaluate: ({ pump }) => {
+        const vm = Math.round(-70 * (pump / 100));
+        if (pump < 45) {
+          return {
+            status: 'fail',
+            zoneId: 'battery-collapsed',
+            headline: `Gradient Collapsed (~${vm} mV) — Neuron Silenced`,
+            detail: 'Without ATP-driven 3 Na⁺ out / 2 K⁺ in pumping, ion gradients dissipate and resting potential drifts toward 0 mV.',
+          };
+        }
+        if (pump < 80) {
+          return {
+            status: 'fail',
+            zoneId: 'partial-charge',
+            headline: `Weakly Polarized (~${vm} mV) — Unstable Rest`,
+            detail: 'Pump activity is too low to keep the membrane reliably hyperpolarized below the −55 mV firing threshold.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'resting-charged',
+          headline: `Resting Battery Charged (${vm} mV)!`,
+          detail: 'Strong 3 Na⁺ out / 2 K⁺ in pumping sustains steep electrochemical gradients ready to drive an all-or-none spike.',
+        };
+      },
+    });
+
     await c.transferChallenge({
       scenario: 'A plant toxin called ouabain blocks the Na⁺/K⁺-ATPase pump in cultured neurons. Over several hours of firing, ion concentrations gradually equalize on both sides of the membrane and the resting potential drifts from −70 mV toward 0 mV.',
       prompt: 'Why does blocking the 3-Na⁺-out / 2-K⁺-in pump eventually silence the neuron’s ability to fire action potentials?',

@@ -133,6 +133,50 @@ const ep2: ChapterEpisode<OrbitalsActors> = {
     await c.caption('Because those electron clouds span ABOVE and BELOW the bond axis, twisting the bond breaks the parallel overlap!', 1, 3);
     await c.wait(2.3);
 
+    await c.experiment({
+      title: 'Twist the C=C π-Bond',
+      instruction: 'Rotate one carbon’s p-orbital toward 90° to break sideways π overlap, then return near 0° to restore the locked double bond.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Parallel π Bond',
+      sliders: [
+        {
+          id: 'twistDeg',
+          label: 'p-Orbital Twist Angle',
+          min: 0,
+          max: 90,
+          step: 5,
+          value: 75,
+          unit: '°',
+          onChange: (v) => c.stage.setRotationDeg(v),
+        },
+      ],
+      evaluate: ({ twistDeg }) => {
+        const overlap = Math.cos((twistDeg * Math.PI) / 180);
+        if (twistDeg >= 65) {
+          return {
+            status: 'fail',
+            zoneId: 'pi-broken',
+            headline: `π Overlap Collapsed (cos θ ≈ ${overlap.toFixed(2)})`,
+            detail: 'Orthogonal p-orbitals cannot overlap sideways — breaking the π bond (~260 kJ/mol barrier in C=C).',
+          };
+        }
+        if (twistDeg > 20) {
+          return {
+            status: 'fail',
+            zoneId: 'pi-strained',
+            headline: `Strained Twist (${twistDeg}°, overlap ${Math.round(overlap * 100)}%)`,
+            detail: 'Partial misalignment weakens π electron sharing and raises potential energy steeply.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'pi-intact',
+          headline: `Parallel π Overlap Intact (${Math.round(overlap * 100)}%)!`,
+          detail: 'Parallel p-orbitals merge continuously above and below the bond axis, locking cis/trans geometry.',
+        };
+      },
+    });
+
     await c.transferChallenge({
       scenario: 'In your retina, a molecule called 11-cis-retinal sits locked in a bent shape around a C=C double bond until a single photon of light hits it, snapping it straight into all-trans-retinal and firing a visual nerve signal.',
       prompt: 'Why does retinal stay locked in the bent cis shape in the dark instead of freely spinning into the straight trans shape at body temperature?',

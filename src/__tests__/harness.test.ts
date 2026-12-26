@@ -91,7 +91,8 @@ describe('Headless Simulation Core (All 27 Chapters / 110 Labs)', () => {
 
     expect(checkedEpisodes).toBe(TOTAL_EPISODES_COUNT);
     expect(checkedEpisodes).toBe(110);
-    expect(evaluatedLabs).toBeGreaterThanOrEqual(80);
+    expect(evaluatedLabs).toBe(TOTAL_EPISODES_COUNT);
+    expect(evaluatedLabs).toBe(110);
   }, 15000);
 
   it('produces exact fail/pass diagnostics and deep links for donor-cell-leakage', async () => {

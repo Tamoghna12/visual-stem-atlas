@@ -32,6 +32,40 @@ const ep1: ChapterEpisode<PhysicsActors> = {
     await c.caption('Now particles oscillate parallel to wave travel, creating traveling compression pulses.', 3, 4);
     await c.wait(2.2);
 
+    await c.experiment({
+      title: 'Test S-Wave vs P-Wave Transmission',
+      instruction: 'Drop shear rigidity to 0 (liquid outer core) to watch transverse S-waves get blocked, then restore a solid medium transmitting both.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Solid Transmission',
+      sliders: [
+        {
+          id: 'rigidity',
+          label: 'Medium Shear Rigidity (0=Liquid, 1=Solid)',
+          min: 0,
+          max: 1,
+          step: 0.25,
+          value: 0,
+          onChange: (v) => c.stage.setMode(v < 0.5 ? 'longitudinal' : 'transverse'),
+        },
+      ],
+      evaluate: ({ rigidity }) => {
+        if (rigidity < 0.5) {
+          return {
+            status: 'fail',
+            zoneId: 's-wave-shadow',
+            headline: 'Liquid Medium — S-Wave Shadow Zone',
+            detail: 'Liquids support longitudinal compression (P-waves) but lack shear rigidity, blocking transverse S-waves completely.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'both-waves-pass',
+          headline: 'Solid Medium — Both P & S Waves Transmit!',
+          detail: 'Elastic shear restoring force allows transverse particle oscillation while compression carries longitudinal waves.',
+        };
+      },
+    });
+
     await c.transferChallenge({
       scenario: 'Seismology & Earth’s Core',
       prompt: 'During an earthquake, transverse S-waves disappear completely when they hit Earth’s liquid outer core, while longitudinal P-waves pass right through. Why?',

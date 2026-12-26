@@ -230,6 +230,58 @@ const ep2: ChapterEpisode<CentralDogmaActors> = {
     await c.caption('Transcribed! Your mRNA strand A–U–G–C glides out through the nuclear pore into the cytoplasm.', 4, 5);
     await c.wait(2.1);
 
+    await c.experiment({
+      title: 'Check RNA Base-Pairing Chemistry',
+      instruction: 'Test unzipping a closed promoter (too tight) or mistakenly using DNA Thymine (T), then switch to open bubble + RNA Uracil (U) pairing.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Valid mRNA',
+      sliders: [
+        {
+          id: 'bubble',
+          label: 'Transcription Bubble Opening',
+          min: 0,
+          max: 100,
+          step: 5,
+          value: 20,
+          unit: '%',
+          onChange: (v) => c.helix.setUnzip(v / 100),
+        },
+        {
+          id: 'useUracil',
+          label: 'Nucleotide Opposite A (0=Thymine T, 1=Uracil U)',
+          min: 0,
+          max: 1,
+          step: 1,
+          value: 0,
+          onChange: () => {},
+        },
+      ],
+      evaluate: ({ bubble, useUracil }) => {
+        if (bubble < 55) {
+          return {
+            status: 'fail',
+            zoneId: 'promoter-closed',
+            headline: 'Promoter Closed — Polymerase Blocked',
+            detail: 'DNA strands remain tightly zipped, so RNA Polymerase cannot read the template base sequence.',
+          };
+        }
+        if (useUracil < 0.5) {
+          return {
+            status: 'fail',
+            zoneId: 'dna-thymine-error',
+            headline: 'Chemistry Error — Thymine Used in RNA',
+            detail: 'RNA incorporates Uracil (U), never Thymine (T), opposite DNA Adenine (A).',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'mrna-transcribed',
+          headline: 'Valid Transcript — 5′-AUGC-3′ Synthesized!',
+          detail: 'Open transcription bubble with A→U, T→A, C→G, G→C pairing builds clean export-ready mRNA.',
+        };
+      },
+    });
+
     await c.transferChallenge({
       scenario: 'A sequencing lab reads a short stretch of the DNA template strand inside a human gene as 3′-A–A–C–T–G–5′ and needs to predict the complementary mRNA transcript RNA Polymerase will synthesize.',
       prompt: 'What 5′→3′ mRNA sequence will RNA Polymerase build from DNA template 3′-A–A–C–T–G-5′?',
@@ -317,6 +369,50 @@ const ep3: ChapterEpisode<CentralDogmaActors> = {
 
     await c.caption('Seamless ligation! Only the expressed exons remain in the mature mRNA headed to the ribosome.', 4, 5);
     await c.wait(2.1);
+
+    await c.experiment({
+      title: 'Tune Spliceosome Excision',
+      instruction: 'Compare intron retention (too little cutting) and exon skipping (over-cutting) before dialing in clean intron-only excision.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Mature mRNA',
+      sliders: [
+        {
+          id: 'excision',
+          label: 'Spliceosome Cut Target (0=Retain Intron, 1=Excise Intron Only, 2=Skip Exon)',
+          min: 0,
+          max: 2,
+          step: 1,
+          value: 0,
+          onChange: (v) => {
+            if (v >= 1) c.mrna.spliceIntrons();
+          },
+        },
+      ],
+      evaluate: ({ excision }) => {
+        if (excision < 0.5) {
+          return {
+            status: 'fail',
+            zoneId: 'intron-retained',
+            headline: 'Intron Retained — Garbled Reading Frame',
+            detail: 'Leaving non-coding intron bases inside the transcript inserts junk amino acids or premature STOP codons.',
+          };
+        }
+        if (excision > 1.5) {
+          return {
+            status: 'fail',
+            zoneId: 'exon-skipped',
+            headline: 'Exon Deleted — Truncated Protein',
+            detail: 'Over-splicing removes coding exon sequence, losing essential protein domains.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'clean-splice',
+          headline: 'Clean Lariat Excision — Exons Joined!',
+          detail: 'All intervening intron bases are removed as a lariat loop and flanking coding exons are welded seamlessly.',
+        };
+      },
+    });
 
     await c.transferChallenge({
       scenario: 'Humans have only ~20,000 protein-coding genes — roughly the same count as a tiny microscopic roundworm — yet human cells manufacture over 100,000 distinct proteins across brain, muscle, and immune tissues.',
@@ -428,6 +524,41 @@ const ep4: ChapterEpisode<CentralDogmaActors> = {
     c.hint(null);
     await c.caption('Locked in! AUG starts translation with Methionine and defines every downstream triplet boundary.', 4, 5);
     await c.wait(2.0);
+
+    await c.experiment({
+      title: 'Shift the Triplet Reading Frame',
+      instruction: 'Slide the ribosome reading-frame offset by +1 or +2 bases to watch every downstream codon scramble, then align frame 0 on AUG.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Reading Frame',
+      sliders: [
+        {
+          id: 'frameShift',
+          label: 'Reading-Frame Offset',
+          min: 0,
+          max: 2,
+          step: 1,
+          value: 1,
+          unit: ' nt',
+          onChange: (v) => c.mrna.highlightCodon(v === 0 ? 0 : 1),
+        },
+      ],
+      evaluate: ({ frameShift }) => {
+        if (frameShift > 0) {
+          return {
+            status: 'fail',
+            zoneId: 'frameshift-mutation',
+            headline: `Frameshift (+${frameShift} nt) — Every Codon Scrambled`,
+            detail: 'Because RNA is read in non-overlapping triplets, shifting by 1 or 2 nucleotides alters every downstream amino acid.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'in-frame-aug',
+          headline: 'In-Frame (+0 nt) — Locked on AUG!',
+          detail: 'Zero offset keeps AUG|GAU|UGU|UAA grouped into the intended triplets for accurate protein synthesis.',
+        };
+      },
+    });
 
     await c.transferChallenge({
       scenario: 'During DNA replication, a mutation accidentally deletes a SINGLE nucleotide right after the AUG start codon of a 300-amino-acid enzyme, whereas a second mutation deletes THREE consecutive nucleotides in the same spot.',
@@ -542,6 +673,41 @@ const ep5: ChapterEpisode<CentralDogmaActors> = {
     c.audio.chime();
     await c.caption('UAA signals STOP! A release factor enters instead of a tRNA, freeing the finished polypeptide.', 4, 5);
     await c.wait(2.1);
+
+    await c.experiment({
+      title: 'Verify tRNA Anticodon Docking',
+      instruction: 'Misalign the codon–anticodon match count to watch translation stall, then match all 3 complementary base pairs (A↔U, C↔G) antiparallel.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Peptide Bond',
+      sliders: [
+        {
+          id: 'matchedPairs',
+          label: 'Matched Codon–Anticodon Base Pairs',
+          min: 0,
+          max: 3,
+          step: 1,
+          value: 1,
+          unit: '/3',
+          onChange: (v) => c.ribo.setRibosomeX(-0.62 + v * 0.36),
+        },
+      ],
+      evaluate: ({ matchedPairs }) => {
+        if (matchedPairs < 3) {
+          return {
+            status: 'fail',
+            zoneId: 'trna-mismatch',
+            headline: `Mismatch (${matchedPairs}/3 Pairs) — tRNA Rejected`,
+            detail: 'Weak hydrogen bonding fails ribosomal proofreading, preventing incorrect amino acids from entering the chain.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'trna-locked',
+          headline: 'Exact 3/3 Antiparallel Match — Bond Formed!',
+          detail: 'All three codon–anticodon Watson–Crick pairs click in, catalyzing peptide bond formation and advancing the ribosome.',
+        };
+      },
+    });
 
     await c.transferChallenge({
       scenario: 'In a classic 1962 biochemistry experiment (Chapeville & Lipmann), researchers chemically converted cysteine already attached to a cysteine-tRNA into alanine without altering its anticodon.',

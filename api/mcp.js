@@ -2504,6 +2504,58 @@ var init_episodes = __esm({
         c.audio.chime();
         await c.caption("Transcribed! Your mRNA strand A\u2013U\u2013G\u2013C glides out through the nuclear pore into the cytoplasm.", 4, 5);
         await c.wait(2.1);
+        await c.experiment({
+          title: "Check RNA Base-Pairing Chemistry",
+          instruction: "Test unzipping a closed promoter (too tight) or mistakenly using DNA Thymine (T), then switch to open bubble + RNA Uracil (U) pairing.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Valid mRNA",
+          sliders: [
+            {
+              id: "bubble",
+              label: "Transcription Bubble Opening",
+              min: 0,
+              max: 100,
+              step: 5,
+              value: 20,
+              unit: "%",
+              onChange: (v) => c.helix.setUnzip(v / 100)
+            },
+            {
+              id: "useUracil",
+              label: "Nucleotide Opposite A (0=Thymine T, 1=Uracil U)",
+              min: 0,
+              max: 1,
+              step: 1,
+              value: 0,
+              onChange: () => {
+              }
+            }
+          ],
+          evaluate: ({ bubble, useUracil }) => {
+            if (bubble < 55) {
+              return {
+                status: "fail",
+                zoneId: "promoter-closed",
+                headline: "Promoter Closed \u2014 Polymerase Blocked",
+                detail: "DNA strands remain tightly zipped, so RNA Polymerase cannot read the template base sequence."
+              };
+            }
+            if (useUracil < 0.5) {
+              return {
+                status: "fail",
+                zoneId: "dna-thymine-error",
+                headline: "Chemistry Error \u2014 Thymine Used in RNA",
+                detail: "RNA incorporates Uracil (U), never Thymine (T), opposite DNA Adenine (A)."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "mrna-transcribed",
+              headline: "Valid Transcript \u2014 5\u2032-AUGC-3\u2032 Synthesized!",
+              detail: "Open transcription bubble with A\u2192U, T\u2192A, C\u2192G, G\u2192C pairing builds clean export-ready mRNA."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "A sequencing lab reads a short stretch of the DNA template strand inside a human gene as 3\u2032-A\u2013A\u2013C\u2013T\u2013G\u20135\u2032 and needs to predict the complementary mRNA transcript RNA Polymerase will synthesize.",
           prompt: "What 5\u2032\u21923\u2032 mRNA sequence will RNA Polymerase build from DNA template 3\u2032-A\u2013A\u2013C\u2013T\u2013G-5\u2032?",
@@ -2581,6 +2633,49 @@ var init_episodes = __esm({
         c.audio.chime();
         await c.caption("Seamless ligation! Only the expressed exons remain in the mature mRNA headed to the ribosome.", 4, 5);
         await c.wait(2.1);
+        await c.experiment({
+          title: "Tune Spliceosome Excision",
+          instruction: "Compare intron retention (too little cutting) and exon skipping (over-cutting) before dialing in clean intron-only excision.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Mature mRNA",
+          sliders: [
+            {
+              id: "excision",
+              label: "Spliceosome Cut Target (0=Retain Intron, 1=Excise Intron Only, 2=Skip Exon)",
+              min: 0,
+              max: 2,
+              step: 1,
+              value: 0,
+              onChange: (v) => {
+                if (v >= 1) c.mrna.spliceIntrons();
+              }
+            }
+          ],
+          evaluate: ({ excision }) => {
+            if (excision < 0.5) {
+              return {
+                status: "fail",
+                zoneId: "intron-retained",
+                headline: "Intron Retained \u2014 Garbled Reading Frame",
+                detail: "Leaving non-coding intron bases inside the transcript inserts junk amino acids or premature STOP codons."
+              };
+            }
+            if (excision > 1.5) {
+              return {
+                status: "fail",
+                zoneId: "exon-skipped",
+                headline: "Exon Deleted \u2014 Truncated Protein",
+                detail: "Over-splicing removes coding exon sequence, losing essential protein domains."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "clean-splice",
+              headline: "Clean Lariat Excision \u2014 Exons Joined!",
+              detail: "All intervening intron bases are removed as a lariat loop and flanking coding exons are welded seamlessly."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "Humans have only ~20,000 protein-coding genes \u2014 roughly the same count as a tiny microscopic roundworm \u2014 yet human cells manufacture over 100,000 distinct proteins across brain, muscle, and immune tissues.",
           prompt: "How does pre-mRNA splicing allow a single gene to produce different specialized proteins in different organs?",
@@ -2681,6 +2776,40 @@ var init_episodes = __esm({
         c.hint(null);
         await c.caption("Locked in! AUG starts translation with Methionine and defines every downstream triplet boundary.", 4, 5);
         await c.wait(2);
+        await c.experiment({
+          title: "Shift the Triplet Reading Frame",
+          instruction: "Slide the ribosome reading-frame offset by +1 or +2 bases to watch every downstream codon scramble, then align frame 0 on AUG.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Reading Frame",
+          sliders: [
+            {
+              id: "frameShift",
+              label: "Reading-Frame Offset",
+              min: 0,
+              max: 2,
+              step: 1,
+              value: 1,
+              unit: " nt",
+              onChange: (v) => c.mrna.highlightCodon(v === 0 ? 0 : 1)
+            }
+          ],
+          evaluate: ({ frameShift }) => {
+            if (frameShift > 0) {
+              return {
+                status: "fail",
+                zoneId: "frameshift-mutation",
+                headline: `Frameshift (+${frameShift} nt) \u2014 Every Codon Scrambled`,
+                detail: "Because RNA is read in non-overlapping triplets, shifting by 1 or 2 nucleotides alters every downstream amino acid."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "in-frame-aug",
+              headline: "In-Frame (+0 nt) \u2014 Locked on AUG!",
+              detail: "Zero offset keeps AUG|GAU|UGU|UAA grouped into the intended triplets for accurate protein synthesis."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "During DNA replication, a mutation accidentally deletes a SINGLE nucleotide right after the AUG start codon of a 300-amino-acid enzyme, whereas a second mutation deletes THREE consecutive nucleotides in the same spot.",
           prompt: "Why is deleting 1 nucleotide almost always catastrophic, whereas deleting 3 nucleotides often leaves most of the protein readable?",
@@ -2781,6 +2910,40 @@ var init_episodes = __esm({
         c.audio.chime();
         await c.caption("UAA signals STOP! A release factor enters instead of a tRNA, freeing the finished polypeptide.", 4, 5);
         await c.wait(2.1);
+        await c.experiment({
+          title: "Verify tRNA Anticodon Docking",
+          instruction: "Misalign the codon\u2013anticodon match count to watch translation stall, then match all 3 complementary base pairs (A\u2194U, C\u2194G) antiparallel.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Peptide Bond",
+          sliders: [
+            {
+              id: "matchedPairs",
+              label: "Matched Codon\u2013Anticodon Base Pairs",
+              min: 0,
+              max: 3,
+              step: 1,
+              value: 1,
+              unit: "/3",
+              onChange: (v) => c.ribo.setRibosomeX(-0.62 + v * 0.36)
+            }
+          ],
+          evaluate: ({ matchedPairs }) => {
+            if (matchedPairs < 3) {
+              return {
+                status: "fail",
+                zoneId: "trna-mismatch",
+                headline: `Mismatch (${matchedPairs}/3 Pairs) \u2014 tRNA Rejected`,
+                detail: "Weak hydrogen bonding fails ribosomal proofreading, preventing incorrect amino acids from entering the chain."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "trna-locked",
+              headline: "Exact 3/3 Antiparallel Match \u2014 Bond Formed!",
+              detail: "All three codon\u2013anticodon Watson\u2013Crick pairs click in, catalyzing peptide bond formation and advancing the ribosome."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "In a classic 1962 biochemistry experiment (Chapeville & Lipmann), researchers chemically converted cysteine already attached to a cysteine-tRNA into alanine without altering its anticodon.",
           prompt: "When a ribosome encounters the cysteine codon UGU on an mRNA strand, which amino acid gets inserted into the growing protein?",
@@ -3907,6 +4070,52 @@ var init_episodes2 = __esm({
           "Right on! Both concentration and electric pull drive Na\u207A rushing inward.",
           "Check the gradient \u2014 Na\u207A is concentrated outside and attracted to the negative interior, so it surges INSIDE."
         );
+        await c.experiment({
+          title: "Charge the Resting Ion Battery",
+          instruction: "Simulate ouabain poisoning (0% pump activity) to watch the resting gradient drain toward 0 mV, then restore ATP-driven Na\u207A/K\u207A pumping to hold \u221270 mV.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Resting Battery",
+          sliders: [
+            {
+              id: "pump",
+              label: "Na\u207A/K\u207A-ATPase Pump Activity",
+              min: 0,
+              max: 100,
+              step: 5,
+              value: 20,
+              unit: "%",
+              onChange: (v) => {
+                c.stage.setPhase(v < 50 ? 0.42 : 0);
+                drawVmPlot(c, v < 50 ? 0.42 : 0, c.stage);
+              }
+            }
+          ],
+          evaluate: ({ pump }) => {
+            const vm = Math.round(-70 * (pump / 100));
+            if (pump < 45) {
+              return {
+                status: "fail",
+                zoneId: "battery-collapsed",
+                headline: `Gradient Collapsed (~${vm} mV) \u2014 Neuron Silenced`,
+                detail: "Without ATP-driven 3 Na\u207A out / 2 K\u207A in pumping, ion gradients dissipate and resting potential drifts toward 0 mV."
+              };
+            }
+            if (pump < 80) {
+              return {
+                status: "fail",
+                zoneId: "partial-charge",
+                headline: `Weakly Polarized (~${vm} mV) \u2014 Unstable Rest`,
+                detail: "Pump activity is too low to keep the membrane reliably hyperpolarized below the \u221255 mV firing threshold."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "resting-charged",
+              headline: `Resting Battery Charged (${vm} mV)!`,
+              detail: "Strong 3 Na\u207A out / 2 K\u207A in pumping sustains steep electrochemical gradients ready to drive an all-or-none spike."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "A plant toxin called ouabain blocks the Na\u207A/K\u207A-ATPase pump in cultured neurons. Over several hours of firing, ion concentrations gradually equalize on both sides of the membrane and the resting potential drifts from \u221270 mV toward 0 mV.",
           prompt: "Why does blocking the 3-Na\u207A-out / 2-K\u207A-in pump eventually silence the neuron\u2019s ability to fire action potentials?",
@@ -9471,6 +9680,48 @@ var init_episodes9 = __esm({
         await c.wait(2.3);
         await c.caption("Reaching a full valence shell drives atoms to transfer or share electrons.", 2, 3);
         await c.wait(2.1);
+        await c.experiment({
+          title: "Complete the Valence Octet",
+          instruction: "Observe how partial valence shells (1\u20137 e\u207B) stay chemically reactive, then dial to a filled 8-electron octet.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Stable Octet",
+          sliders: [
+            {
+              id: "valence",
+              label: "Outer-Shell Valence Electrons",
+              min: 1,
+              max: 8,
+              step: 1,
+              value: 7,
+              unit: " e\u207B",
+              onChange: (v) => c.stage.setParam((v - 1) / 7)
+            }
+          ],
+          evaluate: ({ valence }) => {
+            if (valence <= 2) {
+              return {
+                status: "fail",
+                zoneId: "electron-donor",
+                headline: `${valence} Valence e\u207B \u2014 Reactive Donor (Unstable)`,
+                detail: "Like Sodium (1 e\u207B), loosely held outer electrons are readily surrendered during reactions."
+              };
+            }
+            if (valence < 8) {
+              return {
+                status: "fail",
+                zoneId: "incomplete-octet",
+                headline: `${valence}/8 Valence e\u207B \u2014 Incomplete Octet`,
+                detail: `Still needs ${8 - valence} electron(s) via ionic transfer or covalent sharing to reach a low-energy noble-gas shell.`
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "filled-octet",
+              headline: "8/8 Filled Octet \u2014 Chemically Inert!",
+              detail: "A complete outer valence shell mimics a noble gas (Ar/Ne), leaving no energetic drive to gain, lose, or share electrons."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "A deep-sea diver\u2019s breathing mix replaces nitrogen with Helium (2 valence e\u207B, full 1s shell) or Argon (8 valence e\u207B, full 3s/3p shell) because they do not react with lung tissue.",
           prompt: "Why are noble gases chemically inert while neighboring Sodium (1 valence e\u207B) explodes on contact with water?",
@@ -11017,6 +11268,49 @@ var init_episodes11 = __esm({
         await c.wait(2.3);
         await c.caption("Because those electron clouds span ABOVE and BELOW the bond axis, twisting the bond breaks the parallel overlap!", 1, 3);
         await c.wait(2.3);
+        await c.experiment({
+          title: "Twist the C=C \u03C0-Bond",
+          instruction: "Rotate one carbon\u2019s p-orbital toward 90\xB0 to break sideways \u03C0 overlap, then return near 0\xB0 to restore the locked double bond.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Parallel \u03C0 Bond",
+          sliders: [
+            {
+              id: "twistDeg",
+              label: "p-Orbital Twist Angle",
+              min: 0,
+              max: 90,
+              step: 5,
+              value: 75,
+              unit: "\xB0",
+              onChange: (v) => c.stage.setRotationDeg(v)
+            }
+          ],
+          evaluate: ({ twistDeg }) => {
+            const overlap = Math.cos(twistDeg * Math.PI / 180);
+            if (twistDeg >= 65) {
+              return {
+                status: "fail",
+                zoneId: "pi-broken",
+                headline: `\u03C0 Overlap Collapsed (cos \u03B8 \u2248 ${overlap.toFixed(2)})`,
+                detail: "Orthogonal p-orbitals cannot overlap sideways \u2014 breaking the \u03C0 bond (~260 kJ/mol barrier in C=C)."
+              };
+            }
+            if (twistDeg > 20) {
+              return {
+                status: "fail",
+                zoneId: "pi-strained",
+                headline: `Strained Twist (${twistDeg}\xB0, overlap ${Math.round(overlap * 100)}%)`,
+                detail: "Partial misalignment weakens \u03C0 electron sharing and raises potential energy steeply."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "pi-intact",
+              headline: `Parallel \u03C0 Overlap Intact (${Math.round(overlap * 100)}%)!`,
+              detail: "Parallel p-orbitals merge continuously above and below the bond axis, locking cis/trans geometry."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "In your retina, a molecule called 11-cis-retinal sits locked in a bent shape around a C=C double bond until a single photon of light hits it, snapping it straight into all-trans-retinal and firing a visual nerve signal.",
           prompt: "Why does retinal stay locked in the bent cis shape in the dark instead of freely spinning into the straight trans shape at body temperature?",
@@ -12518,6 +12812,39 @@ var init_episodes13 = __esm({
         c.audio.chime();
         await c.caption("Now particles oscillate parallel to wave travel, creating traveling compression pulses.", 3, 4);
         await c.wait(2.2);
+        await c.experiment({
+          title: "Test S-Wave vs P-Wave Transmission",
+          instruction: "Drop shear rigidity to 0 (liquid outer core) to watch transverse S-waves get blocked, then restore a solid medium transmitting both.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Solid Transmission",
+          sliders: [
+            {
+              id: "rigidity",
+              label: "Medium Shear Rigidity (0=Liquid, 1=Solid)",
+              min: 0,
+              max: 1,
+              step: 0.25,
+              value: 0,
+              onChange: (v) => c.stage.setMode(v < 0.5 ? "longitudinal" : "transverse")
+            }
+          ],
+          evaluate: ({ rigidity }) => {
+            if (rigidity < 0.5) {
+              return {
+                status: "fail",
+                zoneId: "s-wave-shadow",
+                headline: "Liquid Medium \u2014 S-Wave Shadow Zone",
+                detail: "Liquids support longitudinal compression (P-waves) but lack shear rigidity, blocking transverse S-waves completely."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "both-waves-pass",
+              headline: "Solid Medium \u2014 Both P & S Waves Transmit!",
+              detail: "Elastic shear restoring force allows transverse particle oscillation while compression carries longitudinal waves."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "Seismology & Earth\u2019s Core",
           prompt: "During an earthquake, transverse S-waves disappear completely when they hit Earth\u2019s liquid outer core, while longitudinal P-waves pass right through. Why?",
@@ -14172,6 +14499,48 @@ var init_episodes15 = __esm({
         await c.wait(2.1);
         await c.caption("Push a North pole IN and the coil\u2019s induced current creates a repelling North face; pull it OUT and the coil attracts it back.", 1, 3);
         await c.wait(2.2);
+        await c.experiment({
+          title: "Test Lenz\u2019s Law Opposition",
+          instruction: "Hold the magnet stationary (zero flux change), then plunge it swiftly to induce an opposing Lenz magnetic pushback.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Opposing Pushback",
+          sliders: [
+            {
+              id: "plungeRate",
+              label: "Magnet Speed (|d\u03A6_B / dt|)",
+              min: 0,
+              max: 100,
+              step: 5,
+              value: 0,
+              unit: "%",
+              onChange: (v) => c.stage.setMagnetX(-0.75 + v / 100 * 1.1)
+            }
+          ],
+          evaluate: ({ plungeRate }) => {
+            if (plungeRate < 20) {
+              return {
+                status: "fail",
+                zoneId: "no-flux-change",
+                headline: "Zero Motion \u2014 Zero Induced Current",
+                detail: "Even a strong stationary magnet yields d\u03A6_B/dt = 0, so no eddy current or Lenz braking force develops."
+              };
+            }
+            if (plungeRate < 55) {
+              return {
+                status: "fail",
+                zoneId: "weak-pushback",
+                headline: `Weak Pushback (${plungeRate}%) \u2014 Modest Braking`,
+                detail: "Slow flux change induces only slight opposing EMF (\u2212N d\u03A6_B/dt). Increase speed to feel strong Lenz opposition."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "lenz-opposition",
+              headline: `Strong Opposing Field (${plungeRate}%) \u2014 Braking Active!`,
+              detail: "Rapid flux change induces strong circular currents whose B_induced pushes back to conserve energy."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "Roller Coaster Magnetic Brakes & EVs",
           prompt: "A heavy neodymium magnet dropped straight down a vertical copper pipe falls weirdly slowly \u2014 even though copper is non-magnetic. What brakes the magnet?",
@@ -14226,6 +14595,53 @@ var init_episodes15 = __esm({
         ]);
         await c.caption("Maxwell united electricity and magnetism: a changing B induces E, and a changing E induces B \u2014 forever leapfrogging through vacuum!", 0, 3);
         await c.wait(2.3);
+        await c.experiment({
+          title: "Couple E and B Fields in Vacuum",
+          instruction: "Misalign the phase offset between oscillating E and B fields (breaking self-regeneration), then lock in 0\xB0 in-phase propagation.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In EM Wave",
+          sliders: [
+            {
+              id: "phaseOffset",
+              label: "E\u2013B Phase Offset",
+              min: 0,
+              max: 90,
+              step: 15,
+              value: 90,
+              unit: "\xB0",
+              onChange: (v) => c.stage.setWaveSpeed(v === 0 ? 1.2 : 0.35)
+            },
+            {
+              id: "speedMult",
+              label: "Wave Speed Multiplier",
+              min: 0.3,
+              max: 2.2,
+              step: 0.1,
+              value: 1,
+              unit: "\xD7",
+              onChange: (v) => {
+                spd = v;
+                c.stage.setWaveSpeed(v);
+              }
+            }
+          ],
+          evaluate: ({ phaseOffset }) => {
+            if (phaseOffset > 15) {
+              return {
+                status: "fail",
+                zoneId: "fields-decoupled",
+                headline: `Out of Phase (${phaseOffset}\xB0) \u2014 Self-Regeneration Fails`,
+                detail: "A vacuum electromagnetic wave requires perpendicular E and B fields oscillating together in phase to sustain travel at c."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "em-wave-propagating",
+              headline: "In-Phase Coupling (0\xB0) \u2014 Racing at c!",
+              detail: "Changing E and perpendicular B mutually regenerate each other across empty vacuum with zero material medium needed."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "Space Communications & Polarized Sunglasses",
           prompt: "Radio signals from Voyager 1 travel billions of kilometers across empty space where there is no air or water. How can an electromagnetic wave propagate through total vacuum?",
@@ -15470,6 +15886,56 @@ var init_episodes17 = __esm({
         await c.caption("Watch the amber vector v: it stays locked to 1.1\xB7T(\xEE) + 0.9\xB7T(\u0135) automatically!", 1, 3);
         await c.wait(2.2);
         c.stage.setMatrix(1, 0, 0, 1);
+        await c.experiment({
+          title: "Hit Target (4, 9) via Basis Scaling",
+          instruction: "With T(\xEE)=(2,1) and T(\u0135)=(\u22121,3), try mis-scaling weights (a, b) first, then dial in v = a\xB7\xEE + b\xB7\u0135 so T(v) lands on (4, 9).",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Linear Combination",
+          sliders: [
+            {
+              id: "a",
+              label: "Weight on T(\xEE) = (2, 1)",
+              min: 0,
+              max: 5,
+              step: 1,
+              value: 1,
+              onChange: (v) => {
+                c.stage.setMatrix(2, 1, -1, 3);
+                c.stage.setVectorCoords(v, 2, true);
+              }
+            },
+            {
+              id: "b",
+              label: "Weight on T(\u0135) = (\u22121, 3)",
+              min: 0,
+              max: 5,
+              step: 1,
+              value: 1,
+              onChange: (v) => {
+                c.stage.setMatrix(2, 1, -1, 3);
+                c.stage.setVectorCoords(3, v, true);
+              }
+            }
+          ],
+          evaluate: ({ a, b }) => {
+            const tx = 2 * a - b;
+            const ty = a + 3 * b;
+            if (tx !== 4 || ty !== 9) {
+              return {
+                status: "fail",
+                zoneId: "off-target",
+                headline: `T(v) = (${tx}, ${ty}) \u2260 Target (4, 9)`,
+                detail: "Compute a\xB7(2, 1) + b\xB7(\u22121, 3) component-wise: off-diagonal terms couple both x and y."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "basis-hit",
+              headline: "Exact Hit: 3\xB7T(\xEE) + 2\xB7T(\u0135) = (4, 9)!",
+              detail: "Tracking transformed basis arrows \xEE and \u0135 predicts every transformed vector in space linearly."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "3D Game Engine Vertex Shader",
           prompt: "A linear transform moves \xEE to (2, 1) and \u0135 to (\u22121, 3). Without recalculating the whole grid, where does vector v = (3, 2) land?",
@@ -16917,6 +17383,48 @@ var init_episodes19 = __esm({
         ]);
         await c.caption("In the frequency domain, the real voice or melody (teal) sits neatly separated from high-frequency hiss (red).", 0, 3);
         await c.wait(2.2);
+        await c.experiment({
+          title: "Isolate Signal Peaks in the Spectrum",
+          instruction: "Slide the low-pass cutoff too low (clipping real melody peaks) or too wide (admitting hiss), then isolate the signal band cleanly.",
+          requireFailureExploration: true,
+          commitLabel: "Lock In Clean Spectrum",
+          sliders: [
+            {
+              id: "cutoff",
+              label: "Frequency Cutoff Fraction",
+              min: 10,
+              max: 100,
+              step: 5,
+              value: 95,
+              unit: "%",
+              onChange: (v) => c.stage.setCutoff(v / 100)
+            }
+          ],
+          evaluate: ({ cutoff }) => {
+            if (cutoff < 30) {
+              return {
+                status: "fail",
+                zoneId: "signal-clipped",
+                headline: "Cutoff Too Low \u2014 Signal Peaks Lost",
+                detail: "Muffling the spectrum below 30% removes dominant teal signal frequencies along with the noise."
+              };
+            }
+            if (cutoff > 60) {
+              return {
+                status: "fail",
+                zoneId: "noise-admitted",
+                headline: "Cutoff Too High \u2014 Hiss Leaks Through",
+                detail: "Keeping high-frequency bins above 60% admits unwanted broadband noise that obscures the melody."
+              };
+            }
+            return {
+              status: "pass",
+              zoneId: "spectrum-clean",
+              headline: `Clean Bandpass (${cutoff}%) \u2014 Peaks Isolated!`,
+              detail: "All dominant teal signal peaks remain intact while high-frequency red hiss is cleanly suppressed."
+            };
+          }
+        });
         await c.transferChallenge({
           scenario: "Shazam Song Fingerprinting",
           prompt: "How does Shazam recognize a song in a loud, noisy caf\xE9 from a 4-second phone recording?",

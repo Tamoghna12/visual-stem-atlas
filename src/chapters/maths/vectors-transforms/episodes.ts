@@ -120,6 +120,57 @@ const ep2: ChapterEpisode<MathsActors> = {
 
     c.stage.setMatrix(1, 0, 0, 1);
 
+    await c.experiment({
+      title: 'Hit Target (4, 9) via Basis Scaling',
+      instruction: 'With T(î)=(2,1) and T(ĵ)=(−1,3), try mis-scaling weights (a, b) first, then dial in v = a·î + b·ĵ so T(v) lands on (4, 9).',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Linear Combination',
+      sliders: [
+        {
+          id: 'a',
+          label: 'Weight on T(î) = (2, 1)',
+          min: 0,
+          max: 5,
+          step: 1,
+          value: 1,
+          onChange: (v) => {
+            c.stage.setMatrix(2, 1, -1, 3);
+            c.stage.setVectorCoords(v, 2, true);
+          },
+        },
+        {
+          id: 'b',
+          label: 'Weight on T(ĵ) = (−1, 3)',
+          min: 0,
+          max: 5,
+          step: 1,
+          value: 1,
+          onChange: (v) => {
+            c.stage.setMatrix(2, 1, -1, 3);
+            c.stage.setVectorCoords(3, v, true);
+          },
+        },
+      ],
+      evaluate: ({ a, b }) => {
+        const tx = 2 * a - b;
+        const ty = a + 3 * b;
+        if (tx !== 4 || ty !== 9) {
+          return {
+            status: 'fail',
+            zoneId: 'off-target',
+            headline: `T(v) = (${tx}, ${ty}) ≠ Target (4, 9)`,
+            detail: 'Compute a·(2, 1) + b·(−1, 3) component-wise: off-diagonal terms couple both x and y.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'basis-hit',
+          headline: 'Exact Hit: 3·T(î) + 2·T(ĵ) = (4, 9)!',
+          detail: 'Tracking transformed basis arrows î and ĵ predicts every transformed vector in space linearly.',
+        };
+      },
+    });
+
     await c.transferChallenge({
       scenario: '3D Game Engine Vertex Shader',
       prompt: 'A linear transform moves î to (2, 1) and ĵ to (−1, 3). Without recalculating the whole grid, where does vector v = (3, 2) land?',

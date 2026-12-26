@@ -235,6 +235,49 @@ const ep3: ChapterEpisode<FourierActors> = {
     await c.caption('In the frequency domain, the real voice or melody (teal) sits neatly separated from high-frequency hiss (red).', 0, 3);
     await c.wait(2.2);
 
+    await c.experiment({
+      title: 'Isolate Signal Peaks in the Spectrum',
+      instruction: 'Slide the low-pass cutoff too low (clipping real melody peaks) or too wide (admitting hiss), then isolate the signal band cleanly.',
+      requireFailureExploration: true,
+      commitLabel: 'Lock In Clean Spectrum',
+      sliders: [
+        {
+          id: 'cutoff',
+          label: 'Frequency Cutoff Fraction',
+          min: 10,
+          max: 100,
+          step: 5,
+          value: 95,
+          unit: '%',
+          onChange: (v) => c.stage.setCutoff(v / 100),
+        },
+      ],
+      evaluate: ({ cutoff }) => {
+        if (cutoff < 30) {
+          return {
+            status: 'fail',
+            zoneId: 'signal-clipped',
+            headline: 'Cutoff Too Low — Signal Peaks Lost',
+            detail: 'Muffling the spectrum below 30% removes dominant teal signal frequencies along with the noise.',
+          };
+        }
+        if (cutoff > 60) {
+          return {
+            status: 'fail',
+            zoneId: 'noise-admitted',
+            headline: 'Cutoff Too High — Hiss Leaks Through',
+            detail: 'Keeping high-frequency bins above 60% admits unwanted broadband noise that obscures the melody.',
+          };
+        }
+        return {
+          status: 'pass',
+          zoneId: 'spectrum-clean',
+          headline: `Clean Bandpass (${cutoff}%) — Peaks Isolated!`,
+          detail: 'All dominant teal signal peaks remain intact while high-frequency red hiss is cleanly suppressed.',
+        };
+      },
+    });
+
     await c.transferChallenge({
       scenario: 'Shazam Song Fingerprinting',
       prompt: 'How does Shazam recognize a song in a loud, noisy café from a 4-second phone recording?',
