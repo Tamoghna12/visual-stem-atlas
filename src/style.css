@@ -6133,6 +6133,10 @@ a {
   line-height: 1.2;
 }
 
+.hnc-actions [hidden] {
+  display: none;
+}
+
 .home-sec-sub {
   margin: 0.3rem 0 0;
   font-size: 0.92rem;
