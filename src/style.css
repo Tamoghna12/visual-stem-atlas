@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --u: min(1vw, 1.778vh);
   --bg-canvas: #ebf2f5;
   --surface: rgba(255, 255, 255, 0.82);
@@ -9,7 +10,7 @@
   --rule: rgba(15, 32, 46, 0.12);
   --rule-soft: rgba(15, 32, 46, 0.07);
   --ink: #0f202e;
-  --ink-muted: #4b6173;
+  --ink-muted: #334155;
   --accent: #0e7490;
   --accent-soft: rgba(14, 116, 144, 0.1);
   --danger: #dc2626;
@@ -3148,7 +3149,7 @@ kbd {
 .spark-top-badge {
   padding: 0.45rem 0.85rem;
   border-radius: 999px;
-  background: #f59e0b;
+  background: #b45309;
   color: #fff;
   font: 700 0.78rem/1 "JetBrains Mono", monospace;
 }
@@ -4444,7 +4445,7 @@ body {
   #mapInspector.is-overview .mi-mobile-hint {
     display: block;
     font: 600 0.74rem/1.2 "JetBrains Mono", monospace;
-    color: #e2e8f0;
+    color: var(--ink);
   }
 
   #mapInspector {
@@ -4858,6 +4859,10 @@ body {
     background: var(--surface-strong);
     border-top: 1px solid var(--rule);
     box-shadow: var(--shadow-sm);
+  }
+
+  #rail.is-mob-open .rail-mastery {
+    display: block;
   }
 
   .rail-nav-list {
@@ -5480,6 +5485,12 @@ body {
 ::selection {
   background: rgba(14, 116, 144, 0.18);
   color: var(--ink);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #475569;
+  opacity: 1;
 }
 
 input,
@@ -6375,7 +6386,7 @@ a {
   align-self: flex-start;
   padding: 0.5rem 0.95rem;
   border-radius: 999px;
-  background: var(--success);
+  background: #047857;
   color: #fff;
   font: 700 0.84rem/1 "Plus Jakarta Sans", sans-serif;
   white-space: nowrap;
@@ -6502,7 +6513,7 @@ a {
   #mapHud {
     left: 0 !important;
     right: 0 !important;
-    top: 56px !important;
+    top: 86px !important;
     bottom: 0 !important;
     padding: 10px !important;
     background: var(--bg-canvas);
@@ -6943,4 +6954,251 @@ a {
 .pp-toast.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   Mobile High-Contrast Overhaul (<= 900px) — Crisp Separation & WCAG AA+
+   ========================================================================== */
+@media (max-width: 900px) {
+  :root {
+    --bg-canvas: #e2ecf2;
+    --surface: rgba(255, 255, 255, 0.97);
+    --surface-strong: #ffffff;
+    --rule: rgba(15, 32, 46, 0.22);
+    --rule-soft: rgba(15, 32, 46, 0.14);
+    --ink: #0a1622;
+    --ink-muted: #2d3e50;
+    --accent: #0c5f77;
+  }
+
+  /* Header & Horizontal Nav Pill Strip */
+  #rail {
+    background: #ffffff;
+    border-bottom: 1.5px solid rgba(15, 32, 46, 0.18);
+    box-shadow: 0 2px 10px rgba(15, 32, 46, 0.08);
+  }
+
+  .rail-mob-prog {
+    background: rgba(12, 95, 119, 0.14);
+    border: 1px solid rgba(12, 95, 119, 0.34);
+    color: #0a4e63;
+  }
+
+  .rail-mob-menu-btn {
+    background: #f1f5f9;
+    border: 1.5px solid rgba(15, 32, 46, 0.3);
+    color: #0a1622;
+    font-weight: 700;
+  }
+
+  .rail-nav-list .tile {
+    background: #f1f5f9;
+    border: 1px solid rgba(15, 32, 46, 0.18);
+    color: #0a1622;
+  }
+
+  .rail-nav-list .tile .tile-ic {
+    stroke: #0a1622;
+  }
+
+  .rail-nav-list .tile .tile-n {
+    background: rgba(15, 32, 46, 0.1);
+    color: #0a1622;
+  }
+
+  .rail-nav-list .tile.active {
+    background: #0a1622;
+    border-color: #0a1622;
+    color: #ffffff;
+  }
+
+  .rail-nav-list .tile.active .tile-ic {
+    stroke: #ffffff;
+  }
+
+  .rail-nav-list .tile.active .tile-n {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  #rail.is-mob-open .rail-foot {
+    background: #ffffff;
+    border-top: 1.5px solid rgba(15, 32, 46, 0.18);
+    border-bottom: 1.5px solid rgba(15, 32, 46, 0.18);
+    box-shadow: 0 12px 28px rgba(15, 32, 46, 0.14);
+  }
+
+  #rail.is-mob-open .rail-mastery {
+    display: block;
+  }
+
+  .rail-passport-btn {
+    background: rgba(12, 95, 119, 0.1);
+    border: 1.5px solid rgba(12, 95, 119, 0.4);
+    color: #0a4e63;
+  }
+
+  .rail-meta-links a,
+  .rail-tour-btn {
+    color: #0a1622;
+    font-weight: 600;
+  }
+
+  /* Search Bar, Home Hero, Subject Cards & Practice Banners */
+  #panel.is-home {
+    background: #e2ecf2;
+  }
+
+  .portal-bar {
+    background: #ffffff;
+    border-bottom: 1px solid rgba(15, 32, 46, 0.18);
+  }
+
+  .portal-search {
+    background: #ffffff;
+    border: 1.5px solid rgba(15, 32, 46, 0.3);
+    color: #0a1622;
+  }
+
+  .search-ic {
+    stroke: #0a1622;
+  }
+
+  .home-dashboard-hero {
+    background: #eef4f8;
+    border-bottom: 1.5px solid rgba(15, 32, 46, 0.16);
+  }
+
+  .home-next-card {
+    background: #ffffff;
+    border: 1.5px solid rgba(15, 32, 46, 0.2);
+    box-shadow: 0 14px 32px rgba(15, 32, 46, 0.14);
+  }
+
+  .home-next-card .home-try-widget {
+    background: #eef4f8;
+    border: 1px solid rgba(15, 32, 46, 0.18);
+  }
+
+  .home-section {
+    background: #e2ecf2;
+    border-bottom: 1px solid rgba(15, 32, 46, 0.14);
+  }
+
+  .subject-path-card {
+    background: #ffffff;
+    border: 1.5px solid rgba(15, 32, 46, 0.18);
+    box-shadow: 0 6px 18px rgba(15, 32, 46, 0.08);
+  }
+
+  .sp-prog-bar {
+    background: #cbd5e1;
+  }
+
+  .sp-row {
+    background: #f1f5f9;
+    border: 1px solid rgba(15, 32, 46, 0.14);
+  }
+
+  .sp-row.is-planned {
+    opacity: 0.94;
+    background: #f8fafc;
+    border: 1px dashed rgba(15, 32, 46, 0.3);
+  }
+
+  .sp-status.sp-soon {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  .btn-line {
+    background: #ffffff;
+    border: 1.5px solid rgba(15, 32, 46, 0.36);
+    color: #0a1622;
+  }
+
+  .spark-banner,
+  .debug-ai-banner,
+  .calc-banner,
+  .map-banner-card {
+    border-width: 1.5px;
+  }
+
+  .spark-banner .sb-meta,
+  .debug-ai-banner .sb-meta,
+  .calc-banner .sb-meta,
+  .map-banner-card .sb-meta {
+    color: #1e293b;
+    font-weight: 600;
+  }
+
+  /* 3D Map Inspector & Overlays */
+  .map-inspector {
+    background: #ffffff;
+    border: 1.5px solid rgba(15, 32, 46, 0.22);
+    color: #0a1622;
+  }
+
+  /* Mobile 3D HUD, Spark, Debug-AI, Tour & Controls */
+  .glass-pill,
+  .icon-btn,
+  #captionCard,
+  .experiment-dock,
+  #paramDock,
+  #choices .ch,
+  #sparkCard,
+  .da-card,
+  .tour-card {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1.5px solid rgba(15, 32, 46, 0.26);
+    color: #0a1622;
+  }
+
+  .calc-tab,
+  .diag-opt,
+  .diag-conf-pill,
+  .diag-subj-card,
+  .edu-tab,
+  .chip-filter {
+    background: #ffffff;
+    border: 1.5px solid rgba(15, 32, 46, 0.26);
+    color: #0a1622;
+  }
+
+  .calc-tab.is-active,
+  .edu-tab.is-active,
+  .chip-filter.on {
+    background: #0a1622;
+    border-color: #0a1622;
+    color: #ffffff;
+  }
+
+  .calc-controls,
+  .calc-kpi,
+  .calc-diag,
+  .diag-track-card,
+  .diag-q-card,
+  .diag-kpi,
+  .diag-rx-card,
+  .teach-tool-card,
+  .edu-pack-card,
+  .ep-card,
+  .gloss-item,
+  .obj-row,
+  .pathway-card {
+    background: #ffffff;
+    border: 1.5px solid rgba(15, 32, 46, 0.18);
+  }
+
+  .calc-field input,
+  .calc-textarea,
+  .tt-field input,
+  .tt-field select,
+  .tt-textarea,
+  .pp-field input,
+  .search {
+    background: #ffffff;
+    border: 1.5px solid rgba(15, 32, 46, 0.32);
+    color: #0a1622;
+  }
 }
