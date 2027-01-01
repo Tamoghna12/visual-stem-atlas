@@ -150,6 +150,6 @@
 .auth-sweep-row select { padding: 4px 8px; border-radius: 7px; border: 1px solid var(--rule); background: #fff; font-size: 12px; }
 .auth-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 10px; }
 @media (max-width: 860px) {
-  .edu-assign-grid, .auth-grid, .edu-filter-row { grid-template-columns: 1fr; }
+  .edu-assign-grid, .auth-grid, .edu-filter-row { grid-template-columns: minmax(0, 1fr); }
 }
 

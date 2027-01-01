@@ -826,6 +826,8 @@ kbd {
 }
 
 #hud.off { opacity: 0; pointer-events: none; }
+/* Must live here, not in the lazy-loaded map.css: #mapHud is in index.html on every route. */
+#mapHud.off { visibility: hidden; }
 #hud > * { pointer-events: auto; }
 
 #topbar {
@@ -3072,6 +3074,10 @@ kbd {
   flex-wrap: wrap;
 }
 
+.ek-row > button {
+  align-self: flex-start;
+}
+
 .ek-code {
   flex: 1 1 360px;
   min-width: 0;
@@ -4192,6 +4198,12 @@ kbd {
   border: 1px solid rgba(15, 32, 46, 0.16);
   font: 500 0.82rem/1.35 "Plus Jakarta Sans", sans-serif;
   background: #f8fafc;
+}
+
+/* A <select> is otherwise as wide as its longest option and overflows phones. */
+.tt-field select {
+  width: 100%;
+  min-width: 0;
 }
 
 .tt-textarea {
@@ -7204,5 +7216,28 @@ a {
     background: #ffffff;
     border: 1.5px solid rgba(15, 32, 46, 0.32);
     color: #0a1622;
+  }
+}
+
+/* Phones: the lesson picker gets its own row, otherwise the controls squeeze it to one letter. */
+@media (max-width: 560px) {
+  #topbar {
+    flex-wrap: wrap;
+  }
+
+  .top-left {
+    flex-basis: 100%;
+  }
+
+  .top-controls {
+    margin-left: auto;
+  }
+
+  #graphOverlay {
+    top: calc(104px + env(safe-area-inset-top)) !important;
+  }
+
+  #transcriptDrawer {
+    top: calc(104px + env(safe-area-inset-top));
   }
 }

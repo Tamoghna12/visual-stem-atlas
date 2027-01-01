@@ -84,6 +84,8 @@ class PlatformApp {
       this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       this.renderer.setSize(initW, initH, false);
+      // Routes with no mounted model have no scene.background; without this the canvas clears to black.
+      this.renderer.setClearColor('#ebf2f5');
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
