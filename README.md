@@ -155,7 +155,7 @@ Also exposes 5 MCP Resources (`atlas://catalog`, `atlas://glossary`, `atlas://pa
 - Parameterized Iframe Embed: `/?embed=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}&goal={text}`
 - Guided Episode: `/?model={chapterId}&ep={1..N}` or `/chapters/{chapterId}/{episodeId}/`
 - BYO-Data Exact Calculators (100% local CSV/AGP): `/#/tools?tool={power|volcano|km|auroc|leakage|bioinfo}`
-- Adaptive 5-Min Diagnostic: `/#/diagnostic?track={full-stem|phd-bio-ai|subject}` or `/#/diagnostic?report=d1.{payload}`
+- Adaptive 5-Min Diagnostic: `/#/diagnostic?track={full-stem|phd-bio-ai|subject}` or `/#/diagnostic?report=d2.{payload}`
 - Educator Studio & Custom Lab Authoring: `/#/teach?tab={assign|grader|author|guides}` or `/#/teach?tab=author&lab=c1.{payload}`
 - Debug the AI Lab: `/debug-ai/` or `/#/debug-ai?case={caseId}`
 - Daily 60-Second 3D Spark: `/spark/`

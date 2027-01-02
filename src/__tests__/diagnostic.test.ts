@@ -14,6 +14,10 @@ import { handleMcpMessage } from '../harness/mcpServer';
 import { CHAPTER_GUIDES } from '../registry/curriculumIndex';
 import { CHAPTER_CATALOG, SUBJECTS } from '../registry/subjects';
 
+const itemById = (id: string) => DIAGNOSTIC_ITEMS.find((i) => i.id === id)!;
+const rightKey = (id: string) => itemById(id).answerKey;
+const wrongKey = (id: string) => itemById(id).options.find((o) => o.key !== rightKey(id))!.key;
+
 describe('Wave 3: Adaptive 5-Min Diagnostic', () => {
   it('validates all 32 diagnostic items map cleanly to live chapters and episodes', () => {
     expect(DIAGNOSTIC_ITEMS).toHaveLength(32);
@@ -42,7 +46,7 @@ describe('Wave 3: Adaptive 5-Min Diagnostic', () => {
     }
   });
 
-  it('adapts theta, respects maxQuestions, detects overconfident blindspots, and round-trips d1 token', () => {
+  it('adapts theta, respects maxQuestions, detects overconfident blindspots, and round-trips d2 token', () => {
     let st = createDiagnosticSession('phd-bio-ai');
     expect(st.maxQuestions).toBe(8);
 
@@ -68,7 +72,7 @@ describe('Wave 3: Adaptive 5-Min Diagnostic', () => {
     expect(report.blindspotsCount).toBe(1);
     expect(report.prescriptions[0].overconfidentBlindspot).toBe(true);
     expect(report.markdownPlan).toContain('&goal=');
-    expect(report.shareToken.startsWith('d1.')).toBe(true);
+    expect(report.shareToken.startsWith('d2.')).toBe(true);
 
     const decoded = decodeDiagnosticReportToken(report.shareToken);
     expect(decoded?.answers).toHaveLength(8);
@@ -125,8 +129,8 @@ describe('Wave 3: Adaptive 5-Min Diagnostic', () => {
         arguments: {
           track: 'bio-ai',
           answers: [
-            { itemId: 'diag-bioai-1', chosenKey: 'B', confidence: 'high' },
-            { itemId: 'diag-bioai-2', chosenKey: 'A', confidence: 'high' },
+            { itemId: 'diag-bioai-1', chosenKey: wrongKey('diag-bioai-1'), confidence: 'high' },
+            { itemId: 'diag-bioai-2', chosenKey: rightKey('diag-bioai-2'), confidence: 'high' },
           ],
         },
       },

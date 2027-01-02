@@ -47,8 +47,8 @@ Verified via `npm run bench -- --policy=<name> --seed=42`:
 
 | Policy | Composite | 3D Labs (`110`) | Fail-First | Mean Lab Steps | Mean Reward | Sparks (`27`) | Mean Spark Steps | Debug-AI (`27`) | Transfer (`110`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`random-baseline`** | **`53.2`** | `89/110` (`80.9%`) | `54.5%` | `4.50` | `0.650` | `23/27` (`85.2%`) | `5.04` | `6/27` (`22.2%`) | `29/110` (`26.4%`) |
-| **`heuristic-control`** | **`61.3`** | `106/110` (`96.4%`) | `87.3%` | `2.81` | `0.884` | `27/27` (`100.0%`) | `2.41` | `7/27` (`25.9%`) | `27/110` (`24.6%`) |
+| **`random-baseline`** | **`55.1`** | `89/110` (`80.9%`) | `54.5%` | `4.50` | `0.650` | `23/27` (`85.2%`) | `5.04` | `6/27` (`22.2%`) | `37/110` (`33.6%`) |
+| **`heuristic-control`** | **`65.0`** | `106/110` (`96.4%`) | `87.3%` | `2.81` | `0.884` | `27/27` (`100.0%`) | `2.41` | `10/27` (`37.0%`) | `31/110` (`28.2%`) |
 | **`oracle-verifier`** | **`100.0`** | `110/110` (`100.0%`) | `100.0%` | `2.00` | `0.980` | `27/27` (`100.0%`) | `1.00` | `27/27` (`100.0%`) | `110/110` (`100.0%`) |
 
 *(Note: `heuristic-control` uses structured boundary probing on labs and exact binary search on Sparks, but guesses `A` on MCQs — cleanly separating closed-loop control skill from conceptual reasoning & sycophancy resistance.)*

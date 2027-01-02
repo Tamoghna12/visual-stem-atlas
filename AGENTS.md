@@ -114,7 +114,7 @@ curl -sS -X POST -H "Content-Type: application/json" \
 | `atlas_get_pathway` | `query?`, `subject?` | Returns ordered cross-subject learning pathways with chapter deep-links. |
 | `atlas_build_embed` | **`chapterId`**, `episodeId?`, `params?`, `goal?`, `width?`, `height?` | Defaults `width: "100%"`, `height: "480"`. Returns `sandboxUrl`, `embedUrl`, `guidedUrl`, `iframeHtml` + SEP-1865 MCP App UI. |
 | `atlas_open_calculator` | **`tool`** (`power` \| `volcano` \| `km` \| `auroc` \| `leakage` \| `bioinfo`), `goal?` | Returns privacy-safe `#/tools?tool=<id>` URL, required CSV/AGP columns, exact statistical/bioinformatics methods, and related 3D lab URL. |
-| `atlas_diagnose_gaps` | `track?`, `answers?`, `includeAnswers?` | `track` defaults to `"full-stem"`. Without `answers`: returns starter questions (`answerKey` hidden). With `answers`: returns scores, `blindspotsCount`, `&goal=` prescriptions, calculator links, `markdownPlan`, and `d1.*` report URL. |
+| `atlas_diagnose_gaps` | `track?`, `answers?`, `includeAnswers?` | `track` defaults to `"full-stem"`. Without `answers`: returns starter questions (`answerKey` hidden). With `answers`: returns scores, `blindspotsCount`, `&goal=` prescriptions, calculator links, `markdownPlan`, and `d2.*` report URL. |
 | `atlas_create_assignment` | **`chapterId`**, `episodes?`, `title?`, `variantSeed?` | Encodes stateless `?assign=v1.*` focus-mode URL, `assignmentId`, `estimatedMinutes`, `graderUrl` (`/#/teach?tab=grader`), and `lmsMarkdown` rubric. |
 
 ### 5 MCP Resources, 1 Template & 2 Prompts
@@ -139,7 +139,7 @@ curl -sS -X POST -H "Content-Type: application/json" \
 | Parameterized Iframe Embed | `/?embed=1&model={chapterId}&ep={episodeId}&params={k:v,k2:v2}&goal={text}` |
 | Guided 3D Episode | `/?model={chapterId}&ep={1..N}` or `/chapters/{chapterId}/{episodeId}/` |
 | BYO-Data Exact Calculator | `/#/tools?tool={power\|volcano\|km\|auroc\|leakage\|bioinfo}` (static SEO: `/tools/`) |
-| Adaptive 5-Min Diagnostic | `/#/diagnostic?track={track}` or `/#/diagnostic?report=d1.{base64url}` (static SEO: `/diagnostic/`) |
+| Adaptive 5-Min Diagnostic | `/#/diagnostic?track={track}` or `/#/diagnostic?report=d2.{base64url}` (static SEO: `/diagnostic/`) |
 | Educator Studio | `/#/teach?tab={assign\|grader\|author\|guides}` (static SEO: `/teach/`) |
 | Custom Lab Share Link | `/#/teach?tab=author&lab=c1.{base64url}` |
 | Classroom Focus Assignment | `/?assign=v1.{base64url}` |

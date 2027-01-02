@@ -1,4 +1,5 @@
 import type { SubjectId } from '../chapters/types';
+import { balanceAnswerPositions } from '../core/shuffle';
 
 export type AiTrapCategory =
   | 'Sycophancy Trap'
@@ -34,7 +35,7 @@ export interface DebugAiCase {
  * 27 realistic "Debug the AI" cases (1 per live chapter across all 8 STEM & Life Sciences disciplines)
  * exposing AI sycophancy, spatial blindness, and physics/chemistry/biology/stats hallucinations using live 3D simulations.
  */
-export const DEBUG_AI_CASES: DebugAiCase[] = [
+const AUTHORED_CASES: DebugAiCase[] = [
   {
     id: 'ai-haber-heat',
     subject: 'chemistry',
@@ -873,3 +874,6 @@ export const DEBUG_AI_CASES: DebugAiCase[] = [
     takeaway: 'Enforce proper-pair flags (`-f 2`) and pair-aware region filtering (`samtools view -P -L` in samtools 1.13+) BEFORE downstream pair tools, and verify with `samtools flagstat`.',
   },
 ];
+
+/** Cases are authored answer-first; every consumer reads this reordered copy. */
+export const DEBUG_AI_CASES: DebugAiCase[] = balanceAnswerPositions(AUTHORED_CASES);

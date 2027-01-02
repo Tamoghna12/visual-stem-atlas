@@ -57,7 +57,7 @@ For the full repository specification, see [`AGENTS.md`](../../AGENTS.md).
 ### 3. 5-Minute Adaptive Triage & Blindspot Detection
 1. Call `atlas_diagnose_gaps({ track: "full-stem" | "phd-bio-ai" | <subject> })` (`includeAnswers: false`).
 2. Ask the learner each question **and** their confidence (`low` | `medium` | `high`).
-3. Submit their responses to `atlas_diagnose_gaps({ track, answers })` to get high-confidence blindspots, prioritized `&goal=` sandbox links, calculator links, and the shareable `#/diagnostic?report=d1.*` URL.
+3. Submit their responses to `atlas_diagnose_gaps({ track, answers })` to get high-confidence blindspots, prioritized `&goal=` sandbox links, calculator links, and the shareable `#/diagnostic?report=d2.*` URL.
 
 ### 4. Anti-Sycophancy Audit
 1. Call `atlas_get_debug_ai_case({ subject, includeAnswer: false })`.

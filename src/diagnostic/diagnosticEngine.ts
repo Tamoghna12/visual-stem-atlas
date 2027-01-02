@@ -1,3 +1,4 @@
+import { balanceAnswerPositions } from '../core/shuffle';
 import type { SubjectId } from '../chapters/types';
 import type { CalculatorId } from '../calculators/statsEngine';
 import { SUBJECTS, SUBJECT_MAP } from '../registry/subjects';
@@ -120,7 +121,7 @@ export const DIAGNOSTIC_TRACKS: DiagnosticTrackMeta[] = [
   })),
 ];
 
-export const DIAGNOSTIC_ITEMS: DiagnosticItem[] = [
+const AUTHORED_ITEMS: DiagnosticItem[] = [
   // ---- MATHEMATICS (4) ----
   {
     id: 'diag-math-1',
@@ -790,6 +791,24 @@ export const DIAGNOSTIC_ITEMS: DiagnosticItem[] = [
   },
 ];
 
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/** Items are authored answer-first. Reorder them, then letter the options by display position. */
+const REORDERED = balanceAnswerPositions(AUTHORED_ITEMS).map((item) => {
+  const shuffled = item.options;
+  const letterFor = new Map(shuffled.map((o, i) => [o.key, LETTERS[i]]));
+  return {
+    item: {
+      ...item,
+      options: shuffled.map((o, i) => ({ ...o, key: LETTERS[i] })),
+      answerKey: letterFor.get(item.answerKey)!,
+    },
+    letterFor,
+  };
+});
+
+export const DIAGNOSTIC_ITEMS: DiagnosticItem[] = REORDERED.map((r) => r.item);
+
 const BASE_WEIGHT_BY_CONF: Record<ConfidenceLevel, number> = {
   low: 0.75,
   medium: 1.0,
@@ -931,7 +950,7 @@ function thetaToTier(theta: number): number {
 
 export function encodeDiagnosticReportToken(state: DiagnosticState): string {
   const compact = {
-    v: 1,
+    v: 2,
     t: state.track,
     m: state.maxQuestions,
     a: state.answers.map((x) => [
@@ -940,25 +959,31 @@ export function encodeDiagnosticReportToken(state: DiagnosticState): string {
       x.confidence === 'high' ? 'h' : x.confidence === 'low' ? 'l' : 'm',
     ]),
   };
-  return `d1.${toBase64Url(JSON.stringify(compact))}`;
+  return `d2.${toBase64Url(JSON.stringify(compact))}`;
 }
 
 export function decodeDiagnosticReportToken(token: string): DiagnosticState | null {
   try {
     const trimmed = token.trim();
-    if (!trimmed.startsWith('d1.')) return null;
+    const version = trimmed.startsWith('d2.') ? 2 : trimmed.startsWith('d1.') ? 1 : 0;
+    if (!version) return null;
     const parsed = JSON.parse(fromBase64Url(trimmed.slice(3))) as {
       v?: number;
       t?: DiagnosticTrackId;
       a?: Array<[string, string, string]>;
     };
-    if (parsed.v !== 1 || !parsed.t || !Array.isArray(parsed.a)) return null;
+    if (parsed.v !== version || !parsed.t || !Array.isArray(parsed.a)) return null;
     let st = createDiagnosticSession(parsed.t);
     for (const row of parsed.a) {
       if (!Array.isArray(row) || row.length < 2) continue;
       const conf: ConfidenceLevel = row[2] === 'h' ? 'high' : row[2] === 'l' ? 'low' : 'medium';
       if (!DIAGNOSTIC_ITEMS.some((i) => i.id === row[0])) continue;
-      st = recordDiagnosticAnswer(st, row[0], String(row[1]), conf).nextState;
+      // d1 links stored the authored letters, from before the options were reordered.
+      const chosen =
+        version === 1
+          ? (REORDERED.find((r) => r.item.id === row[0])?.letterFor.get(String(row[1])) ?? String(row[1]))
+          : String(row[1]);
+      st = recordDiagnosticAnswer(st, row[0], chosen, conf).nextState;
     }
     return st.answers.length > 0 ? st : null;
   } catch {

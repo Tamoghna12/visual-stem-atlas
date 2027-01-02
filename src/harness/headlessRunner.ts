@@ -1,3 +1,4 @@
+import { shuffleOptions } from '../core/shuffle';
 import * as THREE from 'three';
 import { disposeObject3D } from '../kit/stageStudio';
 import type {
@@ -322,12 +323,16 @@ export async function inspectEpisodeHeadless(
     hint: () => {},
     choose: async (options) => options[0]?.key ?? '',
     predict: async (prompt, options, expectedKey, revealRight, revealTwist) => {
-      predicts.push({ prompt, options, expectedKey, revealRight, revealTwist });
+      const shown = shuffleOptions(options, `${chapterId}/${ep.id}/predict/${prompt}/`);
+      predicts.push({ prompt, options: shown, expectedKey, revealRight, revealTwist });
       return true;
     },
     waitForKey: async (expected) => expected,
     runQuiz: async (questions, closingFact) => {
-      quizzes.push({ questions, closingFact });
+      quizzes.push({
+        questions: questions.map((q) => ({ ...q, options: shuffleOptions(q.options, `${chapterId}/${ep.id}/q/${q.prompt}`) })),
+        closingFact,
+      });
     },
     experiment: async (spec) => {
       capturedExperiment = spec;
@@ -336,7 +341,10 @@ export async function inspectEpisodeHeadless(
       return { finalValues: defaults, failureStatesTested: [] };
     },
     transferChallenge: async (spec) => {
-      transferChallenges.push(spec);
+      transferChallenges.push({
+        ...spec,
+        options: shuffleOptions(spec.options, `${chapterId}/${ep.id}/transfer/${spec.prompt}`),
+      });
       return { firstTry: true };
     },
     offerNext: () => {},

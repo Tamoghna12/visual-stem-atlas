@@ -1,3 +1,4 @@
+import { shuffleOptions } from './shuffle';
 import * as THREE from 'three';
 import type {
   ChoiceOption,
@@ -59,25 +60,7 @@ export interface DirectorContext {
   onEpisodeComplete: (offerLabel: string) => void;
 }
 
-/** Deterministic Fisher-Yates shuffle seeded by a string so tests and sessions are predictable */
-export function shuffleOptions(options: ChoiceOption[], seedStr: string): ChoiceOption[] {
-  const arr = [...options];
-  if (arr.length <= 1) return arr;
-  let h = 2166136261;
-  for (let i = 0; i < seedStr.length; i++) {
-    h ^= seedStr.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  const nextRand = () => {
-    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
-    return h / 4294967296;
-  };
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(nextRand() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
+export { shuffleOptions };
 
 export function createDirectorHelpers(ctx: DirectorContext): DirectorHelpers {
   const { tok, runner, audio, rig, hud } = ctx;
@@ -128,7 +111,8 @@ export function createDirectorHelpers(ctx: DirectorContext): DirectorHelpers {
           hud.hideChoices();
           reject(new CancelledError());
         });
-        hud.showChoices(options, (key) => {
+        const shown = shuffleOptions(options, `${ctx.chapterId}/${ctx.episodeId}/choose/${++quizSeedCounter}`);
+        hud.showChoices(shown, (key) => {
           if (runner.isStale(tok)) return;
           unsub();
           hud.hideChoices();
@@ -140,9 +124,10 @@ export function createDirectorHelpers(ctx: DirectorContext): DirectorHelpers {
       ensureAlive();
       if (fastForward) return true;
 
-      const displayOptions = ctx.variantSeed
-        ? shuffleOptions(options, `${ctx.chapterId}/${ctx.episodeId}/predict/${ctx.variantSeed}`)
-        : options;
+      const displayOptions = shuffleOptions(
+        options,
+        `${ctx.chapterId}/${ctx.episodeId}/predict/${prompt}/${ctx.variantSeed ?? ''}`,
+      );
 
       await hud.setCaption(prompt);
       hud.setHint('Make a quick prediction — no penalty for guessing!');
