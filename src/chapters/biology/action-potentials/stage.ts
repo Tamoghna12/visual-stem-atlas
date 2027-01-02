@@ -1,40 +1,62 @@
 import * as THREE from 'three';
 import { ensureStudioEnvironment } from '../../../kit/stageStudio';
 import type { HHSample } from '../../../sim/hodgkinHuxley';
+import { CHANNEL_X, NODES, buildAxons, buildChannel, buildMembrane, buildPump, curve } from './parts';
 
 export type NeuronViewMode = 'membrane' | 'axon';
 
+/** What the two voltage-gated channels are doing, each value running 0..1. */
+export interface ChannelState {
+  naPore: number;
+  naPlug: number;
+  naPass: number;
+  kPore: number;
+  kPass: number;
+}
+
+const clamp = (v: number) => THREE.MathUtils.clamp(v, 0, 1);
+/** 0 before `a`, 1 after `b`, straight line between. */
+const ramp = (x: number, a: number, b: number) => clamp((x - a) / (b - a));
+
+/** The drawn action potential: activation opens, the plug drops in, potassium follows. */
+function lessonState(phase: number): ChannelState {
+  const naPore = ramp(phase, 0.2, 0.32) * (1 - ramp(phase, 0.72, 0.85));
+  const naPlug = ramp(phase, 0.4, 0.52) * (1 - ramp(phase, 0.82, 1));
+  const kPore = ramp(phase, 0.42, 0.56) * (1 - ramp(phase, 0.72, 0.9));
+  return { naPore, naPlug, naPass: naPore * (1 - naPlug), kPore, kPass: kPore };
+}
+
+const TRANSIT_IONS = 3;
+
 /**
- * Interactive 3D Action Potential stage with two modes:
- * 1) Membrane mode: Phospholipid bilayer with Na+/K+ pump (teal), voltage-gated Na+ channel (amber),
- *    voltage-gated K+ channel (indigo), and animated ion flux synced to membrane voltage Vm.
- * 2) Axon mode: Myelinated axon cylinder vs unmyelinated axon showing saltatory conduction leaps.
+ * Interactive 3D action potential with two views:
+ * membrane (lipid bilayer, Na⁺/K⁺ pump, voltage-gated Na⁺ and K⁺ channels, ions either side)
+ * and axon (bare against myelinated conduction).
  */
 export class NeuronStage {
   public readonly root = new THREE.Group();
+  public readonly state: ChannelState = { naPore: 0, naPlug: 0, naPass: 0, kPore: 0, kPass: 0 };
+  public readonly crowd: Record<'naOut' | 'naIn' | 'kOut' | 'kIn', THREE.Mesh[]> = { naOut: [], naIn: [], kOut: [], kIn: [] };
+  public readonly transit: Record<'na' | 'k', THREE.Mesh[]> = { na: [], k: [] };
+
   private membraneGroup = new THREE.Group();
-  private axonGroup = new THREE.Group();
-
-  private naLeftDoor: THREE.Mesh;
-  private naRightDoor: THREE.Mesh;
-  private kLeftDoor: THREE.Mesh;
-  private kRightDoor: THREE.Mesh;
-  private naIons: THREE.Mesh[] = [];
-  private kIons: THREE.Mesh[] = [];
-  private pumpRing: THREE.Mesh;
-
+  private axons = buildAxons();
+  private membrane;
+  private na = buildChannel('#f59e0b', true);
+  private k = buildChannel('#6366f1', false);
+  private pump = buildPump();
   private fastPulse: THREE.Mesh;
   private slowPulse: THREE.Mesh;
-  private myelinSheaths: THREE.Mesh[] = [];
 
   private mode: NeuronViewMode = 'membrane';
   private phase = 0; // 0 = rest (-70), 0.25 = threshold (-55), 0.45 = peak (+35), 0.72 = undershoot (-85), 1.0 = rest
   private phaseTo = 0;
   private myelinOn = true;
   private clock = 0;
+  private still: boolean;
 
-  // Free play: channel openness comes from the model's gates, not the drawn phase.
-  private gates: { na: number; k: number } | null = null;
+  // Free play: the channels follow the model's gates, not the drawn phase.
+  private gates: ChannelState | null = null;
   private modeBeforeFree: NeuronViewMode = 'membrane';
   private naTravel = 0;
   private kTravel = 0;
@@ -43,142 +65,84 @@ export class NeuronStage {
     this.root.name = 'NeuronStage';
     this.root.add(ensureStudioEnvironment(scene, renderer));
 
-    // ─── Mode 1: Lipid Bilayer + Channels ───────────────────────────
-    const bilayerMat = new THREE.MeshPhysicalMaterial({
-      color: '#2f6d93',
-      roughness: 0.42,
-      transparent: true,
-      opacity: 0.62,
-      clearcoat: 0.6,
-      envMapIntensity: 0.5,
-    });
-    const slabLeft = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.24, 1.0), bilayerMat);
-    slabLeft.position.set(-0.98, 0, 0);
-    const slabMid1 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 1.0), bilayerMat);
-    slabMid1.position.set(-0.28, 0, 0);
-    const slabMid2 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 1.0), bilayerMat);
-    slabMid2.position.set(0.46, 0, 0);
-    const slabRight = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 1.0), bilayerMat);
-    slabRight.position.set(1.06, 0, 0);
-    this.membraneGroup.add(slabLeft, slabMid1, slabMid2, slabRight);
+    const narrow = typeof window !== 'undefined' && window.innerWidth <= 768;
+    this.still = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    // Na+/K+ ATPase Pump (Teal collar on left at x = -0.58)
-    this.pumpRing = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.14, 0.34, 24, 1, true),
-      new THREE.MeshPhysicalMaterial({
-        color: '#14b8a6',
-        emissive: '#0d9488',
-        emissiveIntensity: 0.22,
-        roughness: 0.24,
-        side: THREE.DoubleSide,
-        clearcoat: 0.7,
-      }),
-    );
-    this.pumpRing.position.set(-0.56, 0, 0);
-    this.membraneGroup.add(this.pumpRing);
-
-    // Voltage-gated Na+ channel (Amber gates at x = +0.08)
-    const naMat = new THREE.MeshPhysicalMaterial({
-      color: '#f59e0b',
-      emissive: '#d97706',
-      emissiveIntensity: 0.2,
-      roughness: 0.22,
-      clearcoat: 0.8,
-    });
-    this.naLeftDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.36), naMat);
-    this.naRightDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.36), naMat);
-    this.naLeftDoor.position.set(0.02, 0, 0);
-    this.naRightDoor.position.set(0.14, 0, 0);
-    this.membraneGroup.add(this.naLeftDoor, this.naRightDoor);
-
-    // Voltage-gated K+ channel (Indigo gates at x = +0.74)
-    const kMat = new THREE.MeshPhysicalMaterial({
-      color: '#6366f1',
-      emissive: '#4f46e5',
-      emissiveIntensity: 0.2,
-      roughness: 0.22,
-      clearcoat: 0.8,
-    });
-    this.kLeftDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.36), kMat);
-    this.kRightDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.36), kMat);
-    this.kLeftDoor.position.set(0.68, 0, 0);
-    this.kRightDoor.position.set(0.8, 0, 0);
-    this.membraneGroup.add(this.kLeftDoor, this.kRightDoor);
-
-    // Ion spheres (Na+ amber above outside, K+ indigo below inside)
-    const naIonGeo = new THREE.SphereGeometry(0.048, 16, 16);
-    const naIonMat = new THREE.MeshPhysicalMaterial({ color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.75, roughness: 0.2, clearcoat: 0.8 });
-    for (let i = 0; i < 6; i++) {
-      const m = new THREE.Mesh(naIonGeo, naIonMat);
-      m.position.set(-0.04 + (i % 3) * 0.11, 0.45 + Math.floor(i / 3) * 0.14, (i - 2.5) * 0.08);
-      this.naIons.push(m);
-      this.membraneGroup.add(m);
+    this.membrane = buildMembrane(narrow ? 0.11 : 0.078);
+    for (const [part, x] of [[this.pump, CHANNEL_X.pump], [this.na, CHANNEL_X.na], [this.k, CHANNEL_X.k]] as const) {
+      part.group.position.set(x, curve(x, 0), 0);
     }
-
-    const kIonGeo = new THREE.SphereGeometry(0.048, 16, 16);
-    const kIonMat = new THREE.MeshPhysicalMaterial({ color: '#818cf8', emissive: '#4f46e5', emissiveIntensity: 0.75, roughness: 0.2, clearcoat: 0.8 });
-    for (let i = 0; i < 6; i++) {
-      const m = new THREE.Mesh(kIonGeo, kIonMat);
-      m.position.set(0.62 + (i % 3) * 0.11, -0.42 - Math.floor(i / 3) * 0.14, (i - 2.5) * 0.08);
-      this.kIons.push(m);
-      this.membraneGroup.add(m);
-    }
+    this.membraneGroup.add(this.membrane.group, this.pump.group, this.na.group, this.k.group);
+    this.buildIons(narrow);
     this.root.add(this.membraneGroup);
 
-    // ─── Mode 2: Myelinated vs Unmyelinated Axon Race ───────────────
-    const axonMat = new THREE.MeshPhysicalMaterial({ color: '#64748b', roughness: 0.36, clearcoat: 0.5 });
-    const topAxon = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 2.5, 20), axonMat);
-    topAxon.rotation.z = Math.PI / 2;
-    topAxon.position.y = 0.28;
-    const botAxon = topAxon.clone();
-    botAxon.position.y = -0.28;
-    this.axonGroup.add(topAxon, botAxon);
-
-    const sheathMat = new THREE.MeshPhysicalMaterial({
-      color: '#fde68a',
-      emissive: '#f59e0b',
-      emissiveIntensity: 0.12,
-      roughness: 0.28,
-      clearcoat: 0.72,
-    });
-    for (const sx of [-0.75, 0, 0.75]) {
-      const sheath = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.46, 24), sheathMat);
-      sheath.rotation.z = Math.PI / 2;
-      sheath.position.set(sx, 0.28, 0);
-      this.myelinSheaths.push(sheath);
-      this.axonGroup.add(sheath);
-    }
-
-    this.fastPulse = new THREE.Mesh(
-      new THREE.SphereGeometry(0.12, 20, 20),
-      new THREE.MeshBasicMaterial({ color: '#14b8a6' }),
-    );
-    this.fastPulse.position.set(-1.15, 0.28, 0.14);
-    this.slowPulse = new THREE.Mesh(
-      new THREE.SphereGeometry(0.1, 20, 20),
-      new THREE.MeshBasicMaterial({ color: '#ef4444' }),
-    );
-    this.slowPulse.position.set(-1.15, -0.28, 0.14);
-    this.axonGroup.add(this.fastPulse, this.slowPulse);
-    this.axonGroup.visible = false;
-    this.root.add(this.axonGroup);
+    const pulse = (color: string, r: number, y: number) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 20), new THREE.MeshBasicMaterial({ color }));
+      m.position.set(NODES[0], y, 0.16);
+      this.axons.group.add(m);
+      return m;
+    };
+    this.fastPulse = pulse('#5eead4', 0.095, 0.28);
+    this.slowPulse = pulse('#f87171', 0.08, -0.28);
+    this.axons.group.visible = false;
+    this.root.add(this.axons.group);
 
     parent.add(this.root);
+  }
+
+  /** Sodium is packed outside (above), potassium inside (below), with a few of each across. */
+  private buildIons(narrow: boolean): void {
+    const geometry = new THREE.SphereGeometry(0.033, 12, 10);
+    const sodium = new THREE.MeshPhysicalMaterial({ color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.45, roughness: 0.25 });
+    const potassium = new THREE.MeshPhysicalMaterial({ color: '#818cf8', emissive: '#4f46e5', emissiveIntensity: 0.45, roughness: 0.25 });
+    const many = narrow ? 18 : 30;
+    const few = narrow ? 4 : 6;
+    let seed = 0;
+    const scatter = (list: THREE.Mesh[], material: THREE.Material, count: number, side: 1 | -1) => {
+      for (let i = 0; i < count; i++) {
+        seed++;
+        // Irrational steps spread the ions evenly without a visible grid.
+        const u = (seed * 0.618034) % 1;
+        const v = (seed * 0.414214) % 1;
+        const ion = new THREE.Mesh(geometry, material);
+        ion.userData = { x: -1.28 + u * 2.56, y: side * (0.27 + v * 0.36), z: -0.46 + ((seed * 0.732051) % 1) * 0.56, seed };
+        ion.position.set(ion.userData.x, ion.userData.y, ion.userData.z);
+        list.push(ion);
+        this.membraneGroup.add(ion);
+      }
+    };
+    scatter(this.crowd.naOut, sodium, many, 1);
+    scatter(this.crowd.kOut, potassium, few, 1);
+    scatter(this.crowd.kIn, potassium, many, -1);
+    scatter(this.crowd.naIn, sodium, few, -1);
+
+    for (let i = 0; i < TRANSIT_IONS; i++) {
+      for (const [list, material, x] of [
+        [this.transit.na, sodium, CHANNEL_X.na],
+        [this.transit.k, potassium, CHANNEL_X.k],
+      ] as const) {
+        const ion = new THREE.Mesh(geometry, material);
+        ion.position.set(x, 0, 0);
+        ion.visible = false;
+        list.push(ion);
+        this.membraneGroup.add(ion);
+      }
+    }
   }
 
   public setMode(mode: NeuronViewMode): void {
     this.mode = mode;
     this.membraneGroup.visible = mode === 'membrane';
-    this.axonGroup.visible = mode === 'axon';
+    this.axons.group.visible = mode === 'axon';
   }
 
   public setPhase(p: number): void {
-    this.phaseTo = Math.max(0, Math.min(1, p));
+    this.phaseTo = clamp(p);
   }
 
   public setMyelin(on: boolean): void {
     this.myelinOn = on;
-    for (const s of this.myelinSheaths) s.visible = on;
+    this.axons.myelin.visible = on;
   }
 
   public showGates({ m, h, n }: HHSample, naPct = 100, kPct = 100): void {
@@ -187,9 +151,14 @@ export class NeuronStage {
       this.setMode('membrane');
     }
     // A channel that has been removed cannot open, whatever its gates would do.
+    const naPore = naPct > 0 ? clamp(m ** 3 / 0.5) : 0;
+    const kPore = kPct > 0 ? clamp((n ** 4 / 0.4) * (kPct / 100)) : 0;
     this.gates = {
-      na: Math.min(1, ((m ** 3 * h) / 0.4) * (naPct / 100)),
-      k: Math.min(1, (n ** 4 / 0.4) * (kPct / 100)),
+      naPore,
+      naPlug: 1 - clamp(h / 0.55),
+      naPass: clamp(((m ** 3 * h) / 0.4) * (naPct / 100)),
+      kPore,
+      kPass: kPore,
     };
   }
 
@@ -197,27 +166,6 @@ export class NeuronStage {
     if (!this.gates) return;
     this.gates = null;
     this.setMode(this.modeBeforeFree);
-  }
-
-  private setDoors(naOpen: number, kOpen: number): void {
-    this.naLeftDoor.position.x = 0.02 - naOpen * 0.095;
-    this.naRightDoor.position.x = 0.14 + naOpen * 0.095;
-    this.kLeftDoor.position.x = 0.68 - kOpen * 0.095;
-    this.kRightDoor.position.x = 0.8 + kOpen * 0.095;
-  }
-
-  /** `na` and `k` run 0..1 across the membrane: sodium inward, potassium outward. */
-  private placeIons(na: number | ((i: number) => number), k: number | ((i: number) => number)): void {
-    this.naIons.forEach((ion, i) => {
-      const yRest = 0.42 + Math.floor(i / 3) * 0.14;
-      const yIn = -0.35 - Math.floor(i / 3) * 0.14;
-      ion.position.y = THREE.MathUtils.lerp(yRest, yIn, typeof na === 'function' ? na(i) : na) + Math.sin(this.clock * 3 + i) * 0.02;
-    });
-    this.kIons.forEach((ion, i) => {
-      const yRest = -0.42 - Math.floor(i / 3) * 0.14;
-      const yOut = 0.38 + Math.floor(i / 3) * 0.14;
-      ion.position.y = THREE.MathUtils.lerp(yRest, yOut, typeof k === 'function' ? k(i) : k) + Math.sin(this.clock * 3 + i + 2) * 0.02;
-    });
   }
 
   /** Smooth physiological action potential waveform (mV) from phase p in [0, 1] */
@@ -231,52 +179,60 @@ export class NeuronStage {
   public update(dt: number): void {
     this.clock += dt;
     this.phase += (this.phaseTo - this.phase) * Math.min(1, dt * 6);
+    if (this.mode === 'axon' && !this.gates) this.updateAxons();
+    else this.updateMembrane(dt);
+  }
 
-    if (this.gates) {
-      const { na, k } = this.gates;
-      this.setDoors(na, k);
-      // Ions only travel while their channel is open.
-      if (na > 0.05) this.naTravel += dt * na;
-      if (k > 0.05) this.kTravel += dt * k;
-      this.placeIons((i) => (this.naTravel + i / 6) % 1, (i) => (this.kTravel + i / 6) % 1);
-      this.pumpRing.rotation.y = this.clock * 0.6;
-      return;
+  private updateMembrane(dt: number): void {
+    Object.assign(this.state, this.gates ?? lessonState(this.phase));
+    const { naPore, naPlug, naPass, kPore, kPass } = this.state;
+    this.na.open(naPore);
+    this.na.plug(naPlug);
+    this.k.open(kPore);
+
+    const time = this.still ? 0 : this.clock;
+    if (!this.still) {
+      this.membrane.jostle(time);
+      this.pump.pose(time * 0.22);
+    }
+    for (const list of Object.values(this.crowd)) {
+      for (const ion of list) {
+        const { x, y, z, seed } = ion.userData;
+        ion.position.set(x + Math.sin(time * 1.3 + seed) * 0.022, y + Math.sin(time * 1.9 + seed * 2) * 0.018, z);
+      }
     }
 
-    if (this.mode === 'membrane') {
-      // Na+ channel opens rapidly around phase 0.2..0.48
-      const naOpen = THREE.MathUtils.clamp(
-        this.phase < 0.2 ? 0 : this.phase < 0.48 ? (this.phase - 0.2) / 0.14 : Math.max(0, 1 - (this.phase - 0.48) / 0.12),
-        0,
-        1,
-      );
-      // K+ channel opens during repolarization phase 0.42..0.85
-      const kOpen = THREE.MathUtils.clamp(
-        this.phase < 0.42 ? 0 : this.phase < 0.72 ? (this.phase - 0.42) / 0.14 : Math.max(0, 1 - (this.phase - 0.72) / 0.18),
-        0,
-        1,
-      );
-      this.setDoors(naOpen, kOpen);
+    // Single file through an open pore: sodium inward, potassium outward.
+    this.naTravel += dt * naPass * 0.8;
+    this.kTravel += dt * kPass * 0.8;
+    this.flow(this.transit.na, this.naTravel, naPass, 1, CHANNEL_X.na);
+    this.flow(this.transit.k, this.kTravel, kPass, -1, CHANNEL_X.k);
+  }
 
-      // Ions rush across their open channels
-      this.placeIons(
-        THREE.MathUtils.clamp((this.phase - 0.2) / 0.35, 0, 1),
-        THREE.MathUtils.clamp((this.phase - 0.45) / 0.35, 0, 1),
-      );
+  private flow(ions: THREE.Mesh[], travel: number, pass: number, from: 1 | -1, x: number): void {
+    ions.forEach((ion, i) => {
+      const u = (travel + i / ions.length) % 1;
+      ion.visible = pass > 0.05;
+      ion.scale.setScalar(clamp(pass * 3));
+      ion.position.set(x, curve(x, 0) + from * (0.38 - u * 0.76), 0);
+    });
+  }
 
-      this.pumpRing.rotation.y = this.clock * 0.6;
+  private updateAxons(): void {
+    const end = NODES[NODES.length - 1] - NODES[0];
+    const slow = (this.clock * 0.18) % 1;
+    this.slowPulse.position.x = NODES[0] + slow * end;
+    if (this.myelinOn) {
+      // Wait at a node, then leap to the next.
+      const hop = (this.clock * 2) % (NODES.length - 1);
+      const i = Math.floor(hop);
+      const t = THREE.MathUtils.smoothstep(hop - i, 0.65, 1);
+      this.fastPulse.position.x = THREE.MathUtils.lerp(NODES[i], NODES[i + 1], t);
+      this.fastPulse.position.y = 0.28 + Math.sin(t * Math.PI) * 0.17;
+      this.fastPulse.scale.setScalar(1.15 - Math.sin(t * Math.PI) * 0.5);
     } else {
-      // Saltatory conduction race!
-      const slowU = (this.clock * 0.18) % 1;
-      const fastSpeed = this.myelinOn ? 0.62 : 0.18;
-      const fastRaw = (this.clock * fastSpeed) % 1;
-      // Snap fast pulse node-to-node when myelinated
-      const fastU = this.myelinOn
-        ? Math.round(fastRaw * 4) / 4
-        : fastRaw;
-      this.fastPulse.position.x = -1.18 + fastU * 2.36;
-      this.slowPulse.position.x = -1.18 + slowU * 2.36;
-      this.fastPulse.scale.setScalar(1 + Math.sin(this.clock * 10) * 0.14);
+      this.fastPulse.position.set(this.slowPulse.position.x, 0.28, 0.16);
+      this.fastPulse.scale.setScalar(1);
     }
   }
 

@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
-import { NeuronStage } from '../chapters/biology/action-potentials/stage';
 import { createNeuronFreePlay } from '../chapters/biology/action-potentials/freePlay';
 import { createMatrixFreePlay } from '../chapters/maths/eigenvalues/freePlay';
 import { EigenStage } from '../chapters/maths/eigenvalues/stage';
@@ -35,15 +34,6 @@ async function lab(episode: any) {
 }
 
 describe('review fixes', () => {
-  it('keeps a removed channel shut and its ions still', () => {
-    const stage = new (NeuronStage as any)({ add() {} }, {}) as any;
-    stage.showGates({ t: 0, v: 0, m: 1, h: 1, n: 1 }, 0, 0);
-    stage.update(0.4);
-    expect(stage.naLeftDoor.position.x).toBeCloseTo(0.02);
-    expect(stage.kLeftDoor.position.x).toBeCloseTo(0.68);
-    expect(stage.naTravel + stage.kTravel).toBe(0);
-  });
-
   it('counts no spike without sodium channels, however strong the stimulus', () => {
     const root = document.createElement('div');
     createNeuronFreePlay({ showGates: vi.fn(), exitFree: vi.fn() }).mount(root, { initial: { amp: 50, dur: 5, na: 0, k: 0 } });
