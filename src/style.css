@@ -6532,6 +6532,10 @@ a {
     top: 86px !important;
     bottom: 0 !important;
     padding: 10px !important;
+  }
+
+  /* Only the 2D list needs a backing; behind the 3D map it would hide the canvas. */
+  #mapHud:has(#atlas2dView:not(.off)) {
     background: var(--bg-canvas);
   }
 
