@@ -39,7 +39,7 @@ describe('matrix free play', () => {
     expect(handle.params()).toMatchObject({ a: 0, b: -1, c: 1, d: 0 });
     expect(text(root)).toContain('±1i');
     expect(text(root)).toContain('No real eigenvector');
-    expect(s.showFree).toHaveBeenLastCalledWith({ a: 0, b: -1, c: 1, d: 0 }, 30);
+    expect(s.showFree).toHaveBeenLastCalledWith({ a: 0, b: -1, c: 1, d: 0 }, 30, []);
   });
 
   it('stays finite at the largest settings, and gives the stage the raised matrix', () => {

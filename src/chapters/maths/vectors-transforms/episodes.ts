@@ -120,6 +120,12 @@ const ep2: ChapterEpisode<MathsActors> = {
     await c.wait(2.2);
 
     c.stage.setMatrix(1, 0, 0, 1);
+    let weightA = 1;
+    let weightB = 1;
+    const showWeights = () => {
+      c.stage.setMatrix(2, 1, -1, 3);
+      c.stage.setVectorCoords(weightA, weightB, true);
+    };
 
     await c.experiment({
       title: 'Hit Target (4, 9) via Basis Scaling',
@@ -135,8 +141,8 @@ const ep2: ChapterEpisode<MathsActors> = {
           step: 1,
           value: 1,
           onChange: (v) => {
-            c.stage.setMatrix(2, 1, -1, 3);
-            c.stage.setVectorCoords(v, 2, true);
+            weightA = v;
+            showWeights();
           },
         },
         {
@@ -147,8 +153,8 @@ const ep2: ChapterEpisode<MathsActors> = {
           step: 1,
           value: 1,
           onChange: (v) => {
-            c.stage.setMatrix(2, 1, -1, 3);
-            c.stage.setVectorCoords(3, v, true);
+            weightB = v;
+            showWeights();
           },
         },
       ],

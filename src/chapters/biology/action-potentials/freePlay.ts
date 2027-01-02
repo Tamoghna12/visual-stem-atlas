@@ -64,7 +64,7 @@ export function createNeuronFreePlay(stage: Pick<NeuronStage, 'showGates' | 'exi
         const now = samples[Math.min(samples.length - 1, Math.round(time * 10))];
         input('time').value = String(time);
         out('time').textContent = `${time.toFixed(1)} ms`;
-        stage.showGates(now);
+        stage.showGates(now, state.na, state.k);
 
         const volts = samples.map((s): [number, number] => [s.t, s.v]);
         voltsGraph.render({
@@ -94,7 +94,8 @@ export function createNeuronFreePlay(stage: Pick<NeuronStage, 'showGates' | 'exi
       const run = () => {
         for (const key of KEYS) out(key).textContent = `${Number(state[key].toFixed(1))}${SPEC[key].unit}`;
         samples = simulate({ amp: state.amp, durationMs: state.dur, gapMs: state.gap, naPct: state.na, kPct: state.k });
-        const spikes = spikeCount(samples);
+        // With no sodium channels a strong pulse can still charge the membrane past 0 mV; that is not a spike.
+        const spikes = state.na === 0 ? 0 : spikeCount(samples);
         const peak = Math.round(Math.max(...samples.map((s) => s.v)));
         panel.querySelector('.fp-result')!.textContent = `${spikes} spike${spikes === 1 ? '' : 's'}. Highest voltage ${peak} mV.`;
         showTime();

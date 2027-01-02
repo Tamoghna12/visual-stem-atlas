@@ -30,6 +30,7 @@ export class EmStage {
   private lastMagnetX = -0.75;
   private emfStrength = 0;
   private waveSpeed = 1.0;
+  private wavePhase = 0;
   private clock = 0;
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
@@ -152,6 +153,11 @@ export class EmStage {
     this.waveSpeed = Math.max(0.2, Math.min(2.5, s));
   }
 
+  /** How far B lags E, in degrees. */
+  public setWavePhase(deg: number): void {
+    this.wavePhase = THREE.MathUtils.degToRad(deg);
+  }
+
   public update(dt: number): void {
     this.clock += dt;
 
@@ -172,12 +178,15 @@ export class EmStage {
     } else {
       for (let i = 0; i < this.eBars.length; i++) {
         const u = i / (this.eBars.length - 1);
-        const val = Math.sin(u * Math.PI * 4 - this.clock * 4.2 * this.waveSpeed);
+        const angle = u * Math.PI * 4 - this.clock * 4.2 * this.waveSpeed;
+        const val = Math.sin(angle);
+        const bVal = Math.sin(angle - this.wavePhase);
         const amp = Math.max(0.02, Math.abs(val) * 0.56);
+        const bAmp = Math.max(0.02, Math.abs(bVal) * 0.56);
         this.eBars[i].scale.y = amp;
         this.eBars[i].position.y = 0.06 + (val * 0.56) / 2;
-        this.bBars[i].scale.y = amp;
-        this.bBars[i].position.z = (val * 0.56) / 2;
+        this.bBars[i].scale.y = bAmp;
+        this.bBars[i].position.z = (bVal * 0.56) / 2;
       }
     }
   }

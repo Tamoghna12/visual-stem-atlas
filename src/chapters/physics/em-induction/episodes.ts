@@ -334,6 +334,7 @@ const ep4: ChapterEpisode<EmActors> = {
     c.stage.setMode('wave');
     let spd = 1.0;
     c.stage.setWaveSpeed(spd);
+    c.stage.setWavePhase(0);
 
     c.shot({ target: c.V3(0, 0.06, 0), dir: c.V3(0.32, 0.28, 0.9), pts: c.stage.getBounds(), pad: 1.08 }, 1.2);
     c.showLabels([
@@ -358,7 +359,10 @@ const ep4: ChapterEpisode<EmActors> = {
           step: 15,
           value: 90,
           unit: '°',
-          onChange: (v) => c.stage.setWaveSpeed(v === 0 ? 1.2 : 0.35),
+          onChange: (v) => {
+            c.stage.setWavePhase(v);
+            c.stage.setWaveSpeed(v === 0 ? 1.2 : 0.35);
+          },
         },
         {
           id: 'speedMult',

@@ -180,12 +180,16 @@ export class NeuronStage {
     for (const s of this.myelinSheaths) s.visible = on;
   }
 
-  public showGates({ m, h, n }: HHSample): void {
+  public showGates({ m, h, n }: HHSample, naPct = 100, kPct = 100): void {
     if (!this.gates) {
       this.modeBeforeFree = this.mode;
       this.setMode('membrane');
     }
-    this.gates = { na: Math.min(1, (m ** 3 * h) / 0.4), k: Math.min(1, n ** 4 / 0.4) };
+    // A channel that has been removed cannot open, whatever its gates would do.
+    this.gates = {
+      na: Math.min(1, ((m ** 3 * h) / 0.4) * (naPct / 100)),
+      k: Math.min(1, (n ** 4 / 0.4) * (kPct / 100)),
+    };
   }
 
   public exitFree(): void {

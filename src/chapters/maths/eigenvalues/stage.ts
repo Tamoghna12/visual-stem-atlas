@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ensureStudioEnvironment } from '../../../kit/stageStudio';
-import { applyMat, eigen, fitScale, type Mat2, type Vec2 } from '../../../sim/matrix';
+import { applyMat, fitScale, type Mat2, type Vec2 } from '../../../sim/matrix';
 
 /**
  * Interactive 3D Eigenvalues & Eigenvectors stage.
@@ -212,7 +212,7 @@ export class EigenStage {
   }
 
   /** Draw `m` (already raised to any power) and v at `angleDeg`, scaled together to stay in view. */
-  public showFree(m: Mat2, angleDeg: number): void {
+  public showFree(m: Mat2, angleDeg: number, directions: Vec2[] = []): void {
     if (!this.free) this.axesBeforeFree = { one: this.eigenAxis1.visible, two: this.eigenAxis2.visible };
     this.free = true;
     this.orbitDots.clear();
@@ -246,8 +246,6 @@ export class EigenStage {
     this.setExactArrow(this.vArrow, this.vShaft, this.vHead, v[0] * s, v[1] * s);
     this.setExactArrow(this.avArrow, this.avShaft, this.avHead, av[0] * s, av[1] * s);
 
-    const e = eigen(m);
-    const directions = e.kind === 'real' ? e.vectors : e.kind === 'defective' ? [e.vector] : [];
     [this.eigenAxis1, this.eigenAxis2].forEach((axis, i) => {
       const d = directions[i];
       axis.visible = Boolean(d);
@@ -255,7 +253,8 @@ export class EigenStage {
     });
 
     const cross = v[0] * av[1] - v[1] * av[0];
-    this.freeLocked = Math.abs(cross) <= 0.03 * Math.hypot(...av);
+    // A vector sent to zero is an eigenvector (eigenvalue 0), so allow for rounding there.
+    this.freeLocked = Math.abs(cross) <= 0.03 * Math.hypot(...av) || Math.hypot(...av) < 1e-9;
     const color = this.freeLocked ? '#10b981' : '#ef4444';
     (this.avShaft.material as THREE.MeshPhysicalMaterial).color.set(color);
     this.spanLine.rotation.y = rad;

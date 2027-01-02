@@ -147,7 +147,9 @@ const ep2: ChapterEpisode<ThermoActors> = {
       });
     };
 
-    drawPvLoop(0.2, 0.15);
+    let comp = 0.2;
+    let heat = 0.15;
+    drawPvLoop(comp, heat);
     c.shot({ target: c.V3(0, 0, 0), dir: c.V3(0.2, 0.22, 0.95), pts: c.stage.getBounds(), pad: 1.1 }, 1.2);
     c.showLabels([
       { id: 'pis', text: 'Power Piston (W = ∫ P dV)', pos: c.V3(0, 0.85, 0), color: '#f97316' },
@@ -172,8 +174,9 @@ const ep2: ChapterEpisode<ThermoActors> = {
           value: 20,
           unit: '%',
           onChange: (v) => {
-            c.stage.setCompression(v / 100);
-            drawPvLoop(v / 100, 0.5);
+            comp = v / 100;
+            c.stage.setCompression(comp);
+            drawPvLoop(comp, heat);
           },
         },
         {
@@ -185,8 +188,9 @@ const ep2: ChapterEpisode<ThermoActors> = {
           value: 15,
           unit: '%',
           onChange: (v) => {
-            c.stage.setHeatInput(v / 100);
-            drawPvLoop(0.6, v / 100);
+            heat = v / 100;
+            c.stage.setHeatInput(heat);
+            drawPvLoop(comp, heat);
           },
         },
       ],

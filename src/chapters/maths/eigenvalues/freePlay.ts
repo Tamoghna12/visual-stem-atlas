@@ -18,6 +18,15 @@ const KEYS = Object.keys(SPEC) as Key[];
 const num = (x: number) => String(Number(x.toFixed(2)) || 0);
 const pair = ([x, y]: Vec2) => `(${num(x)}, ${num(y)})`;
 
+/** The directions that stay on their own lines. */
+const axesOf = (e: Eigen): Vec2[] => (e.kind === 'real' ? [...e.vectors] : e.kind === 'defective' ? [e.vector] : []);
+
+/** True when `m` only scales, compared with its own size so that tiny matrices are not lumped together. */
+const onlyScales = ({ a, b, c, d }: Mat2) => {
+  const size = Math.max(Math.abs(a), Math.abs(b), Math.abs(c), Math.abs(d));
+  return Math.max(Math.abs(b), Math.abs(c), Math.abs(a - d)) <= 1e-9 * size;
+};
+
 function describe(e: Eigen): { values: string; note: string } {
   switch (e.kind) {
     case 'real':
@@ -72,12 +81,19 @@ export function createMatrixFreePlay(stage: Pick<EigenStage, 'showFree' | 'exitF
         }
         const base: Mat2 = { a: state.a, b: state.b, c: state.c, d: state.d };
         const shown = matPow(base, state.n);
-        stage.showFree(shown, state.angle);
+        const ofA = eigen(base);
+        // A and its powers share these directions, and A's are the ones free of rounding error.
+        stage.showFree(shown, state.angle, axesOf(ofA));
 
         const rad = (state.angle * Math.PI) / 180;
         const out = applyMat(shown, [Math.cos(rad), Math.sin(rad)]);
         const power = state.n > 1 ? `A^${state.n}` : 'A';
-        const { values, note } = describe(eigen(base));
+        const { values, note } = describe(ofA);
+        const once = state.n > 1 ? 'A applied once: ' : '';
+        const collapsed =
+          state.n > 1 && ofA.kind !== 'all' && onlyScales(shown)
+            ? ` ${power} only scales, so every arrow stays on its own line.`
+            : '';
         const flat = Math.abs(det(base)) < 1e-9 ? ' The determinant is 0, so the plane is flattened and this cannot be undone.' : '';
         const rows = [
           [`${power}v`, `${pair(out)}, length ${num(Math.hypot(...out))}`],
@@ -86,7 +102,7 @@ export function createMatrixFreePlay(stage: Pick<EigenStage, 'showFree' | 'exitF
           ['Eigenvalues of A', values],
         ];
         readout.innerHTML =
-          rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + `<p>${note}${flat}</p>`;
+          rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + `<p>${once}${note}${flat}${collapsed}</p>`;
       };
 
       for (const input of inputs) {
