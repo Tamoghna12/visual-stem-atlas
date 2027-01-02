@@ -8,10 +8,10 @@ export interface StudioOptions {
   fogDensity?: number;
 }
 
-// The renderer tone-maps the whole frame, which darkens these on screen to #14304a at the
-// centre and #081220 at the edges.
-const STAGE_BG_CENTRE = '#263c50';
-export const STAGE_BG_EDGE = '#182330';
+// The renderer tone-maps the whole frame, which darkens these on screen to a warm near-black,
+// matching the pages around the canvas.
+const STAGE_BG_CENTRE = '#26272a';
+export const STAGE_BG_EDGE = '#1e1f22';
 
 /** Radial navy backdrop, built from raw pixels so it also works without a 2D canvas. */
 function makeBackdrop(): THREE.DataTexture {
@@ -60,7 +60,7 @@ export function ensureStudioEnvironment(
 
   // One texture for the whole session: labs come and go, the backdrop stays.
   scene.background = backdrop ??= makeBackdrop();
-  scene.fog = new THREE.FogExp2('#203042', opts.fogDensity ?? 0.05);
+  scene.fog = new THREE.FogExp2('#222326', opts.fogDensity ?? 0.05);
 
   const studioGroup = new THREE.Group();
   studioGroup.name = 'StudioLightsAndFloor';

@@ -1,6 +1,7 @@
 import './style.css';
 import './styles/stage-dark.css';
 import './styles/home.css';
+import './styles/theme.css';
 import * as THREE from 'three';
 import type { ChapterModule, MountedChapter } from './chapters/types';
 import { AssignmentSession } from './core/assignment';

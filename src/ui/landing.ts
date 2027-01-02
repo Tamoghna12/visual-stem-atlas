@@ -671,7 +671,7 @@ export class Landing {
     document.querySelectorAll<HTMLElement>('#panel .page').forEach((p) => {
       p.classList.toggle('active', p.dataset.page === r);
     });
-    let color = '#0f202e';
+    let color = '#ffb224';
     document.querySelectorAll<HTMLElement>('#rail .tile').forEach((t) => {
       const on = t.dataset.route === r;
       t.classList.toggle('active', on);
@@ -694,7 +694,7 @@ export class Landing {
       if (on) t.setAttribute('aria-current', 'page');
       else t.removeAttribute('aria-current');
     });
-    this.panel.style.setProperty('--pc', '#0e7490');
+    this.panel.style.setProperty('--pc', '#ffb224');
     this.panel.classList.add('is-home');
     this.panel.scrollTop = 0;
     this.renderReview();
@@ -713,7 +713,7 @@ export class Landing {
     document.querySelectorAll<HTMLElement>('#panel .page').forEach((p) => {
       p.classList.toggle('active', p.dataset.page === view);
     });
-    let color = '#0f202e';
+    let color = '#ffb224';
     document.querySelectorAll<HTMLElement>('#rail .tile').forEach((t) => {
       const on = t.dataset.route === view;
       t.classList.toggle('active', on);

@@ -3,7 +3,7 @@
 .gd h3 { font-size: 15px; margin: 16px 0 6px; }
 .gd p { margin: 6px 0; line-height: 1.55; max-width: 75ch; }
 .gd section, .gd details[data-map], .gd [data-out] section {
-  background: var(--card-warm); border: 1.5px solid var(--rule); border-radius: 14px; padding: 18px;
+  background: var(--card-warm); border: 1.5px solid var(--rule); border-radius: 0; padding: 18px;
 }
 .gd [data-out] { display: flex; flex-direction: column; gap: 18px; }
 .gd-intro { color: var(--ink-muted); }
@@ -14,7 +14,7 @@
 .gd-q label, .gd-check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; cursor: pointer; }
 .gd input[type='text'], .gd input[type='number'], .gd select {
   font: inherit; font-weight: 400; color: var(--ink); background: var(--paper);
-  border: 1.5px solid var(--rule); border-radius: 8px; padding: 7px 9px; max-width: 420px; min-width: 0;
+  border: 1.5px solid var(--rule); border-radius: 0; padding: 7px 9px; max-width: 420px; min-width: 0;
 }
 .gd :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .gd-scroll { overflow: auto; max-height: 420px; margin: 10px 0; }
@@ -27,7 +27,7 @@
 .gd [data-out] section.gd-stop { border-color: #ea580c; }
 .gd-warn { border-left: 3px solid #ea580c; padding-left: 10px; }
 .gd-figure { overflow-x: auto; margin: 10px 0; }
-.gd-figure svg { max-width: 100%; height: auto; border-radius: 8px; color: #000; }
+.gd-figure svg { max-width: 100%; height: auto; border-radius: 0; color: var(--ink); }
 .gd-figure svg text { fill: #000; }
 .gd blockquote { margin: 6px 0 12px; padding: 10px 14px; border-left: 3px solid var(--rule); }
 .gd dt { font-weight: 700; margin-top: 8px; }

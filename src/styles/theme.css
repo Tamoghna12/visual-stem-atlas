@@ -1,0 +1,38 @@
+/* Type for the whole site: monospace for headings and controls, the reading font for long text. */
+h1, h2, h3, h4, h5, button, input, select, textarea, summary, .tile, .btn-ink, .btn-line, th {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+  letter-spacing: 0;
+}
+h2, h3, h4, h5 { font-weight: 600; }
+.pg-head h1, .calc-hero h1 {
+  font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif !important;
+  font-weight: 900;
+  color: var(--accent);
+  text-transform: none;
+}
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline-color: var(--accent); }
+a { color: var(--accent); }
+.tile { color: var(--ink-muted); }
+
+/* Page titles match the home wordmark. */
+#panel .page:not([data-page='home']) h1 {
+  font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif !important;
+  font-weight: 900;
+  font-size: clamp(2.4rem, 1.8rem + 2vw, 3.5rem);
+  line-height: 1.02;
+  color: var(--accent) !important;
+}
+.pg-kicker { color: var(--accent) !important; }
+.calc-guide-entry { border-color: var(--accent) !important; }
+.pp-cert-bar button { background: var(--bg-canvas) !important; color: var(--accent) !important; border-color: var(--bg-canvas) !important; }
+
+/* Text on the amber fill is dark. */
+.tile.active, .tile.active * { color: var(--on-accent) !important; }
+.tile.active .tile-n { background: transparent; }
+
+/* 2D course list: start to the right of the side menu, and keep subject names on one line. */
+@media (min-width: 901px) {
+  #mapHud .atlas-2d { left: clamp(256px, 17vw, 308px); }
+}
+#mapTopbar button { white-space: nowrap; }
