@@ -796,12 +796,12 @@ body {
 .simp-list { margin: 0; padding: 0; list-style: none; counter-reset: simp; }
 .simp-list li {
   counter-increment: simp;
-  display: grid;
-  grid-template-columns: clamp(26px, 1.6vw, 44px) 1fr;
+  position: relative;
+  padding-left: calc(clamp(26px, 1.6vw, 44px) + 24px);
   font-size: clamp(13px, 0.78vw, 23px);
   line-height: 1.5;
 }
-.simp-list li::before { content: counter(simp, decimal-leading-zero); font: 700 clamp(11.5px, 0.7vw, 20px)/1.6 "JetBrains Mono", monospace; color: var(--accent); }
+.simp-list li::before { position: absolute; left: 16px; content: counter(simp, decimal-leading-zero); font: 700 clamp(11.5px, 0.7vw, 20px)/1.6 "JetBrains Mono", monospace; color: var(--accent); }
 
 .kbd-line { margin-top: 22px; font-size: clamp(12px, 0.75vw, 21px); color: var(--ink-muted); }
 kbd {

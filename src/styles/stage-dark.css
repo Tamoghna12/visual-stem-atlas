@@ -2,6 +2,12 @@
 #hud,
 #sandboxHud,
 #labels3d,
+#sparkHud,
+#debugAiHud,
+#embedHud,
+/* The 2D course list inside the map hud is a reading page, so it stays light. */
+#mapHud > :not(#atlas2dView),
+#mapLabels3d,
 .home-dashboard-hero {
   color-scheme: dark;
   --surface: rgba(13, 30, 49, 0.72);
@@ -172,4 +178,67 @@
 
 .home-dashboard-hero :is(.hnc-status, .home-try-widget output, .home-try-widget [style*='color']) {
   color: #5eead4 !important;
+}
+
+/* Daily Spark, Debug the AI and embeds: the same glass as the lessons. */
+:is(#sparkHud, #debugAiHud, #sandboxHud) :is(.spark-card, .da-card) {
+  background: var(--surface-strong);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+:is(#sparkHud, #debugAiHud) .spark-topbar > :not(.spark-top-badge),
+#embedHud :is(.embed-brand, .embed-title, .embed-ctrl, .glass-pill, .icon-btn) {
+  background: var(--surface-strong);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+:is(#sparkHud, #debugAiHud) :is(.spark-card, .da-card) :is(.da-sim-box, .da-opt, .sk-btn-line, .spark-slider-box, .sp-slider, .sp-box, .da-eq-box) {
+  background: rgba(190, 222, 245, 0.07);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+:is(#sparkHud, #debugAiHud) :is(.btn-ink, .btn-primary, .sk-btn-primary, .sp-cta) {
+  background: var(--ink);
+  color: #081220;
+}
+
+/* 3D map: pills, inspector and node labels sit on the stage. */
+:is(#mapHud, #mapLabels3d) :is(.map-focus-pills, .map-pill-btn:not(.is-on), .map-inspector, .map-brand, .map-stat-pill, .label3d) {
+  background: var(--surface-strong);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+#mapHud .map-inspector :is(button:not(.btn-ink):not(.btn-primary), [class*='stat']) {
+  background: rgba(190, 222, 245, 0.07);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+#mapHud :is(.btn-ink, .btn-primary) {
+  background: var(--ink);
+  color: #081220;
+}
+#mapLabels3d .label3d {
+  color: color-mix(in srgb, var(--lc, #e6f1f7) 55%, #ffffff);
+}
+
+:is(#sparkHud, #debugAiHud, #sandboxHud) .spark-top-streak,
+:is(#sparkHud, #debugAiHud) .sk-control,
+#mapHud .mi-stats > div,
+#embedHud .embed-top {
+  background: var(--surface-strong);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+#embedHud .embed-top * {
+  color: var(--ink);
+}
+#mapHud .mf-pill.is-active,
+#embedHud .embed-cta {
+  background: var(--ink);
+  color: #081220;
+}
+
+/* Reading pages keep a light surround; the dark canvas shows only where there is a scene. */
+#landing:not(.is-map-mode):not(.done) {
+  background: var(--bg-canvas);
 }

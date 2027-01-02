@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { SubjectId } from '../chapters/types';
 import type { ShotDefinition } from '../core/cameraRig';
 import type { ProgressTracker } from '../core/progress';
-import { disposeObject3D } from '../kit/stageStudio';
+import { STAGE_BG_EDGE, disposeObject3D } from '../kit/stageStudio';
 import { CHAPTER_GUIDES } from '../registry/curriculumIndex';
 
 const _tmpScale = new THREE.Vector3();
@@ -87,9 +87,8 @@ export class ConstellationStage {
     this.prevBg = scene.background;
     this.prevFog = scene.fog;
 
-    const bgColor = new THREE.Color('#ebf2f5');
-    scene.background = bgColor;
-    scene.fog = new THREE.FogExp2('#ebf2f5', 0.018);
+    scene.background = new THREE.Color(STAGE_BG_EDGE);
+    scene.fog = new THREE.FogExp2(STAGE_BG_EDGE, 0.018);
 
     const ambient = new THREE.AmbientLight('#ffffff', 1.15);
     const keyLight = new THREE.DirectionalLight('#ffffff', 1.1);
