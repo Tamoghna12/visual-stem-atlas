@@ -9,7 +9,7 @@ import { ProgressTracker } from './core/progress';
 import { applyRouteToHistory, parseRoute, type AppRoute } from './core/router';
 import { CancelledError, SheetRunner } from './core/runner';
 import { probeEpisodeLab } from './core/sandboxProbe';
-import { OPEN_QUESTIONS } from './registry/openQuestions';
+import { OPEN_QUESTIONS, opensFreePlay } from './registry/openQuestions';
 import { APP_VERSION } from './registry/routeManifest';
 import { CHAPTER_SOURCES } from './registry/sources';
 import { SUBJECTS } from './registry/subjects';
@@ -234,7 +234,7 @@ class PlatformApp {
     this.hud.onReplay = () => void this.startEpisode(this.currentEpIdx);
     this.hud.onNext = () => this.handleNextEpisode();
     this.hud.onExploreQuestion = (question) => {
-      if (this.activeChapter) void this.enterSandbox(this.activeChapter.id, this.currentEpIdx, undefined, question);
+      if (this.activeChapter) void this.enterSandbox(this.activeChapter.id, this.currentEpIdx, undefined, question, opensFreePlay(question));
     };
     this.hud.onGoHome = () => void this.enterHome();
     this.hud.onDrawerToggle = (open) => {

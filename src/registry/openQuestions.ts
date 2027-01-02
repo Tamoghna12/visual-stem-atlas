@@ -10,8 +10,8 @@ export const OPEN_QUESTIONS: Readonly<Record<string, string>> = {
   'central-dogma/translation': 'Do two matching pairs out of three get a tRNA any further than none?',
   'central-dogma/folding': 'Which state leaves a usable pocket, and how small is the change that breaks it?',
   'action-potentials/resting-battery': 'How much pump activity can you lose before the resting voltage is called unstable?',
-  'action-potentials/threshold-spike': 'At what voltage does the signal stop fading and start to drive itself upward?',
-  'action-potentials/repolarization': 'How far below its resting level does the voltage go after a spike, and when is it back?',
+  'action-potentials/threshold-spike': 'What would happen to the threshold if half the sodium channels were blocked?',
+  'action-potentials/repolarization': 'Why might it be useful that the voltage overshoots below rest before settling?',
   'action-potentials/myelin-leap': 'Switch the myelin off and watch both signals. What changes besides the speed?',
   'epigenetics/chromatin-switch': 'Is the gene simply on or off, or can you leave it somewhere in between?',
   'epigenetics/methylation': 'How much methylation does it take to silence the gene, and is there a halfway state?',
@@ -73,9 +73,9 @@ export const OPEN_QUESTIONS: Readonly<Record<string, string>> = {
   'vectors-transforms/basis': 'Is there more than one pair of weights that lands on (4, 9)?',
   'vectors-transforms/matrices': 'Move one slider at a time, then both. Is the combined picture just the two changes added?',
   'vectors-transforms/determinant': 'Find several different settings that flatten the plane. What do they have in common?',
-  'eigenvalues/span-lock': 'In half a turn, how many arrows stay on their own line, and how far apart are they?',
-  'eigenvalues/eigenvalue': 'Do the two directions that stay put stretch by the same amount?',
-  'eigenvalues/powers': 'As you raise the power, where do the sample points crowd, and how quickly?',
+  'eigenvalues/span-lock': 'Could a transformation have no such direction at all?',
+  'eigenvalues/eigenvalue': 'What would an eigenvalue of −1 look like on screen?',
+  'eigenvalues/powers': 'What would happen over many steps if every eigenvalue were smaller than 1 in size?',
   'eigenvalues/stability': 'Is there any angle where the output lines up with the input? What motion would explain that?',
   'fourier-transforms/winding-machine': 'What changes about the wound-up curve just as you reach 2 Hz?',
   'fourier-transforms/harmonics': 'As you add harmonics, does the bump beside the jump get shorter, narrower, or both?',
@@ -114,3 +114,14 @@ export const OPEN_QUESTIONS: Readonly<Record<string, string>> = {
   'bioinformatics-fundamentals/seq-tech-depth': 'Can more depth make up for reads that are too short?',
   'bioinformatics-fundamentals/agp-bed-coordinates': 'If one coordinate is off by one, which length changes, and by how much?',
 };
+
+/** Questions that only the free-play simulator can answer (audit rows marked "Free play"). */
+export const FREE_PLAY_KEYS: readonly string[] = [
+  'action-potentials/threshold-spike',
+  'action-potentials/repolarization',
+  'eigenvalues/span-lock',
+  'eigenvalues/eigenvalue',
+  'eigenvalues/powers',
+];
+
+export const opensFreePlay = (question: string): boolean => FREE_PLAY_KEYS.some((key) => OPEN_QUESTIONS[key] === question);

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { OPEN_QUESTIONS } from '../../registry/openQuestions';
+import { FREE_PLAY_KEYS, OPEN_QUESTIONS, opensFreePlay } from '../../registry/openQuestions';
 
 const rows = () =>
   readFileSync(new URL('../../../docs/sandbox-question-audit.md', import.meta.url), 'utf8')
@@ -16,6 +16,15 @@ describe('sandbox question audit', () => {
       expect(['kept', 'rewritten'], key).toContain(verdict);
       expect(evidence.length, key).toBeGreaterThan(0);
       expect(question, key).toBe(OPEN_QUESTIONS[key]);
+    }
+  });
+
+  it('sends exactly the questions audited as "Free play" to the simulator', () => {
+    const marked = rows().filter((r) => r[2].startsWith('Free play:')).map((r) => r[0]);
+    expect([...FREE_PLAY_KEYS].sort()).toEqual(marked.sort());
+    expect(marked.length).toBeGreaterThan(0);
+    for (const key of Object.keys(OPEN_QUESTIONS)) {
+      expect(opensFreePlay(OPEN_QUESTIONS[key]), key).toBe(marked.includes(key));
     }
   });
 });

@@ -10,8 +10,8 @@ Result: 8 kept, 102 rewritten.
 | Lesson | Verdict | Control moved → what changes | Published question |
 |---|---|---|---|
 | action-potentials/resting-battery | rewritten | pump slider → voltage readout and graph move toward 0 mV; message changes at 80% and 45% | How much pump activity can you lose before the resting voltage is called unstable? |
-| action-potentials/threshold-spike | rewritten | spike phase slider → graph marker climbs and the message changes from fading to firing | At what voltage does the signal stop fading and start to drive itself upward? |
-| action-potentials/repolarization | rewritten | spike phase slider → graph marker falls below rest and returns | How far below its resting level does the voltage go after a spike, and when is it back? |
+| action-potentials/threshold-spike | kept | Free play: stimulus strength with sodium channels at 100% then 50% → the weakest pulse that fires rises from 7 to 14 µA/cm² | What would happen to the threshold if half the sodium channels were blocked? |
+| action-potentials/repolarization | kept | Free play: second pulse slider → a pulse soon after a spike fails to fire, a later one succeeds | Why might it be useful that the voltage overshoots below rest before settling? |
 | action-potentials/myelin-leap | rewritten | myelin on/off → pulse on the upper axon switches between jumping and sliding | Switch the myelin off and watch both signals. What changes besides the speed? |
 | atp-synthase/electron-chain | rewritten | oxygen slider → electron traffic and proton build-up fall together | As you cut the oxygen, what happens to the electron traffic and the proton build-up? |
 | atp-synthase/proton-dam | rewritten | proton gradient slider → 3D gradient fills; message changes at 35 and 80 | How full must the proton reservoir be before it can push the turbine properly? |
@@ -31,9 +31,9 @@ Result: 8 kept, 102 rewritten.
 | calculus-gradient/riemann-integral | rewritten | slice count slider → bars and their gaps under the curve | Each time you double the slices, how much of the stair-step gap seems to remain? |
 | calculus-gradient/fundamental-theorem | rewritten | upper limit slider → accumulated area tower grows then shrinks | Where is the accumulated total largest, and what is the rate doing at exactly that point? |
 | calculus-gradient/gradient-descent | rewritten | learning rate slider → descent path and final loss readout | Which rate ends lowest: the smallest, the largest that stays stable, or one in between? |
-| eigenvalues/span-lock | rewritten | vector angle slider → output arrow locks onto the input line at two angles | In half a turn, how many arrows stay on their own line, and how far apart are they? |
-| eigenvalues/eigenvalue | rewritten | vector angle slider → output arrow length at the two locked angles | Do the two directions that stay put stretch by the same amount? |
-| eigenvalues/powers | rewritten | matrix power slider → sample points crowd toward one line | As you raise the power, where do the sample points crowd, and how quickly? |
+| eigenvalues/span-lock | kept | Free play: rotation preset → no direction stays on its own line and the readout says so | Could a transformation have no such direction at all? |
+| eigenvalues/eigenvalue | kept | Free play: reflection preset and angle of v → Av points exactly opposite v along one line | What would an eigenvalue of −1 look like on screen? |
+| eigenvalues/powers | kept | Free play: set all entries small, then raise n → Av and the ellipse shrink toward the origin | What would happen over many steps if every eigenvalue were smaller than 1 in size? |
 | eigenvalues/stability | rewritten | test angle slider → output stays at a right angle to the input | Is there any angle where the output lines up with the input? What motion would explain that? |
 | fourier-transforms/winding-machine | rewritten | winding frequency slider → wound curve shifts off centre near 2 Hz | What changes about the wound-up curve just as you reach 2 Hz? |
 | fourier-transforms/harmonics | rewritten | harmonic count slider → summed wave approaches a square pulse | As you add harmonics, does the bump beside the jump get shorter, narrower, or both? |
