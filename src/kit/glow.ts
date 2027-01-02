@@ -13,7 +13,7 @@ export function createGlow(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   // strength, radius, threshold: only emissive and very bright surfaces glow
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.35, 0.9);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.35, 0.95);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   return {

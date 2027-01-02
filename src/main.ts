@@ -13,6 +13,7 @@ import { probeEpisodeLab } from './core/sandboxProbe';
 import { OPEN_QUESTIONS, opensFreePlay } from './registry/openQuestions';
 import { APP_VERSION } from './registry/routeManifest';
 import { CHAPTER_SOURCES } from './registry/sources';
+import { tuneForDarkStage } from './kit/darkStage';
 import { createGlow } from './kit/glow';
 import { STAGE_BG_EDGE, setStageAccent } from './kit/stageStudio';
 import { SUBJECTS } from './registry/subjects';
@@ -746,6 +747,7 @@ class PlatformApp {
     this.activeChapter = mod;
     if (this.renderer) {
       this.mountedChapter = mod.mount(this.scene, this.renderer);
+      tuneForDarkStage(this.scene);
       setStageAccent(this.scene, SUBJECTS.find((sub) => sub.id === mod.subject)?.color ?? '#38bdf8');
     }
     this.hud.setChapter(mod);

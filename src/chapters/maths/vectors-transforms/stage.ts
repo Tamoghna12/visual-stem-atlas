@@ -59,6 +59,8 @@ export class MathsStage {
     const quadGeo = new THREE.BufferGeometry();
     quadGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
     quadGeo.setIndex([0, 1, 2, 0, 2, 3]);
+    // The square lies in the screen plane; without normals it shades to NaN.
+    quadGeo.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
 
     this.areaMesh = new THREE.Mesh(
       quadGeo,

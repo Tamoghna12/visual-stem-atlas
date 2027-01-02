@@ -88,7 +88,7 @@ export function ensureStudioEnvironment(
 
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(14, 64),
-    new THREE.ShadowMaterial({ opacity: 0.35 }),
+    new THREE.ShadowMaterial({ opacity: 0.22 }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.82;
