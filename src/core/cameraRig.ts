@@ -48,6 +48,11 @@ export class CameraRig {
   private insetRight = 0;
   private insetBottom = 0;
   private insetBottomTo = 0;
+  /** Slow idle sway of the view, until someone turns or zooms it themselves. */
+  public drift = false;
+  /** Ignore a shot's side margins, for stages where nothing sits beside the model. */
+  public centred = false;
+  private idle = 0;
   public onOrbitChange?: (isModified: boolean) => void;
 
   constructor(camera: THREE.PerspectiveCamera) {
@@ -116,8 +121,8 @@ export class CameraRig {
     const rawMargin = typeof def.margin === 'function' ? def.margin() : def.margin;
     const isPortrait = this.cam.aspect < 0.8;
     const isNarrow = this.cam.aspect < 1.1;
-    const baseL = rawMargin?.l ?? (isPortrait ? 0.08 : 0.1);
-    const baseR = rawMargin?.r ?? (isPortrait ? 0.08 : 0.1);
+    const baseL = this.centred ? 0.08 : rawMargin?.l ?? (isPortrait ? 0.08 : 0.1);
+    const baseR = this.centred ? 0.08 : rawMargin?.r ?? (isPortrait ? 0.08 : 0.1);
     const effectiveL = isPortrait ? 0 : this.insetLeft;
     const effectiveR = isPortrait ? 0 : this.insetRight;
 
@@ -242,7 +247,10 @@ export class CameraRig {
     }
 
     const viewDir = this.cur.dir.clone();
-    viewDir.applyAxisAngle(_up, -this.sway.x * 0.035 + this.orbitYaw);
+    const untouched = this.orbitYawTo === 0 && this.orbitPitchTo === 0 && this.zoomScaleTo === 1;
+    if (this.drift && untouched) this.idle += dt;
+    const driftYaw = this.drift && untouched ? Math.sin(this.idle * 0.25) * 0.06 : 0;
+    viewDir.applyAxisAngle(_up, -this.sway.x * 0.035 + this.orbitYaw + driftYaw);
     _side.crossVectors(_up, viewDir).normalize();
     viewDir.applyAxisAngle(_side, this.sway.y * 0.02 + this.orbitPitch);
 

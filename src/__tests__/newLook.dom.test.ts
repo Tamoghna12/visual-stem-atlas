@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { CameraRig } from '../core/cameraRig';
+import { glowAllowed } from '../kit/glow';
 import { ensureStudioEnvironment, setStageAccent } from '../kit/stageStudio';
 
 vi.mock('three', async (orig) => ({
@@ -39,5 +41,54 @@ describe('dark shared stage', () => {
     setStageAccent(scene, '#ef4444');
     const rim = scene.getObjectByName('SubjectRim') as THREE.DirectionalLight;
     expect('#' + rim.color.getHexString()).toBe('#ef4444');
+  });
+});
+
+describe('glow', () => {
+  it('is off on narrow screens', () => {
+    expect(glowAllowed(768)).toBe(false);
+    expect(glowAllowed(1280)).toBe(true);
+  });
+});
+
+describe('camera drift', () => {
+  const rigWith = (drift: boolean) => {
+    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.05, 60);
+    const rig = new CameraRig(camera);
+    rig.drift = drift;
+    rig.update(0.05);
+    const start = camera.position.clone();
+    const run = () => {
+      for (let i = 0; i < 40; i++) rig.update(0.05);
+      return camera.position.distanceTo(start);
+    };
+    return { rig, camera, run };
+  };
+
+  it('moves the idle camera only when drift is on', () => {
+    expect(rigWith(true).run()).toBeGreaterThan(0.01);
+    expect(rigWith(false).run()).toBeLessThan(0.0001);
+  });
+
+  it('stops once someone turns the view', () => {
+    const { rig, camera, run } = rigWith(true);
+    rig.addOrbit(0.3, 0);
+    run();
+    for (let i = 0; i < 100; i++) rig.update(0.05);
+    const settled = camera.position.clone();
+    run();
+    expect(camera.position.distanceTo(settled)).toBeLessThan(0.001);
+  });
+
+  it('can ignore a shot side margin so the model sits in the middle', () => {
+    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.05, 60);
+    const rig = new CameraRig(camera);
+    rig.centred = true;
+    const pts = [new THREE.Vector3(-1, -0.5, 0), new THREE.Vector3(1, 0.5, 0)];
+    rig.shot({ target: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, 1), pts, margin: { l: 0.52, r: 0.08 } }, 0);
+    rig.update(0);
+    camera.updateMatrixWorld();
+    const left = pts[0].clone().project(camera).x;
+    expect(left).toBeLessThan(-0.5);
   });
 });

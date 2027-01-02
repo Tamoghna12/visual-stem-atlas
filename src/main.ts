@@ -12,6 +12,7 @@ import { probeEpisodeLab } from './core/sandboxProbe';
 import { OPEN_QUESTIONS, opensFreePlay } from './registry/openQuestions';
 import { APP_VERSION } from './registry/routeManifest';
 import { CHAPTER_SOURCES } from './registry/sources';
+import { createGlow, glowAllowed } from './kit/glow';
 import { STAGE_BG_EDGE, setStageAccent } from './kit/stageStudio';
 import { SUBJECTS } from './registry/subjects';
 import type { ConstellationStage } from './map/constellationStage';
@@ -77,6 +78,7 @@ class PlatformApp {
   private currentStepIdx = 0;
   private activeKeyHandler: ((key: string) => void) | null = null;
   private clock = new THREE.Clock();
+  private glow: ReturnType<typeof createGlow> | null = null;
 
   constructor() {
     const container = document.getElementById('stage')!;
@@ -109,6 +111,13 @@ class PlatformApp {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(38, initW / initH, 0.05, 60);
     this.rig = new CameraRig(this.camera);
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    this.rig.drift = !motion?.matches;
+    motion?.addEventListener('change', (e) => (this.rig.drift = !e.matches));
+    if (this.renderer) {
+      this.glow = createGlow(this.renderer, this.scene, this.camera);
+      this.glow.setSize(initW, initH);
+    }
 
     this.hud = new HudController(this.progress);
     this.mapHud = new MapHudController(this.progress);
@@ -837,6 +846,7 @@ class PlatformApp {
       this.camera.updateProjectionMatrix();
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       this.renderer.setSize(w, h, false);
+      this.glow?.setSize(w, h);
       this.rig.refit(0);
     };
 
@@ -1130,7 +1140,8 @@ class PlatformApp {
     }
 
     if (this.renderer && !(this.activeMode === 'map' && this.mapViewMode === '2d')) {
-      this.renderer.render(this.scene, this.camera);
+      if (this.glow && glowAllowed(window.innerWidth)) this.glow.render();
+      else this.renderer.render(this.scene, this.camera);
     }
   };
 }
