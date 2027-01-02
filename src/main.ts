@@ -1144,7 +1144,8 @@ class PlatformApp {
     }
 
     if (this.renderer && !(this.activeMode === 'map' && this.mapViewMode === '2d')) {
-      if (this.glow) this.glow.render();
+      // The map is still drawn for a light background, which the glow pass would tone-map to grey.
+      if (this.glow && this.activeMode !== 'map') this.glow.render();
       else this.renderer.render(this.scene, this.camera);
     }
   };
