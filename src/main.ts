@@ -1,4 +1,5 @@
 import './style.css';
+import './styles/stage-dark.css';
 import * as THREE from 'three';
 import type { ChapterModule, MountedChapter } from './chapters/types';
 import { AssignmentSession } from './core/assignment';
@@ -12,12 +13,13 @@ import { probeEpisodeLab } from './core/sandboxProbe';
 import { OPEN_QUESTIONS, opensFreePlay } from './registry/openQuestions';
 import { APP_VERSION } from './registry/routeManifest';
 import { CHAPTER_SOURCES } from './registry/sources';
-import { createGlow, glowAllowed } from './kit/glow';
+import { createGlow } from './kit/glow';
 import { STAGE_BG_EDGE, setStageAccent } from './kit/stageStudio';
 import { SUBJECTS } from './registry/subjects';
 import type { ConstellationStage } from './map/constellationStage';
 import { MapHudController } from './map/mapView';
 import { CHAPTER_CATALOG } from './registry/subjects';
+import { watchStageHost } from './ui/stageHost';
 import { buildEmbedSnippet, getDailySpark } from './spark/dailySparkData';
 import { SparkHudController } from './spark/sparkView';
 import { DEBUG_AI_CASES, type DebugAiCase } from './debugAi/debugAiData';
@@ -279,6 +281,8 @@ class PlatformApp {
     };
 
     this.bindEvents();
+    // The canvas resizes itself wherever it lands; only the framing rule changes.
+    watchStageHost((hosted) => (this.rig.centred = hosted));
     this.exposeAgentBridge();
     this.consumePassportParam();
     this.animate();
@@ -1140,7 +1144,7 @@ class PlatformApp {
     }
 
     if (this.renderer && !(this.activeMode === 'map' && this.mapViewMode === '2d')) {
-      if (this.glow && glowAllowed(window.innerWidth)) this.glow.render();
+      if (this.glow) this.glow.render();
       else this.renderer.render(this.scene, this.camera);
     }
   };

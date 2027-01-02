@@ -13,11 +13,14 @@ export function createGlow(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   // strength, radius, threshold: only emissive and very bright surfaces glow
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.45, 0.82));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.35, 0.9);
+  composer.addPass(bloom);
   composer.addPass(new OutputPass());
   return {
     render: () => composer.render(),
     setSize(width: number, height: number) {
+      // Decided by the window, not the canvas: the home hero is narrow on a wide screen.
+      bloom.enabled = glowAllowed(window.innerWidth);
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(width, height);
     },

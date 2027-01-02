@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CameraRig } from '../core/cameraRig';
 import { glowAllowed } from '../kit/glow';
 import { ensureStudioEnvironment, setStageAccent } from '../kit/stageStudio';
+import { watchStageHost } from '../ui/stageHost';
 
 vi.mock('three', async (orig) => ({
   ...(await orig<typeof import('three')>()),
@@ -90,5 +91,38 @@ describe('camera drift', () => {
     camera.updateMatrixWorld();
     const left = pts[0].clone().project(camera).x;
     expect(left).toBeLessThan(-0.5);
+  });
+});
+
+describe('home hero', () => {
+  const setup = async () => {
+    document.body.innerHTML = `<div id="before"></div><div id="stage"></div>
+      <div id="landing"><main id="panel"><div id="homeStageSlot"></div></main></div>`;
+    const hosted = vi.fn();
+    watchStageHost(hosted);
+    const tick = () => new Promise((r) => setTimeout(r, 0));
+    const panel = document.getElementById('panel')!;
+    const landing = document.getElementById('landing')!;
+    const parent = () => document.getElementById('stage')!.parentElement!.id;
+    return { panel, landing, parent, tick, hosted };
+  };
+
+  it('moves the 3D canvas into the hero while home is showing', async () => {
+    const { panel, parent, tick, hosted } = await setup();
+    panel.classList.add('is-home');
+    await tick();
+    expect(parent()).toBe('homeStageSlot');
+    expect(hosted).toHaveBeenLastCalledWith(true);
+  });
+
+  it.each(['done', 'is-map-mode'])('gives the canvas back full screen when the portal is %s', async (cls) => {
+    const { panel, landing, parent, tick, hosted } = await setup();
+    panel.classList.add('is-home');
+    await tick();
+    landing.classList.add(cls);
+    await tick();
+    expect(parent()).not.toBe('homeStageSlot');
+    expect(document.getElementById('before')!.nextElementSibling!.id).toBe('stage');
+    expect(hosted).toHaveBeenLastCalledWith(false);
   });
 });

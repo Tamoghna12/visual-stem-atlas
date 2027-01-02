@@ -45,11 +45,12 @@ export class NeuronStage {
 
     // ─── Mode 1: Lipid Bilayer + Channels ───────────────────────────
     const bilayerMat = new THREE.MeshPhysicalMaterial({
-      color: '#cbd5e1',
-      roughness: 0.35,
+      color: '#2f6d93',
+      roughness: 0.42,
       transparent: true,
-      opacity: 0.55,
-      clearcoat: 0.5,
+      opacity: 0.62,
+      clearcoat: 0.6,
+      envMapIntensity: 0.5,
     });
     const slabLeft = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.24, 1.0), bilayerMat);
     slabLeft.position.set(-0.98, 0, 0);
@@ -106,7 +107,7 @@ export class NeuronStage {
 
     // Ion spheres (Na+ amber above outside, K+ indigo below inside)
     const naIonGeo = new THREE.SphereGeometry(0.048, 16, 16);
-    const naIonMat = new THREE.MeshPhysicalMaterial({ color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.38, roughness: 0.2, clearcoat: 0.8 });
+    const naIonMat = new THREE.MeshPhysicalMaterial({ color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.75, roughness: 0.2, clearcoat: 0.8 });
     for (let i = 0; i < 6; i++) {
       const m = new THREE.Mesh(naIonGeo, naIonMat);
       m.position.set(-0.04 + (i % 3) * 0.11, 0.45 + Math.floor(i / 3) * 0.14, (i - 2.5) * 0.08);
@@ -115,7 +116,7 @@ export class NeuronStage {
     }
 
     const kIonGeo = new THREE.SphereGeometry(0.048, 16, 16);
-    const kIonMat = new THREE.MeshPhysicalMaterial({ color: '#818cf8', emissive: '#4f46e5', emissiveIntensity: 0.38, roughness: 0.2, clearcoat: 0.8 });
+    const kIonMat = new THREE.MeshPhysicalMaterial({ color: '#818cf8', emissive: '#4f46e5', emissiveIntensity: 0.75, roughness: 0.2, clearcoat: 0.8 });
     for (let i = 0; i < 6; i++) {
       const m = new THREE.Mesh(kIonGeo, kIonMat);
       m.position.set(0.62 + (i % 3) * 0.11, -0.42 - Math.floor(i / 3) * 0.14, (i - 2.5) * 0.08);
