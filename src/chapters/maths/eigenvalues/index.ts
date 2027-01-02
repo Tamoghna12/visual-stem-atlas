@@ -4,6 +4,7 @@ import type { ChapterModule } from '../../types';
 import { EIGENVALUES_GUIDE } from './curriculum';
 import { EIGENVALUES_EPISODES, EIGENVALUES_PLAYLISTS, type EigenActors } from './episodes';
 import { EigenStage } from './stage';
+import { createMatrixFreePlay } from './freePlay';
 
 export const eigenvaluesChapter: ChapterModule<EigenActors> = {
   id: 'eigenvalues',
@@ -27,6 +28,7 @@ export const eigenvaluesChapter: ChapterModule<EigenActors> = {
 
     return {
       actors: { stage },
+      freePlay: createMatrixFreePlay(stage),
       landingControl: {
         label: 'Vector Angle (θ)',
         min: 0,

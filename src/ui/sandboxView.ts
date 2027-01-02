@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import type { ChapterModule, LandingControlSpec } from '../chapters/types';
 import type { CameraRig } from '../core/cameraRig';
 import { probeEpisodeLab, type ProbedSandboxLab } from '../core/sandboxProbe';
@@ -7,6 +8,7 @@ import { buildSandboxDeepLink } from '../harness/deepLinks';
 import { EPISODE_EQUATIONS } from '../registry/equations';
 import { SUBJECT_MAP } from '../registry/subjects';
 import { GraphOverlay } from '../kit/graphOverlay';
+import type { FreePlay, FreePlayHandle } from '../sim/freePlay';
 
 import { escapeHtml as esc } from '../core/html';
 
@@ -27,6 +29,11 @@ export class SandboxHudController {
   private fallbackControl: LandingControlSpec | undefined;
   private activeEpIdx = 0;
   private activeGoal: string | undefined;
+  private freePlay: FreePlay | undefined;
+  private freeOpen = false;
+  private freeHandle: FreePlayHandle | null = null;
+  /** Bumped on every mode change so a slow episode probe cannot overwrite a newer view. */
+  private loadSeq = 0;
 
   public onExit?: () => void;
   public onOpenGuided?: (chapterId: string, episodeIndex: number) => void;
@@ -44,7 +51,11 @@ export class SandboxHudController {
     initialEpIdx = 0,
     initialParams?: Record<string, number>,
     goal?: string,
+    freePlay?: FreePlay,
+    openFree = false,
   ): void {
+    this.closeFreePlay();
+    this.freePlay = freePlay;
     this.activeChapter = chapter;
     this.fallbackControl = landingControl;
     this.activeActors = actors ?? null;
@@ -58,12 +69,46 @@ export class SandboxHudController {
     this.card.style.setProperty('--c', subj.color);
     this.root.classList.remove('off');
 
-    void this.loadEpisodeMode(clampedIdx, initialParams);
+    if (openFree && freePlay) this.openFreePlay(initialParams);
+    else void this.loadEpisodeMode(clampedIdx, initialParams);
+  }
+
+  private closeFreePlay(): void {
+    this.freeHandle?.dispose();
+    this.freeHandle = null;
+    this.freeOpen = false;
+    this.root.classList.remove('sbx-free');
+  }
+
+  private openFreePlay(initial?: Record<string, number>): void {
+    this.closeFreePlay();
+    this.loadSeq++;
+    this.freeOpen = true;
+    this.root.classList.add('sbx-free');
+    // Look down on the plane, keeping it clear of the card (right on desktop, bottom on phones).
+    // Margins only set the zoom, so the camera also aims past the card to move the plane into the clear area.
+    const narrow = window.innerWidth <= 900;
+    const aspect = window.innerWidth / window.innerHeight;
+    const cardShare = Math.min(0.5, 490 / window.innerWidth);
+    const aim = narrow ? new THREE.Vector3(0, 0, 1.3) : new THREE.Vector3(cardShare * 2.03 * aspect, 0, 0);
+    this.activeRig?.shot(
+      {
+        target: aim,
+        dir: new THREE.Vector3(0, 1, 0.35),
+        pts: [-1.8, 1.8].flatMap((x) => [-1.8, 1.8].map((z) => new THREE.Vector3(aim.x + x, 0, aim.z + z))),
+        margin: { l: 0.04, r: 0.04, t: 0.12, b: narrow ? 0.42 : 0.08 },
+        pad: 1.04,
+      },
+      0,
+    );
+    this.render(null, initial);
   }
 
   private async loadEpisodeMode(epIdx: number, initialParams?: Record<string, number>): Promise<void> {
     const chapter = this.activeChapter;
     if (!chapter) return;
+    this.closeFreePlay();
+    const seq = ++this.loadSeq;
     this.activeEpIdx = Math.max(0, Math.min(chapter.episodes.length - 1, epIdx));
     const ep = chapter.episodes[this.activeEpIdx];
     let probed: ProbedSandboxLab | null = null;
@@ -82,6 +127,7 @@ export class SandboxHudController {
       }
     }
 
+    if (seq !== this.loadSeq) return;
     this.render(probed, initialParams);
   }
 
@@ -147,11 +193,13 @@ export class SandboxHudController {
       <div class="sbx-mode-tabs" role="tablist" aria-label="Choose 3D simulation mode">
         ${chapter.episodes
           .map(
-            (e, i) => `<button type="button" class="sbx-mode-pill${i === this.activeEpIdx ? ' is-active' : ''}" data-ep-idx="${i}" title="${esc(e.title)}">Ep ${e.number}</button>`,
+            (e, i) => `<button type="button" class="sbx-mode-pill${!this.freeOpen && i === this.activeEpIdx ? ' is-active' : ''}" data-ep-idx="${i}" title="${esc(e.title)}">Ep ${e.number}</button>`,
           )
           .join('')}
+        ${this.freePlay ? `<button type="button" class="sbx-mode-pill${this.freeOpen ? ' is-active' : ''}" data-free="1">Free play</button>` : ''}
       </div>
 
+      ${this.freeOpen ? '<div id="sbxFree" class="sbx-free-panel"></div>' : `
       ${ep ? `<div class="sbx-ep-head"><strong>Ep ${ep.number} · ${esc(ep.title)}</strong><span>${esc(ep.subtitle)}</span></div>` : ''}
 
       <div id="sbxSlidersBox" class="sbx-sliders"></div>
@@ -168,7 +216,7 @@ export class SandboxHudController {
               </div>
             </div>`
           : ''
-      }
+      }`}
 
       <div class="da-actions">
         <button id="sbxGuidedBtn" class="sk-btn-primary" type="button">Guided Ep ${ep?.number ?? 1} →</button>
@@ -178,11 +226,41 @@ export class SandboxHudController {
     `;
 
     // Wire episode mode tabs
-    this.card.querySelectorAll<HTMLButtonElement>('.sbx-mode-pill').forEach((btn) => {
+    this.card.querySelector('[data-free]')?.addEventListener('click', () => this.openFreePlay());
+    this.card.querySelectorAll<HTMLButtonElement>('.sbx-mode-pill[data-ep-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
         void this.loadEpisodeMode(Number(btn.dataset.epIdx));
       });
     });
+
+    this.card.querySelector('#sbxGuidedBtn')?.addEventListener('click', () => {
+      this.onOpenGuided?.(chapter.id, this.activeEpIdx);
+    });
+    this.card.querySelector('#sbxDebugBtn')?.addEventListener('click', () => {
+      this.onOpenDebugAi?.(chapter.id);
+    });
+    this.card.querySelector('#sbxHandoffNext')?.addEventListener('click', () => {
+      void this.loadEpisodeMode(this.activeEpIdx + 1);
+    });
+    this.card.querySelector('#sbxCopyBtn')?.addEventListener('click', (e) => {
+      const shareUrl = this.freeHandle
+        ? buildSandboxDeepLink(location.origin, chapter.id, 'free', this.freeHandle.params(), this.activeGoal)
+        : buildSandboxDeepLink(location.origin, chapter.id, ep?.id, values, this.activeGoal);
+      void navigator.clipboard?.writeText(shareUrl);
+      const btn = e.currentTarget as HTMLButtonElement;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => {
+        btn.textContent = 'Copy Link';
+      }, 1600);
+    });
+    if (this.freeOpen && this.freePlay) {
+      this.freeHandle = this.freePlay.mount(this.card.querySelector<HTMLElement>('#sbxFree')!, {
+        initial: initialParams,
+        canvas: document.querySelector<HTMLCanvasElement>('#stage canvas') ?? undefined,
+        camera: this.activeRig?.cam,
+      });
+      return;
+    }
 
     // Wire all sliders + live evaluate() diagnostics
     const slidersBox = this.card.querySelector('#sbxSlidersBox')!;
@@ -232,27 +310,11 @@ export class SandboxHudController {
     updateDiag();
     updateGraph();
 
-    this.card.querySelector('#sbxGuidedBtn')?.addEventListener('click', () => {
-      this.onOpenGuided?.(chapter.id, this.activeEpIdx);
-    });
-    this.card.querySelector('#sbxDebugBtn')?.addEventListener('click', () => {
-      this.onOpenDebugAi?.(chapter.id);
-    });
-    this.card.querySelector('#sbxHandoffNext')?.addEventListener('click', () => {
-      void this.loadEpisodeMode(this.activeEpIdx + 1);
-    });
-    this.card.querySelector('#sbxCopyBtn')?.addEventListener('click', (e) => {
-      const shareUrl = buildSandboxDeepLink(location.origin, chapter.id, ep?.id, values, this.activeGoal);
-      void navigator.clipboard?.writeText(shareUrl);
-      const btn = e.currentTarget as HTMLButtonElement;
-      btn.textContent = 'Copied ✓';
-      setTimeout(() => {
-        btn.textContent = 'Copy Link';
-      }, 1600);
-    });
   }
 
   public hide(): void {
+    this.closeFreePlay();
+    this.loadSeq++;
     this.root.classList.add('off');
   }
 }

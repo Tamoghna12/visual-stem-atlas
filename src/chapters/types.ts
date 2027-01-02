@@ -1,3 +1,4 @@
+import type { FreePlay } from '../sim/freePlay';
 import type * as THREE from 'three';
 import type { ProceduralAudio } from '../core/audio';
 import type { CameraRig, ShotDefinition } from '../core/cameraRig';
@@ -159,6 +160,7 @@ export interface LandingControlSpec {
 export interface MountedChapter<TActors = unknown> {
   actors: TActors;
   landingControl?: LandingControlSpec;
+  freePlay?: FreePlay;
   showLandingPreview: (rig: CameraRig, immediate?: boolean) => void;
   update: (dt: number) => void;
   dispose: () => void;

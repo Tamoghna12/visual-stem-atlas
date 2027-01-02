@@ -342,7 +342,7 @@ class PlatformApp {
         await this.enterEmbed(route.chapterId, route.episodeIndex, route.params);
         return;
       case 'sandbox':
-        await this.enterSandbox(route.chapterId, route.episodeIndex ?? 0, route.params, route.goal);
+        await this.enterSandbox(route.chapterId, route.episodeIndex ?? 0, route.params, route.goal, route.freePlay);
         return;
       case 'assign':
         this.assignmentSession = new AssignmentSession(route.assignment);
@@ -540,6 +540,7 @@ class PlatformApp {
     episodeIndex = 0,
     params?: Record<string, number>,
     goal?: string,
+    freePlay?: boolean,
   ): Promise<void> {
     this.tour.close(false);
     this.clearAssignmentMode();
@@ -553,6 +554,7 @@ class PlatformApp {
         mode: 'sandbox',
         chapterId,
         ...(episodeIndex > 0 ? { episodeIndex } : {}),
+        ...(freePlay ? { freePlay } : {}),
         ...(params ? { params } : {}),
         ...(goal ? { goal } : {}),
       },
@@ -580,6 +582,8 @@ class PlatformApp {
       episodeIndex,
       params,
       goal,
+      this.mountedChapter.freePlay,
+      freePlay,
     );
   }
 

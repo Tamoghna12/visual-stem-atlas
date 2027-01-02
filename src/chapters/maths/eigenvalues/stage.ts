@@ -1,12 +1,6 @@
 import * as THREE from 'three';
 import { ensureStudioEnvironment } from '../../../kit/stageStudio';
-
-interface Mat2 {
-  a: number;
-  b: number;
-  c: number;
-  d: number;
-}
+import { applyMat, eigen, fitScale, type Mat2, type Vec2 } from '../../../sim/matrix';
 
 /**
  * Interactive 3D Eigenvalues & Eigenvectors stage.
@@ -36,6 +30,12 @@ export class EigenStage {
   private morphTo = 1;
   private powerN = 1;
   private clock = 0;
+
+  // Free play draws the given matrix exactly, on top of the same meshes.
+  private free = false;
+  private freeLocked = false;
+  private freeGrid: THREE.LineSegments;
+  private axesBeforeFree = { one: true, two: true };
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'EigenStage';
@@ -120,6 +120,16 @@ export class EigenStage {
     this.root.add(this.lockRing);
 
     this.root.add(this.orbitDots);
+
+    const gridGeo = new THREE.BufferGeometry();
+    gridGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(10 * 2 * 3), 3));
+    this.freeGrid = new THREE.LineSegments(
+      gridGeo,
+      new THREE.LineBasicMaterial({ color: '#6366f1', transparent: true, opacity: 0.35 }),
+    );
+    this.freeGrid.visible = false;
+    this.freeGrid.frustumCulled = false;
+    this.root.add(this.freeGrid);
     parent.add(this.root);
     this.refreshGeometry();
   }
@@ -201,7 +211,85 @@ export class EigenStage {
     group.rotation.y = Math.atan2(y, x);
   }
 
+  /** Draw `m` (already raised to any power) and v at `angleDeg`, scaled together to stay in view. */
+  public showFree(m: Mat2, angleDeg: number): void {
+    if (!this.free) this.axesBeforeFree = { one: this.eigenAxis1.visible, two: this.eigenAxis2.visible };
+    this.free = true;
+    this.orbitDots.clear();
+
+    const rad = THREE.MathUtils.degToRad(angleDeg);
+    const v: Vec2 = [Math.cos(rad), Math.sin(rad)];
+    const av = applyMat(m, v);
+    const circle = Array.from({ length: 65 }, (_, i): Vec2 => {
+      const a = (i / 64) * Math.PI * 2;
+      return [Math.cos(a), Math.sin(a)];
+    });
+    const image = circle.map((p) => applyMat(m, p));
+    const s = fitScale([v, av, ...image], 1.7);
+
+    const ellipse = this.transformedEllipse.geometry.getAttribute('position') as THREE.BufferAttribute;
+    image.forEach(([x, y], i) => ellipse.setXYZ(i, x * s, 0.012, -y * s));
+    ellipse.needsUpdate = true;
+    this.refCircle.scale.setScalar(s);
+
+    const grid = this.freeGrid.geometry.getAttribute('position') as THREE.BufferAttribute;
+    let n = 0;
+    for (const k of [-1, -0.5, 0, 0.5, 1]) {
+      for (const end of [[k, -1], [k, 1], [-1, k], [1, k]] as Vec2[]) {
+        const [x, y] = applyMat(m, end);
+        grid.setXYZ(n++, x * s, 0.004, -y * s);
+      }
+    }
+    grid.needsUpdate = true;
+    this.freeGrid.visible = true;
+
+    this.setExactArrow(this.vArrow, this.vShaft, this.vHead, v[0] * s, v[1] * s);
+    this.setExactArrow(this.avArrow, this.avShaft, this.avHead, av[0] * s, av[1] * s);
+
+    const e = eigen(m);
+    const directions = e.kind === 'real' ? e.vectors : e.kind === 'defective' ? [e.vector] : [];
+    [this.eigenAxis1, this.eigenAxis2].forEach((axis, i) => {
+      const d = directions[i];
+      axis.visible = Boolean(d);
+      if (d) axis.rotation.y = Math.atan2(d[1], d[0]);
+    });
+
+    const cross = v[0] * av[1] - v[1] * av[0];
+    this.freeLocked = Math.abs(cross) <= 0.03 * Math.hypot(...av);
+    const color = this.freeLocked ? '#10b981' : '#ef4444';
+    (this.avShaft.material as THREE.MeshPhysicalMaterial).color.set(color);
+    this.spanLine.rotation.y = rad;
+    (this.spanLine.material as THREE.LineBasicMaterial).color.set(this.freeLocked ? '#10b981' : '#f59e0b');
+  }
+
+  public exitFree(): void {
+    if (!this.free) return;
+    this.free = false;
+    this.freeGrid.visible = false;
+    this.refCircle.scale.setScalar(1);
+    for (const part of [this.vArrow, this.avArrow]) part.visible = true;
+    for (const head of [this.vHead, this.avHead]) head.scale.setScalar(1);
+    this.eigenAxis1.rotation.y = Math.PI / 4;
+    this.eigenAxis2.rotation.y = (3 * Math.PI) / 4;
+    this.eigenAxis1.visible = this.axesBeforeFree.one;
+    this.eigenAxis2.visible = this.axesBeforeFree.two;
+    this.refreshGeometry();
+  }
+
+  private setExactArrow(group: THREE.Group, shaft: THREE.Mesh, head: THREE.Mesh, x: number, y: number): void {
+    const len = Math.hypot(x, y);
+    group.visible = len > 1e-6;
+    const headScale = Math.min(1, len / 0.16);
+    const shaftLen = Math.max(0.001, len - 0.16 * headScale);
+    shaft.scale.set(1, shaftLen, 1);
+    shaft.position.x = shaftLen / 2;
+    head.scale.setScalar(Math.max(0.001, headScale));
+    head.position.x = len - 0.08 * headScale;
+    group.rotation.y = Math.atan2(y, x);
+  }
+
   private refreshGeometry(): void {
+    if (this.free) return;
     const M = this.getEffectiveMatrix();
     const pos = this.transformedEllipse.geometry.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
@@ -235,6 +323,10 @@ export class EigenStage {
 
   public update(dt: number): void {
     this.clock += dt;
+    if (this.free) {
+      (this.lockRing.material as THREE.MeshBasicMaterial).opacity = this.freeLocked ? 0.55 + Math.sin(this.clock * 8) * 0.25 : 0;
+      return;
+    }
     this.theta += (this.thetaTo - this.theta) * Math.min(1, dt * 8);
     this.morph += (this.morphTo - this.morph) * Math.min(1, dt * 6);
     this.refreshGeometry();

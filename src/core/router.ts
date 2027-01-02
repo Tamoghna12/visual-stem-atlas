@@ -7,7 +7,7 @@ export type ReferenceViewName = 'subjects' | 'episodes' | 'learn' | 'glossary' |
 
 export type AppRoute =
   | { mode: 'embed'; chapterId: string; episodeIndex?: number; params?: Record<string, number>; goal?: string }
-  | { mode: 'sandbox'; chapterId: string; episodeIndex?: number; params?: Record<string, number>; goal?: string }
+  | { mode: 'sandbox'; chapterId: string; episodeIndex?: number; freePlay?: boolean; params?: Record<string, number>; goal?: string }
   | { mode: 'assign'; assignment: AssignmentSpec; rawToken: string; episodeIndex: number }
   | { mode: 'episode'; chapterId: string; episodeIndex: number; eq?: boolean; labels?: boolean }
   | { mode: 'spark' }
@@ -86,13 +86,15 @@ export function parseRoute(urlStr: string): AppRoute {
   if (sp.get('sandbox') === '1') {
     const model = sp.get('model');
     const chapterId = isValidChapterId(model) ? model : 'central-dogma';
-    const epIdx = sp.has('ep') ? resolveEpisodeIndex(chapterId, sp.get('ep')) : undefined;
+    const freePlay = sp.get('ep') === 'free';
+    const epIdx = !freePlay && sp.has('ep') ? resolveEpisodeIndex(chapterId, sp.get('ep')) : undefined;
     const params = parseLabParams(sp.get('params'));
     const goal = sanitizeGoalText(sp.get('goal') ?? sp.get('prompt'));
     return {
       mode: 'sandbox',
       chapterId,
       ...(typeof epIdx === 'number' ? { episodeIndex: epIdx } : {}),
+      ...(freePlay ? { freePlay } : {}),
       ...(params ? { params } : {}),
       ...(goal ? { goal } : {}),
     };
@@ -129,13 +131,15 @@ export function parseRoute(urlStr: string): AppRoute {
   }
 
   if (hashParts[0]?.toLowerCase() === 'sandbox' && isValidChapterId(hashParts[1])) {
-    const epIdx = sp.has('ep') ? resolveEpisodeIndex(hashParts[1], sp.get('ep')) : undefined;
+    const freePlay = sp.get('ep') === 'free';
+    const epIdx = !freePlay && sp.has('ep') ? resolveEpisodeIndex(hashParts[1], sp.get('ep')) : undefined;
     const params = parseLabParams(sp.get('params'));
     const goal = sanitizeGoalText(sp.get('goal') ?? sp.get('prompt'));
     return {
       mode: 'sandbox',
       chapterId: hashParts[1],
       ...(typeof epIdx === 'number' ? { episodeIndex: epIdx } : {}),
+      ...(freePlay ? { freePlay } : {}),
       ...(params ? { params } : {}),
       ...(goal ? { goal } : {}),
     };
@@ -240,7 +244,8 @@ export function serializeRoute(route: AppRoute, pathname = '/'): string {
       const qs = new URLSearchParams();
       qs.set('sandbox', '1');
       qs.set('model', route.chapterId);
-      if (typeof route.episodeIndex === 'number' && route.episodeIndex > 0) {
+      if (route.freePlay) qs.set('ep', 'free');
+      else if (typeof route.episodeIndex === 'number' && route.episodeIndex > 0) {
         qs.set('ep', String(route.episodeIndex + 1));
       }
       const p = serializeLabParams(route.params);
