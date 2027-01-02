@@ -95,8 +95,8 @@ export class NeuronStage {
   /** Sodium is packed outside (above), potassium inside (below), with a few of each across. */
   private buildIons(narrow: boolean): void {
     const geometry = new THREE.SphereGeometry(0.033, 12, 10);
-    const sodium = new THREE.MeshPhysicalMaterial({ color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.45, roughness: 0.25 });
-    const potassium = new THREE.MeshPhysicalMaterial({ color: '#818cf8', emissive: '#4f46e5', emissiveIntensity: 0.45, roughness: 0.25 });
+    const sodium = new THREE.MeshPhysicalMaterial({ color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.25, roughness: 0.35 });
+    const potassium = new THREE.MeshPhysicalMaterial({ color: '#818cf8', emissive: '#4f46e5', emissiveIntensity: 0.25, roughness: 0.35 });
     const many = narrow ? 18 : 30;
     const few = narrow ? 4 : 6;
     let seed = 0;
@@ -120,7 +120,7 @@ export class NeuronStage {
     for (const [ions, material] of [
       [[...this.crowd.naOut, ...this.crowd.naIn], sodium],
       [[...this.crowd.kOut, ...this.crowd.kIn], potassium],
-    ] as const) {
+    ] as [THREE.Object3D[], THREE.Material][]) {
       const mesh = new THREE.InstancedMesh(geometry, material, ions.length);
       this.swarms.push({ mesh, ions });
       this.membraneGroup.add(mesh);
