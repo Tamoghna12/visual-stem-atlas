@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import * as THREE from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createNeuronFreePlay } from '../chapters/biology/action-potentials/freePlay';
 import { createMatrixFreePlay } from '../chapters/maths/eigenvalues/freePlay';
 import type { ChapterModule } from '../chapters/types';
 import { parseRoute, serializeRoute } from '../core/router';
@@ -110,5 +111,52 @@ describe('sandbox Free play tab', () => {
     new SandboxHudController().show(chapter, undefined, {}, rig, 0, undefined, undefined, undefined, true);
     await vi.waitFor(() => expect(tab('Ep 1')).toBeTruthy());
     expect(tab('Free play')).toBeUndefined();
+  });
+});
+
+describe('neuron free play', () => {
+  const stage = () => ({ showGates: vi.fn(), exitFree: vi.fn() });
+  const set = (root: Element, key: string, value: number) => {
+    const input = root.querySelector<HTMLInputElement>(`input[data-key="${key}"]`)!;
+    input.value = String(value);
+    input.dispatchEvent(new Event('input'));
+  };
+
+  it('clamps out-of-range link values', () => {
+    const handle = createNeuronFreePlay(stage()).mount(document.createElement('div'), { initial: { amp: -5, na: 999 } });
+    expect(handle.params()).toMatchObject({ amp: 0, na: 150, dur: 1, gap: 0, k: 100 });
+  });
+
+  it('reports spikes from the model and explains the resting voltage', () => {
+    const root = document.createElement('div');
+    createNeuronFreePlay(stage()).mount(root, {});
+    expect(text(root)).toContain('1 spike');
+    expect(text(root)).toContain('This model is fitted to a squid giant axon and rests near −65 mV. The lessons use −70 mV, a typical figure for mammalian neurons. Cell types differ, so the constants are left as published.');
+    set(root, 'na', 0);
+    expect(text(root)).toContain('0 spikes');
+  });
+
+  it('drives the channels from the computed gates at the scrubbed time', () => {
+    const root = document.body.appendChild(document.createElement('div')); // checkboxes fire change only when attached
+    const s = stage();
+    createNeuronFreePlay(s).mount(root, {});
+    expect(s.showGates.mock.lastCall![0].t).toBe(0);
+    set(root, 'time', 7);
+    expect(s.showGates.mock.lastCall![0].t).toBeCloseTo(7);
+    expect(root.querySelector('.fp-gates .graph-title')).toBeNull();
+    root.querySelector<HTMLInputElement>('input[data-gates]')!.click();
+    expect(root.querySelector('.fp-gates .graph-title')?.textContent).toBe('Gates m, h, n');
+  });
+
+  it('stops playing and restores the stage on dispose', () => {
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame');
+    const root = document.createElement('div');
+    const s = stage();
+    const handle = createNeuronFreePlay(s).mount(root, {});
+    root.querySelector<HTMLButtonElement>('[data-play]')!.click();
+    handle.dispose();
+    expect(cancel).toHaveBeenCalled();
+    expect(s.exitFree).toHaveBeenCalled();
+    cancel.mockRestore();
   });
 });

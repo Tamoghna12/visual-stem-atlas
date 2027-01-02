@@ -39,6 +39,7 @@ function describe(e: Eigen): { values: string; note: string } {
 
 export function createMatrixFreePlay(stage: Pick<EigenStage, 'showFree' | 'exitFree'>): FreePlay {
   return {
+    view: { dir: [0, 1, 0.35], down: [0, 0, 1], halfWidth: 1.8, halfHeight: 1.8 },
     mount(panel, { initial, canvas, camera }) {
       const state = {} as Record<Key, number>;
       for (const key of KEYS) {

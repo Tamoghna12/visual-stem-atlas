@@ -73,6 +73,33 @@ export class SandboxHudController {
     else void this.loadEpisodeMode(clampedIdx, initialParams);
   }
 
+  /**
+   * Margins only set the zoom, so the camera also aims past the card (right on desktop,
+   * bottom on phones) to move the simulator into the clear area.
+   */
+  private frameFreePlay(): void {
+    const view = this.freePlay?.view;
+    if (!view) return;
+    const { halfWidth: w, halfHeight: h } = view;
+    const narrow = window.innerWidth <= 900;
+    const aspect = window.innerWidth / window.innerHeight;
+    const card = Math.min(0.5, 490 / window.innerWidth);
+    const down = new THREE.Vector3(...view.down);
+    const target = narrow
+      ? down.clone().multiplyScalar(Math.max((0.385 * w) / aspect, 0.74 * h))
+      : new THREE.Vector3(card * Math.max(w / ((1 - card) * 0.96), (h * aspect) / 0.9), 0, 0);
+    this.activeRig?.shot(
+      {
+        target,
+        dir: new THREE.Vector3(...view.dir),
+        pts: [-w, w].flatMap((x) => [-h, h].map((y) => down.clone().multiplyScalar(y).setX(x))),
+        margin: { l: 0.04, r: narrow ? 0.04 : Math.min(0.62, 2 * card), t: 0.12, b: narrow ? 0.42 : 0.08 },
+        pad: 1.04,
+      },
+      0,
+    );
+  }
+
   private closeFreePlay(): void {
     this.freeHandle?.dispose();
     this.freeHandle = null;
@@ -86,21 +113,7 @@ export class SandboxHudController {
     this.freeOpen = true;
     this.root.classList.add('sbx-free');
     // Look down on the plane, keeping it clear of the card (right on desktop, bottom on phones).
-    // Margins only set the zoom, so the camera also aims past the card to move the plane into the clear area.
-    const narrow = window.innerWidth <= 900;
-    const aspect = window.innerWidth / window.innerHeight;
-    const cardShare = Math.min(0.5, 490 / window.innerWidth);
-    const aim = narrow ? new THREE.Vector3(0, 0, 1.3) : new THREE.Vector3(cardShare * 2.03 * aspect, 0, 0);
-    this.activeRig?.shot(
-      {
-        target: aim,
-        dir: new THREE.Vector3(0, 1, 0.35),
-        pts: [-1.8, 1.8].flatMap((x) => [-1.8, 1.8].map((z) => new THREE.Vector3(aim.x + x, 0, aim.z + z))),
-        margin: { l: 0.04, r: 0.04, t: 0.12, b: narrow ? 0.42 : 0.08 },
-        pad: 1.04,
-      },
-      0,
-    );
+    this.frameFreePlay();
     this.render(null, initial);
   }
 

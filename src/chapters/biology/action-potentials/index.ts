@@ -4,6 +4,7 @@ import type { ChapterModule } from '../../types';
 import { ACTION_POTENTIAL_GUIDE } from './curriculum';
 import { ACTION_POTENTIAL_EPISODES, ACTION_POTENTIAL_PLAYLISTS, type NeuronActors } from './episodes';
 import { NeuronStage } from './stage';
+import { createNeuronFreePlay } from './freePlay';
 
 export const actionPotentialChapter: ChapterModule<NeuronActors> = {
   id: 'action-potentials',
@@ -27,6 +28,7 @@ export const actionPotentialChapter: ChapterModule<NeuronActors> = {
 
     return {
       actors: { stage },
+      freePlay: createNeuronFreePlay(stage),
       landingControl: {
         label: 'Spike Phase',
         min: 0,
