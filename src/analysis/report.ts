@@ -56,9 +56,11 @@ export function summarise(r: TestResult, groups: Group[], opts: { logged: boolea
       : `This experiment did not show a clear difference between the groups (${formatP(r.p)}).`;
   }
 
-  const centre = RANKED.has(r.test) ? median : mean;
+  const geometric = opts.logged && !RANKED.has(r.test);
+  const centre = RANKED.has(r.test) ? median : geometric ? (v: number[]) => Math.exp(mean(v.map(Math.log))) : mean;
+  const centreName = RANKED.has(r.test) ? 'median' : geometric ? 'geometric mean' : 'mean';
   const details = [
-    groups.map((g) => `${g.name}: ${RANKED.has(r.test) ? 'median' : 'mean'} ${num(centre(g.values))} (n = ${g.values.length})`).join('; ') + '.',
+    groups.map((g) => `${g.name}: ${centreName} ${num(centre(g.values))} (n = ${g.values.length})`).join('; ') + '.',
     `${r.statistic.symbol}${r.statistic.df.length ? `(${r.statistic.df.map((d) => num(d)).join(', ')})` : ''} = ${num(r.statistic.value)}, ${formatP(r.p)}.`,
   ];
   if (r.effect && !many) details.push(`${r.effect.name}${opts.logged ? ' (as a ratio)' : ''}: ${show(r.effect.value)}, ${interval(r.effect)}.`);

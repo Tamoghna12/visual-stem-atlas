@@ -170,3 +170,19 @@
   gap: 10px;
 }
 
+
+.calc-guide-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--ink);
+  background: var(--card-warm);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.calc-guide-entry span { color: var(--ink-muted); font-size: 13.5px; }
+.calc-guide-entry.is-active { box-shadow: inset 4px 0 0 var(--ink); }

@@ -93,7 +93,7 @@ export function figureSvg(groups: Group[], r: TestResult | null, opts: FigureOpt
     parts.push(line(cx(m.i), level, cx(m.j), level), line(cx(m.i), level, cx(m.i), level + 5), line(cx(m.j), level, cx(m.j), level + 5),
       `<text class="stars" x="${((cx(m.i) + cx(m.j)) / 2).toFixed(1)}" y="${level - 2}" text-anchor="middle">${m.s}</text>`);
   });
-  parts.push(`<text x="${W - 12}" y="${H - 8}" text-anchor="end" font-size="11">${ranked ? 'Line: median' : 'Line: mean. Bars: standard deviation'}</text>`);
+  parts.push(`<text x="${W - 12}" y="${H - 8}" text-anchor="end" font-size="11">${ranked ? 'Line: median' : log ? 'Line: geometric mean. Bars: geometric standard deviation' : 'Line: mean. Bars: standard deviation'}</text>`);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(opts.yLabel)} by group" font-family="Arial, Helvetica, sans-serif" font-size="13"><rect width="${W}" height="${H}" fill="#fff"/>${parts.join('')}</svg>`;
 }

@@ -25,6 +25,7 @@ import {
 } from '../calculators/svgCharts';
 
 import { escapeHtml as esc } from '../core/html';
+import { GuidedView } from './guidedView';
 
 const TABS: Array<{
   id: CalculatorId;
@@ -46,6 +47,8 @@ const VOLCANO_DEBOUNCE_MS = 200;
 
 export class CalculatorsView {
   private activeTool: CalculatorId = 'power';
+  /** The guided analysis is a view of its own, not one of the calculators. */
+  private guided = false;
   private powerState = { nPerGroup: 10, cohenD: 0.5, alpha: 0.05, groups: 2 };
   private volcanoCsv = SAMPLE_VOLCANO_CSV;
   private volcanoOpts = { qThresh: 0.05, fcMin: 1.0 };
@@ -79,6 +82,7 @@ export class CalculatorsView {
       const hsp = new URLSearchParams(hashQ ?? '');
       const t = (sp.get('tool') ?? hsp.get('tool') ?? '').toLowerCase() as CalculatorId;
       if (TABS.some((x) => x.id === t)) this.activeTool = t;
+      this.guided = (t as string) === 'guide';
     } catch {
       // ignore
     }
@@ -86,6 +90,7 @@ export class CalculatorsView {
 
   public setTool(id: CalculatorId): void {
     this.activeTool = id;
+    this.guided = false;
     this.render();
   }
 
@@ -116,9 +121,14 @@ export class CalculatorsView {
           </div>
         </div>
 
+        <button type="button" class="calc-guide-entry${this.guided ? ' is-active' : ''}" data-guide aria-pressed="${this.guided}">
+          <strong>Not sure which test? Start here</strong>
+          <span>Answer questions about your experiment, learn which test fits, and get a figure for your thesis.</span>
+        </button>
+
         <div class="calc-tabs" role="tablist" aria-label="Choose calculator">
           ${TABS.map(
-            (t) => `<button type="button" class="calc-tab${t.id === this.activeTool ? ' is-active' : ''}" data-tool="${t.id}" role="tab" aria-selected="${t.id === this.activeTool}">${esc(t.label)}</button>`,
+            (t) => `<button type="button" class="calc-tab${!this.guided && t.id === this.activeTool ? ' is-active' : ''}" data-tool="${t.id}" role="tab" aria-selected="${!this.guided && t.id === this.activeTool}">${esc(t.label)}</button>`,
           ).join('')}
         </div>
 
@@ -138,9 +148,15 @@ export class CalculatorsView {
       </div>
     `;
 
+    this.root.querySelector('[data-guide]')!.addEventListener('click', () => {
+      this.guided = true;
+      this.render();
+    });
+
     this.root.querySelectorAll<HTMLButtonElement>('.calc-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.activeTool = btn.dataset.tool as CalculatorId;
+        this.guided = false;
         this.render();
       });
     });
@@ -159,6 +175,13 @@ export class CalculatorsView {
     this.root.querySelector('#calcOpenLabBtn')?.addEventListener('click', () => {
       this.onOpenLab(tabMeta.chapterId, tabMeta.epIndex);
     });
+
+    if (this.guided) {
+      const body = this.root.querySelector<HTMLElement>('.calc-body')!;
+      body.className = 'calc-guided';
+      new GuidedView(body);
+      return;
+    }
 
     const ctrl = this.root.querySelector<HTMLElement>('#calcControls')!;
     if (this.activeTool === 'power') this.mountPower(ctrl);

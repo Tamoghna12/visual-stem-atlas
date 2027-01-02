@@ -54,6 +54,10 @@ describe('result wording', () => {
     expect(s.methods).toContain('log-transformed');
     expect(s.details.join(' ')).toContain('times');
     expect(s.table).toContain('Fold change');
+    // Geometric mean of the control values, not their ordinary mean of 4.78.
+    expect(s.details[0]).toContain('control: geometric mean 4.76');
+    const fig = figureSvg(groups, null, { yLabel: 'y', paired: false, logScale: true });
+    expect(fig).toContain('geometric mean');
   });
 });
 

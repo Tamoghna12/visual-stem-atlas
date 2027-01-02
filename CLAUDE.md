@@ -12,7 +12,7 @@ Read [`AGENTS.md`](./AGENTS.md) as the single source of truth for **Visual STEM 
 ## Key Invariants
 
 - Keep `src/registry/routeManifest.ts` and `middleware.ts` route manifests strictly identical.
-- Keep `src/harness/`, `src/diagnostic/diagnosticEngine.ts`, `src/calculators/statsEngine.ts`, `src/core/assignment.ts`, `src/core/educatorKit.ts`, and `src/core/authorKit.ts` 100% zero-DOM (no top-level `window`/`document`).
+- Keep `src/harness/`, `src/diagnostic/diagnosticEngine.ts`, `src/calculators/statsEngine.ts`, `src/core/assignment.ts`, `src/core/educatorKit.ts`, `src/core/authorKit.ts`, and `src/analysis/` 100% zero-DOM (no top-level `window`/`document`).
 - No `@types/node` in `tsconfig.json`; never use `eval()` or `new Function()` (use `evaluateSafeFormula`).
 - Keep `includeAnswers: false` / `includeAnswer: false` when tutoring via MCP, and never transmit raw user CSVs through MCP (`atlas_open_calculator` points users to client-side `#/tools`).
 - `SheetRunner.autoplay` defaults to `false`.

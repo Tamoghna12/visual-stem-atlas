@@ -1,0 +1,37 @@
+.gd { display: flex; flex-direction: column; gap: 18px; color: var(--ink); }
+.gd h2 { font-size: 20px; margin: 0 0 10px; }
+.gd h3 { font-size: 15px; margin: 16px 0 6px; }
+.gd p { margin: 6px 0; line-height: 1.55; max-width: 75ch; }
+.gd section, .gd details[data-map], .gd [data-out] section {
+  background: var(--card-warm); border: 1.5px solid var(--rule); border-radius: 14px; padding: 18px;
+}
+.gd [data-out] { display: flex; flex-direction: column; gap: 18px; }
+.gd-intro { color: var(--ink-muted); }
+.gd-examples, .gd-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gd-examples button { text-align: left; white-space: normal; }
+.gd-q { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0 0 16px; min-width: 0; font-weight: 600; }
+.gd-q legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.gd-q label, .gd-check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; cursor: pointer; }
+.gd input[type='text'], .gd input[type='number'], .gd select {
+  font: inherit; font-weight: 400; color: var(--ink); background: var(--paper);
+  border: 1.5px solid var(--rule); border-radius: 8px; padding: 7px 9px; max-width: 420px; min-width: 0;
+}
+.gd :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gd-scroll { overflow: auto; max-height: 420px; margin: 10px 0; }
+.gd-scroll table { border-collapse: collapse; }
+.gd-scroll td, .gd-scroll th { padding: 2px; }
+.gd-scroll input { width: 130px; }
+.gd-scroll th input { font-weight: 700; }
+.gd-note { font-size: 12px; color: var(--ink-muted); }
+.gd-pick, .gd-headline { font-size: 19px; font-weight: 700; }
+.gd [data-out] section.gd-stop { border-color: #ea580c; }
+.gd-warn { border-left: 3px solid #ea580c; padding-left: 10px; }
+.gd-figure { overflow-x: auto; margin: 10px 0; }
+.gd-figure svg { max-width: 100%; height: auto; border-radius: 8px; color: #000; }
+.gd-figure svg text { fill: #000; }
+.gd blockquote { margin: 6px 0 12px; padding: 10px 14px; border-left: 3px solid var(--rule); }
+.gd dt { font-weight: 700; margin-top: 8px; }
+.gd dd { margin: 2px 0 0; }
+.gd summary { cursor: pointer; font-weight: 700; }
+.gd-map th, .gd-map td { text-align: left; padding: 5px 12px 5px 0; vertical-align: top; }
+.gd-map th { font-weight: 400; }
