@@ -1,5 +1,6 @@
 import './style.css';
 import './styles/stage-dark.css';
+import './styles/home.css';
 import * as THREE from 'three';
 import type { ChapterModule, MountedChapter } from './chapters/types';
 import { AssignmentSession } from './core/assignment';
@@ -20,7 +21,7 @@ import { SUBJECTS } from './registry/subjects';
 import type { ConstellationStage } from './map/constellationStage';
 import { MapHudController } from './map/mapView';
 import { CHAPTER_CATALOG } from './registry/subjects';
-import { watchStageHost } from './ui/stageHost';
+import { initHome } from './ui/homePlain';
 import { buildEmbedSnippet, getDailySpark } from './spark/dailySparkData';
 import { SparkHudController } from './spark/sparkView';
 import { DEBUG_AI_CASES, type DebugAiCase } from './debugAi/debugAiData';
@@ -76,6 +77,7 @@ class PlatformApp {
   private assignRawToken = '';
 
   private activeMode: AppMode = 'home';
+  private loadRequest = 0;
   private mapViewMode: '3d' | '2d' = '3d';
   private currentEpIdx = 0;
   private currentStepIdx = 0;
@@ -232,6 +234,8 @@ class PlatformApp {
       setMobileDrawerOpen(false);
       void this.enterHome().then(() => this.tour.start(true));
     });
+    document.getElementById('homePassportBtn')?.addEventListener('click', () => this.passportModal.open());
+    document.getElementById('homeTourBtn')?.addEventListener('click', () => this.tour.start(true));
     document.getElementById('openPassportBtn')?.addEventListener('click', () => {
       setMobileDrawerOpen(false);
       this.passportModal.open();
@@ -282,8 +286,7 @@ class PlatformApp {
     };
 
     this.bindEvents();
-    // The canvas resizes itself wherever it lands; only the framing rule changes.
-    watchStageHost((hosted) => (this.rig.centred = hosted));
+    initHome();
     this.exposeAgentBridge();
     this.consumePassportParam();
     this.animate();
@@ -646,13 +649,6 @@ class PlatformApp {
     if (mod && this.mountedChapter && this.activeMode === 'home') {
       this.mountedChapter.showLandingPreview(this.rig, true);
     }
-    if (
-      this.activeMode === 'home' &&
-      document.getElementById('hud')?.classList.contains('off') &&
-      this.tour.shouldAutoStart()
-    ) {
-      requestAnimationFrame(() => this.tour.start(false));
-    }
   }
 
   private async enterAtlas(mode: '3d' | '2d' = '3d', focusChapterId?: string, notice?: string): Promise<void> {
@@ -724,6 +720,7 @@ class PlatformApp {
   }
 
   private async loadChapter(chapterId: string, fallbackUrl?: string): Promise<ChapterModule<any> | null> {
+    const request = ++this.loadRequest;
     this.unmountMap();
     if (this.activeMode !== 'spark') this.sparkHud.hide();
     if (this.activeChapter?.id === chapterId && this.mountedChapter) {
@@ -745,6 +742,8 @@ class PlatformApp {
       reloadForStaleChunk(target);
       return null;
     }
+    // A newer request has started since: mounting this one too would stack two scenes.
+    if (request !== this.loadRequest) return null;
     this.activeChapter = mod;
     if (this.renderer) {
       this.mountedChapter = mod.mount(this.scene, this.renderer);
@@ -1146,7 +1145,9 @@ class PlatformApp {
       }
     }
 
-    if (this.renderer && !(this.activeMode === 'map' && this.mapViewMode === '2d')) {
+    // Home and the reading pages cover the canvas completely, so there is nothing to draw.
+    const covered = this.activeMode === 'home' || (this.activeMode === 'map' && this.mapViewMode === '2d');
+    if (this.renderer && !covered) {
       if (this.glow) this.glow.render();
       else this.renderer.render(this.scene, this.camera);
     }

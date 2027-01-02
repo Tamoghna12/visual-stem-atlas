@@ -6,7 +6,6 @@ import { CameraRig } from '../core/cameraRig';
 import { glowAllowed } from '../kit/glow';
 import { tuneForDarkStage } from '../kit/darkStage';
 import { ensureStudioEnvironment, setStageAccent } from '../kit/stageStudio';
-import { watchStageHost } from '../ui/stageHost';
 
 vi.mock('three', async (orig) => ({
   ...(await orig<typeof import('three')>()),
@@ -81,51 +80,6 @@ describe('camera drift', () => {
     const settled = camera.position.clone();
     run();
     expect(camera.position.distanceTo(settled)).toBeLessThan(0.001);
-  });
-
-  it('can ignore a shot side margin so the model sits in the middle', () => {
-    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.05, 60);
-    const rig = new CameraRig(camera);
-    rig.centred = true;
-    const pts = [new THREE.Vector3(-1, -0.5, 0), new THREE.Vector3(1, 0.5, 0)];
-    rig.shot({ target: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, 1), pts, margin: { l: 0.52, r: 0.08 } }, 0);
-    rig.update(0);
-    camera.updateMatrixWorld();
-    const left = pts[0].clone().project(camera).x;
-    expect(left).toBeLessThan(-0.5);
-  });
-});
-
-describe('home hero', () => {
-  const setup = async () => {
-    document.body.innerHTML = `<div id="before"></div><div id="stage"></div>
-      <div id="landing"><main id="panel"><div id="homeStageSlot"></div></main></div>`;
-    const hosted = vi.fn();
-    watchStageHost(hosted);
-    const tick = () => new Promise((r) => setTimeout(r, 0));
-    const panel = document.getElementById('panel')!;
-    const landing = document.getElementById('landing')!;
-    const parent = () => document.getElementById('stage')!.parentElement!.id;
-    return { panel, landing, parent, tick, hosted };
-  };
-
-  it('moves the 3D canvas into the hero while home is showing', async () => {
-    const { panel, parent, tick, hosted } = await setup();
-    panel.classList.add('is-home');
-    await tick();
-    expect(parent()).toBe('homeStageSlot');
-    expect(hosted).toHaveBeenLastCalledWith(true);
-  });
-
-  it.each(['done', 'is-map-mode'])('gives the canvas back full screen when the portal is %s', async (cls) => {
-    const { panel, landing, parent, tick, hosted } = await setup();
-    panel.classList.add('is-home');
-    await tick();
-    landing.classList.add(cls);
-    await tick();
-    expect(parent()).not.toBe('homeStageSlot');
-    expect(document.getElementById('before')!.nextElementSibling!.id).toBe('stage');
-    expect(hosted).toHaveBeenLastCalledWith(false);
   });
 });
 

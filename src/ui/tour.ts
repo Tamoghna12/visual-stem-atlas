@@ -12,29 +12,24 @@ const STORAGE_KEY = 'stem_atlas_tour_v1_done';
 function getTourSteps(): TourStep[] {
   return [
     {
-      selector: '#homeNextCard',
-      title: 'Start or Continue Here',
-      body: 'Your next recommended 3D lab lives right here—and once you start learning, it becomes your Continue button. Try dragging the live 3D slider before opening Lesson 1.',
-    },
-    {
-      selector: '#homeSubjectPaths',
-      title: `Choose Any Subject (Beginner → Mastery)`,
-      body: `All ${SUBJECTS.length} STEM & Life Sciences subjects are laid out step by step from Beginner to Mastery. Click any course to jump straight into its interactive 3D lab.`,
+      selector: '#homeTabs',
+      title: 'Learn, analyse or practise',
+      body: 'Learn opens a 3D lab. Analyse takes your own data to the right statistical test. Practise has the daily puzzle, Debug the AI and the diagnostic.',
     },
     {
       selector: '#globalSearch',
-      title: 'Search Any Topic, Calculator, or Tool',
-      body: `Looking for DNA, CRISPR, Volcano plots, Diagnostic, or Fourier? Search across all ${CHAPTER_CATALOG.length} courses, ${TOTAL_EPISODES_COUNT} labs, ${ALL_GLOSSARY_TERMS.length} glossary terms, plus BYO-Data calculators & tools in one click.`,
+      title: 'Search any topic or tool',
+      body: `Search ${CHAPTER_CATALOG.length} courses, ${TOTAL_EPISODES_COUNT} labs, ${ALL_GLOSSARY_TERMS.length} glossary terms and the calculators.`,
     },
     {
-      selector: '.rail-nav-list',
-      title: 'Explore the 3D Map, Diagnostic & Calculators',
-      body: 'Switch anytime to the 3D Knowledge Map, test yourself with a 60-second Daily Spark puzzle, catch AI mistakes in Debug the AI, run the 5-Min Diagnostic, or open the 5 BYO-Data Lab Calculators.',
+      selector: '.hp-nav',
+      title: `All ${SUBJECTS.length} subjects`,
+      body: 'Courses are laid out from beginner to mastery. The glossary, study guide and teacher tools are here too.',
     },
     {
-      selector: '.rail-foot',
-      title: 'Passport, Educator Studio & Pacing',
-      body: 'Every 3D lab starts with Autoplay off—advance step by step at your own pace. Open your Learning Passport & SVG Certificate, launch Educator Studio, or replay this tour anytime from here.',
+      selector: '.hp-foot',
+      title: 'Your progress',
+      body: 'Your passport and certificate, the 3D map of every topic, and this tour again.',
     },
   ];
 }
@@ -123,14 +118,7 @@ export class GuidedTour {
     if (!this.root || !this.active) return;
     const steps = getTourSteps();
     const step = steps[this.stepIdx];
-    let target = document.querySelector<HTMLElement>(step.selector);
-    if (step.selector === '.rail-foot' && target) {
-      const rect = target.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) {
-        target = document.getElementById('mobileRailMenuBtn') ?? target;
-      }
-    }
-
+    const target = document.querySelector<HTMLElement>(step.selector);
     this.clearTargetHighlight();
     if (target) {
       target.classList.add('tour-highlight');

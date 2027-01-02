@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Big+Shoulders+Display:wght@900&family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -152,105 +152,78 @@
               id="globalSearch"
               class="portal-search"
               type="search"
-              placeholder="Search 27 courses, 110 labs, tools &amp; formulas (e.g. SAM Flag, Volcano, CRISPR, Diagnostic)…"
+              placeholder="Search 27 courses, 110 labs and tools…"
               aria-label="Search lessons and glossary"
             />
             <div id="globalSearchResults" class="portal-search-results" hidden></div>
           </div>
         </header>
 
-        <!-- HOME: Khan-Style Student Learning Dashboard -->
+        <!-- HOME: a plain reading page with one live model -->
         <section class="page" data-page="home">
-          <!-- Single Guided Start / Continue Hero -->
-          <div class="home-hero-card home-dashboard-hero">
-            <div id="homeStageSlot" class="home-stage-slot" aria-hidden="true"></div>
-            <div class="home-dash-copy">
-              <h1>Learn STEM by<br />Testing It in 3D</h1>
-              <p class="home-lead">
-                Pick a subject, experiment with live 3D models, and build lasting intuition — 100% free with zero sign-up.
-              </p>
+          <div class="hp">
+            <nav class="hp-nav" aria-label="Site">
+              <a href="#/subjects">courses</a>
+              <a href="#/glossary">glossary</a>
+              <a href="#/learn">study guide</a>
+              <a href="#/teach">for teachers</a>
+              <a href="#/about">about</a>
+            </nav>
 
-              <div id="homeReview" class="home-review" hidden></div>
+            <h1>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
+              STEM·3D
+            </h1>
 
-              <!-- Single Focused Start / Continue Card -->
-              <div id="homeNextCard" class="home-next-card">
-                <div class="hnc-top">
-                  <span id="homeNextStatus" class="hnc-status">Recommended first lesson</span>
-                  <span id="homeNextMeta" class="hnc-meta">Biology · Beginner · 39 min</span>
-                </div>
-                <h2 id="homeNextTitle" class="hnc-title">From DNA to Protein</h2>
-                <p id="homeNextSub" class="hnc-sub">Start with the double helix, transcription, and how cells build proteins in 3D.</p>
-                <div id="homeTryWidget" class="home-try-widget" aria-label="Interactive 3D preview control"></div>
-                <div class="hnc-actions">
-                  <button id="startChapterBtn" class="btn-ink" type="button">Start Lesson 1 →</button>
-                  <button id="resumeBtn" class="btn-line" type="button" hidden></button>
-                  <a class="btn-line" href="#/diagnostic">5-Min Diagnostic →</a>
-                </div>
-              </div>
+            <figure id="heroFigure">
+              <canvas id="heroModel" role="img" aria-label="A moving 3D model of a nerve cell membrane: sodium ions pass in through one channel, potassium ions out through another, and a pump changes shape between them."></canvas>
+              <figcaption>a nerve cell's membrane. amber is sodium, blue is potassium. <a href="/?model=action-potentials&amp;ep=1">open the lab →</a></figcaption>
+            </figure>
+
+            <div class="hp-lede">
+              <p>see <mark>science move</mark>, then test your own data.</p>
+              <p><mark><span data-count="labs">110</span> interactive labs</mark> across <span data-count="courses">27</span> courses, and a <mark>guided statistics tool</mark>.</p>
+              <p>free. nothing to install. <mark>your data stays with you</mark>.</p>
             </div>
-          </div>
 
-          <!-- 5-Subject Beginner-to-Advanced Learning Paths -->
-          <div class="home-section">
-            <div class="home-sec-head">
-              <div>
-                <h2>Choose a Subject</h2>
-                <p class="home-sec-sub">Every subject guides you step by step from Beginner to Mastery. Click any course to begin.</p>
-              </div>
-              <a class="btn-line sm" data-home-all-courses href="#/subjects">Browse All 27 →</a>
-            </div>
-            <div id="homeSubjectPaths" class="subject-paths-grid"></div>
-          </div>
+            <p class="hp-note"><b>new:</b> the statistics tool has not yet been checked by a biostatistician. confirm important results.</p>
 
-          <!-- Practice & Explore (4 Balanced Destinations) -->
-          <div class="home-section home-section-tight">
-            <div class="home-sec-head">
-              <div>
-                <h2>Practice &amp; Explore</h2>
-                <p class="home-sec-sub">Quick challenges, exact client-side calculators, and the full 3D map once you want to test yourself.</p>
-              </div>
+            <div id="homeReview" class="home-review" hidden></div>
+
+            <div id="homeTabs" class="hp-tabs" role="tablist" aria-label="Where to start">
+              <button type="button" role="tab" id="hpTabLearn" aria-controls="hpLearn" aria-selected="true">learn</button>
+              <button type="button" role="tab" id="hpTabAnalyse" aria-controls="hpAnalyse" aria-selected="false" tabindex="-1">analyse</button>
+              <button type="button" role="tab" id="hpTabPractise" aria-controls="hpPractise" aria-selected="false" tabindex="-1">practise</button>
             </div>
-            <div class="home-practice-grid">
-              <a class="spark-banner" href="#/spark">
-                <div class="sb-copy">
-                  <h3 id="homeSparkTitle">Today’s 60-Second Puzzle</h3>
-                  <p id="homeSparkSub">Tune a live 3D simulation to hit today’s real-world science target.</p>
-                </div>
-                <div class="sb-foot">
-                  <span class="sb-go" id="homeSparkCta">Play 60s Puzzle →</span>
-                  <span class="sb-meta" id="homeSparkKicker">Daily Spark</span>
-                </div>
-              </a>
-              <a class="debug-ai-banner" href="#/debug-ai">
-                <div class="sb-copy">
-                  <h3>Debug the AI Tutor</h3>
-                  <p>Catch 27 confident AI mistakes across biology, biotech, chemistry, physics, math, biostatistics, ML for bio, and bioinformatics using 3D evidence.</p>
-                </div>
-                <div class="sb-foot">
-                  <span class="sb-go" id="homeDebugAiCta">Catch AI Bugs (0/27) →</span>
-                  <span class="sb-meta">27 Challenges</span>
-                </div>
-              </a>
-              <a class="calc-banner" href="#/tools">
-                <div class="sb-copy">
-                  <h3>BYO-Data Lab Calculators</h3>
-                  <p>Power &amp; Winner’s Curse, Volcano BH-FDR, Kaplan–Meier, AUROC/ECE, leakage audits, and SAM/BED/N50/AGP. Your CSV never leaves your browser.</p>
-                </div>
-                <div class="sb-foot">
-                  <span class="sb-go">Open Calculators →</span>
-                  <span class="sb-meta">6 Exact Tools</span>
-                </div>
-              </a>
-              <a class="map-banner map-banner-card" href="#/map">
-                <div class="mb-copy">
-                  <h3>3D Knowledge Map</h3>
-                  <p>Fly through how all 27 STEM topics connect across 8 disciplines in 3D space.</p>
-                </div>
-                <div class="mb-card-foot">
-                  <span class="mb-go">Open 3D Map →</span>
-                  <span class="mb-stat" data-map-stars>0 / 110 lit</span>
-                </div>
-              </a>
+
+            <div class="hp-panel" role="tabpanel" id="hpLearn" aria-labelledby="hpTabLearn">
+              <div id="homeNextCard" class="hp-next">
+                <p class="hp-dim"><span id="homeNextStatus">Recommended first lesson</span> · <span id="homeNextMeta"></span></p>
+                <h2 id="homeNextTitle">From DNA to Protein</h2>
+                <p id="homeNextSub" class="hp-dim"></p>
+                <button id="startChapterBtn" class="hp-go" type="button">Start Lesson 1 →</button>
+              </div>
+              <a class="hp-more" href="#/subjects">all courses →</a>
+            </div>
+
+            <div class="hp-panel" role="tabpanel" id="hpAnalyse" aria-labelledby="hpTabAnalyse" hidden>
+              <p>answer questions about your experiment. paste your data.</p>
+              <p>get the right test, why it fits, a figure and a methods sentence.</p>
+              <a class="hp-more" href="#/tools?tool=guide">start an analysis →</a>
+              <a class="hp-more" href="#/tools">power, survival and other calculators →</a>
+            </div>
+
+            <div class="hp-panel" role="tabpanel" id="hpPractise" aria-labelledby="hpTabPractise" hidden>
+              <p><a href="#/spark" id="homeSparkTitle">Today’s 60-second puzzle</a> <span id="homeSparkCta" class="hp-dim"></span></p>
+              <p><a href="#/debug-ai">Debug the AI tutor</a> <span id="homeDebugAiCta" class="hp-dim"></span></p>
+              <p><a href="#/diagnostic">5-minute diagnostic</a> <span class="hp-dim">find your weak spots</span></p>
+            </div>
+
+            <div class="hp-foot">
+              <a href="#/map">3D map of everything</a>
+              <button type="button" id="homePassportBtn"><span data-home-progress>0 / 110</span> labs done · passport</button>
+              <button type="button" id="homeTourBtn">tour</button>
+              <a href="https://github.com/Tamoghna12/visual-stem-atlas">source on GitHub</a>
             </div>
           </div>
         </section>

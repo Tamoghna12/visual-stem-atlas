@@ -578,7 +578,7 @@ export class Landing {
     }
     const searchInput = document.getElementById('globalSearch') as HTMLInputElement | null;
     if (searchInput) {
-      searchInput.placeholder = `Search ${CHAPTER_CATALOG.length} courses, ${TOTAL_EPISODES_COUNT} labs, tools & formulas (e.g. Volcano, CRISPR, Diagnostic, Fourier)…`;
+      searchInput.placeholder = `Search ${CHAPTER_CATALOG.length} courses, ${TOTAL_EPISODES_COUNT} labs and tools…`;
     }
 
     const totalDone = this.progress.getTotalCompletedCount();
@@ -587,6 +587,12 @@ export class Landing {
     const mobileMasteryPill = document.getElementById('mobileMasteryPill');
     const masteryFill = document.getElementById('railMasteryFill');
     const portalPill = document.getElementById('portalProgressPill');
+    document.querySelectorAll<HTMLElement>('[data-home-progress]').forEach((el) => {
+      el.textContent = `${totalDone} / ${TOTAL_EPISODES_COUNT}`;
+    });
+    document.querySelectorAll<HTMLElement>('[data-count="labs"]').forEach((el) => {
+      el.textContent = String(TOTAL_EPISODES_COUNT);
+    });
     if (masteryText) masteryText.textContent = `${totalDone} / ${TOTAL_EPISODES_COUNT}`;
     if (mobileMasteryPill) mobileMasteryPill.textContent = `${totalDone} / ${TOTAL_EPISODES_COUNT}`;
     if (masteryFill) masteryFill.style.width = `${pct}%`;
@@ -635,6 +641,8 @@ export class Landing {
       this.onEnterDebugAi?.();
       return;
     }
+    // Lab addresses are opened by the app itself. Showing home here as well would load a second scene.
+    if (raw === 'chapter' || raw === 'chapters') return;
     if (!raw || raw === 'home') {
       this.showHomeView();
       this.onEnterHome?.();
@@ -650,8 +658,9 @@ export class Landing {
         | 'auroc'
         | 'leakage'
         | 'bioinfo'
+        | 'guide'
         | null;
-      if (tool && ['power', 'volcano', 'km', 'auroc', 'leakage', 'bioinfo'].includes(tool)) {
+      if (tool && ['power', 'volcano', 'km', 'auroc', 'leakage', 'bioinfo', 'guide'].includes(tool)) {
         this.calculatorsView?.setTool(tool);
       }
     } else if (r === 'diagnostic') {

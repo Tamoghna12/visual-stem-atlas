@@ -224,4 +224,15 @@ describe('guided analysis screen', () => {
     set('select[data-field="control"]', '2');
     expect(result()).toContain('control (High dose)');
   });
+
+  it('opens when asked for by a link inside the app', () => {
+    root = document.createElement('div');
+    document.body.replaceChildren(root);
+    const view = new CalculatorsView(root, () => {});
+    expect(text()).not.toContain('Your experiment');
+    view.setTool('guide');
+    expect(text()).toContain('Your experiment');
+    view.setTool('km');
+    expect(text()).not.toContain('Your experiment');
+  });
 });

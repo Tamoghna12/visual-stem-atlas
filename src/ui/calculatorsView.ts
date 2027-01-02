@@ -88,9 +88,9 @@ export class CalculatorsView {
     }
   }
 
-  public setTool(id: CalculatorId): void {
-    this.activeTool = id;
-    this.guided = false;
+  public setTool(id: CalculatorId | 'guide'): void {
+    this.guided = id === 'guide';
+    if (id !== 'guide') this.activeTool = id;
     this.render();
   }
 

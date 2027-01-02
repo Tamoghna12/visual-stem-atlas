@@ -50,8 +50,6 @@ export class CameraRig {
   private insetBottomTo = 0;
   /** Slow idle sway of the view, until someone turns or zooms it themselves. */
   public drift = false;
-  /** Ignore a shot's side margins, for stages where nothing sits beside the model. */
-  public centred = false;
   /** Fraction of the width to move the picture left, to clear a panel on the right. */
   public shiftX = 0;
   private idle = 0;
@@ -124,8 +122,8 @@ export class CameraRig {
     const rawMargin = typeof def.margin === 'function' ? def.margin() : def.margin;
     const isPortrait = this.cam.aspect < 0.8;
     const isNarrow = this.cam.aspect < 1.1;
-    const baseL = this.centred ? 0.08 : rawMargin?.l ?? (isPortrait ? 0.08 : 0.1);
-    const baseR = this.centred ? 0.08 : rawMargin?.r ?? (isPortrait ? 0.08 : 0.1);
+    const baseL = rawMargin?.l ?? (isPortrait ? 0.08 : 0.1);
+    const baseR = rawMargin?.r ?? (isPortrait ? 0.08 : 0.1);
     const effectiveL = isPortrait ? 0 : this.insetLeft;
     const effectiveR = isPortrait ? 0 : this.insetRight;
 
