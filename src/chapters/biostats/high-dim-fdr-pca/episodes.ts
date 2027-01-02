@@ -30,7 +30,7 @@ const ep1: ChapterEpisode<HighDimActors> = {
       'Prediction: You run an RNA-seq screen on 1,000 genes with zero true difference between Control and Drug. At unadjusted p < 0.05, how many red "significant hits" will pop up by pure noise?',
       [
         { key: 'FIFTY', label: 'About 50 false-positive genes (1,000 × 0.05)', color: '#ef4444' },
-        { key: 'ZERO', label: 'Zero or one, because p < 0.05 protects against chance hits', color: '#64748b' },
+        { key: 'ZERO', label: 'About 5, because only 5 in 1,000 tests fall below p < 0.05 by chance', color: '#64748b' },
       ],
       'FIFTY',
       'Spot on! Every single gene gets its own 5% lottery ticket—so 1,000 null tests guarantee ~50 completely fake hits!',
@@ -39,7 +39,7 @@ const ep1: ChapterEpisode<HighDimActors> = {
 
     await c.experiment({
       title: 'Tame the False-Positive Explosion (Expected FP ≤ 1.5)',
-      instruction: 'First notice the wall of red false hits at 500+ genes and α = 0.05. Then lower the significance threshold α (Bonferroni-style) until Expected False Positives drops ≤ 1.5 while keeping m ≥ 200!',
+      instruction: 'Test enough genes and chance will hand you hits. Keep at least 200 tests with no more than 1.5 expected false positives.',
       requireFailureExploration: true,
       commitLabel: 'Lock Corrected Threshold',
       sliders: [
@@ -98,7 +98,7 @@ const ep1: ChapterEpisode<HighDimActors> = {
       options: [
         { key: '1000', label: 'About 1,000 genes (20,000 × 0.05)', color: '#10b981' },
         { key: '5', label: 'Only 5 genes because α = 5%', color: '#ef4444', whyWrong: '5% of 20,000 is 1,000—not 5!' },
-        { key: '0', label: 'Zero genes because the two groups are identical', color: '#64748b', whyWrong: 'Random sampling noise crosses p < 0.05 in 5% of all null tests.' },
+        { key: '0', label: 'About 50 genes, since false positives do not keep rising with more tests', color: '#64748b', whyWrong: 'The expected number is tests × α.' },
       ],
       answerKey: '1000',
       explanation: '20,000 × 0.05 = 1,000 fake hits! That is why every omics paper MUST report FDR-adjusted q-values.',
@@ -131,7 +131,7 @@ const ep2: ChapterEpisode<HighDimActors> = {
 
     await c.experiment({
       title: 'Tune the Volcano Plot: Keep ≥ 10 True Hits & ≤ 12% False Discoveries',
-      instruction: 'First notice the red false-positive genes sneaking through at q = 0.22 and weak |log₂FC| = 0.3. Tighten FDR q-value and fold-change walls until emerald true DEGs dominate!',
+      instruction: 'Can you draw the lines so that real hits dominate your list? Watch what each line removes.',
       requireFailureExploration: true,
       commitLabel: 'Approve DEG Hit List',
       sliders: [
@@ -191,14 +191,14 @@ const ep2: ChapterEpisode<HighDimActors> = {
       options: [
         {
           key: 'SHARE',
-          label: 'Roughly 5 of those 100 called genes (5%) are expected to be false positives on average',
+          label: 'About 5 of those 100 genes are expected to be false positives',
           color: '#10b981',
         },
         {
           key: 'ZERO',
-          label: 'Zero false positives are possible inside the 100 genes',
+          label: 'Each of the 100 genes has exactly a 5% chance of being a false positive',
           color: '#64748b',
-          whyWrong: 'FDR tolerates a small controlled fraction of false discoveries in exchange for much higher discovery power than Bonferroni.',
+          whyWrong: 'FDR is an average over the list. Individual genes differ.',
         },
         {
           key: 'ALL-GENES',
@@ -238,7 +238,7 @@ const ep3: ChapterEpisode<HighDimActors> = {
 
     await c.experiment({
       title: 'Z-Score Standardize & Align PC1 With the True Biological Axis',
-      instruction: 'First inspect Z-Score = 0 (one giant housekeeping gene crushes the cloud flat horizontally!). Turn Z-Score = 1 and rotate PC1 angle near 45° until captured variance reaches ≥ 82%!',
+      instruction: 'Why does one loud gene hijack the first component? Capture at least 82% of the variance fairly.',
       requireFailureExploration: true,
       commitLabel: 'Lock Principal Component',
       sliders: [
@@ -297,7 +297,7 @@ const ep3: ChapterEpisode<HighDimActors> = {
       options: [
         {
           key: 'DOMINATED',
-          label: 'PC1 will reflect almost exclusively Protein A purely because its numerical scale is 10,000× larger',
+          label: 'PC1 will mostly track Protein A, just because its numbers are larger',
           color: '#10b981',
         },
         {
@@ -308,9 +308,9 @@ const ep3: ChapterEpisode<HighDimActors> = {
         },
         {
           key: 'CANCELS',
-          label: 'Protein B will dominate PC1 because smaller numbers have higher variance',
+          label: 'Protein B will dominate PC1, because its relative variation is larger',
           color: '#64748b',
-          whyWrong: 'Variance scales with units squared, so larger-unit columns dominate by 10⁸× here.',
+          whyWrong: 'PCA without scaling uses absolute variance.',
         },
       ],
       answerKey: 'DOMINATED',
@@ -355,7 +355,7 @@ const ep4: ChapterEpisode<HighDimActors> = {
 
     await c.experiment({
       title: 'Lift Positive Predictive Value (PPV ≥ 75%)',
-      instruction: 'First notice PPV ≈ 9% at 1% prevalence and 90% specificity. Raise either cohort prevalence (targeted high-risk screening) or assay specificity toward 0.98 until PPV reaches ≥ 75%!',
+      instruction: 'A positive test can still be probably wrong. Can you get the chance it is right up to 75%?',
       requireFailureExploration: true,
       commitLabel: 'Approve Screening Strategy',
       sliders: [
@@ -406,24 +406,24 @@ const ep4: ChapterEpisode<HighDimActors> = {
       options: [
         {
           key: 'PRIOR',
-          label: 'The positive first test raised the prior prevalence entering the second test from 1% up to 10%',
+          label: 'The first positive result had already raised the starting probability of disease to about 10%',
           color: '#10b981',
         },
         {
           key: 'DOUBLES-SENS',
-          label: 'Running a second test changes the biological chemistry of the first sample',
+          label: 'PPV roughly doubles to 18%, because two tests give twice the evidence',
           color: '#64748b',
-          whyWrong: 'Sequential Bayesian updating works mathematically because today’s posterior (10%) becomes tomorrow’s prior!',
+          whyWrong: 'The second result multiplies the odds again, giving far more than double.',
         },
         {
           key: 'NO-CHANGE',
-          label: 'A second independent test gives the exact same 10% PPV',
+          label: 'PPV stays about the same, since the second test is no more accurate than the first',
           color: '#ef4444',
-          whyWrong: 'Multiplying false-positive odds twice suppresses fake hits by ~10×!',
+          whyWrong: 'The starting probability has changed.',
         },
       ],
       answerKey: 'PRIOR',
-      explanation: 'Bayes’ theorem is a relay race: yesterday’s posterior becomes today’s prior—turning a 1% screen into a reliable two-step diagnostic!',
+      explanation: 'Bayes’ theorem is a relay race: yesterday’s posterior becomes today’s prior—turning a 1% screen into a reliable two-step diagnostic! It started at 1%.',
       closingFact: 'Exact same math explains Ioannidis’s famous insight: testing unlikely hypotheses at p < 0.05 produces high false-discovery rates!',
     });
     c.offerNext('Chapter Complete · Next: Survival & Causal DAGs →');

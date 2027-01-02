@@ -34,7 +34,7 @@ const ep1: ChapterEpisode<CrisprActors> = {
       'Prediction: Why does bacterial Cas9 insist on seeing a PAM tag (5′-NGG-3′) before unzipping any DNA?',
       [
         { key: 'S', label: 'It speeds up search AND prevents Cas9 from cutting its own stored CRISPR memory array', color: '#f59e0b' },
-        { key: 'G', label: 'It glues two different chromosomes together before cutting', color: '#64748b' },
+        { key: 'G', label: 'The PAM is the exact position where Cas9 cuts, so without it there is nothing to cleave', color: '#64748b' },
       ],
       'S',
       'Spot on! Test non-PAM sites first, then dock Cas9 onto the amber PAM beacon.',
@@ -43,7 +43,7 @@ const ep1: ChapterEpisode<CrisprActors> = {
 
     await c.experiment({
       title: 'Locate and Dock onto the 5′-NGG-3′ PAM Site',
-      instruction: 'Check what happens away from the PAM (no docking) and if you overshoot past it, then lock Cas9 cleanly onto the 0.58–0.70 PAM beacon.',
+      instruction: 'Cas9 ignores most of the DNA it passes. Can you find the spot where it stops, and say what makes that spot special?',
       requireFailureExploration: true,
       commitLabel: 'Lock Cas9 onto PAM',
       sliders: [
@@ -95,26 +95,26 @@ const ep1: ChapterEpisode<CrisprActors> = {
       options: [
         {
           key: 'NO-PAM',
-          label: 'There is no 5′-NGG-3′ PAM motif immediately downstream of the 20-nt target, so SpCas9 never engages to unwind the helix',
+          label: 'There is no NGG PAM just after the target, so SpCas9 never begins to unwind the DNA there',
           color: '#f59e0b',
         },
         {
           key: 'NEED-AUG',
-          label: 'Cas9 requires an mRNA start codon (5′-AUG-3′) right before every cut',
+          label: 'The target is in a non-coding region, and Cas9 binds only sequences that are being transcribed',
           color: '#14b8a6',
-          whyWrong: 'AUG is a ribosome translation start codon on RNA; SpCas9 recognizes DNA 5′-NGG-3′ regardless of coding frame.',
+          whyWrong: 'Cas9 can bind DNA that is not transcribed.',
         },
         {
           key: 'TOO-COLD',
-          label: 'Human cells at 37°C are too cold because Cas9 only works at 95°C like PCR',
+          label: 'A mismatch far from the PAM is enough to stop Cas9 from binding the site at all',
           color: '#ef4444',
-          whyWrong: 'Streptococcus pyogenes Cas9 evolved to work at human body temperature (37°C) and denatures at 95°C.',
+          whyWrong: 'The match is exact, and mismatches far from the PAM are the best tolerated.',
         },
         {
           key: 'ONLY-AAA',
-          label: 'SpCas9 only cuts next to 5′-AAA-3′ repeats',
+          label: 'The target is on the bottom strand, and SpCas9 recognises sites only on the top strand',
           color: '#64748b',
-          whyWrong: 'SpCas9 specifically requires two consecutive guanines preceded by any base (5′-NGG-3′).',
+          whyWrong: 'SpCas9 works on either strand.',
         },
       ],
       answerKey: 'NO-PAM',
@@ -149,7 +149,7 @@ const ep2: ChapterEpisode<CrisprActors> = {
 
     await c.experiment({
       title: 'Zip the 20-nt RNA–DNA R-Loop',
-      instruction: 'Inspect a stalled partial zipper (what happens when a mismatch aborts pairing in the seed region), then zip the R-loop past 88% to activate Cas9.',
+      instruction: 'Finding the PAM is not enough. How much of the guide must pair before Cas9 commits?',
       requireFailureExploration: true,
       commitLabel: 'Confirm Full R-Loop Lock',
       sliders: [
@@ -199,26 +199,26 @@ const ep2: ChapterEpisode<CrisprActors> = {
       options: [
         {
           key: 'SGRNA-20',
-          label: 'The 20-nucleotide spacer sequence inside the single-guide RNA (sgRNA) — keeping the exact same Cas9 protein',
+          label: 'Only the 20-nt spacer in the guide RNA; the Cas9 protein stays the same',
           color: '#14b8a6',
         },
         {
           key: 'NEW-PROTEIN',
-          label: 'A completely re-engineered 1,368-amino-acid Cas9 protein built from scratch for PCSK9',
+          label: 'The Cas9 cutting domains, re-engineered to fit the shape of the new sequence',
           color: '#64748b',
-          whyWrong: 'Before CRISPR, ZFNs and TALENs required rebuilding a custom protein for every gene; CRISPR’s breakthrough is reusing the same Cas9 protein with a cheap 20-nt RNA guide.',
+          whyWrong: 'The same protein is reused for any target.',
         },
         {
           key: 'NEW-PAM',
-          label: 'Mutating the patient’s DNA first to insert 5′-NGG-3′ tags along Chromosome 1',
+          label: 'Both the guide and a matching DNA template, since Cas9 cannot find a site without one',
           color: '#f59e0b',
-          whyWrong: 'NGG occurs roughly once every 8–16 base pairs naturally across the human genome, so you pick a guide adjacent to an existing PAM.',
+          whyWrong: 'Templates are used for precise repair, not for targeting.',
         },
         {
           key: 'THERMAL',
-          label: 'Changing the incubator temperature to tune which chromosome melts',
+          label: 'The Cas9 domain that reads the PAM, so that it recognises a sequence in the new gene',
           color: '#ef4444',
-          whyWrong: 'Temperature cannot target a specific gene in a 3-billion-base genome; Watson–Crick pairing of the 20-nt sgRNA supplies the precision.',
+          whyWrong: 'PAM recognition stays the same. The guide sets the target.',
         },
       ],
       answerKey: 'SGRNA-20',
@@ -255,7 +255,7 @@ const ep3: ChapterEpisode<CrisprActors> = {
 
     await c.experiment({
       title: 'Execute a Blunt Double-Strand Break (DSB)',
-      instruction: 'Compare pre-cleavage docking and single-strand nicking with full dual-domain cleavage (≥90%) 3 bp upstream of the PAM.',
+      instruction: 'Can you get a clean double-strand break? Notice what a half-finished cut looks like.',
       requireFailureExploration: true,
       commitLabel: 'Commit Double-Strand Cut',
       sliders: [
@@ -306,30 +306,30 @@ const ep3: ChapterEpisode<CrisprActors> = {
       options: [
         {
           key: 'DISABLE-ONE',
-          label: 'Mutate one catalytic domain (e.g., inactivate RuvC via D10A) so HNH nicks only one DNA strand instead of making a double-strand break',
+          label: 'Inactivate just one of the HNH or RuvC domains, so that only a single DNA strand is cut',
           color: '#8b5cf6',
         },
         {
           key: 'DELETE-SGRNA',
-          label: 'Remove the sgRNA so Cas9 cuts randomly at half speed',
+          label: 'Shorten the guide to 10 nt, so that only one of the two domains can reach its strand',
           color: '#64748b',
-          whyWrong: 'Without sgRNA, Cas9 loses all targeting ability and cannot locate any specific gene.',
+          whyWrong: 'A guide that short does not license cleavage.',
         },
         {
           key: 'ADD-LIGASE',
-          label: 'Heat Cas9 until HNH melts and RuvC starts copying DNA like Taq polymerase',
+          label: 'Attach a DNA ligase that reseals one strand immediately after both have been cut',
           color: '#ef4444',
-          whyWrong: 'HNH and RuvC are both nucleases (cutters); neither can synthesize DNA.',
+          whyWrong: 'Nickases are made by disabling one domain, not by rejoining a break.',
         },
         {
           key: 'DISABLE-BOTH-CUT',
-          label: 'Inactivate both HNH and RuvC — a catalytically dead dCas9 still cuts double-stranded DNA gently',
+          label: 'Inactivate both HNH and RuvC, and rely on the guide to cut only the strand it pairs with',
           color: '#f59e0b',
-          whyWrong: 'Inactivating BOTH domains creates dead Cas9 (dCas9), which binds DNA without cutting either strand (useful for gene activation/repression, not nicking).',
+          whyWrong: 'With both inactivated (dCas9), neither strand is cut.',
         },
       ],
       answerKey: 'DISABLE-ONE',
-      explanation: 'Because HNH cuts the target strand and RuvC cuts the non-target strand independently, disabling one turns Cas9 into a precision nickase that nudges cellular repair without shattering the chromosome.',
+      explanation: 'Because HNH cuts the target strand and RuvC cuts the non-target strand independently, disabling one turns Cas9 into a precision nickase that nudges cellular repair without shattering the chromosome. For example, the D10A mutation disables RuvC and leaves HNH active.',
       closingFact: 'Disabling BOTH domains yields dCas9 — a programmable GPS shuttle used for CRISPRi (silencing) and CRISPRa (activation) without altering DNA sequence.',
     });
     c.offerNext('Next: Repair: NHEJ vs. HDR →');
@@ -364,7 +364,7 @@ const ep4: ChapterEpisode<CrisprActors> = {
 
     await c.experiment({
       title: 'Engineer a Precise Gene Correction (HDR vs. NHEJ)',
-      instruction: 'First test fast NHEJ (Pathway = 0) to see how it seals the break with a frame-shifting indel knockout, then switch to HDR (Pathway = 1) with a golden donor template and drive repair to ≥90%.',
+      instruction: 'The cut is only half the edit. Can you get the cell to write your chosen sequence rather than a scar?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Precise HDR Edit',
       sliders: [
@@ -434,26 +434,26 @@ const ep4: ChapterEpisode<CrisprActors> = {
       options: [
         {
           key: 'NHEJ-KO',
-          label: 'NHEJ (Non-Homologous End Joining) — its fast, error-prone indels disrupt the BCL11A silencer switch with high efficiency and need no donor DNA',
+          label: 'NHEJ: its quick, error-prone repair disrupts the switch and needs no donor DNA template',
           color: '#f97316',
         },
         {
           key: 'HDR-NO-DONOR',
-          label: 'HDR (Homology-Directed Repair) — HDR inserts new genes automatically even without any donor template',
+          label: 'HDR — the sister chromatid acts as a built-in template that writes in the disabling change',
           color: '#eab308',
-          whyWrong: 'HDR strictly requires a homologous DNA template carrying the desired replacement sequence.',
+          whyWrong: 'Copying an intact sister chromatid restores the original sequence.',
         },
         {
           key: 'CAS9-REWRITE',
-          label: 'Wild-type Cas9 itself synthesizes fetal hemoglobin DNA directly into the break',
+          label: 'Base editing — Cas9 changes single letters in the BCL11A switch without ever making a break',
           color: '#64748b',
-          whyWrong: 'Cas9 is strictly a nuclease that cuts DNA; cellular repair enzymes perform all sealing and rewriting.',
+          whyWrong: 'Casgevy uses Cas9 to make a break, which is then repaired by NHEJ.',
         },
         {
           key: 'SPLICING',
-          label: 'The spliceosome removes the broken chromosome segment during mRNA export',
+          label: 'NHEJ — it copies a working haemoglobin gene from the other chromosome into the break',
           color: '#0ea5e9',
-          whyWrong: 'Spliceosomes edit pre-mRNA introns, not genomic double-strand DNA breaks.',
+          whyWrong: 'NHEJ joins broken ends without copying a template.',
         },
       ],
       answerKey: 'NHEJ-KO',

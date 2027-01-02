@@ -31,7 +31,7 @@ const ep1: ChapterEpisode<SequencingActors> = {
       'Prediction: Because every DNA sugar-phosphate backbone carries a negative (−) charge, which electrode do fragments sprint toward — and which size moves faster?',
       [
         { key: 'POS-SMALL', label: 'Toward the positive (+) anode, with SMALLER fragments weaving through gel pores faster', color: '#10b981' },
-        { key: 'NEG-BIG', label: 'Toward the negative (−) cathode, with larger heavy fragments pushing ahead', color: '#64748b' },
+        { key: 'NEG-BIG', label: 'Toward the positive (+) anode, with LARGER fragments leading because they carry more charge', color: '#64748b' },
       ],
       'POS-SMALL',
       'Spot on! Opposite charges pull DNA toward (+), and the agarose mesh slows down bulky long strands. Tune the gel run below!',
@@ -40,7 +40,7 @@ const ep1: ChapterEpisode<SequencingActors> = {
 
     await c.experiment({
       title: 'Optimize Voltage & Run Time on the Agarose Gel',
-      instruction: 'Test a failure state first (too-high >160 V Joule heat smearing, or running bands off the bottom of the gel), then dial into crisp separation (85–135 V, 55%–82% run).',
+      instruction: 'Faster is not always better. Can you get sharply separated bands, and find two different ways to ruin the gel?',
       requireFailureExploration: true,
       commitLabel: 'Photograph UV Gel',
       sliders: [
@@ -108,30 +108,30 @@ const ep1: ChapterEpisode<SequencingActors> = {
       options: [
         {
           key: 'EMPTY',
-          label: 'An empty gel — the negatively charged DNA ran backwards straight out of the top wells into the buffer tank',
+          label: 'An empty gel, because the DNA ran backwards out of the wells',
           color: '#ef4444',
         },
         {
           key: 'REVERSED-SIZE',
-          label: 'Normal bands inside the gel, except large 3,000 bp fragments now move faster than 100 bp fragments',
+          label: 'A smear around the wells, because the fragments move back and forth and mix',
           color: '#64748b',
-          whyWrong: 'Reversing polarity reverses the DIRECTION of migration (out the top of the wells), not the physical sieving order of agarose pores.',
+          whyWrong: 'The field is steady, so DNA moves one way.',
         },
         {
           key: 'STAYS-STILL',
-          label: 'DNA ignores electric polarity and still migrates forward down the gel anyway',
+          label: 'Bands in the usual order but bunched near the wells, since DNA moves slowly against the field',
           color: '#0ea5e9',
-          whyWrong: 'Electrophoresis is driven purely by electrostatic force F = qE; flipping E reverses the force on negative DNA.',
+          whyWrong: 'Reversing the field reverses the direction of travel.',
         },
         {
           key: 'MELTS-DNA',
-          label: 'Reversing voltage breaks covalent bonds and turns DNA into RNA',
+          label: 'Bands in reverse order, with the largest fragments furthest from the wells',
           color: '#f59e0b',
-          whyWrong: '110 V DC electric fields do not chemically alter DNA backbones or convert deoxyribose into ribose.',
+          whyWrong: 'Reversing the field flips the direction, not how the gel sieves.',
         },
       ],
       answerKey: 'EMPTY',
-      explanation: 'Because the wells sit right next to the top edge of the gel, reversing the leads pulls DNA backward out of the wells into the buffer within minutes!',
+      explanation: 'Because the wells sit right next to the top edge of the gel, reversing the leads pulls DNA backward out of the wells into the buffer within minutes! DNA is negatively charged.',
       closingFact: 'Biologists add visible tracking dyes (like bromophenol blue) to every sample specifically to confirm DNA is running in the right direction before it vanishes.',
     });
     c.offerNext('Next: DNA Ladder & Band Sizing →');
@@ -178,7 +178,7 @@ const ep2: ChapterEpisode<SequencingActors> = {
 
     await c.experiment({
       title: 'Calibrate Unknown Sample B Against the Ladder',
-      instruction: 'Compare Sample B’s amber band position horizontally against the blue DNA ladder (3000, 1500, 750, 300, 100 bp) and slide your size estimate onto the calibration line.',
+      instruction: 'How long is the mystery DNA in Sample B? Use the ladder as your ruler.',
       requireFailureExploration: true,
       commitLabel: 'Confirm Sample B Size',
       sliders: [
@@ -228,30 +228,30 @@ const ep2: ChapterEpisode<SequencingActors> = {
       options: [
         {
           key: 'TWO-BANDS',
-          label: 'The normal plasmid linearizes into 1 band (4,000 bp), whereas the mutated plasmid splits into 2 smaller faster-moving bands whose sizes sum to 4,000 bp',
+          label: 'The normal plasmid gives one 4,000 bp band; the mutant gives two smaller bands adding to 4,000 bp',
           color: '#38bdf8',
         },
         {
           key: 'NO-BANDS',
-          label: 'Cutting a circular plasmid twice vaporizes the DNA so zero bands appear on the gel',
+          label: 'The mutant gives 3 smaller bands, since two cut sites split DNA into three pieces',
           color: '#64748b',
-          whyWrong: 'Restriction enzymes cleave specific phosphodiester bonds cleanly, leaving two intact dsDNA pieces that fluoresce brightly.',
+          whyWrong: 'Three pieces applies to a linear molecule. A circle gives two.',
         },
         {
           key: 'HEAVIER',
-          label: 'The mutated plasmid produces a single 8,000 bp band because two cuts double the DNA mass',
+          label: 'The mutant gives a 4,000 bp band plus a fainter 8,000 bp band from rejoined pieces',
           color: '#f59e0b',
-          whyWrong: 'Cutting splits the original 4,000 bp circle into two pieces whose lengths add back up to 4,000 bp.',
+          whyWrong: 'Complete digestion gives two fragments that add up to 4,000 bp.',
         },
         {
           key: 'READ-BASES',
-          label: 'An agarose gel directly prints every A, T, C, G letter across all 4,000 bases',
+          label: 'Both give one band, but the mutant’s runs more slowly because of its extra cut site',
           color: '#ef4444',
-          whyWrong: 'Standard agarose gels resolve fragment LENGTH (to ~10–50 bp), not individual nucleotide sequence letters — that requires Sanger or NGS sequencing.',
+          whyWrong: 'Each cut in a circle adds a fragment: two cuts give two pieces.',
         },
       ],
       answerKey: 'TWO-BANDS',
-      explanation: 'Restriction Fragment Length Polymorphism (RFLP) turns invisible single-base mutations into unmistakable multi-band fingerprints on a gel.',
+      explanation: 'Restriction Fragment Length Polymorphism (RFLP) turns invisible single-base mutations into unmistakable multi-band fingerprints on a gel. The two smaller pieces move faster.',
       closingFact: 'Forensic DNA profiling (STR analysis) uses this exact size-separation principle on capillary gels to distinguish individuals with 1-in-a-trillion precision.',
     });
     c.offerNext('Next: Sanger Chain Termination →');
@@ -282,7 +282,7 @@ const ep3: ChapterEpisode<SequencingActors> = {
 
     await c.experiment({
       title: 'Tune the ddNTP : dNTP Terminator Ratio',
-      instruction: 'Test 0% ddNTP (no chain stops — unreadable full-length strand) and 85% ddNTP (everything stops at base 1–2), then find the Goldilocks 15%–45% ratio (scaled up for this 8-base demo; real 800-bp Sanger reactions use ~0.5%–1% ddNTP).',
+      instruction: 'Chain terminators are needed, but too many spoil the read. Can you find a mix that reveals every base? (This 8-base demo uses far more ddNTP than a real reaction.)',
       requireFailureExploration: true,
       commitLabel: 'Read Chromatogram Sequence',
       sliders: [
@@ -332,26 +332,26 @@ const ep3: ChapterEpisode<SequencingActors> = {
       options: [
         {
           key: 'NO-3OH',
-          label: 'Without a reactive 3′-OH oxygen, DNA polymerase cannot form the next phosphodiester bond, permanently terminating that strand at that exact base',
+          label: 'It has no 3′-OH, so the next nucleotide cannot be joined to it',
           color: '#f59e0b',
         },
         {
           key: 'MELTS-HELIX',
-          label: 'The missing oxygen raises tube temperature to 95°C and denatures the template',
+          label: 'The fluorescent dye is so bulky that polymerase cannot move past it along the template',
           color: '#64748b',
-          whyWrong: 'Chain termination is a direct covalent chemistry block at the 3′ growing end, not a temperature effect.',
+          whyWrong: 'The dye is not the cause: unlabeled ddNTPs terminate too.',
         },
         {
           key: 'CUTS-DNA',
-          label: 'ddNTPs act like CRISPR Cas9 scissors that shred the template strand in half',
+          label: 'The ddNTP lacks the 5′ phosphates, so it cannot be joined to the next nucleotide',
           color: '#ef4444',
-          whyWrong: 'The template strand stays completely intact; the newly synthesized complementary strand simply cannot extend any further.',
+          whyWrong: 'It has them and is incorporated. What it lacks is the 3′-OH.',
         },
         {
           key: 'STOPS-ALL',
-          label: 'One ddNTP destroys every DNA polymerase molecule in the tube permanently',
+          label: 'The ddNTP pairs with the wrong base, so polymerase stops to proofread and never resumes',
           color: '#0ea5e9',
-          whyWrong: 'Polymerase detaches unharmed and can copy other templates; only that specific terminated DNA strand stops growing.',
+          whyWrong: 'It pairs correctly. It simply lacks the 3′-OH.',
         },
       ],
       answerKey: 'NO-3OH',
@@ -385,7 +385,7 @@ const ep4: ChapterEpisode<SequencingActors> = {
 
     await c.experiment({
       title: 'Run Reversible-Terminator Sequencing Cycles',
-      instruction: 'First inspect what happens WITHOUT reversible 3′ blockers (Blocker = 0: clusters lose synchronization into grey blur), then enable Reversible Blockers (1) and step past Cycle 5 to read crisp base calls.',
+      instruction: 'Millions of copies must stay in step. What keeps them from running ahead of one another?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Parallel SBS Read',
       sliders: [
@@ -443,30 +443,30 @@ const ep4: ChapterEpisode<SequencingActors> = {
       options: [
         {
           key: 'REV-TERM',
-          label: 'Reversible 3′-blocked fluorescent nucleotides pause every polymerase after exactly ONE base for imaging, then chemically unblock the 3′-OH so the next cycle continues on the same strand',
+          label: 'A removable 3′ block stops each strand after one base, which is imaged before the block is cut off',
           color: '#0ea5e9',
         },
         {
           key: 'PERM-DDNTP',
-          label: 'Illumina uses permanent Sanger ddNTPs and runs a 10-kilometer-wide agarose gel',
+          label: 'Each cycle supplies one kind of nucleotide at a time and measures how brightly each cluster flashes',
           color: '#64748b',
-          whyWrong: 'Permanent ddNTPs can never be unblocked; Illumina’s breakthrough is chemically REVERSIBLE 3′ terminators imaged directly on a glass flow cell.',
+          whyWrong: 'That describes pyrosequencing-style methods. SBS supplies all four, each with a blocked 3′ end.',
         },
         {
           key: 'NO-POLYMERASE',
-          label: 'Illumina reads DNA directly with X-rays without using DNA polymerase or nucleotides',
+          label: 'Cooling slows the polymerase to one base at a time, so a camera can keep pace',
           color: '#f59e0b',
-          whyWrong: 'Illumina is “Sequencing-by-Synthesis” — engineered DNA polymerase incorporates one fluorescently labeled reversible terminator per cycle.',
+          whyWrong: 'A removable chemical block pauses it, not temperature.',
         },
         {
           key: 'SINGLE-MOLECULE-ONLY',
-          label: 'Each spot contains only one single DNA molecule because PCR amplification is impossible on glass',
+          label: 'Permanent dideoxy terminators are used, and each cluster’s final fragment length is read',
           color: '#ef4444',
-          whyWrong: 'Illumina uses bridge amplification on the flow cell to grow each fragment into a bright clonal cluster of ~1,000 identical copies.',
+          whyWrong: 'That is Sanger sequencing. Illumina removes the block and continues.',
         },
       ],
       answerKey: 'REV-TERM',
-      explanation: 'Making chain termination REVERSIBLE turned DNA sequencing from a serial gel-sizing process into a digital camera photographing billions of synchronized chemical flashes per cycle.',
+      explanation: 'Making chain termination REVERSIBLE turned DNA sequencing from a serial gel-sizing process into a digital camera photographing billions of synchronized chemical flashes per cycle. The block is then cleaved, restoring the 3′-OH for the next cycle.',
       closingFact: 'You just completed Biotechnology Tier 4: DNA Sequencing & Gel Electrophoresis!',
     });
 

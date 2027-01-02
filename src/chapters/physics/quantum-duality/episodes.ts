@@ -31,7 +31,7 @@ const ep1: ChapterEpisode<QuantumActors> = {
       'Prediction: After firing hundreds of electrons one by one, what pattern builds up on the screen?',
       [
         { key: 'I', label: 'Multiple bright & dark wave interference stripes', color: '#0ea5e9' },
-        { key: 'T', label: 'Just two plain solid piles behind the two slits', color: '#64748b' },
+        { key: 'T', label: 'Two bright bands behind the slits, which sharpen as more electrons arrive', color: '#64748b' },
       ],
       'I',
       'Test small vs. large sample counts to see the Born probability rule emerge.',
@@ -39,6 +39,7 @@ const ep1: ChapterEpisode<QuantumActors> = {
     );
 
     await c.experiment({
+      instruction: 'Electrons arrive one at a time. How many must land before a pattern you can trust appears?',
       sliders: [
         {
           id: 'accum',
@@ -85,26 +86,26 @@ const ep1: ChapterEpisode<QuantumActors> = {
       options: [
         {
           key: 'S',
-          label: 'The exact same interference stripes still build up slowly because each electron interferes with itself',
+          label: 'The same stripes build up, as each electron interferes with itself',
           color: '#0ea5e9',
         },
         {
           key: 'V',
-          label: 'Interference vanishes because electrons can no longer collide with each other mid-flight',
+          label: 'A single broad band, because interference needs electrons to meet one another',
           color: '#64748b',
-          whyWrong: 'Interference is a single-particle wave amplitude phenomenon, not collisions between neighboring electrons.',
+          whyWrong: 'Each electron’s own wavefunction passes through both slits.',
         },
         {
           key: 'O',
-          label: 'All electrons land in one single dead-center dot',
+          label: 'Two broad bands, because a lone electron can only pass through one slit',
           color: '#f59e0b',
-          whyWrong: 'Probability amplitude spreads across multiple constructive maxima across the screen.',
+          whyWrong: 'With no which-path information, each electron interferes.',
         },
         {
           key: 'B',
-          label: 'Electrons stop passing through the slits altogether',
+          label: 'Stripes that are spaced further apart, because fewer electrons arrive each second',
           color: '#ef4444',
-          whyWrong: 'Lowering beam intensity only slows arrival rate; each electron still traverses the apparatus.',
+          whyWrong: 'Spacing depends on wavelength and slit geometry, not on the rate.',
         },
       ],
       answerKey: 'S',
@@ -136,6 +137,7 @@ const ep2: ChapterEpisode<QuantumActors> = {
     await c.caption('Experiment: Toggle the red which-path detector ON and OFF to compare coherent fringes vs. distinguishable particle bands.', 0, 3);
 
     await c.experiment({
+      instruction: 'What happens to the pattern once it becomes possible to know which slit each electron used?',
       sliders: [
         {
           id: 'det',
@@ -173,26 +175,26 @@ const ep2: ChapterEpisode<QuantumActors> = {
       options: [
         {
           key: 'D',
-          label: 'Any stray photon or vibration interacting with a qubit acts like a which-path measurement, causing decoherence',
+          label: 'Any stray interaction acts as a which-path measurement and causes decoherence',
           color: '#ef4444',
         },
         {
           key: 'H',
-          label: 'Human engineers must not look at the refrigerator glass or the qubits collapse',
+          label: 'Stray light warms the qubits until they stop superconducting, which is the only real risk',
           color: '#64748b',
-          whyWrong: 'Decoherence is caused by physical environmental interactions, not human consciousness.',
+          whyWrong: 'Even a single photon can cause decoherence without any heating.',
         },
         {
           key: 'S',
-          label: 'Vacuum makes electricity travel faster than the speed of light',
+          label: 'Vacuum keeps signals from slowing down, so operations finish before anything notices',
           color: '#f59e0b',
-          whyWrong: 'Nothing carries information faster than c; vacuum prevents stray gas collisions.',
+          whyWrong: 'What matters is the environment gaining information about the state.',
         },
         {
           key: 'W',
-          label: 'Cold metal deletes all probability amplitudes to make classical bits',
+          label: 'Cold stops the qubits moving, which gives each an exact position and momentum',
           color: '#6366f1',
-          whyWrong: 'Cooling preserves quantum superposition rather than deleting it.',
+          whyWrong: 'The uncertainty principle forbids that. The aim is to stop information leaking out.',
         },
       ],
       answerKey: 'D',
@@ -243,6 +245,7 @@ const ep3: ChapterEpisode<QuantumActors> = {
     await c.caption('Experiment: Compare a wide calm wave (well-defined wavelength) against a tightly squeezed pulse!', 0, 3);
 
     await c.experiment({
+      instruction: 'Can you pin down the particle\'s position and keep its momentum sharp too?',
       sliders: [
         {
           id: 'sigmax',
@@ -292,30 +295,30 @@ const ep3: ChapterEpisode<QuantumActors> = {
       options: [
         {
           key: 'U',
-          label: 'Confining the electron into a nuclear-sized Δx drives Δp and kinetic energy enormously high (Δx·Δp ≥ ħ/2)',
+          label: 'Squeezing it into a nucleus would demand enormous kinetic energy',
           color: '#6366f1',
         },
         {
           key: 'G',
-          label: 'Gravity pushes electrons away from protons at short range',
+          label: 'At very short range the electron and proton repel, which holds them apart',
           color: '#64748b',
-          whyWrong: 'Gravity is purely attractive and vastly weaker than electrostatic forces inside atoms.',
+          whyWrong: 'Their electrical attraction does not reverse.',
         },
         {
           key: 'F',
-          label: 'Friction in empty space slows the electron down into a fixed orbit',
+          label: 'It does spiral, but keeps reabsorbing its own radiation, so the orbit never decays',
           color: '#f59e0b',
-          whyWrong: 'Atoms are governed by quantum wave confinement, not mechanical friction.',
+          whyWrong: 'There is no classical orbit. The ground state is set by uncertainty.',
         },
         {
           key: 'M',
-          label: 'Measurement instruments shake the atom constantly',
+          label: 'It moves fast enough that centrifugal force balances the attraction, like a planet',
           color: '#14b8a6',
-          whyWrong: 'Heisenberg uncertainty is an intrinsic wave property of nature, not instrument wobble.',
+          whyWrong: 'A classical orbiting charge would radiate and collapse.',
         },
       ],
       answerKey: 'U',
-      explanation: 'The ground-state radius of hydrogen balances inward electrostatic attraction against outward quantum confinement kinetic energy.',
+      explanation: 'The ground-state radius of hydrogen balances inward electrostatic attraction against outward quantum confinement kinetic energy. Δx·Δp ≥ ħ/2, so a tiny Δx forces a large Δp.',
       closingFact: 'Zero-point quantum kinetic energy also keeps liquid helium from freezing at normal pressure.',
     });
     c.offerNext('Next: Quantum Tunneling →');
@@ -345,6 +348,7 @@ const ep4: ChapterEpisode<QuantumActors> = {
     await c.caption('Experiment: Test thick barriers (near-zero leak) vs. ultra-thin barriers where the evanescent wave emerges strong.', 0, 3);
 
     await c.experiment({
+      instruction: 'How thick must the barrier be before almost nothing gets through?',
       sliders: [
         {
           id: 'barrier',
@@ -394,30 +398,30 @@ const ep4: ChapterEpisode<QuantumActors> = {
       options: [
         {
           key: 'T',
-          label: 'Electrons quantum-tunnel straight through the ultra-thin oxide barrier (T ≈ e⁻²ᵏᴸ)',
+          label: 'Electrons quantum-tunnel straight through the very thin oxide barrier',
           color: '#f59e0b',
         },
         {
           key: 'M',
-          label: 'The silicon physically melts at room temperature',
+          label: 'Heat gives some electrons enough energy to jump over the oxide barrier',
           color: '#64748b',
-          whyWrong: 'Silicon melts above 1,400°C; leakage occurs cleanly at room temperature via tunneling.',
+          whyWrong: 'This leakage persists when cool and rises steeply as the layer thins: it is tunneling.',
         },
         {
           key: 'W',
-          label: 'Electrons grow heavier and smash holes in the oxide',
+          label: 'Such thin layers always have pinholes that form tiny metal wires straight through',
           color: '#ef4444',
-          whyWrong: 'Electron mass is constant; tunneling requires no physical puncture of the insulator.',
+          whyWrong: 'Even a flawless oxide this thin leaks.',
         },
         {
           key: 'S',
-          label: 'Sound waves inside the laptop push electrons over the gate',
+          label: 'The gate’s field is strong enough to break down the oxide permanently',
           color: '#6366f1',
-          whyWrong: 'Leakage is driven by exponential wavefunction penetration across nanometer barriers.',
+          whyWrong: 'The leakage appears at normal voltages without breakdown.',
         },
       ],
       answerKey: 'T',
-      explanation: 'Quantum tunneling sets a fundamental atomic-scale limit on transistor gate thickness — and is also how Flash SSDs store bits and how the Sun fuses hydrogen!',
+      explanation: 'Quantum tunneling sets a fundamental atomic-scale limit on transistor gate thickness — and is also how Flash SSDs store bits and how the Sun fuses hydrogen! Transmission falls off roughly as e⁻²ᵏᴸ.',
       closingFact: 'You completed Physics Tier 2: Quantum Wave-Particle Duality.',
     });
 

@@ -11,6 +11,7 @@ import { EPISODE_EQUATIONS } from '../src/registry/equations';
 import { DEBUG_AI_CASES } from '../src/debugAi/debugAiData';
 import { EDUCATOR_COURSE_PACKS } from '../src/core/educatorKit';
 import { APP_VERSION } from '../src/registry/routeManifest';
+import { CHAPTER_SOURCES } from '../src/registry/sources';
 import { CHAPTER_CATALOG, CROSS_SUBJECT_PATHWAYS, SUBJECT_MAP, SUBJECTS } from '../src/registry/subjects';
 
 function escHtml(str: string): string {
@@ -380,6 +381,14 @@ export function geoStaticPlugin(): Plugin {
       <dl>${guide.misconceptions
         .map((m) => `<dt>${escHtml(m.myth)}</dt><dd>${escHtml(m.fact)}</dd>`)
         .join('')}</dl>`
+          : ''
+      }
+      ${
+        CHAPTER_SOURCES[ch.id]
+          ? `<h2>Sources and Further Reading</h2>
+      <ul>${CHAPTER_SOURCES[ch.id]
+        .map((r) => `<li><a href="${escHtml(r.url)}" rel="noopener">${escHtml(r.label)}</a></li>`)
+        .join('')}</ul>`
           : ''
       }
       ${

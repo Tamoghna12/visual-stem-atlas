@@ -33,7 +33,7 @@ const ep1: ChapterEpisode<EnzymeActors> = {
       'Prediction: When an enzyme catalyzes a reaction, what happens to the start-to-finish free energy difference (ΔG)?',
       [
         { key: 'S', label: 'ΔG stays completely unchanged — only the Eₐ hill peak drops', color: '#10b981' },
-        { key: 'D', label: 'The products drop twice as low in energy to pull the reaction forward', color: '#64748b' },
+        { key: 'D', label: 'ΔG becomes more negative, which is why the catalysed reaction runs faster', color: '#64748b' },
       ],
       'S',
       'Exactly right! Watch both endpoints stay glued in place as you lower the barrier.',
@@ -42,7 +42,7 @@ const ep1: ChapterEpisode<EnzymeActors> = {
 
     await c.experiment({
       title: 'Lower the Activation Barrier (Eₐ)',
-      instruction: 'Observe the stalled uncatalyzed barrier first, then increase enzyme catalysis past 85% while checking that reactant and product levels stay fixed.',
+      instruction: 'Can you speed this reaction up without changing where it ends?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Catalyzed Pathway',
       sliders: [
@@ -96,30 +96,30 @@ const ep1: ChapterEpisode<EnzymeActors> = {
       options: [
         {
           key: 'EQ-FIXED',
-          label: 'An enzyme lowers Eₐ equally for forward and reverse reactions — it reaches equilibrium faster but cannot shift ΔG or the equilibrium ratio',
+          label: 'It speeds both directions equally, so the equilibrium ratio cannot change',
           color: '#10b981',
         },
         {
           key: 'ONE-WAY',
-          label: 'Enzymes only catalyze reactions with negative ΔG and refuse to bind substrates with positive ΔG',
+          label: 'It will work only if there are more enzyme molecules than molecules of A',
           color: '#64748b',
-          whyWrong: 'Enzymes happily catalyze reversible near-equilibrium or uphill steps when coupled to product removal or ATP hydrolysis — they just cannot alter ΔG by themselves.',
+          whyWrong: 'The amount of catalyst changes the speed, never the equilibrium.',
         },
         {
           key: 'CONSUMED',
-          label: 'The enzyme gets permanently consumed after converting one molecule of A',
+          label: 'It would work with repeated doses, but one dose is used up before the ratio can shift',
           color: '#f59e0b',
-          whyWrong: 'Catalysts regenerate unchanged after every catalytic cycle.',
+          whyWrong: 'Enzymes are not consumed by the reaction.',
         },
         {
           key: 'HEAT',
-          label: 'Adding an enzyme cools the beaker, removing kinetic energy from A',
+          label: 'The enzyme speeds only the forward reaction, but product then inhibits it and the ratio drifts back',
           color: '#0ea5e9',
-          whyWrong: 'Enzymes provide an alternative lower-energy pathway; they do not cool the solution.',
+          whyWrong: 'An enzyme speeds both directions equally.',
         },
       ],
       answerKey: 'EQ-FIXED',
-      explanation: 'Thermodynamics (ΔG) decides WHERE equilibrium sits; kinetics (Eₐ) decides HOW FAST you get there. To drive an uphill reaction, cells couple it to ATP hydrolysis.',
+      explanation: 'Thermodynamics (ΔG) decides WHERE equilibrium sits; kinetics (Eₐ) decides HOW FAST you get there. To drive an uphill reaction, cells couple it to ATP hydrolysis. It lowers Eₐ but leaves ΔG alone.',
       closingFact: 'Without carbonic anhydrase lowering Eₐ, CO₂ hydration in your blood would be 10 million times too slow to let you exhale properly.',
     });
     c.offerNext('Next: Induced Fit in 3D →');
@@ -150,7 +150,7 @@ const ep2: ChapterEpisode<EnzymeActors> = {
 
     await c.experiment({
       title: 'Drive Induced-Fit Bond Cleavage',
-      instruction: 'Observe the unbound substrate first, then dock it deeply enough for the active-site jaws to stabilize the transition state and snap the bond.',
+      instruction: 'Binding alone does not break the bond. What does the enzyme have to do to the substrate?',
       requireFailureExploration: true,
       commitLabel: 'Cleave & Release Products',
       sliders: [
@@ -201,30 +201,30 @@ const ep2: ChapterEpisode<EnzymeActors> = {
       options: [
         {
           key: 'TRAP',
-          label: 'Over-stabilizing the starting substrate drops it into a deep energy well, making the climb up to the transition state even taller',
+          label: 'Gripping the resting substrate too well makes the climb up to the transition state even taller',
           color: '#f59e0b',
         },
         {
           key: 'CANT-BIND',
-          label: 'A tight lock prevents the substrate from ever entering the active site',
+          label: 'A tight lock slows the substrate’s arrival so much that diffusion becomes the limit',
           color: '#64748b',
-          whyWrong: 'The substrate enters and binds tightly — the problem is that it gets stuck in the ground state rather than progressing through the transition state.',
+          whyWrong: 'A snug fit does not slow how often substrate arrives.',
         },
         {
           key: 'DENATURE',
-          label: 'Tight binding immediately melts the protein’s peptide backbone',
+          label: 'The tight grip uses up the enzyme’s stored energy, which has to be restored each time',
           color: '#ef4444',
-          whyWrong: 'Non-covalent binding actually stabilizes protein structure rather than melting peptide bonds.',
+          whyWrong: 'Binding does not spend a stored energy supply in the enzyme.',
         },
         {
           key: 'REVERSE-DG',
-          label: 'It makes ΔG negative even for impossible reactions',
+          label: 'Tight substrate binding raises ΔG of the overall reaction, so less product can form',
           color: '#0ea5e9',
-          whyWrong: 'Active-site complementarity never changes the overall ΔG between free substrate and free product.',
+          whyWrong: 'The overall ΔG is unchanged by the enzyme.',
         },
       ],
       answerKey: 'TRAP',
-      explanation: 'Great enzymes are complementary to the high-energy TRANSITION STATE, not the ground-state substrate. That is also why transition-state analogs make the most potent enzyme-inhibiting drugs.',
+      explanation: 'Great enzymes are complementary to the high-energy TRANSITION STATE, not the ground-state substrate. That is also why transition-state analogs make the most potent enzyme-inhibiting drugs. The substrate sits in a deeper energy well.',
       closingFact: 'Tamiflu (oseltamivir) works against influenza precisely because it mimics the distorted transition state of viral neuraminidase.',
     });
     c.offerNext('Next: Saturation & Vₘₐₓ →');
@@ -277,7 +277,7 @@ const ep3: ChapterEpisode<EnzymeActors> = {
 
     await c.experiment({
       title: 'Push the Enzyme to Saturation (Vₘₐₓ)',
-      instruction: 'Compare the substrate-starved regime ([S] < Kₘ) with high-substrate saturation where every active site runs flat-out.',
+      instruction: 'Does adding more substrate always make the reaction faster? Find out where that stops being true.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Saturated Regime',
       sliders: [
@@ -332,26 +332,26 @@ const ep3: ChapterEpisode<EnzymeActors> = {
       options: [
         {
           key: 'AFFINITY',
-          label: 'Hexokinase reaches half-maximum speed at tiny glucose concentrations, keeping the brain fueled even when blood sugar is low',
+          label: 'Hexokinase reaches half speed at very low glucose, so the brain stays fed',
           color: '#f59e0b',
         },
         {
           key: 'SLOWER-VMAX',
-          label: 'Lower Kₘ means Hexokinase can never reach Vₘₐₓ at any glucose level',
+          label: 'Hexokinase needs far more glucose than Glucokinase to reach half of its top speed',
           color: '#64748b',
-          whyWrong: 'The opposite! A lower Kₘ means the enzyme saturates near Vₘₐₓ at MUCH lower substrate concentrations.',
+          whyWrong: 'A lower Kₘ means less substrate is needed.',
         },
         {
           key: 'ZERO-SPEED',
-          label: 'When [S] equals Kₘ, reaction velocity drops to zero',
+          label: 'Glucokinase binds glucose more tightly, which suits the liver when blood sugar is low',
           color: '#ef4444',
-          whyWrong: 'Plugging [S] = Kₘ into v = Vₘₐₓ[S]/(Kₘ + [S]) yields v = Vₘₐₓ/2 (50% speed), not zero.',
+          whyWrong: 'A higher Kₘ means weaker apparent affinity.',
         },
         {
           key: 'NO-SAT',
-          label: 'Glucokinase never saturates because its Kₘ is larger than 1 mM',
+          label: 'Hexokinase has a higher top speed, so it clears glucose faster at every concentration',
           color: '#0ea5e9',
-          whyWrong: 'Every Michaelis-Menten enzyme approaches Vₘₐₓ once [S] ≫ Kₘ; Glucokinase (with cooperative sigmoidal kinetics) simply ramps steeply across post-meal blood-sugar levels.',
+          whyWrong: 'Kₘ says nothing about Vₘₐₓ.',
         },
       ],
       answerKey: 'AFFINITY',
@@ -385,7 +385,7 @@ const ep4: ChapterEpisode<EnzymeActors> = {
 
     await c.experiment({
       title: 'Block the Active Site with a Competitive Mimic',
-      instruction: 'Compare an uninhibited enzyme (low [I]) against a therapeutic dose that physically crowds the substrate out of the active-site pocket.',
+      instruction: 'Can you block this enzyme with a lookalike molecule? See how much it takes to matter.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Therapeutic Block',
       sliders: [
@@ -435,30 +435,30 @@ const ep4: ChapterEpisode<EnzymeActors> = {
       options: [
         {
           key: 'KM-UP',
-          label: 'It raises apparent Kₘ for methanol while leaving Vₘₐₓ unchanged; keeping ethanol high outcompetes methanol for the active site until kidneys clear it',
+          label: 'Ethanol competes for the active site, which raises methanol’s apparent Kₘ and slows toxin formation',
           color: '#ef4444',
         },
         {
           key: 'VMAX-ZERO',
-          label: 'Ethanol permanently destroys the enzyme so Vₘₐₓ drops to zero forever',
+          label: 'It lowers Vₘₐₓ and leaves Kₘ unchanged, so less toxin is made at any methanol level',
           color: '#64748b',
-          whyWrong: 'Competitive inhibition is reversible — high enough competing substrate can always outcompete the inhibitor, so true Vₘₐₓ stays unchanged.',
+          whyWrong: 'That describes pure noncompetitive inhibition.',
         },
         {
           key: 'ALLOSTERIC',
-          label: 'Ethanol binds a distant allosteric hinge to lower both Kₘ and Vₘₐₓ',
+          label: 'It lowers apparent Kₘ for methanol, so the enzyme clears methanol faster and more safely',
           color: '#f59e0b',
-          whyWrong: 'Both methanol and ethanol bind the exact same active site, which is the textbook definition of competitive (not allosteric) inhibition.',
+          whyWrong: 'It raises apparent Kₘ, which slows methanol processing.',
         },
         {
           key: 'REACT-DIRECT',
-          label: 'Ethanol chemically neutralizes methanol in the stomach before either reaches the liver',
+          label: 'It raises Kₘ and lowers Vₘₐₓ together, so methanol can never saturate the enzyme',
           color: '#0ea5e9',
-          whyWrong: 'The two alcohols do not react with each other; ethanol protects the patient by crowding methanol out of the liver enzyme’s active site.',
+          whyWrong: 'Competitive inhibition leaves Vₘₐₓ unchanged.',
         },
       ],
       answerKey: 'KM-UP',
-      explanation: 'A reversible competitive inhibitor forces you to supply more substrate to hit half-max speed (apparent Kₘ increases), while saturating substrate still reaches the same Vₘₐₓ.',
+      explanation: 'A reversible competitive inhibitor forces you to supply more substrate to hit half-max speed (apparent Kₘ increases), while saturating substrate still reaches the same Vₘₐₓ. Vₘₐₓ is unchanged, and the kidneys gradually clear the methanol.',
       closingFact: 'You just completed Chemistry Tier 2: Enzyme Catalysis & Transition States!',
     });
 

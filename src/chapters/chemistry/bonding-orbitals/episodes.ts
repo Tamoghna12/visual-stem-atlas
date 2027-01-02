@@ -30,7 +30,7 @@ const ep1: ChapterEpisode<ChemActors> = {
 
     await c.experiment({
       title: 'Complete the Valence Octet',
-      instruction: 'Observe how partial valence shells (1–7 e⁻) stay chemically reactive, then dial to a filled 8-electron octet.',
+      instruction: 'Which outer-shell count leaves an atom with little reason to react?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Stable Octet',
       sliders: [
@@ -77,26 +77,26 @@ const ep1: ChapterEpisode<ChemActors> = {
       options: [
         {
           key: 'FULL',
-          label: 'Noble gases already have filled valence shells, while Sodium’s lone outer electron is weakly held and easily lost',
+          label: 'Neon and argon already have full outer shells, while sodium’s single outer electron is easily removed',
           color: '#f59e0b',
         },
         {
           key: 'CORE',
-          label: 'Deep inner-core electrons in Sodium trigger the reaction with water',
+          label: 'Sodium’s inner electrons are loosely held, and they drive its reaction with water',
           color: '#64748b',
-          whyWrong: 'Inner-core electrons are tightly bound close to the nucleus; only outermost valence electrons participate in chemical bonding.',
+          whyWrong: 'Inner electrons are held tightly. The single outer electron is the one that leaves.',
         },
         {
           key: 'ZERO',
-          label: 'Noble gases contain zero electrons so nothing can collide with them',
+          label: 'Noble gases have no valence electrons to share, while sodium has one to give away',
           color: '#0ea5e9',
-          whyWrong: 'Helium has 2 electrons and Argon has 18 — they are unreactive because their outermost shell is already full, not empty.',
+          whyWrong: 'Argon has eight valence electrons: a full shell.',
         },
         {
           key: 'MASS',
-          label: 'Sodium is heavier than Argon, which makes heavy atoms unstable',
+          label: 'Noble gas atoms are the smallest in each row, so other atoms cannot get close enough to react',
           color: '#8b5cf6',
-          whyWrong: 'Sodium (23 u) is lighter than Argon (40 u), and chemical reactivity is governed by valence electron configuration rather than atomic mass.',
+          whyWrong: 'Size is not the reason. The filled outer shell is.',
         },
       ],
       answerKey: 'FULL',
@@ -129,7 +129,7 @@ const ep2: ChapterEpisode<ChemActors> = {
 
     await c.experiment({
       title: 'Trigger Ionic Electron Transfer',
-      instruction: 'Compare wide separation (no transfer) with close contact, then lock in the transfer zone where Na⁺ and Cl⁻ form an ionic pair.',
+      instruction: 'When does an electron actually change hands, and what holds the pair together afterwards?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Na⁺Cl⁻ Pair',
       sliders: [
@@ -179,30 +179,30 @@ const ep2: ChapterEpisode<ChemActors> = {
       options: [
         {
           key: 'IONS',
-          label: 'Strong electrostatic attraction locks Na⁺ and Cl⁻ ions in a rigid solid lattice; melting or dissolving frees the charged ions to move',
+          label: 'The ions are locked into a lattice in the solid, but are free to move once melted or dissolved',
           color: '#f59e0b',
         },
         {
           key: 'FREE-E',
-          label: 'Sodium keeps its valence electron as a free metallic sea even inside solid NaCl',
+          label: 'Electrons are free to move in solid NaCl but are trapped by the lattice until it melts',
           color: '#64748b',
-          whyWrong: 'If solid NaCl had free electrons like a metal, the solid crystal itself would conduct electricity.',
+          whyWrong: 'The electrons are bound to particular ions. The ions move once melted.',
         },
         {
           key: 'NEG-NA',
-          label: 'Sodium gains a proton to become Na⁻ while Chlorine becomes neutral gas upon melting',
+          label: 'Melting hands each electron back from Cl⁻ to Na⁺, and the neutral atoms then conduct',
           color: '#14b8a6',
-          whyWrong: 'Losing one negative electron leaves Sodium with one extra positive proton (Na⁺), and melting separates ions without changing atomic nuclei.',
+          whyWrong: 'Melting does not reverse the electron transfer.',
         },
         {
           key: 'WATER-ONLY',
-          label: 'Pure water creates the charge — molten salt only conducts because of trapped steam',
+          label: 'Bonds inside each NaCl molecule break on melting, releasing electrons that carry the current',
           color: '#0ea5e9',
-          whyWrong: 'Molten NaCl at 801°C contains zero water; conduction comes directly from mobile Na⁺ cations and Cl⁻ anions.',
+          whyWrong: 'There are no separate NaCl molecules, and the charge carriers are ions.',
         },
       ],
       answerKey: 'IONS',
-      explanation: 'Ionic lattices require high thermal energy to break apart, and electrical current requires mobile charge carriers — freed Na⁺ and Cl⁻ ions.',
+      explanation: 'Ionic lattices require high thermal energy to break apart, and electrical current requires mobile charge carriers — freed Na⁺ and Cl⁻ ions. Strong electrostatic attraction holds the lattice.',
       closingFact: 'Magnesium oxide (Mg²⁺O²⁻) melts at an astonishing 2,852°C because doubling both ionic charges quadruples electrostatic lattice attraction.',
     });
     c.offerNext('Next: Covalent Sharing →');
@@ -231,7 +231,7 @@ const ep3: ChapterEpisode<ChemActors> = {
 
     await c.experiment({
       title: 'Assemble a Covalent H₂O Molecule',
-      instruction: 'Observe separated atoms with no overlap first, then tighten orbital overlap until Oxygen shares two pairs with Hydrogen in a 104.5° bent geometry.',
+      instruction: 'Can you build a water molecule? Watch what its shape does as the atoms share electrons.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Covalent H₂O',
       sliders: [
@@ -281,26 +281,26 @@ const ep3: ChapterEpisode<ChemActors> = {
       options: [
         {
           key: 'SHARED-LONE',
-          label: 'Both nuclei attract the shared electron pair between them, while Oxygen’s two lone pairs repel the bonding pairs into a 104.5° angle',
+          label: 'Both nuclei attract the shared electron pairs, and oxygen’s two lone pairs squeeze the angle',
           color: '#ef4444',
         },
         {
           key: 'ION-PULL',
-          label: 'Oxygen completely strips electrons to make H⁺ ions that attract each other magnetically',
+          label: 'Oxygen takes one electron from each H, and the resulting ions arrange themselves at 104.5°',
           color: '#f59e0b',
-          whyWrong: 'H—O bonds are covalent (shared pairs), not ionic transfer; two H⁺ ions would repel each other electrostatically anyway.',
+          whyWrong: 'The bonds are shared pairs, not ions.',
         },
         {
           key: 'GRAV',
-          label: 'Gravitational attraction pulls the two Hydrogen nuclei downward toward each other',
+          label: 'The shared pairs hold the bonds, and a weak H—H bond pulls the hydrogens toward each other',
           color: '#64748b',
-          whyWrong: 'At atomic scales, electrostatic forces are ~10³⁶ times stronger than gravity.',
+          whyWrong: 'There is no bond between the two hydrogens in water.',
         },
         {
           key: 'STRAIGHT',
-          label: 'Water only bends when frozen — liquid H₂O molecules are straight 180° rods',
+          label: 'The shared pairs hold the bonds, and the two hydrogens repel each other until they settle at 104.5°',
           color: '#0ea5e9',
-          whyWrong: 'VSEPR lone-pair repulsion keeps individual water molecules bent at ~104.5° in gas, liquid, and ice.',
+          whyWrong: 'Repulsion between hydrogens alone would push them to 180°. Lone pairs push the bonds together.',
         },
       ],
       answerKey: 'SHARED-LONE',
@@ -337,7 +337,7 @@ const ep4: ChapterEpisode<ChemActors> = {
       'Prediction: When Oxygen pulls the shared electron cloud closer to itself, which partial charge builds on the Oxygen end?',
       [
         { key: 'O', label: 'Partially negative (δ⁻) on Oxygen, leaving Hydrogens δ⁺', color: '#ef4444' },
-        { key: 'H', label: 'Partially positive (δ⁺) on Oxygen, leaving Hydrogens δ⁻', color: '#0ea5e9' },
+        { key: 'H', label: 'Partially positive (δ⁺) on Oxygen, because its nucleus gains pull on the electrons', color: '#0ea5e9' },
       ],
       'O',
       'Spot on — electrons carry negative charge, so hogging them creates a δ⁻ cap on Oxygen. Test nonpolar vs. polar below!',
@@ -346,7 +346,7 @@ const ep4: ChapterEpisode<ChemActors> = {
 
     await c.experiment({
       title: 'Tune Bond Polarity (ΔEN)',
-      instruction: 'Inspect a nonpolar molecule (low ΔEN) where hydrogen bonds cannot form, then dial up Oxygen’s pull to establish a strong water dipole.',
+      instruction: 'How lopsided must the sharing be before neighbouring water molecules start to hold on to each other?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Polar Dipole',
       sliders: [
@@ -399,30 +399,30 @@ const ep4: ChapterEpisode<ChemActors> = {
       options: [
         {
           key: 'HBOND',
-          label: 'Water’s bent polar geometry lets δ⁻ Oxygen form strong intermolecular hydrogen bonds with neighboring δ⁺ Hydrogens',
+          label: 'Water molecules form hydrogen bonds with each other; methane cannot',
           color: '#0ea5e9',
         },
         {
           key: 'COVALENT-BREAK',
-          label: 'Boiling water breaks the strong covalent O—H bonds inside every molecule into H₂ and O₂ gas',
+          label: 'Boiling water has to break O—H bonds, which are stronger than the C—H bonds in methane',
           color: '#ef4444',
-          whyWrong: 'Boiling only breaks intermolecular hydrogen bonds between intact H₂O molecules — steam is still H₂O, not explosive H₂ + O₂.',
+          whyWrong: 'Boiling separates molecules from each other. The bonds inside them stay intact.',
         },
         {
           key: 'MASS-DIFF',
-          label: 'The extra 2 g/mol of mass makes water molecules too heavy to evaporate below 100°C',
+          label: 'Water molecules are heavier than methane molecules, so they need much more energy to escape',
           color: '#64748b',
-          whyWrong: 'Neon (20 g/mol) and CO₂ (44 g/mol) are heavier than water yet are gases far below 0°C.',
+          whyWrong: '18 versus 16 g/mol is a tiny difference. Hydrogen bonding is what matters.',
         },
         {
           key: 'ION-SALT',
-          label: 'Liquid water is actually a solid ionic lattice of O²⁻ and H⁺ salt crystals',
+          label: 'Water molecules are largely ionized, so full ionic attractions hold the liquid together',
           color: '#f59e0b',
-          whyWrong: 'Water is a covalent molecular liquid; hydrogen bonds are ~20× weaker than full ionic or covalent bonds, allowing molecules to flow.',
+          whyWrong: 'Only a tiny fraction of water molecules is ionized.',
         },
       ],
       answerKey: 'HBOND',
-      explanation: 'Hydrogen bonds require extra thermal energy to break during evaporation, raising water’s boiling point by over 200°C relative to nonpolar molecules of similar weight.',
+      explanation: 'Hydrogen bonds require extra thermal energy to break during evaporation, raising water’s boiling point by over 200°C relative to nonpolar molecules of similar weight. Water’s bent, polar shape puts δ⁻ oxygen next to δ⁺ hydrogens.',
       closingFact: 'Those exact reversible hydrogen bonds zip DNA base pairs together and guide proteins to fold in water.',
     });
 

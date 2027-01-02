@@ -2,6 +2,7 @@ import type { ChapterModule, LandingControlSpec } from '../chapters/types';
 import type { CameraRig } from '../core/cameraRig';
 import { probeEpisodeLab, type ProbedSandboxLab } from '../core/sandboxProbe';
 import { DEBUG_AI_CASES } from '../debugAi/debugAiData';
+import { OPEN_QUESTIONS } from '../registry/openQuestions';
 import { buildSandboxDeepLink } from '../harness/deepLinks';
 import { EPISODE_EQUATIONS } from '../registry/equations';
 import { SUBJECT_MAP } from '../registry/subjects';
@@ -122,11 +123,12 @@ export class SandboxHudController {
       }
     }
 
+    const isOpenQuestion = Boolean(this.activeGoal && Object.values(OPEN_QUESTIONS).includes(this.activeGoal));
     const hasHandoff = Boolean(this.activeGoal || (initialParams && Object.keys(initialParams).length > 0));
     const handoffBanner = hasHandoff
       ? `<div class="sbx-handoff-banner" role="status">
           <div class="sbx-handoff-top">
-            <span class="sbx-handoff-badge">${this.activeGoal ? 'AI Tutor Handoff' : 'Parameterized 3D State'}</span>
+            <span class="sbx-handoff-badge">${isOpenQuestion ? 'Open question' : this.activeGoal ? 'AI Tutor Handoff' : 'Parameterized 3D State'}</span>
             ${this.activeEpIdx < chapter.episodes.length - 1 ? `<button type="button" id="sbxHandoffNext" class="sbx-handoff-next">Next Lab →</button>` : ''}
           </div>
           ${this.activeGoal ? `<p class="sbx-handoff-goal">${esc(this.activeGoal)}</p>` : '<p class="sbx-handoff-goal">Opened directly to a pre-configured simulation state. Drag any slider below to test what breaks first.</p>'}

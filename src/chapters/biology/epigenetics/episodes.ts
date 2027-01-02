@@ -31,7 +31,7 @@ const ep1: ChapterEpisode<EpigeneticsActors> = {
       'Prediction: DNA’s phosphate backbone is negatively charged (−). Adding acetyl groups neutralizes positive (+) lysine tails on histones — what happens to the DNA wrap?',
       [
         { key: 'L', label: 'Electrostatic grip weakens, loosening chromatin open into active euchromatin', color: '#10b981' },
-        { key: 'T', label: 'Chromatin packs even tighter into silent heterochromatin', color: '#64748b' },
+        { key: 'T', label: 'Acetyl groups add bulk to the histone tails, so nucleosomes pack tighter and transcription falls', color: '#64748b' },
       ],
       'L',
       'Exactly right! Compare tightly packed heterochromatin against open euchromatin below.',
@@ -40,7 +40,7 @@ const ep1: ChapterEpisode<EpigeneticsActors> = {
 
     await c.experiment({
       title: 'Unlock Chromatin via Histone Acetylation',
-      instruction: 'Inspect silent condensed heterochromatin (<35% acetylation) first, then raise histone acetylation past 85% to expose the promoter for RNA Polymerase.',
+      instruction: 'The gene is intact but silent. Can you make RNA polymerase able to reach it without touching the DNA sequence?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Open Euchromatin',
       sliders: [
@@ -93,26 +93,26 @@ const ep1: ChapterEpisode<EpigeneticsActors> = {
       options: [
         {
           key: 'KEEP-OPEN',
-          label: 'Blocking acetyl removal leaves histone tails acetylated and chromatin open (euchromatin), allowing RNA Polymerase to transcribe the tumor-suppressor genes again',
+          label: 'The histone tails stay acetylated, so chromatin stays open and the suppressor genes are transcribed',
           color: '#10b981',
         },
         {
           key: 'REWRITE-DNA',
-          label: 'HDAC inhibitors directly rewrite mutated A/T/C/G nucleotides back to normal sequences',
+          label: 'HDAC inhibitors make the cell copy the tumor-suppressor gene many times, so one copy escapes silencing',
           color: '#64748b',
-          whyWrong: 'Epigenetic drugs modify chromatin packaging tags, not the underlying DNA nucleotide sequence.',
+          whyWrong: 'They change access to the existing copies, not their number.',
         },
         {
           key: 'PACK-TIGHTER',
-          label: 'Blocking deacetylases condenses chromatin into heterochromatin so genes get read faster',
+          label: 'Blocking deacetylases removes the DNA methylation on the promoter, which is what silenced the gene',
           color: '#ef4444',
-          whyWrong: 'Heterochromatin silences genes; keeping acetyl marks ON maintains loose, actively transcribed euchromatin.',
+          whyWrong: 'HDAC inhibitors act on histone acetylation. DNMT inhibitors are the ones that affect methylation.',
         },
         {
           key: 'DESTROY-HISTONE',
-          label: 'HDAC inhibitors dissolve the nuclear envelope so ribosomes enter the nucleus',
+          label: 'HDAC inhibitors strip histones off the DNA altogether, leaving the silenced gene bare',
           color: '#f59e0b',
-          whyWrong: 'HDAC inhibitors specifically shift the balance of histone acetylation inside intact nuclei.',
+          whyWrong: 'Nucleosomes stay in place, and their tails simply remain acetylated.',
         },
       ],
       answerKey: 'KEEP-OPEN',
@@ -147,7 +147,7 @@ const ep2: ChapterEpisode<EpigeneticsActors> = {
 
     await c.experiment({
       title: 'Silence a Promoter with CpG DNA Methylation',
-      instruction: 'Observe the unmethylated active promoter (low –CH₃) first, then raise CpG methylation past 85% to recruit silencing complexes and re-compact chromatin.',
+      instruction: 'Can you switch an active gene off while leaving every letter of it unchanged?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Methylated Silence',
       sliders: [
@@ -200,26 +200,26 @@ const ep2: ChapterEpisode<EpigeneticsActors> = {
       options: [
         {
           key: 'DNMT1',
-          label: 'Maintenance methyltransferase (DNMT1) recognizes methyl tags on the old template strand and copies matching –CH₃ tags onto cytosines of the newly synthesized strand',
+          label: 'DNMT1 recognises methyl marks on the old strand and adds matching marks to the new one',
           color: '#ef4444',
         },
         {
           key: 'DELETE-GENE',
-          label: 'Skin cells permanently delete all liver and brain genes from their chromosomes during infancy',
+          label: 'Each daughter cell decides again from scratch, using signals from the liver cells around it',
           color: '#64748b',
-          whyWrong: 'Every somatic cell keeps the full intact genome — which is why adult skin cells can be reprogrammed back into pluripotent stem cells (iPSCs)!',
+          whyWrong: 'Signals matter, but the silenced state is inherited even by isolated cells.',
         },
         {
           key: 'MUTATE-C',
-          label: 'Methylation chemically deletes cytosine letters so the promoter shrinks away',
+          label: 'The silencing proteins stay bound through DNA replication, so no chemical mark has to be copied',
           color: '#f59e0b',
-          whyWrong: '5-methylcytosine still base-pairs cleanly with Guanine and preserves the original sequence; methylation is a reversible chemical tag.',
+          whyWrong: 'Replication displaces most bound proteins. Methylation patterns are actively copied.',
         },
         {
           key: 'RIBO-MEM',
-          label: 'Cytoplasmic ribosomes travel into the nucleus and re-read liver proteins to know which genes to block',
+          label: 'DNA polymerase copies the marks itself, inserting methylated cytosine opposite each marked position',
           color: '#0ea5e9',
-          whyWrong: 'Epigenetic memory of methylation is maintained directly on the replicating DNA by nuclear DNMT1 enzymes.',
+          whyWrong: 'DNA polymerase uses ordinary cytosine. A maintenance enzyme adds methyl groups afterwards.',
         },
       ],
       answerKey: 'DNMT1',
@@ -253,7 +253,7 @@ const ep3: ChapterEpisode<EpigeneticsActors> = {
 
     await c.experiment({
       title: 'Flip a Bistable Cellular Memory Switch',
-      instruction: 'Inspect Fate A (−80) and the unstable 50/50 tipping point near 0, then push the transient signal pulse past +80 to snap the circuit irreversibly into Fate B.',
+      instruction: 'A passing signal can leave a lasting decision. How hard must you push before the cell stays flipped after you let go?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Fate B State',
       sliders: [
@@ -302,30 +302,30 @@ const ep3: ChapterEpisode<EpigeneticsActors> = {
       options: [
         {
           key: 'STAY-B',
-          label: 'Still locked in Fate B — because mutual repression is bistable, high Gene B continuously suppresses Gene A even long after the brief trigger disappears',
+          label: 'Still in Fate B, because Gene B goes on keeping Gene A switched off even after the trigger has gone',
           color: '#6366f1',
         },
         {
           key: 'DRIFT-50',
-          label: 'Settled peacefully at 50% Gene A and 50% Gene B once the trigger leaves',
+          label: 'Near 50/50 in every cell, as the two repressors gradually come to balance each other',
           color: '#64748b',
-          whyWrong: 'In a cooperative mutual-repression toggle switch, the 50/50 point is UNSTABLE — any tiny noise pushes the cell completely into Fate A or Fate B.',
+          whyWrong: 'The balanced point is unstable: small differences drive a cell to A or B.',
         },
         {
           key: 'SNAP-A',
-          label: 'Automatically snapped back to Fate A the second the inflammation vanished',
+          label: 'Back in Fate A, because once the signal is gone the circuit returns to its starting state',
           color: '#14b8a6',
-          whyWrong: 'A toggle switch exhibits hysteresis (memory): it holds its new state until an opposite reset signal pushes it back.',
+          whyWrong: 'A bistable switch has two stable states and no built-in preference to return.',
         },
         {
           key: 'OSCILLATE',
-          label: 'Blinking back and forth between A and B every few minutes like a 3-gene clock',
+          label: 'Alternating between A and B, since each gene switches the other off and then recovers',
           color: '#f59e0b',
-          whyWrong: 'An EVEN ring of 2 repressors creates a stable bistable latch; an ODD ring (like 3 repressors) creates oscillations.',
+          whyWrong: 'Two-gene mutual repression is positive feedback overall, so it settles instead of cycling.',
         },
       ],
       answerKey: 'STAY-B',
-      explanation: 'Bistable switches remember transient environmental events — both in engineered “living diagnostic” bacteria and in natural embryonic stem-cell lineage decisions.',
+      explanation: 'Bistable switches remember transient environmental events — both in engineered “living diagnostic” bacteria and in natural embryonic stem-cell lineage decisions. Mutual repression makes the switch bistable.',
       closingFact: 'Gardner, Cantor & Collins built the landmark synthetic genetic toggle switch in E. coli in 2000, launching modern synthetic biology.',
     });
     c.offerNext('Next: The 3-Gene Repressilator →');
@@ -355,7 +355,7 @@ const ep4: ChapterEpisode<EpigeneticsActors> = {
 
     await c.experiment({
       title: 'Tune the 3-Gene Repressilator Clock',
-      instruction: 'Compare a sluggish/stalled protein turnover rate (≤0.4× — oscillations damp out too slowly) with a clean, rhythmic circadian-like cycle (1.0×–2.0×).',
+      instruction: 'Three repressors in a ring can keep time. What does protein lifetime have to do with whether the clock ticks?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Sustained Oscillation',
       sliders: [
@@ -408,30 +408,30 @@ const ep4: ChapterEpisode<EpigeneticsActors> = {
       options: [
         {
           key: 'ODD-NEG',
-          label: 'Three inhibitions (odd) multiply to net NEGATIVE feedback with synthesis delay, forcing endless overshoot; two inhibitions (even) multiply to net POSITIVE feedback, locking into a stable toggle',
+          label: 'Three repressions in a ring give delayed negative feedback, whereas two repressions give positive feedback',
           color: '#f59e0b',
         },
         {
           key: 'THREE-ZERO',
-          label: 'Three repressors always cancel all three genes permanently to zero protein',
+          label: 'Two repressors are too weak to oscillate, and a third simply makes the same repression stronger',
           color: '#64748b',
-          whyWrong: 'If all three drop to zero, nothing represses them anymore so protein production rebounds — the delay drives continuous oscillation.',
+          whyWrong: 'The third link flips the overall feedback from positive to negative.',
         },
         {
           key: 'TWO-FAST',
-          label: 'Two genes actually oscillate 100× faster than human eyes can see',
+          label: 'A three-gene loop is longer, and any loop with a long enough delay will oscillate',
           color: '#0ea5e9',
-          whyWrong: 'A 2-gene mutual repressor has two stable fixed points (bistability) rather than a limit-cycle oscillation.',
+          whyWrong: 'Delay alone is not enough. The overall sign of the feedback matters.',
         },
         {
           key: 'NEEDS-LIGHT',
-          label: 'Biological oscillators only work when a flashlight blinks on the petri dish every 2 hours',
+          label: 'In a three-gene ring each gene represses both of the others, so they are forced to take turns',
           color: '#ef4444',
-          whyWrong: 'Both the synthetic repressilator (Elowitz & Leibler, 2000) and natural circadian clocks run autonomously in total darkness!',
+          whyWrong: 'Each gene represses only the next one.',
         },
       ],
       answerKey: 'ODD-NEG',
-      explanation: 'Sign of the feedback loop determines behavior: even negative links = net positive feedback (memory switch); odd negative links + time delay = autonomous oscillator.',
+      explanation: 'Sign of the feedback loop determines behavior: even negative links = net positive feedback (memory switch); odd negative links + time delay = autonomous oscillator. Delayed negative feedback overshoots repeatedly, while positive feedback locks into one state.',
       closingFact: 'You just completed Biology Tier 3: Epigenetics & Gene Circuits in the Visual STEM Atlas!',
     });
 

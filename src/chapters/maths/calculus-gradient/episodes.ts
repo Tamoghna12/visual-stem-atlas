@@ -31,7 +31,7 @@ const ep1: ChapterEpisode<CalculusActors> = {
       'Prediction: Right at the very top of a hill (local maximum) or bottom of a valley (local minimum), what must the derivative f′(x) equal?',
       [
         { key: 'ZERO', label: 'Zero (f′(x) = 0) — the tangent line goes completely horizontal at a turning point', color: '#10b981' },
-        { key: 'MAX', label: 'Its largest possible positive number because the hill is tallest there', color: '#64748b' },
+        { key: 'MAX', label: 'Undefined, because the curve changes from rising to falling at that point', color: '#64748b' },
       ],
       'ZERO',
       'Spot on! At a peak or valley, upward motion pauses for one instant before turning downward — so the slope is exactly 0!',
@@ -40,7 +40,7 @@ const ep1: ChapterEpisode<CalculusActors> = {
 
     await c.experiment({
       title: 'Shrink Step h → 0 & Catch the Local Minimum (f′(x) = 0)',
-      instruction: 'First inspect a coarse secant step (h > 0.5) far from the valley, then shrink h ≤ 0.1 and slide x to the right-hand valley (x ≈ +1.0) where the tangent beam turns emerald green!',
+      instruction: 'Can you turn the secant into a tangent, then find where the slope is zero?',
       requireFailureExploration: true,
       commitLabel: 'Lock Stationary Point',
       sliders: [
@@ -101,7 +101,7 @@ const ep1: ChapterEpisode<CalculusActors> = {
       options: [
         {
           key: 'APEX',
-          label: 'It has reached its peak altitude (local maximum) and is about to start falling downward',
+          label: 'It is at a local peak in height and is about to start falling',
           color: '#10b981',
         },
         {
@@ -153,7 +153,7 @@ const ep2: ChapterEpisode<CalculusActors> = {
 
     await c.experiment({
       title: 'Refine the Riemann Partition Until Area Converges',
-      instruction: 'First inspect coarse chunky bars (N ≤ 5 — jagged stair-step gaps under the arch), then crank slices up past N ≥ 22 until the 3D bars hug the smooth curve cleanly!',
+      instruction: 'How many slices before the bars are a fair stand-in for the curve?',
       requireFailureExploration: true,
       commitLabel: 'Lock Converged Integral',
       sliders: [
@@ -214,15 +214,15 @@ const ep2: ChapterEpisode<CalculusActors> = {
         },
         {
           key: 'MAX-SPEED',
-          label: 'Only the single highest speed reached on the highway',
+          label: 'The change in speed between the start and the end of the 10 minutes',
           color: '#64748b',
-          whyWrong: 'Peak speed is just the maximum height of the graph; the integral sums up v·Δt across the entire trip.',
+          whyWrong: 'That is v(10) − v(0), not the area.',
         },
         {
           key: 'MASS',
-          label: 'The mass of the car in kilograms',
+          label: 'The average speed over the 10 minutes',
           color: '#ef4444',
-          whyWrong: 'Multiplying units (m/s) × (s) cancels seconds and yields meters (displacement).',
+          whyWrong: 'Average speed is this integral divided by the time.',
         },
       ],
       answerKey: 'DISPLACEMENT',
@@ -256,7 +256,7 @@ const ep3: ChapterEpisode<CalculusActors> = {
 
     await c.experiment({
       title: 'Find Where Accumulated Area F(x) Peaks',
-      instruction: 'First slide x past the zero-crossing (x > +1.45) where f(x) turns NEGATIVE and the tower turns red and shrinks! Then park x right on the zero-crossing (x ≈ +1.4) where F(x) reaches its exact maximum!',
+      instruction: 'Where does the accumulated area stop growing, and what is the curve doing at that moment?',
       requireFailureExploration: true,
       commitLabel: 'Lock Peak Accumulated Area',
       sliders: [
@@ -306,7 +306,7 @@ const ep3: ChapterEpisode<CalculusActors> = {
       options: [
         {
           key: 'T5',
-          label: 'At t = 5 hours — right when inflow rate r(t) crosses from positive to negative (r(5) = 0)',
+          label: 'At t = 5 hours, when inflow turns from positive to negative',
           color: '#10b981',
         },
         {
@@ -317,15 +317,15 @@ const ep3: ChapterEpisode<CalculusActors> = {
         },
         {
           key: 'T0',
-          label: 'At t = 0 hours before any water entered',
+          label: 'At the end of the record, because water keeps accumulating for as long as it flows',
           color: '#64748b',
-          whyWrong: 'Positive inflow between t = 0 and t = 5 adds water continuously.',
+          whyWrong: 'Once the rate turns negative, water is leaving.',
         },
         {
           key: 'NEVER',
-          label: 'Total volume cannot be determined from flow rate without knowing pipe diameter',
+          label: 'At the time when the inflow rate is falling fastest',
           color: '#ef4444',
-          whyWrong: 'By the Fundamental Theorem, V′(t) = r(t), so the sign change of r(t) from + to − uniquely identifies the exact maximum of V(t).',
+          whyWrong: 'The volume peaks where the rate crosses zero.',
         },
       ],
       answerKey: 'T5',
@@ -360,7 +360,7 @@ const ep4: ChapterEpisode<CalculusActors> = {
 
     await c.experiment({
       title: 'Tune the Learning Rate (α) for Smooth Convergence',
-      instruction: 'First trigger a failure state: too tiny (α ≤ 0.08 — barely crawls!) OR too huge (α ≥ 1.9 — violently overshoots & diverges out of the bowl!). Then dial α into the sweet spot (0.35–1.25) to drop cleanly into the emerald minimum!',
+      instruction: 'Can you reach the bottom of the bowl? Find a step size that crawls and one that blows up.',
       requireFailureExploration: true,
       commitLabel: 'Lock Trained Model',
       sliders: [
@@ -420,7 +420,7 @@ const ep4: ChapterEpisode<CalculusActors> = {
       options: [
         {
           key: 'LOWER-LR',
-          label: 'The learning rate α is too large for the steep curvature of the loss bowl — reduce α (e.g., 10× smaller) so steps descend smoothly instead of overshooting',
+          label: 'The learning rate α is too large, so each step overshoots; reduce it',
           color: '#10b981',
         },
         {
@@ -437,9 +437,9 @@ const ep4: ChapterEpisode<CalculusActors> = {
         },
         {
           key: 'STOP-CALC',
-          label: 'Replace derivatives with random guessing because gradients never point downhill',
+          label: 'The model has too few parameters, so add layers until the loss stops exploding',
           color: '#64748b',
-          whyWrong: 'The negative gradient −∇L is guaranteed locally to be the steepest downhill direction — it only diverges when step size α is too large.',
+          whyWrong: 'An exploding loss points to the step size.',
         },
       ],
       answerKey: 'LOWER-LR',

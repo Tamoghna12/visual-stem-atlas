@@ -47,7 +47,7 @@ const ep1: ChapterEpisode<MlMetricsActors> = {
 
     await c.experiment({
       title: 'Expose the Rare-Event Mirage',
-      instruction: 'Start at 40% prevalence (both towers tall), then slide Prevalence down to ≤ 5% so you witness AUROC stay sky-blue while the AUPRC tower drops crimson!',
+      instruction: 'Make the disease rare. Which score notices and which does not?',
       requireFailureExploration: true,
       commitLabel: 'Lock Rare-Event Diagnosis',
       sliders: [
@@ -102,7 +102,7 @@ const ep1: ChapterEpisode<MlMetricsActors> = {
       scenario: 'A rare-variant pathogenicity predictor evaluated on 10,000 benign variants and 50 pathogenic variants (0.5% prevalence) reports AUROC = 0.96.',
       prompt: 'Which evaluation metric tells a wet-lab biologist whether testing the top 50 predicted variants will actually pay off?',
       options: [
-        { key: 'AUPRC', label: 'AUPRC and Precision@50 (fraction of top-ranked hits that are truly pathogenic)', color: '#10b981' },
+        { key: 'AUPRC', label: 'AUPRC and Precision@50, which judge the top of the ranked list', color: '#10b981' },
         {
           key: 'ACC',
           label: 'Overall accuracy (predicting “benign” for every variant scores 99.5%)',
@@ -111,13 +111,13 @@ const ep1: ChapterEpisode<MlMetricsActors> = {
         },
         {
           key: 'ROC',
-          label: 'Raising the AUROC decimal places from 0.96 to 0.9600',
+          label: 'AUROC, since 0.96 means about 96% of the top 50 will be pathogenic',
           color: '#f59e0b',
-          whyWrong: 'Adding decimal places does not fix AUROC’s blindness to huge negative counts.',
+          whyWrong: 'AUROC is a ranking probability, not the precision of a shortlist.',
         },
       ],
       answerKey: 'AUPRC',
-      explanation: 'When positives are rare, false positives per true positive dominate wet-lab validation costs. AUPRC and Precision@K measure that directly.',
+      explanation: 'When positives are rare, false positives per true positive dominate wet-lab validation costs. AUPRC and Precision@K measure that directly. Precision@50 is the fraction of the 50 top hits that are truly pathogenic.',
       closingFact: 'Note the link to Biostatistics Bayes’ rule: low prevalence crushes PPV even for high-specificity models.',
     });
     c.offerNext('Next: Thresholding & Asymmetric Lab Costs →');
@@ -159,7 +159,7 @@ const ep2: ChapterEpisode<MlMetricsActors> = {
 
     await c.experiment({
       title: 'Minimize Expected Assay & Clinical Cost',
-      instruction: 'Inspect the default τ = 0.50 cutoff (red cost bead) when Missed-Hit Cost = 10×. Then slide Decision Threshold τ downhill along the cost valley until the wall snaps emerald!',
+      instruction: 'If a missed case costs ten times a false alarm, where should the threshold sit?',
       requireFailureExploration: true,
       commitLabel: 'Lock Cost-Optimal Threshold',
       sliders: [
@@ -207,7 +207,7 @@ const ep2: ChapterEpisode<MlMetricsActors> = {
       scenario: 'Your CRISPR validation budget allows testing only 20 candidate genes in primary human neurons ($2,000 per gene), while missing a single extra candidate from 10,000 hits carries little penalty.',
       prompt: 'How should you tune the decision threshold τ compared to a cancer-triage screen?',
       options: [
-        { key: 'HIGH-TAU', label: 'Use a HIGH threshold τ (prioritize Precision over Recall so the 20 wet-lab slots hit real targets)', color: '#10b981' },
+        { key: 'HIGH-TAU', label: 'Use a HIGH threshold τ, so that the 20 scarce wet-lab slots go mostly to compounds likely to hit', color: '#10b981' },
         {
           key: 'LOW-TAU',
           label: 'Use a very LOW threshold τ = 0.10 to maximize Recall regardless of false alarms',
@@ -222,7 +222,7 @@ const ep2: ChapterEpisode<MlMetricsActors> = {
         },
       ],
       answerKey: 'HIGH-TAU',
-      explanation: 'Decision theory sets τ strictly from your assay cost ratio—high τ when wet-lab follow-ups are scarce, low τ when missed hits are dangerous.',
+      explanation: 'Decision theory sets τ strictly from your assay cost ratio—high τ when wet-lab follow-ups are scarce, low τ when missed hits are dangerous. This favours precision over recall.',
       closingFact: 'Separating ranking (scores) from decision-making (τ) lets one trained model serve both discovery and clinical triage.',
     });
     c.offerNext('Next: Overconfident Softmax & Calibration →');
@@ -263,7 +263,7 @@ const ep3: ChapterEpisode<MlMetricsActors> = {
 
     await c.experiment({
       title: 'Calibrate an Overconfident Neural Network',
-      instruction: 'Observe the tall red overconfidence gaps at T = 0.45 (avg confidence way above accuracy). Slide Temperature T upward until all 8 bars snap emerald onto the diagonal (ECE ≤ 0.04)!',
+      instruction: 'The model is surer than it is right. Can you make its confidence honest, to a calibration error of 0.04 or less?',
       requireFailureExploration: true,
       commitLabel: 'Lock Calibrated Temperature',
       sliders: [
@@ -308,12 +308,12 @@ const ep3: ChapterEpisode<MlMetricsActors> = {
       scenario: 'A clinician wants to combine a pathology CNN’s predicted probability with a genetic risk score using Bayes’ rule, and notices the CNN outputs 0.99 or 0.01 on almost every slide.',
       prompt: 'What single lightweight step should you fit on a held-out validation set first?',
       options: [
-        { key: 'TEMP', label: 'Fit a single scalar Temperature T (or Platt scaling) minimizing validation NLL before combining scores', color: '#10b981' },
+        { key: 'TEMP', label: 'Fit a temperature T on validation data for each model before combining', color: '#10b981' },
         {
           key: 'ROUND',
-          label: 'Threshold predictions into hard 0 or 1 labels so probability calibration is unnecessary',
+          label: 'Average the two models’ scores directly, since both are already probabilities',
           color: '#ef4444',
-          whyWrong: 'Hard rounding destroys uncertainty information needed for Bayesian fusion.',
+          whyWrong: 'Miscalibrated scores are not on a comparable scale.',
         },
         {
           key: 'TEST-T',
@@ -323,7 +323,7 @@ const ep3: ChapterEpisode<MlMetricsActors> = {
         },
       ],
       answerKey: 'TEMP',
-      explanation: 'One-parameter temperature scaling is fast, monotonic, preserves accuracy/AUROC, and dramatically reduces Expected Calibration Error (ECE).',
+      explanation: 'One-parameter temperature scaling is fast, monotonic, preserves accuracy/AUROC, and dramatically reduces Expected Calibration Error (ECE). Platt scaling is a close alternative; both are judged by validation log-loss.',
       closingFact: 'Uncalibrated softmax scores also mislead uncertainty-based active learning loops during wet-lab plate design.',
     });
     c.offerNext('Next: Label Noise & The Bayes Error Ceiling →');
@@ -356,7 +356,7 @@ const ep4: ChapterEpisode<MlMetricsActors> = {
       'Prediction: If 25% of your training and test labels are randomly flipped by wet-lab error, what is the highest observed test accuracy ANY infinitely smart model can achieve on those noisy labels?',
       [
         { key: '75', label: '75% (the Bayes Ceiling = 1 − η) — bigger models only memorize the wrong labels', color: '#10b981' },
-        { key: '98', label: '98% — a deep transformer can infer past 25% label noise automatically', color: '#ef4444' },
+        { key: '98', label: 'About 95%, because with enough data the random flips average out', color: '#ef4444' },
       ],
       '75',
       'Exactly right! Irreducible label noise sets a hard ceiling (1 − η) that no architecture can break through—making high-capacity models actually perform worse.',
@@ -365,7 +365,7 @@ const ep4: ChapterEpisode<MlMetricsActors> = {
 
     await c.experiment({
       title: 'Beat Label-Noise Memorization',
-      instruction: 'Watch Train Acc soar past the violet Bayes Ceiling while Test Acc sinks under 25% label noise and Capacity = 9. Then clean Label Noise ≤ 5% and tune Capacity to reach Test Acc ≥ 88%!',
+      instruction: 'How can test accuracy fall while training accuracy soars? Reach at least 88% on the test set.',
       requireFailureExploration: true,
       commitLabel: 'Lock Data-Centric Fix',
       sliders: [
@@ -420,7 +420,7 @@ const ep4: ChapterEpisode<MlMetricsActors> = {
       scenario: 'Your team’s drug-toxicity classifier plateaus at 74% test accuracy (while hitting 99% training accuracy) after trying ResNet, ViT, and XGBoost on labels graded by a single noisy assay replicate.',
       prompt: 'Which investment will give the largest real jump in unseen-compound accuracy?',
       options: [
-        { key: 'QC', label: 'Run duplicate/triplicate assay QC and adjudicate discordant ground-truth labels to lower η', color: '#10b981' },
+        { key: 'QC', label: 'Run replicate assays on the compounds and resolve conflicting labels first', color: '#10b981' },
         {
           key: 'BIGGER-NET',
           label: 'Train a 10× larger foundation model for 100 more epochs until loss hits 0.000',
@@ -429,9 +429,9 @@ const ep4: ChapterEpisode<MlMetricsActors> = {
         },
         {
           key: 'NO-STOP',
-          label: 'Turn off validation monitoring and stop purely on training accuracy',
+          label: 'Collect ten times more compounds from the same noisy assay',
           color: '#f59e0b',
-          whyWrong: 'Training accuracy hides memorization of corrupted ground-truth labels.',
+          whyWrong: 'The test ceiling is set by the noise in its labels.',
         },
       ],
       answerKey: 'QC',

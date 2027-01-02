@@ -28,7 +28,7 @@ const ep1: ChapterEpisode<OrbitalsActors> = {
 
     await c.experiment({
       title: 'Invert Wave Phase from σ to σ*',
-      instruction: 'Inspect constructive σ bonding (low mix) first, then push phase inversion past 85% to expose the destructive σ* antibonding nodal plane.',
+      instruction: 'Two electron waves can glue atoms together or push them apart. What decides which?',
       requireFailureExploration: true,
       commitLabel: 'Lock In σ* Nodal Plane',
       sliders: [
@@ -81,30 +81,30 @@ const ep1: ChapterEpisode<OrbitalsActors> = {
       options: [
         {
           key: 'BO-ZERO',
-          label: 'H₂ puts 2 electrons in σ (bond order 1), while He₂ must also fill σ* with 2 electrons, giving bond order (2 − 2)/2 = 0',
+          label: 'He₂ must also fill the σ* orbital, which cancels the bonding and leaves a bond order of zero',
           color: '#ef4444',
         },
         {
           key: 'NO-E',
-          label: 'Helium atoms have zero electrons, so they cannot form any orbitals at all',
+          label: 'Each helium 1s orbital is already full, and full orbitals cannot overlap with each other',
           color: '#64748b',
-          whyWrong: 'Each Helium atom brings 2 electrons (4 total) — it is the extra electrons forced into the destabilizing σ* orbital that cancel the bond.',
+          whyWrong: 'They do overlap. The filled antibonding orbital cancels the bonding one.',
         },
         {
           key: 'HEAVY',
-          label: 'Helium nuclei are too heavy for electron waves to reach across',
+          label: 'He₂ has bond order 1, but helium’s larger nuclear charge pushes the two nuclei apart',
           color: '#f59e0b',
-          whyWrong: 'Much heavier atoms like I₂ (254 u) form strong covalent bonds; He₂ fails because its antibonding population cancels its bonding population.',
+          whyWrong: 'The bond order is 0.',
         },
         {
           key: 'ONLY-PI',
-          label: 'Helium only possesses sideways π orbitals and lacks spherical 1s orbitals',
+          label: 'All 4 electrons go into the σ orbital, which is then too crowded to hold the nuclei',
           color: '#0ea5e9',
-          whyWrong: 'Helium’s ground state is 1s² — its electrons occupy spherical s orbitals that combine into σ and σ*.',
+          whyWrong: 'An orbital holds two electrons. The other two must go into σ*.',
         },
       ],
       answerKey: 'BO-ZERO',
-      explanation: 'Every electron placed in σ* cancels the stabilizing effect of an electron in σ. Interestingly, stripping one electron to make He₂⁺ gives bond order ½ — and He₂⁺ actually exists!',
+      explanation: 'Every electron placed in σ* cancels the stabilizing effect of an electron in σ. Interestingly, stripping one electron to make He₂⁺ gives bond order ½ — and He₂⁺ actually exists! H₂ has bond order 1; He₂ has (2 − 2)/2 = 0.',
       closingFact: 'Molecular orbital theory also explains why liquid oxygen (O₂) is magnetic: its two highest electrons sit unpaired in degenerate π* orbitals.',
     });
     c.offerNext('Next: Sideways π-Bond Lobes →');
@@ -135,7 +135,7 @@ const ep2: ChapterEpisode<OrbitalsActors> = {
 
     await c.experiment({
       title: 'Twist the C=C π-Bond',
-      instruction: 'Rotate one carbon’s p-orbital toward 90° to break sideways π overlap, then return near 0° to restore the locked double bond.',
+      instruction: 'Why does a double bond refuse to rotate? Twist it and find where it gives up.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Parallel π Bond',
       sliders: [
@@ -183,30 +183,30 @@ const ep2: ChapterEpisode<OrbitalsActors> = {
       options: [
         {
           key: 'PI-LOCK',
-          label: 'Rotating around a C=C double bond forces the parallel p-orbitals out of alignment, breaking the π bond (~260 kJ/mol energy barrier)',
+          label: 'Twisting a C=C bond would break its π bond, which takes much energy',
           color: '#14b8a6',
         },
         {
           key: 'SIGMA-SNAP',
-          label: 'Single σ bonds cannot rotate either, so all carbon chains are permanently frozen rigid',
+          label: 'The opsin protein clamps both ends so tightly that even a single bond could not rotate',
           color: '#64748b',
-          whyWrong: 'Head-on σ bonds are cylindrically symmetric and spin freely billions of times per second at room temperature; only π bonds lock rotation.',
+          whyWrong: 'The main barrier comes from the π bond itself.',
         },
         {
           key: 'MAGNET',
-          label: 'Carbon atoms in retinal become ferromagnetic in the dark',
+          label: 'Without light there is not enough energy for any bond in the molecule to rotate',
           color: '#8b5cf6',
-          whyWrong: 'Rotational rigidity comes purely from the directional geometry of sideways p-orbital overlap, not magnetism.',
+          whyWrong: 'Body heat is enough to rotate single bonds freely.',
         },
         {
           key: 'GRAV-EYE',
-          label: 'Double bonds are twice as heavy so thermal collisions cannot move them',
+          label: 'The cis shape is lower in energy than trans, so the molecule has no tendency to straighten',
           color: '#f59e0b',
-          whyWrong: 'A C=C double bond has two fewer hydrogens than C—C, making it slightly lighter; it resists twisting because breaking π overlap costs high energy.',
+          whyWrong: 'All-trans is the more stable form. A barrier is what stops the switch.',
         },
       ],
       answerKey: 'PI-LOCK',
-      explanation: 'Absorbing a photon promotes a π electron into π*, temporarily dropping the π bond order to zero so the double bond can twist — triggering vision.',
+      explanation: 'Absorbing a photon promotes a π electron into π*, temporarily dropping the π bond order to zero so the double bond can twist — triggering vision. The barrier is about 260 kJ/mol.',
       closingFact: 'Trans fats vs. healthy cis unsaturated oils differ solely by whether hydrogens sit on the same or opposite sides of a locked C=C π bond.',
     });
     c.offerNext('Next: Mirror-Image Enantiomers →');
@@ -236,7 +236,7 @@ const ep3: ChapterEpisode<OrbitalsActors> = {
 
     await c.experiment({
       title: 'Test Non-Superimposability in 3D',
-      instruction: 'Try rotating the mirror-image S-enantiomer at small angles first, then sweep past 180° to verify that aligning two colored arms ALWAYS swaps the other two.',
+      instruction: 'Can you rotate the mirror twin until all its groups line up with the original?',
       requireFailureExploration: true,
       commitLabel: 'Confirm True Chirality',
       sliders: [
@@ -286,30 +286,30 @@ const ep3: ChapterEpisode<OrbitalsActors> = {
       options: [
         {
           key: 'FOUR-DIFF',
-          label: 'Four completely different substituent groups attached to that tetrahedral carbon (breaking mirror symmetry)',
+          label: 'Four different groups attached to that one tetrahedral carbon atom',
           color: '#14b8a6',
         },
         {
           key: 'TWO-SAME',
-          label: 'At least two identical hydrogen atoms attached to the carbon',
+          label: 'Two identical groups and two different ones, placed on opposite sides of the carbon',
           color: '#64748b',
-          whyWrong: 'Two identical groups on a tetrahedral carbon introduce an internal mirror plane, making the molecule achiral and superimposable on its reflection.',
+          whyWrong: 'Two identical groups give the molecule a mirror plane there.',
         },
         {
           key: 'DOUBLE-BOND',
-          label: 'Having a flat planar carbon with only three neighbors',
+          label: 'A double bond on the carbon, which fixes its three neighbors in space',
           color: '#f59e0b',
-          whyWrong: 'A flat trigonal-planar carbon lies inside its own mirror plane, so it cannot be a tetrahedral stereocenter.',
+          whyWrong: 'A double-bonded carbon is planar and is not a stereocentre.',
         },
         {
           key: 'FORMULA-DIFF',
-          label: 'Having a different molecular weight from its mirror twin',
+          label: 'Any four groups, provided one is bulky enough to stop the others rotating',
           color: '#ef4444',
-          whyWrong: 'Enantiomers share the exact same atomic composition, molecular weight, melting point, and boiling point.',
+          whyWrong: 'Bulk is irrelevant. All four groups must differ.',
         },
       ],
       answerKey: 'FOUR-DIFF',
-      explanation: 'Four distinct attachments eliminate every plane of symmetry. Your nose distinguishes R- and S-carvone because human olfactory receptors are themselves chiral proteins.',
+      explanation: 'Four distinct attachments eliminate every plane of symmetry. Your nose distinguishes R- and S-carvone because human olfactory receptors are themselves chiral proteins. That removes every mirror plane there.',
       closingFact: 'Virtually all natural amino acids in terrestrial life are left-handed (L), while natural sugars in DNA and RNA are right-handed (D).',
     });
     c.offerNext('Next: Chiral Receptor Locks →');
@@ -339,7 +339,7 @@ const ep4: ChapterEpisode<OrbitalsActors> = {
 
     await c.experiment({
       title: 'Test R vs. S Enantiomer in a 3-Point Receptor',
-      instruction: 'First try docking the wrong S-enantiomer (Hand = 1) to witness the 3-point steric clash, then switch to the matching R-enantiomer (Hand = 0) and dock it cleanly.',
+      instruction: 'Same atoms, mirror shapes. Why does only one fit the receptor?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Matching 3-Point Fit',
       sliders: [
@@ -398,30 +398,30 @@ const ep4: ChapterEpisode<OrbitalsActors> = {
       options: [
         {
           key: 'CHIRAL-BIO',
-          label: 'Glass and water are achiral, whereas human enzymes and cell receptors are chiral proteins that make asymmetric 3-point contacts with R vs. S',
+          label: 'Cell receptors are themselves chiral, so one mirror-image twin fits them better than the other',
           color: '#10b981',
         },
         {
           key: 'DIFFERENT-BP',
-          label: 'The toxic enantiomer has a higher molecular weight and boils away in the lab',
+          label: 'The twins have slightly different bond angles, too small to detect in glass but not in cells',
           color: '#64748b',
-          whyWrong: 'Enantiomers have identical formula, weight, boiling point, and solubility in achiral solvents.',
+          whyWrong: 'Bond lengths and angles are identical in mirror images.',
         },
         {
           key: 'BODY-HEAT',
-          label: 'Body heat turns carbon into nitrogen on one enantiomer only',
+          label: 'The twins have different bond energies, which only start to matter at body temperature',
           color: '#ef4444',
-          whyWrong: 'Chemical elements never transmute at body temperature; the biological difference is pure 3D stereochemical fit.',
+          whyWrong: 'Enantiomers have identical bond energies.',
         },
         {
           key: 'SIMPLE-FILTER',
-          label: 'Standard coffee-filter distillation easily separates R and S because they have different densities',
+          label: 'One twin is inert until body temperature converts it into the other, active shape',
           color: '#f59e0b',
-          whyWrong: 'Because enantiomers share identical density and boiling point, chemists must use chiral catalysts or chiral chromatography to separate them.',
+          whyWrong: 'Some drugs do interconvert, but the difference in effect comes from chiral receptors.',
         },
       ],
       answerKey: 'CHIRAL-BIO',
-      explanation: 'A chiral molecule only “feels” handedness when interacting with another chiral object — such as a protein receptor or enzyme active site.',
+      explanation: 'A chiral molecule only “feels” handedness when interacting with another chiral object — such as a protein receptor or enzyme active site. Glass and water are achiral and cannot tell them apart.',
       closingFact: 'You just completed Chemistry Tier 3: Molecular Orbitals & Chirality!',
     });
 

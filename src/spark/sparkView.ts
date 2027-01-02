@@ -62,7 +62,7 @@ export class SparkHudController {
     const spec = this.currentSpec;
     if (!spec) return;
     const subj = SUBJECT_MAP[spec.subject];
-    const fmt = (v: number) => `${Number(v.toFixed(2))}${spec.unit}`;
+    const fmt = (v: number) => spec.readout?.(v) ?? `${Number(v.toFixed(2))}${spec.unit}`;
 
     if (this.solved) {
       const shareText = buildSparkShareText(
@@ -79,7 +79,7 @@ export class SparkHudController {
         </div>
         <h2>${esc(spec.title)}</h2>
         <p class="sk-fact">${esc(spec.fact)}</p>
-        <div class="sk-target">Target: <b>${esc(fmt(spec.targetValue))}</b> (±${spec.tolerance}${esc(spec.unit)})</div>
+        <div class="sk-target">Target: <b>${esc(fmt(spec.targetValue))}</b> </div>
         <div class="sk-actions">
           <button id="sparkShareBtn" class="sk-btn-primary" type="button">Copy Share Card</button>
           <button id="sparkCourseBtn" class="sk-btn-line" type="button">Open Full ${esc(subj.name)} Course →</button>

@@ -32,7 +32,7 @@ const ep1: ChapterEpisode<AtpActors> = {
       'Prediction: Why do you need to breathe oxygen (O₂) every single second just to stay alive?',
       [
         { key: 'SINK', label: 'O₂ acts as the final electron acceptor at Complex IV, pulling electrons through the chain so proton pumping never jams', color: '#ef4444' },
-        { key: 'BURN', label: 'O₂ directly snaps onto ADP molecules to turn them into ATP', color: '#64748b' },
+        { key: 'BURN', label: 'O₂ combines directly with glucose carbon to make the CO₂ we exhale, and that heat drives ATP synthase', color: '#64748b' },
       ],
       'SINK',
       'Spot on! Without O₂ draining electrons at the end, the entire assembly line backs up instantly. Test low vs. high O₂ below!',
@@ -41,7 +41,7 @@ const ep1: ChapterEpisode<AtpActors> = {
 
     await c.experiment({
       title: 'Drive the Electron Transport Chain with O₂',
-      instruction: 'Observe hypoxia (O₂ Supply < 20% — electron traffic jam & zero proton pumping), then raise O₂ supply past 80% to power Complexes I, III, and IV.',
+      instruction: 'Why does running out of oxygen stop pumps that never touch most of your food? Find the point where the traffic jams.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Aerobic Electron Flow',
       sliders: [
@@ -94,30 +94,30 @@ const ep1: ChapterEpisode<AtpActors> = {
       options: [
         {
           key: 'BACKUP',
-          label: 'Electrons cannot transfer to O₂, so the entire electron transport chain backs up, proton pumping stops, and the proton gradient collapses',
+          label: 'Electrons back up along the whole chain, so Complexes I, III and IV all stop pumping protons',
           color: '#ef4444',
         },
         {
           key: 'DIRECT-ATP',
-          label: 'Complex IV is the exact enzyme that attaches phosphate to ADP',
+          label: 'Complex IV makes most of the cell’s ATP itself, so blocking it removes the main source',
           color: '#64748b',
-          whyWrong: 'ATP Synthase (Complex V) makes ATP — Complex IV only transfers electrons to O₂ and pumps protons to charge the membrane.',
+          whyWrong: 'Complex IV pumps protons. ATP synthase makes the ATP.',
         },
         {
           key: 'NO-GLUCOSE',
-          label: 'Cyanide destroys all glucose molecules in the bloodstream before glycolysis',
+          label: 'Cells can no longer take up glucose, because importing it depends on Complex IV',
           color: '#f59e0b',
-          whyWrong: 'Blood glucose remains normal; cyanide selectively plugs Complex IV in mitochondria.',
+          whyWrong: 'Glucose import does not depend on Complex IV.',
         },
         {
           key: 'O2-GAS',
-          label: 'Complex IV normally manufactures O₂ gas for the lungs',
+          label: 'Only Complex IV stops pumping; Complexes I and III carry on but too slowly to keep up',
           color: '#0ea5e9',
-          whyWrong: 'Complex IV consumes O₂ (reducing it to H₂O); plants produce O₂ during photosynthesis.',
+          whyWrong: 'Electrons have nowhere to go, so Complexes I and III back up and stop too.',
         },
       ],
       answerKey: 'BACKUP',
-      explanation: 'Cellular respiration is a coupled redox relay: plugging the final exit (Complex IV) stops every upstream pump and starves ATP synthase of protons.',
+      explanation: 'Cellular respiration is a coupled redox relay: plugging the final exit (Complex IV) stops every upstream pump and starves ATP synthase of protons. The proton gradient then collapses.',
       closingFact: 'Mitochondria in a single human heart muscle cell occupy ~35% of the cell’s entire volume just to keep this chain running 24/7.',
     });
     c.offerNext('Next: Building the Proton Dam →');
@@ -150,7 +150,7 @@ const ep2: ChapterEpisode<AtpActors> = {
 
     await c.experiment({
       title: 'Charge the Chemiosmotic Proton-Motive Force',
-      instruction: 'Compare an uncharged membrane (ΔpH ≈ 0 — no driving force) against a fully charged proton reservoir (≥80%) creating both a pH gap and ~180 mV voltage.',
+      instruction: 'Can you charge this membrane enough to do work? Watch which two things build up together.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Charged Proton Dam',
       sliders: [
@@ -203,26 +203,26 @@ const ep2: ChapterEpisode<AtpActors> = {
       options: [
         {
           key: 'SEAL-AREA',
-          label: 'Impermeability traps pumped H⁺ ions so the electrochemical gradient doesn’t leak away, while cristae folds pack vastly more ETC pumps and ATP synthases into each mitochondrion',
+          label: 'Sealing stops H⁺ leaking back, and the folds fit many more pumps and ATP synthases into each organelle',
           color: '#38bdf8',
         },
         {
           key: 'DIFFUSE-FAST',
-          label: 'Folding makes the inner membrane porous so H⁺ ions can freely cross anywhere without using ATP synthase',
+          label: 'The folds add surface so that more H⁺ can leak back and spread warmth evenly',
           color: '#64748b',
-          whyWrong: 'If H⁺ leaked freely across the bilayer, the proton gradient would collapse to zero and ATP synthesis would stop!',
+          whyWrong: 'Leaking wastes the gradient. The membrane has to be tight.',
         },
         {
           key: 'STORE-DNA',
-          label: 'Cristae exist solely to store nuclear chromosomes inside mitochondria',
+          label: 'The folds mainly enlarge the matrix, so that more protons can be stored inside it',
           color: '#f59e0b',
-          whyWrong: 'Chromosomes live in the nucleus; cristae are specialized bioenergetic surface-area folds for oxidative phosphorylation.',
+          whyWrong: 'Protons are pumped out of the matrix, and folding adds membrane area rather than volume.',
         },
         {
           key: 'COOL-CELL',
-          label: 'Folds act as radiator fins to freeze the matrix below 0°C',
+          label: 'The folds shorten the path from pumps to matrix, so H⁺ can slip straight back through the membrane',
           color: '#ef4444',
-          whyWrong: 'Mitochondria operate near ~37°C physiological temperature and cristae maximize bioenergetic throughput.',
+          whyWrong: 'H⁺ has to return through ATP synthase for its energy to be captured.',
         },
       ],
       answerKey: 'SEAL-AREA',
@@ -277,7 +277,7 @@ const ep3: ChapterEpisode<AtpActors> = {
 
     await c.experiment({
       title: 'Spin the F₀F₁ Molecular Turbine',
-      instruction: 'Observe the stalled rotor at low proton flow (<25%), then open proton flow past 85% to watch the asymmetric γ-cam squeeze the three β-lobes and fire golden ATP bursts.',
+      instruction: 'How much proton traffic does it take before this motor starts releasing ATP, and what is the rotor doing to the three lobes?',
       requireFailureExploration: true,
       commitLabel: 'Lock In High-RPM ATP Synthesis',
       sliders: [
@@ -332,30 +332,30 @@ const ep3: ChapterEpisode<AtpActors> = {
       options: [
         {
           key: 'REVERSIBLE',
-          label: 'ATP Synthase is a reversible rotary chemo-mechanical transducer: proton torque spins it forward to synthesize 3 ATP per 360° turn, while hydrolyzing ATP spins it backward as a proton pump',
+          label: 'H⁺ flow turns it to make ATP; spent ATP turns it back to pump H⁺',
           color: '#f59e0b',
         },
         {
           key: 'BROKEN',
-          label: 'The enzyme is broken — real ATP Synthase never rotates inside living cells',
+          label: 'The rotor can only turn one way, so the backward steps must be random thermal jiggling',
           color: '#64748b',
-          whyWrong: 'Noji, Yasuda, Yoshida & Kinosita (1997) directly filmed the 120° rotary stepping of F₁, confirming Paul Boyer’s Nobel-winning rotary mechanism.',
+          whyWrong: 'ATP hydrolysis drives stepped rotation consistently in the reverse direction.',
         },
         {
           key: 'ONE-ATP',
-          label: 'Each 120° step takes 100 revolutions to make a single ATP molecule',
+          label: 'ATP synthase makes one ATP per full 360° turn, released through three small mechanical steps',
           color: '#0ea5e9',
-          whyWrong: 'Three catalytic β-subunits sit 120° apart, so each 120° step corresponds to 1 ATP — giving 3 ATP per full 360° revolution.',
+          whyWrong: 'Three catalytic sites each release an ATP during one turn.',
         },
         {
           key: 'NO-ENERGY',
-          label: 'ATP hydrolysis does not release energy — heat from the microscope lamp spun the shaft',
+          label: 'The enzyme can turn ATP energy into rotation, but cannot turn rotation back into ATP',
           color: '#ef4444',
-          whyWrong: 'Removing ATP stops the rotation immediately; ATP hydrolysis directly powers the reverse mechanical stroke.',
+          whyWrong: 'Proton-driven rotation synthesizes ATP. The machine works both ways.',
         },
       ],
       answerKey: 'REVERSIBLE',
-      explanation: 'Energy conversion in ATP synthase works near ~90–100% mechanical efficiency — far outperforming any human-made gasoline engine.',
+      explanation: 'Energy conversion in ATP synthase works near ~90–100% mechanical efficiency — far outperforming any human-made gasoline engine. Forward rotation yields 3 ATP per 360° turn.',
       closingFact: 'Your body recycles roughly your ENTIRE body weight in ATP every single day — each ATP molecule is reused ~1,000 times daily!',
     });
     c.offerNext('Next: Uncouplers & Brown Fat Heat →');
@@ -388,7 +388,7 @@ const ep4: ChapterEpisode<AtpActors> = {
 
     await c.experiment({
       title: 'Uncouple the Proton Dam into Pure Heat',
-      instruction: 'Observe coupled ATP production (Leak = 0% — zero thermogenesis), then open the crimson UCP1 leak channel past 75% to watch protons bypass the turbine and ignite heat.',
+      instruction: 'Can you make this mitochondrion produce heat instead of ATP? Decide what you are trading away.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Non-Shivering Thermogenesis',
       sliders: [
@@ -440,30 +440,30 @@ const ep4: ChapterEpisode<AtpActors> = {
       options: [
         {
           key: 'BURN-HEAT',
-          label: 'DNP lets H⁺ leak past ATP synthase so fuel energy turns directly into heat; cells starve for ATP and furiously accelerate fat oxidation and O₂ consumption trying to rebuild the gradient',
+          label: 'H⁺ leaks back past ATP synthase and releases heat, so cells burn extra fuel trying to keep up their ATP',
           color: '#ef4444',
         },
         {
           key: 'STOP-O2',
-          label: 'DNP blocks Complex IV like cyanide, stopping all oxygen consumption and cooling the body down',
+          label: 'DNP blocks ATP synthase, so the gradient builds up until it releases its stored energy as heat',
           color: '#64748b',
-          whyWrong: 'Cyanide stops O₂ consumption; uncouplers do the exact opposite — they make the ETC run at maximum speed while wasting the gradient as heat!',
+          whyWrong: 'Blocking ATP synthase would slow electron flow, not speed it up.',
         },
         {
           key: 'EXTRA-ATP',
-          label: 'DNP makes ATP Synthase spin twice as fast, producing too much ATP',
+          label: 'DNP speeds up ATP synthase, so ATP is made and used so fast that the waste heat overwhelms the body',
           color: '#f59e0b',
-          whyWrong: 'By draining the proton gradient through a bypass leak, uncouplers STARVE ATP Synthase and crash ATP output.',
+          whyWrong: 'DNP bypasses ATP synthase, so ATP output falls.',
         },
         {
           key: 'NO-FOOD',
-          label: 'DNP coats the stomach lining so zero calories can be absorbed',
+          label: 'DNP makes fat cells dump fat into the blood, where it burns without involving mitochondria',
           color: '#0ea5e9',
-          whyWrong: 'DNP acts inside every mitochondrion as a lipid-soluble proton shuttle across the inner membrane.',
+          whyWrong: 'Fat is still oxidised inside mitochondria.',
         },
       ],
       answerKey: 'BURN-HEAT',
-      explanation: 'Unlike controlled UCP1 in brown fat, chemical uncouplers leak protons in ALL organs (heart, brain, muscles), causing runaway metabolic heat and fatal ATP depletion.',
+      explanation: 'Unlike controlled UCP1 in brown fat, chemical uncouplers leak protons in ALL organs (heart, brain, muscles), causing runaway metabolic heat and fatal ATP depletion. Starved of ATP, they speed up fat oxidation and O₂ use to rebuild the gradient.',
       closingFact: 'You just completed Biology Tier 4: ATP Synthase & Cellular Respiration — connecting redox chemistry straight to the ATP that powers Action Potentials and DNA repair!',
     });
 

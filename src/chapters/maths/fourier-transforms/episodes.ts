@@ -28,7 +28,7 @@ const ep1: ChapterEpisode<FourierActors> = {
       'Prediction: When a hidden 2.0 Hz signal winds around a circle, when does its center-of-mass bead jump far off center?',
       [
         { key: '2', label: 'Only when winding frequency matches the hidden tone (2.0 Hz)', color: '#10b981' },
-        { key: '0', label: 'At every frequency equally', color: '#64748b' },
+        { key: '0', label: 'Whenever the winding frequency is any whole-number fraction or multiple of 2 Hz', color: '#64748b' },
       ],
       '2',
       'Test off-resonance winding speeds first to watch peaks cancel symmetrically, then catch 2.0 Hz!',
@@ -36,6 +36,7 @@ const ep1: ChapterEpisode<FourierActors> = {
     );
 
     await c.experiment({
+      instruction: 'A hidden frequency is inside this signal. Can you find it by watching where the wound-up curve drifts off centre?',
       sliders: [
         {
           id: 'wind',
@@ -85,26 +86,26 @@ const ep1: ChapterEpisode<FourierActors> = {
       options: [
         {
           key: 'T',
-          label: 'Two distinct center-of-mass spikes — one at 60 Hz and one at 440 Hz — while other frequencies average near zero',
+          label: 'Two separate spikes, one at 60 Hz and one at 440 Hz, with little elsewhere',
           color: '#10b981',
         },
         {
           key: 'S',
-          label: 'One single combined spike strictly at 500 Hz (440 + 60)',
+          label: 'One spike at 500 Hz, because the two sounds add into a single new wave',
           color: '#64748b',
-          whyWrong: 'Linearity of the Fourier Transform preserves each constituent frequency separately rather than adding their Hz.',
+          whyWrong: 'Adding waves does not create new frequencies.',
         },
         {
           key: 'A',
-          label: 'One spike at the average 250 Hz',
+          label: 'One spike at 440 Hz only, since the louder tone masks the faint hum',
           color: '#f59e0b',
-          whyWrong: 'At 250 Hz neither 60 Hz nor 440 Hz aligns in phase, so center of mass stays near zero.',
+          whyWrong: 'The transform separates both, however unequal.',
         },
         {
           key: 'Z',
-          label: 'Zero everywhere because two waves cannot both be transformed',
+          label: 'Two spikes, at 380 Hz and 500 Hz: the difference and the sum of the two tones',
           color: '#ef4444',
-          whyWrong: 'Separating overlapping tones is the exact purpose of the Fourier Transform.',
+          whyWrong: 'Sum and difference tones need a nonlinear system.',
         },
       ],
       answerKey: 'T',
@@ -136,6 +137,7 @@ const ep2: ChapterEpisode<FourierActors> = {
     await c.caption('Experiment: Watch how 1 pure sine looks round, then stack odd harmonics up to 5 to carve crisp square corners!', 0, 3);
 
     await c.experiment({
+      instruction: 'Can smooth sine waves build a square corner? See how close you can get.',
       sliders: [
         {
           id: 'harm',
@@ -184,30 +186,30 @@ const ep2: ChapterEpisode<FourierActors> = {
       options: [
         {
           key: 'H',
-          label: 'Sharp square corners depend on high odd harmonics (5×, 7×, 9× the clock rate); cutting them rounds the pulse back into a sine wave',
+          label: 'Sharp corners need high odd harmonics; without them they round off',
           color: '#ef4444',
         },
         {
           key: 'F',
-          label: 'Electrons speed up 9× inside square wires',
+          label: 'So that the even harmonics, such as 200 and 400 MHz, can form the flat tops',
           color: '#64748b',
-          whyWrong: 'Signal bandwidth is governed by the harmonic spectrum of sharp transitions, not faster electrons.',
+          whyWrong: 'A symmetric square wave is built from odd harmonics.',
         },
         {
           key: 'O',
-          label: 'Only 100 MHz is present in a 100 MHz square wave',
+          label: 'More bandwidth makes the electrons arrive sooner, which sharpens each edge',
           color: '#f59e0b',
-          whyWrong: 'Only a pure sine wave contains a single frequency; square edges require odd multiples.',
+          whyWrong: 'Edge sharpness depends on which harmonics survive.',
         },
         {
           key: 'Z',
-          label: 'Harmonics only apply to audio, not electrical voltages',
+          label: 'Only to carry enough power, since the 100 MHz component alone sets the shape',
           color: '#6366f1',
-          whyWrong: 'Fourier series applies identically to every time-varying voltage signal.',
+          whyWrong: 'The shape depends on the harmonics.',
         },
       ],
       answerKey: 'H',
-      explanation: 'Hardware engineers size PCB traces for at least the 5th–7th harmonic so digital 0→1 edges stay crisp!',
+      explanation: 'Hardware engineers size PCB traces for at least the 5th–7th harmonic so digital 0→1 edges stay crisp! These are the 5×, 7× and 9× multiples of the clock rate.',
       closingFact: 'Musical timbre works the same way: a violin and flute playing the same note differ by their harmonic recipe.',
     });
     c.offerNext('Next: Frequency Spectrum →');
@@ -237,7 +239,7 @@ const ep3: ChapterEpisode<FourierActors> = {
 
     await c.experiment({
       title: 'Isolate Signal Peaks in the Spectrum',
-      instruction: 'Slide the low-pass cutoff too low (clipping real melody peaks) or too wide (admitting hiss), then isolate the signal band cleanly.',
+      instruction: 'Can you keep the melody and lose the hiss?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Clean Spectrum',
       sliders: [
@@ -284,30 +286,30 @@ const ep3: ChapterEpisode<FourierActors> = {
       options: [
         {
           key: 'P',
-          label: 'It converts audio to a frequency spectrum and matches the unique constellation of strongest peak frequencies, ignoring weak background clutter',
+          label: 'It matches the pattern of strongest frequency peaks over time',
           color: '#14b8a6',
         },
         {
           key: 'W',
-          label: 'It compares raw millisecond-by-millisecond air pressure waveforms identically',
+          label: 'It slides the raw waveform along every stored song until the samples line up',
           color: '#64748b',
-          whyWrong: 'Café chatter and tiny timing offsets completely scramble raw time-domain waveforms.',
+          whyWrong: 'Noise and room echo ruin sample-by-sample matching.',
         },
         {
           key: 'T',
-          label: 'It only measures total average volume in decibels',
+          label: 'It matches the rise and fall of loudness over time against stored songs',
           color: '#f59e0b',
-          whyWrong: 'Loudness alone cannot distinguish two songs playing at the same volume.',
+          whyWrong: 'Loudness patterns are swamped by background noise.',
         },
         {
           key: 'R',
-          label: 'It removes all teal low frequencies and matches only café hiss',
+          label: 'It filters out everything above 1 kHz, where café noise is assumed to live',
           color: '#ef4444',
-          whyWrong: 'Song fingerprints lock onto the dominant melodic/harmonic energy peaks.',
+          whyWrong: 'Peaks across the whole spectrum are used.',
         },
       ],
       answerKey: 'P',
-      explanation: 'Sparse spectral peak pairs survive background chatter and phone microphone distortion cleanly!',
+      explanation: 'Sparse spectral peak pairs survive background chatter and phone microphone distortion cleanly! Weak background clutter rarely creates strong peaks.',
       closingFact: 'Next: slice off the red noise bars with a low-pass cutoff wall.',
     });
     c.offerNext('Next: Low-Pass Noise Filter →');
@@ -335,6 +337,7 @@ const ep4: ChapterEpisode<FourierActors> = {
     await c.caption('Experiment: Test cutting too little (hiss remains) AND cutting too aggressively (muffling the teal signal!) before locking the clean window.', 0, 3);
 
     await c.experiment({
+      instruction: 'How low can the cutoff go before you start cutting into the signal you wanted?',
       sliders: [
         {
           id: 'cut',
@@ -384,14 +387,14 @@ const ep4: ChapterEpisode<FourierActors> = {
       options: [
         {
           key: 'H',
-          label: 'Sharp edges and fine textures live in high spatial frequencies, which aggressive frequency-domain compression zeros out first',
+          label: 'Fine detail lives in high frequencies, which are discarded first',
           color: '#f59e0b',
         },
         {
           key: 'B',
-          label: 'JPEG deletes blue pixels before red pixels',
+          label: 'Colour information is discarded first, and fine textures are carried mainly by colour',
           color: '#64748b',
-          whyWrong: 'Blurring is a spatial frequency cutoff effect (2D DCT/Fourier), not deleting blue.',
+          whyWrong: 'Colour is reduced, but fine texture lives mostly in brightness.',
         },
         {
           key: 'R',
@@ -401,9 +404,9 @@ const ep4: ChapterEpisode<FourierActors> = {
         },
         {
           key: 'M',
-          label: 'Compression randomly scrambles every pixel on screen',
+          label: 'The file stores fewer pixels, and hair needs more pixels than sky does',
           color: '#6366f1',
-          whyWrong: 'Lossy codecs systematically discard weak or high-frequency transform coefficients.',
+          whyWrong: 'The pixel count is unchanged.',
         },
       ],
       answerKey: 'H',

@@ -9,7 +9,9 @@ import { ProgressTracker } from './core/progress';
 import { applyRouteToHistory, parseRoute, type AppRoute } from './core/router';
 import { CancelledError, SheetRunner } from './core/runner';
 import { probeEpisodeLab } from './core/sandboxProbe';
+import { OPEN_QUESTIONS } from './registry/openQuestions';
 import { APP_VERSION } from './registry/routeManifest';
+import { CHAPTER_SOURCES } from './registry/sources';
 import { SUBJECTS } from './registry/subjects';
 import type { ConstellationStage } from './map/constellationStage';
 import { MapHudController } from './map/mapView';
@@ -231,6 +233,9 @@ class PlatformApp {
     this.hud.onStateToggle = () => this.syncUrlState();
     this.hud.onReplay = () => void this.startEpisode(this.currentEpIdx);
     this.hud.onNext = () => this.handleNextEpisode();
+    this.hud.onExploreQuestion = (question) => {
+      if (this.activeChapter) void this.enterSandbox(this.activeChapter.id, this.currentEpIdx, undefined, question);
+    };
     this.hud.onGoHome = () => void this.enterHome();
     this.hud.onDrawerToggle = (open) => {
       this.rig.setViewportInset({ left: open && window.innerWidth > 900 ? 0.24 : 0 });
@@ -1081,7 +1086,7 @@ class PlatformApp {
           this.progress.markCompleted(chapter.id, ep.id);
           this.hud.refreshCompletion(chapter.id, chapter.episodes);
           this.landing.refreshProgress();
-          this.hud.showOffer(offerLabel);
+          this.hud.showOffer(offerLabel, OPEN_QUESTIONS[`${chapter.id}/${ep.id}`], CHAPTER_SOURCES[chapter.id]);
         }
       },
     });

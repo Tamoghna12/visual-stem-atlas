@@ -61,7 +61,7 @@ const ep1: ChapterEpisode<CentralDogmaActors> = {
 
     await c.experiment({
       title: 'Unzip the Double Helix with Helicase',
-      instruction: 'Inspect the tightly zipped helix (DNA polymerase cannot read buried bases), then unwind and separate the strands past 80% to expose the template.',
+      instruction: 'DNA polymerase cannot read a buried base. How far must the helix open before it has something to copy?',
       requireFailureExploration: true,
       commitLabel: 'Lock Open Replication Fork',
       sliders: [
@@ -140,26 +140,26 @@ const ep1: ChapterEpisode<CentralDogmaActors> = {
       options: [
         {
           key: 'GC-HIGH',
-          label: 'Sample X (GC-rich), because each C–G pair is joined by 3 hydrogen bonds whereas each A–T pair has only 2',
+          label: 'Sample X (GC-rich), because each C–G pair is held by 3 hydrogen bonds and stacks firmly, while A–T has only 2',
           color: BASE_COLORS.C,
         },
         {
           key: 'AT-HIGH',
-          label: 'Sample Y (AT-rich), because A–T pairs form covalent bonds across the center of the helix',
+          label: 'Sample Y (AT-rich), because A–T pairs stack more tightly, so more heat is needed to pull neighbouring pairs apart',
           color: BASE_COLORS.A,
-          whyWrong: 'All base pairs across the helix center are joined by reversible hydrogen bonds, not covalent bonds — and A–T has 2 H-bonds while C–G has 3.',
+          whyWrong: 'GC-rich DNA generally stacks at least as strongly and also has the extra hydrogen bond, so it melts higher.',
         },
         {
           key: 'SAME-TM',
-          label: 'Both melt at the exact same temperature because every DNA strand has an identical sugar-phosphate backbone',
+          label: 'Both the same, because melting temperature depends on strand length and the two samples are equally long',
           color: '#64748b',
-          whyWrong: 'Melting separates the two strands by breaking the hydrogen bonds between bases (not the backbone), so base composition strongly controls melting temperature.',
+          whyWrong: 'Length matters, but at equal length base composition still changes the melting temperature.',
         },
         {
           key: 'NO-MELT',
-          label: 'Neither melts with heat — only cutting the covalent backbone separates the two strands',
+          label: 'Neither: warming only loosens the helix, and a helicase enzyme is always needed to finish separating the strands',
           color: '#ef4444',
-          whyWrong: 'Heating (~95°C) breaks the weaker hydrogen bonds cleanly while leaving both covalent backbones intact — which is how PCR works.',
+          whyWrong: 'Heat alone separates strands, which PCR relies on. Helicase does the same job at body temperature.',
         },
       ],
       answerKey: 'GC-HIGH',
@@ -232,7 +232,7 @@ const ep2: ChapterEpisode<CentralDogmaActors> = {
 
     await c.experiment({
       title: 'Check RNA Base-Pairing Chemistry',
-      instruction: 'Test unzipping a closed promoter (too tight) or mistakenly using DNA Thymine (T), then switch to open bubble + RNA Uracil (U) pairing.',
+      instruction: 'What has to be true about both the DNA and the incoming nucleotide before a correct RNA message can be built?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Valid mRNA',
       sliders: [
@@ -288,30 +288,30 @@ const ep2: ChapterEpisode<CentralDogmaActors> = {
       options: [
         {
           key: 'UUGAC',
-          label: '5′-U–U–G–A–C-3′ (pairing A→U, C→G, T→A, G→C)',
+          label: '5′-U–U–G–A–C-3′ (pair each base with its complement, using U opposite A)',
           color: BASE_COLORS.U,
           mono: true,
         },
         {
           key: 'TTGAC',
-          label: '5′-T–T–G–A–C-3′',
+          label: '5′-T–T–G–A–C-3′ (complementary bases, keeping DNA’s thymine)',
           color: BASE_COLORS.T,
           mono: true,
-          whyWrong: 'RNA uses Uracil (U) instead of Thymine (T); T–T–G–A–C would be a complementary DNA strand, not mRNA.',
+          whyWrong: 'RNA uses uracil where DNA uses thymine.',
         },
         {
           key: 'AACUG',
-          label: '5′-A–A–C–U–G-3′',
+          label: '5′-A–A–C–U–G-3′ (copy the template in order, swapping T for U)',
           color: BASE_COLORS.A,
           mono: true,
-          whyWrong: 'RNA Polymerase builds the COMPLEMENTARY strand, not a copy of the template strand itself.',
+          whyWrong: 'That copies the template. mRNA is its antiparallel complement.',
         },
         {
           key: 'CCAGU',
-          label: '5′-C–C–A–G–U-3′',
+          label: '5′-C–A–G–U–U-3′ (complement each base, then reverse the order)',
           color: BASE_COLORS.C,
           mono: true,
-          whyWrong: 'Remember base-pairing rules: A pairs with U (not C), and C pairs with G (not A).',
+          whyWrong: 'The template is already written 3′→5′, so its complement reads 5′→3′ without reversing.',
         },
       ],
       answerKey: 'UUGAC',
@@ -372,7 +372,7 @@ const ep3: ChapterEpisode<CentralDogmaActors> = {
 
     await c.experiment({
       title: 'Tune Spliceosome Excision',
-      instruction: 'Compare intron retention (too little cutting) and exon skipping (over-cutting) before dialing in clean intron-only excision.',
+      instruction: 'Can you find the one cut that leaves a message the ribosome can use? Find out what goes wrong on either side of it.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Mature mRNA',
       sliders: [
@@ -420,30 +420,30 @@ const ep3: ChapterEpisode<CentralDogmaActors> = {
       options: [
         {
           key: 'ALT-SPLICE',
-          label: 'Alternative splicing removes introns and selectively combines different subsets of exons from the same pre-mRNA depending on cell type',
+          label: 'The same pre-mRNA has different combinations of its exons joined together in different cell types',
           color: BASE_COLORS.C,
         },
         {
           key: 'KEEP-INTRON',
-          label: 'Human cells delete all exons and translate only the crimson introns into brain proteins',
+          label: 'Different tissues keep different introns as extra coding segments, while every exon is always included',
           color: '#dc2626',
-          whyWrong: 'Exons are the expressed coding segments kept in mature mRNA, whereas introns are the non-coding spacers excised out.',
+          whyWrong: 'Intron retention happens, but choosing among exons is the main source of variety.',
         },
         {
           key: 'DNA-CHOP',
-          label: 'The spliceosome permanently cuts and rearranges chromosomal DNA inside every cell each morning',
+          label: 'Each tissue cuts unused exons out of its own chromosomal DNA, leaving a tissue-specific version of the gene',
           color: '#64748b',
-          whyWrong: 'Splicing edits temporary pre-mRNA copies only — the nuclear DNA gene stays intact.',
+          whyWrong: 'Splicing edits the RNA copy. The gene in DNA stays intact in almost all cells.',
         },
         {
           key: 'RANDOM-RIBO',
-          label: 'Ribosomes randomly swap amino acids while reading identical mRNA transcripts',
+          label: 'Each tissue’s ribosomes start translating at a different exon of one identical mature mRNA',
           color: '#f59e0b',
-          whyWrong: 'Ribosomes decode each codon deterministically; protein diversity comes from regulated alternative splicing (and post-translational modifications).',
+          whyWrong: 'Alternative start sites exist, but splicing changes the mRNA itself before translation.',
         },
       ],
       answerKey: 'ALT-SPLICE',
-      explanation: 'By shuffling which exons are stitched together during splicing, one gene acts like modular footage that editors cut into tissue-specific isoforms.',
+      explanation: 'By shuffling which exons are stitched together during splicing, one gene acts like modular footage that editors cut into tissue-specific isoforms. Introns are removed and exons are combined selectively.',
       closingFact: 'Over 95% of multi-exon human genes undergo alternative splicing — and splice-site mutations cause roughly 15% of inherited genetic diseases.',
     });
 
@@ -527,7 +527,7 @@ const ep4: ChapterEpisode<CentralDogmaActors> = {
 
     await c.experiment({
       title: 'Shift the Triplet Reading Frame',
-      instruction: 'Slide the ribosome reading-frame offset by +1 or +2 bases to watch every downstream codon scramble, then align frame 0 on AUG.',
+      instruction: 'The letters never change, yet the protein can. Can you find a setting that turns the whole message into nonsense, and then rescue it?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Reading Frame',
       sliders: [
@@ -566,30 +566,30 @@ const ep4: ChapterEpisode<CentralDogmaActors> = {
       options: [
         {
           key: 'FRAMESHIFT',
-          label: 'Deleting 1 base causes a frameshift that scrambles every downstream 3-letter codon (often hitting an early STOP), while deleting 3 removes just 1 amino acid and preserves the reading frame',
+          label: 'Losing 1 base shifts the reading of every later codon, while losing 3 bases removes a single amino acid only',
           color: BASE_COLORS.A,
         },
         {
           key: 'THREE-WORSE',
-          label: 'Deleting 3 bases is always 3× worse because codons are read one single nucleotide at a time',
+          label: 'Deleting 3 bases shifts the reading frame three times as far as 1, but usually near the end of the gene',
           color: '#64748b',
-          whyWrong: 'Codons are 3 nucleotides long; removing an exact multiple of 3 keeps every subsequent triplet aligned.',
+          whyWrong: 'A shift of three restores the frame: one amino acid is lost and the rest are unchanged.',
         },
         {
           key: 'SKIP-STOP',
-          label: 'Deleting 1 base makes the ribosome skip over the AUG start codon and start at the end',
+          label: 'Deleting 1 base leaves an unpaired base that stalls RNA polymerase, whereas 3 bases can loop out harmlessly',
           color: '#ef4444',
-          whyWrong: 'Translation still initiates at AUG; the catastrophe occurs downstream where every triplet grouping shifts by 1 letter.',
+          whyWrong: 'The deletion is copied into the mRNA. The damage is the shifted reading frame at translation.',
         },
         {
           key: 'REPAIR-1',
-          label: 'The ribosome automatically inserts a spare Uracil whenever a single base is missing',
+          label: 'Deleting 1 base changes only the codon it sits in, while deleting 3 removes a whole amino acid and so does more damage',
           color: '#f59e0b',
-          whyWrong: 'Ribosomes have no memory of the intended sequence — they strictly step 3 nucleotides at a time down whatever mRNA arrives.',
+          whyWrong: 'The ribosome reads consecutive triplets, so losing one base shifts every codon after it.',
         },
       ],
       answerKey: 'FRAMESHIFT',
-      explanation: 'Just like removing one letter from “THE BIG CAT ATE” turns it into “THE IGC ATA TE…”, a 1-base indel shifts the triplet reading frame for the entire rest of the gene.',
+      explanation: 'Just like removing one letter from “THE BIG CAT ATE” turns it into “THE IGC ATA TE…”, a 1-base indel shifts the triplet reading frame for the entire rest of the gene. A shifted frame often runs into an early STOP.',
       closingFact: 'This exact frameshift principle is why CRISPR NHEJ indels (usually +1 or −2 bp) reliably knock out target genes.',
     });
 
@@ -676,7 +676,7 @@ const ep5: ChapterEpisode<CentralDogmaActors> = {
 
     await c.experiment({
       title: 'Verify tRNA Anticodon Docking',
-      instruction: 'Misalign the codon–anticodon match count to watch translation stall, then match all 3 complementary base pairs (A↔U, C↔G) antiparallel.',
+      instruction: 'How good does a codon–anticodon match need to be before the ribosome carries on?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Peptide Bond',
       sliders: [
@@ -715,26 +715,26 @@ const ep5: ChapterEpisode<CentralDogmaActors> = {
       options: [
         {
           key: 'ALA',
-          label: 'Alanine — because the ribosome verifies codon–anticodon pairing on the tRNA adapter, not the amino acid attached to its tail',
+          label: 'Alanine, because the ribosome checks the anticodon, not the amino acid',
           color: BASE_COLORS.C,
         },
         {
           key: 'CYS',
-          label: 'Cysteine — because the mRNA codon UGU directly grabs free cysteine out of the cytoplasm without tRNA',
+          label: 'Cysteine, because the codon UGU determines the amino acid whichever tRNA carries it in',
           color: '#64748b',
-          whyWrong: 'Amino acids cannot recognize mRNA codons directly; tRNA is the essential physical translator bridging codons to amino acids.',
+          whyWrong: 'The codon selects a tRNA, and whatever that tRNA carries is added.',
         },
         {
           key: 'STOP',
-          label: 'Translation halts immediately because the ribosome rejects any amino acid that doesn’t chemically touch the codon',
+          label: 'Neither: the altered tRNA no longer pairs with UGU, so the ribosome stalls at that codon',
           color: '#ef4444',
-          whyWrong: 'Chapeville & Lipmann’s famous 1962 experiment proved the ribosome only inspects the tRNA anticodon–codon fit — once charged, the wrong amino acid gets incorporated!',
+          whyWrong: 'The anticodon was not changed, so pairing is normal.',
         },
         {
           key: 'DNA-HEL',
-          label: 'DNA helicase steps in to swap Alanine back into Cysteine inside the ribosome',
+          label: 'Cysteine, because the ribosome checks the amino acid against the UGU codon and rejects the altered one',
           color: '#f59e0b',
-          whyWrong: 'DNA helicase unwinds DNA in the nucleus; aminoacyl-tRNA synthetases are the enzymes responsible for charging each tRNA accurately beforehand.',
+          whyWrong: 'The ribosome checks codon–anticodon pairing, not the attached amino acid.',
         },
       ],
       answerKey: 'ALA',
@@ -782,7 +782,7 @@ const ep6: ChapterEpisode<CentralDogmaActors> = {
 
     await c.experiment({
       title: 'Diagnose Folding & a Single-Letter Point Mutation',
-      instruction: 'Compare State 0 (unfolded chain) and State 1 (point mutation GAG → GUG: Glu → Val misfold), then restore State 2 (native functional fold) to rescue the binding pocket.',
+      instruction: 'One letter can change how a whole protein behaves. Can you get the binding pocket working again, and say what broke it?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Functional 3D Fold',
       sliders: [
@@ -838,30 +838,30 @@ const ep6: ChapterEpisode<CentralDogmaActors> = {
       options: [
         {
           key: 'FLOW',
-          label: 'DNA → mRNA → Protein: the single base change alters one codon, replacing a polar amino acid with a sticky hydrophobic patch that reshapes 3D protein assembly',
+          label: 'One altered codon places a sticky amino acid on the surface of haemoglobin, so the molecules clump into fibres',
           color: BASE_COLORS.C,
         },
         {
           key: 'REVERSE',
-          label: 'Protein → RNA → DNA: sickled red blood cells rewrite the patient’s DNA when oxygen drops',
+          label: 'The changed base kinks the DNA double helix, and that distortion bends the cell containing it',
           color: BASE_COLORS.G,
-          whyWrong: 'Genetic information flows from DNA → RNA → Protein; misshapen proteins cannot rewrite nuclear genes.',
+          whyWrong: 'Mature red cells have no nucleus. Their shape is changed by haemoglobin fibres.',
         },
         {
           key: 'NO-TRANS',
-          label: 'The GUG codon stops RNA Polymerase completely so zero hemoglobin is ever made',
+          label: 'The changed codon acts as a stop signal, so a shortened haemoglobin leaves the cell without support',
           color: '#64748b',
-          whyWrong: 'GUG is a valid Valine codon, not a STOP signal — full-length hemoglobin is still made, just with one sticky surface amino acid.',
+          whyWrong: 'GUG codes for valine, not stop. A full-length but sticky protein is made.',
         },
         {
           key: 'SILENT',
-          label: 'A single-letter DNA change is always harmless because proteins fold into the same shape regardless of sequence',
+          label: 'The letter change alters a membrane gene, which changes the cell’s shape without altering haemoglobin',
           color: '#ef4444',
-          whyWrong: 'While some substitutions are silent or conservative, swapping a charged surface residue (Glu) for a hydrophobic one (Val) can dramatically alter 3D folding and protein–protein interactions.',
+          whyWrong: 'The sickle mutation is in a haemoglobin gene, and its effect runs through that protein.',
         },
       ],
       answerKey: 'FLOW',
-      explanation: 'Sequence determines 3D structure, and 3D structure determines function — the entire Central Dogma connects a 1-letter DNA edit directly to organism-level physiology.',
+      explanation: 'Sequence determines 3D structure, and 3D structure determines function — the entire Central Dogma connects a 1-letter DNA edit directly to organism-level physiology. A polar amino acid is replaced by a hydrophobic one.',
       closingFact: 'You just completed Biology Tier 1: From DNA to Protein! Explore CRISPR-Cas9 next to see how scientists treat this exact sickle-cell mutation.',
     });
 

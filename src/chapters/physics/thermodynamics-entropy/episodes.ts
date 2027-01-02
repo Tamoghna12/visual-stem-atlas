@@ -30,7 +30,7 @@ const ep1: ChapterEpisode<ThermoActors> = {
       'Prediction: When we lift the central divider separating gas (left) from vacuum (right), why does the gas spread evenly across both halves?',
       [
         { key: 'MICROSTATES', label: 'Overwhelming probability — there are exponentially more ways (Ω) for particles to arrange evenly than all in one half', color: '#6366f1' },
-        { key: 'REPEL', label: 'A mysterious anti-gravity force pushes gas molecules away from the left wall', color: '#64748b' },
+        { key: 'REPEL', label: 'The molecules repel one another, so they push each other into the empty side', color: '#64748b' },
       ],
       'MICROSTATES',
       'Spot on! With even 28 particles, the odds of all 28 randomly returning to the left half are 1 in 2²⁸ (~268 million)!',
@@ -39,7 +39,7 @@ const ep1: ChapterEpisode<ThermoActors> = {
 
     await c.experiment({
       title: 'Lift the Partition & Measure Microstate Growth (Ω)',
-      instruction: 'First inspect the sealed low-entropy state (0% open), then slide the divider completely open (>90%) to maximize accessible microstates Ω and entropy S = k_B ln Ω.',
+      instruction: 'Why don\'t the particles ever crowd back into one half on their own? Open the divider and watch the count.',
       requireFailureExploration: true,
       commitLabel: 'Lock Maximum Entropy',
       sliders: [
@@ -81,30 +81,30 @@ const ep1: ChapterEpisode<ThermoActors> = {
       options: [
         {
           key: 'UNIVERSE-UP',
-          label: 'The freezer pumps heat into the kitchen, raising the surrounding room’s entropy MORE than the ice’s entropy decreased — so total ΔS_universe > 0',
+          label: 'The kitchen gains more entropy than the water loses as it freezes',
           color: '#6366f1',
         },
         {
           key: 'ICE-HIGHER',
-          label: 'Solid ice actually has higher entropy than liquid water because crystals are rigid',
+          label: 'An ice crystal has as many microstates as liquid water, so entropy does not change',
           color: '#64748b',
-          whyWrong: 'Rigid ice crystals have far fewer molecular microstates (lower entropy) than flowing liquid water.',
+          whyWrong: 'Liquid water has many more accessible arrangements than ice.',
         },
         {
           key: 'ONLY-GASES',
-          label: 'The Second Law only applies to ideal gases, never to liquids or solids',
+          label: 'The water’s entropy drop is made up later, when the ice melts again',
           color: '#f59e0b',
-          whyWrong: 'The Second Law applies universally to every isolated system in physics, chemistry, and biology.',
+          whyWrong: 'The balance is paid at once, by the heat released into the room.',
         },
         {
           key: 'NO-ENERGY',
-          label: 'Freezing water absorbs heat from the room instead of releasing it',
+          label: 'The Second Law covers only spontaneous changes, so a powered freezer is exempt from it',
           color: '#ef4444',
-          whyWrong: 'Freezing is exothermic — heat must be removed from the water and dumped into the warmer kitchen air.',
+          whyWrong: 'Counting the freezer and the room, total entropy still rises.',
         },
       ],
       answerKey: 'UNIVERSE-UP',
-      explanation: 'Local entropy can decrease anytime (building ice crystals, DNA, or cities) as long as the surrounding environment’s entropy increases by an even larger amount!',
+      explanation: 'Local entropy can decrease anytime (building ice crystals, DNA, or cities) as long as the surrounding environment’s entropy increases by an even larger amount! So total entropy still rises.',
       closingFact: 'Living cells are not entropy violations — they stay ordered by eating low-entropy fuel and exporting higher-entropy heat and CO₂.',
     });
     c.offerNext('Next: PV Diagrams & Heat Engines →');
@@ -159,7 +159,7 @@ const ep2: ChapterEpisode<ThermoActors> = {
 
     await c.experiment({
       title: 'Maximize Net Work Area Inside the PV Loop',
-      instruction: 'First inspect a weak low-heat / low-compression cycle (tiny enclosed PV area), then dial Compression (>60%) and Heat Input (>70%) to enclose a massive high-work loop!',
+      instruction: 'Which two changes make the loop on the pressure–volume plot enclose the most work?',
       requireFailureExploration: true,
       commitLabel: 'Measure Cycle Work Output',
       sliders: [
@@ -297,7 +297,7 @@ const ep3: ChapterEpisode<ThermoActors> = {
 
     await c.experiment({
       title: 'Engineer a High-Efficiency Turbine Above 60% Carnot Ceiling',
-      instruction: 'First test a narrow temperature gap (T_h ≈ T_c → stalled flywheel!), then widen the Kelvin ratio (raise T_h high and keep T_c near ambient ~300 K) to exceed 60% Carnot efficiency.',
+      instruction: 'How efficient can a perfect engine be? Find what it takes to beat 60%, and why 100% is out of reach.',
       requireFailureExploration: true,
       commitLabel: 'Lock Turbine Operating Point',
       sliders: [
@@ -366,14 +366,14 @@ const ep3: ChapterEpisode<ThermoActors> = {
       options: [
         {
           key: 'SECOND-LAW',
-          label: 'The Second Law of Thermodynamics (Kelvin-Planck statement) — no cyclic engine can convert heat from a SINGLE temperature reservoir 100% into work without rejecting waste heat to a colder sink',
+          label: 'The Second Law: a cycle cannot take heat from a single temperature and turn all of it into work',
           color: '#ef4444',
         },
         {
           key: 'FIRST-LAW',
-          label: 'The First Law of Thermodynamics — ocean water contains zero thermal energy',
+          label: 'The Zeroth Law — heat cannot leave water that is at the same temperature throughout',
           color: '#64748b',
-          whyWrong: 'Oceans hold enormous thermal energy! The ship does NOT violate conservation of energy (First Law) — it violates the Second Law (entropy).',
+          whyWrong: 'The law that forbids work from a single reservoir is the Second Law.',
         },
         {
           key: 'FRICTION',
@@ -383,13 +383,13 @@ const ep3: ChapterEpisode<ThermoActors> = {
         },
         {
           key: 'GRAVITY',
-          label: 'Newton’s law of gravitation prevents water from cooling down at sea level',
+          label: 'The First Law — the ship would create energy, since it does work without burning fuel',
           color: '#0ea5e9',
-          whyWrong: 'Gravity does not forbid cooling water; the Second Law of Thermodynamics (ΔS_universe ≥ 0, non-decrease of entropy) forbids turning disordered heat from one temperature purely into ordered work.',
+          whyWrong: 'It would take energy from the ocean, so energy is still conserved.',
         },
       ],
       answerKey: 'SECOND-LAW',
-      explanation: 'That imaginary device is called a "Perpetual Motion Machine of the Second Kind": it conserves energy, yet decreases the universe’s total entropy!',
+      explanation: 'That imaginary device is called a "Perpetual Motion Machine of the Second Kind": it conserves energy, yet decreases the universe’s total entropy! This is the Kelvin-Planck statement: some heat must go to a colder sink.',
       closingFact: 'Ocean Thermal Energy Conversion (OTEC) DOES work — by pumping 4°C deep-sea water up as a cold sink beside 28°C surface water (η_max ≈ 8%)!',
     });
     c.offerNext('Next: Heat Pumps & Refrigerators →');
@@ -423,7 +423,7 @@ const ep4: ChapterEpisode<ThermoActors> = {
 
     await c.experiment({
       title: 'Optimize Heat Pump Coefficient of Performance (COP)',
-      instruction: 'First test a deep freeze (−18°C outside, 28°C inside — low COP), then dial mild outdoor air (≥2°C) and efficient indoor thermostat (20–22°C) to push COP above 4.0 (400% heating efficiency)!',
+      instruction: 'How can a heater deliver more heat than the electricity it uses? Find when it does that well and when it struggles.',
       requireFailureExploration: true,
       commitLabel: 'Verify Heat Pump COP',
       sliders: [
@@ -483,7 +483,7 @@ const ep4: ChapterEpisode<ThermoActors> = {
       options: [
         {
           key: 'WARMER',
-          label: 'The room gets WARMER — the fridge dumps all the heat it removed PLUS its own electrical compressor work (Q_h = Q_c + W) straight back into the same room',
+          label: 'WARMER, because the electrical energy that drives the motor also ends up as heat in the room',
           color: '#f97316',
         },
         {
@@ -500,13 +500,13 @@ const ep4: ChapterEpisode<ThermoActors> = {
         },
         {
           key: 'FREEZES',
-          label: 'The room drops to 0°C as long as the thermostat is set to maximum',
+          label: 'The room ends up cooler, because the heat taken out is stored inside the fridge’s coils',
           color: '#6366f1',
-          whyWrong: 'An air conditioner only cools a room because its hot condenser coils sit OUTSIDE the window; a fridge dumps heat INSIDE the room.',
+          whyWrong: 'The coils release that heat straight back into the room.',
         },
       ],
       answerKey: 'WARMER',
-      explanation: 'By the First Law, the wall outlet feeds electrical power W into the sealed room — so leaving the fridge open turns it into an expensive room heater!',
+      explanation: 'By the First Law, the wall outlet feeds electrical power W into the sealed room — so leaving the fridge open turns it into an expensive room heater! The coils release the heat removed plus that work: Q_h = Q_c + W.',
       closingFact: 'You just completed Physics Tier 4: Thermodynamics, Heat Engines & Entropy!',
     });
 

@@ -1,3 +1,4 @@
+import type { Source } from '../registry/sources';
 import type * as THREE from 'three';
 import type { ChapterEpisode, ChapterModule, ChoiceOption, LegendItem } from '../chapters/types';
 import {
@@ -88,6 +89,7 @@ export class HudController implements DirectorHudBridge {
   public onStateToggle?: () => void;
   public onReplay?: () => void;
   public onNext?: () => void;
+  public onExploreQuestion?: (question: string) => void;
   public onGoHome?: () => void;
   public onResetView?: () => void;
   public onStepBack?: () => void;
@@ -110,6 +112,10 @@ export class HudController implements DirectorHudBridge {
     this.soundBtn.addEventListener('click', () => this.onToggleSound?.());
     this.againBtn.addEventListener('click', () => this.onReplay?.());
     this.nextBtn.addEventListener('click', () => this.onNext?.());
+    document.getElementById('openQuestionBtn')?.addEventListener('click', () => {
+      const text = document.getElementById('openQuestionText')?.textContent;
+      if (text) this.onExploreQuestion?.(text);
+    });
     this.resetViewBtn.addEventListener('click', () => {
       this.setToolsOpen(false);
       this.onResetView?.();
@@ -667,8 +673,29 @@ export class HudController implements DirectorHudBridge {
     this.choicesEl.classList.add('off');
   }
 
-  public showOffer(label: string): void {
+  public showOffer(label: string, openQuestion?: string, sources: readonly Source[] = []): void {
     this.nextBtn.textContent = label;
+    const details = document.getElementById('lessonSources');
+    if (details) {
+      details.hidden = sources.length === 0;
+      document.getElementById('lessonSourcesList')!.replaceChildren(
+        ...sources.map((source) => {
+          const link = document.createElement('a');
+          link.href = source.url;
+          link.textContent = source.label;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          const item = document.createElement('li');
+          item.append(link);
+          return item;
+        }),
+      );
+    }
+    const box = document.getElementById('openQuestion');
+    if (box) {
+      box.hidden = !openQuestion;
+      document.getElementById('openQuestionText')!.textContent = openQuestion ?? '';
+    }
     this.offerRow.classList.remove('off');
   }
 

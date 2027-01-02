@@ -30,7 +30,7 @@ const ep1: ChapterEpisode<LinearModelsActors> = {
       'Prediction: Why does Ordinary Least Squares minimize the SUM OF SQUARED residuals (yᵢ − ŷᵢ)² instead of simple residuals (yᵢ − ŷᵢ)?',
       [
         { key: 'CANCEL', label: 'Unsquared + and − residuals cancel to zero—and squaring penalizes big outliers smoothly', color: '#10b981' },
-        { key: 'FAST', label: 'Only because computers cannot subtract negative numbers', color: '#64748b' },
+        { key: 'FAST', label: 'Because squaring gives the same line as absolute values but is quicker to compute', color: '#64748b' },
       ],
       'CANCEL',
       'Spot on! Squaring stops positive and negative errors from canceling, creates a smooth convex bowl with one unique minimum, and heavily penalizes large misses.',
@@ -39,7 +39,7 @@ const ep1: ChapterEpisode<LinearModelsActors> = {
 
     await c.experiment({
       title: 'Minimize the Residual Spring Energy (SSE ≤ 0.42)',
-      instruction: 'First inspect the stretched red springs at slope = 0.0, then tilt the slope and raise the intercept until every spring turns emerald and the SSE bar collapses!',
+      instruction: 'Every data point tugs on the line with a spring. Where does the line come to rest?',
       requireFailureExploration: true,
       commitLabel: 'Lock Least-Squares Fit',
       sliders: [
@@ -98,20 +98,20 @@ const ep1: ChapterEpisode<LinearModelsActors> = {
       options: [
         {
           key: 'SAME',
-          label: 'β₁ equals the exact difference in group means, and its p-value equals 0.012',
+          label: 'β₁ is exactly the difference between the two group means, and its p-value is the same, 0.012',
           color: '#10b981',
         },
         {
           key: 'DIFFERENT',
-          label: 'Completely different—regression cannot analyze categorical groups',
+          label: 'The slope equals the difference in means, but its p-value is larger than the t-test’s',
           color: '#ef4444',
-          whyWrong: 'Dummy-coding groups as 0 and 1 makes the linear model mathematically identical to Student’s two-sample t-test!',
+          whyWrong: 'It is identical to the equal-variance t-test.',
         },
         {
           key: 'DOUBLED',
-          label: 'The p-value doubles because regression estimates two parameters',
+          label: 'The slope is half the difference in means, with the same p-value',
           color: '#64748b',
-          whyWrong: 'Student’s t-test also estimates two group means—degrees of freedom (n − 2) and p-value are identical.',
+          whyWrong: 'With 0/1 coding the slope is the whole difference.',
         },
       ],
       answerKey: 'SAME',
@@ -145,7 +145,7 @@ const ep2: ChapterEpisode<LinearModelsActors> = {
 
     await c.experiment({
       title: 'Separate Signal From Noise Until F ≥ 6.0',
-      instruction: 'First inspect overlapping noisy clouds (F < 2, indistinguishable from noise). Then increase group separation or reduce within-group variability until the F-ratio tower snaps emerald (F ≥ 6.0)!',
+      instruction: 'When is a difference between groups more than noise? Push the F-ratio to at least 6.',
       requireFailureExploration: true,
       commitLabel: 'Confirm Clear Group Signal',
       sliders: [
@@ -204,14 +204,14 @@ const ep2: ChapterEpisode<LinearModelsActors> = {
       options: [
         {
           key: 'FAMILYWISE',
-          label: '10 unadjusted tests inflate the chance of at least one false positive (up to ~29% for 5 correlated groups, and ~40% = 1 − 0.95¹⁰ for 10 independent tests)',
+          label: '10 unadjusted tests raise the chance of at least one false positive',
           color: '#10b981',
         },
         {
           key: 'NO-MEANS',
-          label: 't-tests cannot compute the mean of a group',
+          label: 'Ten t-tests would be too strict and miss differences that are real',
           color: '#64748b',
-          whyWrong: 't-tests compute means perfectly; the problem is testing too many pairs without controlling the family-wise error rate.',
+          whyWrong: 'Unadjusted tests err in the liberal direction.',
         },
         {
           key: 'EXACT-5',
@@ -221,7 +221,7 @@ const ep2: ChapterEpisode<LinearModelsActors> = {
         },
       ],
       answerKey: 'FAMILYWISE',
-      explanation: 'ANOVA tests the global null once, and Tukey HSD adjusts all pairwise comparisons so your family-wise Type I error stays locked at 5%.',
+      explanation: 'ANOVA tests the global null once, and Tukey HSD adjusts all pairwise comparisons so your family-wise Type I error stays locked at 5%. That chance is about 29% for 5 groups, and about 40% (1 − 0.95¹⁰) for 10 independent tests.',
       closingFact: 'Fun check: F for two groups equals t² exactly—confirming again that ANOVA and t-tests share the same linear model core.',
     });
     c.offerNext('Next: Pseudoreplication & Mixed-Effects Models →');
@@ -253,7 +253,7 @@ const ep3: ChapterEpisode<LinearModelsActors> = {
       'Prediction: You measure 10 neurons from each of 3 Control and 3 Treated mice (60 neurons total). Because mice differ from each other (ICC = 0.55), what happens to your false-positive rate if you pool all 60 neurons in a regular t-test?',
       [
         { key: 'EXPLODES', label: 'It explodes past 30–40% false positives because cells in the same mouse are NOT independent!', color: '#ef4444' },
-        { key: 'IMPROVES', label: 'It drops below 1% because 60 neurons gives huge statistical power', color: '#64748b' },
+        { key: 'IMPROVES', label: 'It stays at 5%, because the t-test already allows for the number of mice', color: '#64748b' },
       ],
       'EXPLODES',
       'Exactly right! Pooling nested cells tricks the t-test into thinking you ran 60 independent mice instead of 6!',
@@ -262,7 +262,7 @@ const ep3: ChapterEpisode<LinearModelsActors> = {
 
     await c.experiment({
       title: 'Fix Pseudoreplication With a Random Intercept per Mouse',
-      instruction: 'First observe the tall red False-Positive tower with naive pooling (Mixed Model = 0) as ICC rises. Then switch Random Intercept ON (Mixed Model = 1) to lock Type I error safely at 5% (emerald)!',
+      instruction: 'Many cells from few mice can fool you. Can you get the false-positive rate back to 5%?',
       requireFailureExploration: true,
       commitLabel: 'Lock Hierarchical Model',
       sliders: [
@@ -321,7 +321,7 @@ const ep3: ChapterEpisode<LinearModelsActors> = {
       options: [
         {
           key: 'N2',
-          label: 'n = 2 mice per group (genotype was applied to the mouse, not independently to each spine)',
+          label: 'n = 2 per group, since genotype was assigned per mouse',
           color: '#10b981',
         },
         {
@@ -368,7 +368,7 @@ const ep4: ChapterEpisode<LinearModelsActors> = {
 
     await c.experiment({
       title: 'Separate the Lab Batches & Reveal the True Positive Slope',
-      instruction: 'First inspect Batch Separation = 0 and Batch Adjustment = 0 (naive downward red line). Then pull the batches apart (Batch Separation ≥ 0.7) and toggle Batch Adjustment = 1!',
+      instruction: 'A trend can reverse once you see the groups. Make that happen, then recover the true direction.',
       requireFailureExploration: true,
       commitLabel: 'Lock Batch-Adjusted Model',
       sliders: [
@@ -427,7 +427,7 @@ const ep4: ChapterEpisode<LinearModelsActors> = {
       options: [
         {
           key: 'CONFOUNDED',
-          label: 'Treatment is 100% confounded with Batch—no statistical model can separate drug effect from Monday-vs-Friday drift',
+          label: 'Drug and day are fully confounded, so no model can separate them',
           color: '#10b981',
         },
         {
@@ -438,9 +438,9 @@ const ep4: ChapterEpisode<LinearModelsActors> = {
         },
         {
           key: 'SIZE-ONLY',
-          label: 'It only fails if the total number of samples is odd',
+          label: 'It is acceptable if both days use the same reagents and the same operator',
           color: '#64748b',
-          whyWrong: 'Even with 1,000 samples, complete batch confounding makes true causal inference mathematically impossible.',
+          whyWrong: 'Other day effects remain, and nothing can separate them from treatment.',
         },
       ],
       answerKey: 'CONFOUNDED',

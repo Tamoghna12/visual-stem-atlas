@@ -1,3 +1,4 @@
+import { renderHomeReview } from './homeReview';
 import type { ChapterModule, LandingControlSpec } from '../chapters/types';
 import { BASE_COLORS, type BaseLetter } from '../chapters/biology/central-dogma/biology';
 import type { ProgressTracker } from '../core/progress';
@@ -467,6 +468,7 @@ export class Landing {
   }
 
   public refreshProgress(): void {
+    this.renderReview();
     if (!this.activeChapter) return;
     const ch = this.activeChapter;
     document.querySelectorAll<HTMLElement>('#epGrid .ep-card').forEach((card, i) => {
@@ -686,6 +688,12 @@ export class Landing {
     this.panel.style.setProperty('--pc', '#0e7490');
     this.panel.classList.add('is-home');
     this.panel.scrollTop = 0;
+    this.renderReview();
+  }
+
+  private renderReview(): void {
+    const root = document.getElementById('homeReview');
+    if (root) renderHomeReview(root, this.progress, this.onOpenChapterEpisode);
   }
 
   public showReferenceView(view: Exclude<Route, 'home'>): void {
