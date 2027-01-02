@@ -52,7 +52,10 @@ export class CameraRig {
   public drift = false;
   /** Ignore a shot's side margins, for stages where nothing sits beside the model. */
   public centred = false;
+  /** Fraction of the width to move the picture left, to clear a panel on the right. */
+  public shiftX = 0;
   private idle = 0;
+  private appliedShift = 0;
   public onOrbitChange?: (isModified: boolean) => void;
 
   constructor(camera: THREE.PerspectiveCamera) {
@@ -103,16 +106,16 @@ export class CameraRig {
     return hi;
   }
 
-  private applyCameraViewOffset(bottomFrac: number): void {
+  private applyCameraViewOffset(bottomFrac: number, shiftX = this.shiftX): void {
     const shift = Math.max(0, bottomFrac - 0.08) * 0.52;
-    if (shift < 0.005) {
+    if (shift < 0.005 && !shiftX) {
       this.cam.clearViewOffset();
       return;
     }
     const vh = 1000;
     const vw = Math.max(300, Math.round(vh * this.cam.aspect));
     const offsetY = Math.round(vh * shift);
-    this.cam.setViewOffset(vw, vh, 0, offsetY, vw, vh);
+    this.cam.setViewOffset(vw, vh, Math.round(vw * shiftX), offsetY, vw, vh);
   }
 
   private resolve(def: ShotDefinition): ResolvedShot {
@@ -128,7 +131,7 @@ export class CameraRig {
 
     // Reserve actual bottom HUD dock fraction (NDC spans [-1, +1] = height 2.0)
     const activeBottomFrac = this.insetBottomTo;
-    this.applyCameraViewOffset(activeBottomFrac);
+    this.applyCameraViewOffset(activeBottomFrac, 0);
     const ndcBottomMin = activeBottomFrac > 0.02 ? Math.min(1.16, activeBottomFrac * 2 + 0.08) : 0;
 
     const margin: Required<ShotMargin> = {
@@ -227,6 +230,10 @@ export class CameraRig {
   }
 
   public update(dt: number): void {
+    if (this.shiftX !== this.appliedShift) {
+      this.appliedShift = this.shiftX;
+      this.applyCameraViewOffset(this.insetBottom);
+    }
     if (this.t < 1 && this.to && this.from) {
       this.t = Math.min(1, this.t + dt / this.dur);
       const k = smootherstep(this.t);

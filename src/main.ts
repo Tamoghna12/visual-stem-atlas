@@ -417,6 +417,7 @@ class PlatformApp {
   }
 
   private transitionMode(next: AppMode): void {
+    this.rig.shiftX = 0;
     if (next !== 'map') this.unmountMap();
     if (next !== 'spark') this.sparkHud.hide();
     if (next !== 'debug-ai') this.debugAiHud.hide();

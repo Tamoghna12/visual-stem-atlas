@@ -36,7 +36,8 @@ const TRANSIT_IONS = 3;
 export class NeuronStage {
   public readonly root = new THREE.Group();
   public readonly state: ChannelState = { naPore: 0, naPlug: 0, naPass: 0, kPore: 0, kPass: 0 };
-  public readonly crowd: Record<'naOut' | 'naIn' | 'kOut' | 'kIn', THREE.Mesh[]> = { naOut: [], naIn: [], kOut: [], kIn: [] };
+  /** Where each crowd ion sits; the two instanced meshes are drawn from these. */
+  public readonly crowd: Record<'naOut' | 'naIn' | 'kOut' | 'kIn', THREE.Object3D[]> = { naOut: [], naIn: [], kOut: [], kIn: [] };
   public readonly transit: Record<'na' | 'k', THREE.Mesh[]> = { na: [], k: [] };
 
   private membraneGroup = new THREE.Group();
@@ -54,6 +55,7 @@ export class NeuronStage {
   private myelinOn = true;
   private clock = 0;
   private still: boolean;
+  private swarms: { mesh: THREE.InstancedMesh; ions: THREE.Object3D[] }[] = [];
 
   // Free play: the channels follow the model's gates, not the drawn phase.
   private gates: ChannelState | null = null;
@@ -98,23 +100,32 @@ export class NeuronStage {
     const many = narrow ? 18 : 30;
     const few = narrow ? 4 : 6;
     let seed = 0;
-    const scatter = (list: THREE.Mesh[], material: THREE.Material, count: number, side: 1 | -1) => {
+    const scatter = (list: THREE.Object3D[], count: number, side: 1 | -1) => {
       for (let i = 0; i < count; i++) {
         seed++;
         // Irrational steps spread the ions evenly without a visible grid.
         const u = (seed * 0.618034) % 1;
         const v = (seed * 0.414214) % 1;
-        const ion = new THREE.Mesh(geometry, material);
+        const ion = new THREE.Object3D();
         ion.userData = { x: -1.28 + u * 2.56, y: side * (0.27 + v * 0.36), z: -0.46 + ((seed * 0.732051) % 1) * 0.56, seed };
         ion.position.set(ion.userData.x, ion.userData.y, ion.userData.z);
         list.push(ion);
-        this.membraneGroup.add(ion);
       }
     };
-    scatter(this.crowd.naOut, sodium, many, 1);
-    scatter(this.crowd.kOut, potassium, few, 1);
-    scatter(this.crowd.kIn, potassium, many, -1);
-    scatter(this.crowd.naIn, sodium, few, -1);
+    scatter(this.crowd.naOut, many, 1);
+    scatter(this.crowd.kOut, few, 1);
+    scatter(this.crowd.kIn, many, -1);
+    scatter(this.crowd.naIn, few, -1);
+
+    for (const [ions, material] of [
+      [[...this.crowd.naOut, ...this.crowd.naIn], sodium],
+      [[...this.crowd.kOut, ...this.crowd.kIn], potassium],
+    ] as const) {
+      const mesh = new THREE.InstancedMesh(geometry, material, ions.length);
+      this.swarms.push({ mesh, ions });
+      this.membraneGroup.add(mesh);
+    }
+    this.placeSwarms();
 
     for (let i = 0; i < TRANSIT_IONS; i++) {
       for (const [list, material, x] of [
@@ -127,6 +138,16 @@ export class NeuronStage {
         list.push(ion);
         this.membraneGroup.add(ion);
       }
+    }
+  }
+
+  private placeSwarms(): void {
+    for (const { mesh, ions } of this.swarms) {
+      ions.forEach((ion, i) => {
+        ion.updateMatrix();
+        mesh.setMatrixAt(i, ion.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
     }
   }
 
@@ -201,6 +222,8 @@ export class NeuronStage {
         ion.position.set(x + Math.sin(time * 1.3 + seed) * 0.022, y + Math.sin(time * 1.9 + seed * 2) * 0.018, z);
       }
     }
+
+    this.placeSwarms();
 
     // Single file through an open pore: sodium inward, potassium outward.
     this.naTravel += dt * naPass * 0.8;

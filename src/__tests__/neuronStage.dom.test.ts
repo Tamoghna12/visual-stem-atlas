@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
 import { NeuronStage } from '../chapters/biology/action-potentials/stage';
+import { CameraRig } from '../core/cameraRig';
 
 vi.mock('../kit/stageStudio', async () => {
   const { Group } = await import('three');
@@ -73,4 +75,26 @@ describe('neuron scene', () => {
     run(stage);
     expect(stage.state.naPass + stage.state.kPass).toBe(0);
   });
+});
+
+describe('camera beside a side panel', () => {
+  it('shifts the picture into the clear part of the screen', () => {
+    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.05, 60);
+    const rig = new CameraRig(camera);
+    rig.shiftX = 0.19;
+    rig.shot({ target: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, 1), pts: [new THREE.Vector3(-1, 0, 0), new THREE.Vector3(1, 0, 0)] }, 0);
+    rig.update(0.016);
+    camera.updateMatrixWorld();
+    expect(new THREE.Vector3().project(camera).x).toBeCloseTo(-0.38, 2);
+  });
+});
+
+// Phones cannot afford one draw call per ion.
+it('draws each crowd of ions in one pass', () => {
+  const stage = make();
+  run(stage, 1);
+  const meshes: any[] = [];
+  stage.root.traverse((o: any) => o.isMesh && o.geometry.type === 'SphereGeometry' && o.geometry.parameters.radius === 0.033 && meshes.push(o));
+  expect(meshes.filter((m) => m.isInstancedMesh)).toHaveLength(2);
+  expect(meshes.filter((m) => !m.isInstancedMesh)).toHaveLength(6); // the ions in transit
 });

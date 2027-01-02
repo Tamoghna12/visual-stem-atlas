@@ -112,6 +112,7 @@ export class SandboxHudController {
     this.loadSeq++;
     this.freeOpen = true;
     this.root.classList.add('sbx-free');
+    if (this.activeRig) this.activeRig.shiftX = 0; // free play frames itself
     // Look down on the plane, keeping it clear of the card (right on desktop, bottom on phones).
     this.frameFreePlay();
     this.render(null, initial);
@@ -126,6 +127,10 @@ export class SandboxHudController {
     const ep = chapter.episodes[this.activeEpIdx];
     let probed: ProbedSandboxLab | null = null;
 
+    // The card covers the right of a wide screen, so the scene is framed in what is left.
+    const card = window.innerWidth > 900 ? Math.min(0.5, 490 / window.innerWidth) : 0;
+    if (this.activeRig) this.activeRig.shiftX = card / 2;
+
     if (this.activeActors && this.activeRig && ep) {
       probed = await probeEpisodeLab(ep, this.activeActors, this.activeRig);
       // Re-frame with right-side drawer margin so the 3D scene stays crisp beside the card
@@ -133,7 +138,7 @@ export class SandboxHudController {
         this.activeRig.shot(
           {
             ...probed.shot,
-            margin: { l: 0.08, r: 0.38, t: 0.16, b: 0.14 },
+            margin: card ? { l: card + 0.02, r: card + 0.02, t: 0.16, b: 0.14 } : { l: 0.08, r: 0.08, t: 0.16, b: 0.14 },
           },
           0,
         );

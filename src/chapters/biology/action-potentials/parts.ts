@@ -218,7 +218,9 @@ export function buildAxons(): Axons {
 
   // Layers of wrapping, cut away at the front so they read as layers.
   const myelin = new THREE.Group();
-  const wrap = [mat('#e0b254', { side: THREE.DoubleSide }), mat('#b98a34', { side: THREE.DoubleSide })];
+  // Matte, so that the alternating layers stay readable instead of blooming into one white tube.
+  const matte: THREE.MeshPhysicalMaterialParameters = { side: THREE.DoubleSide, roughness: 0.75, clearcoat: 0, envMapIntensity: 0.25 };
+  const wrap = [mat('#c99a45', matte), mat('#7d5a22', matte)];
   const cut = Math.PI * 0.6;
   const layers = [0.095, 0.12, 0.145];
   for (const x of [-0.75, 0, 0.75]) {
