@@ -34,7 +34,7 @@ const ep1: ChapterEpisode<PcrActors> = {
       'Prediction: As you heat DNA toward boiling, which bonds give way first?',
       [
         { key: 'R', label: 'Inner hydrogen-bond rungs between paired bases', color: '#0ea5e9' },
-        { key: 'B', label: 'Outer covalent sugar-phosphate backbone rails', color: '#6366f1' },
+        { key: 'B', label: 'The sugar-phosphate backbone, because heat snaps the long chains before it parts the pairs', color: '#6366f1' },
       ],
       'R',
       'Good hypothesis — test both low and high temperatures on the thermal block to confirm.',
@@ -44,6 +44,7 @@ const ep1: ChapterEpisode<PcrActors> = {
     await c.caption('Experiment: Explore how temperature affects the helix, then lock in the clean denaturation window.', 2, 4);
 
     await c.experiment({
+      instruction: 'Can you separate the two strands without destroying them? Find what is too cool to work.',
       sliders: [
         {
           id: 'temp',
@@ -104,26 +105,26 @@ const ep1: ChapterEpisode<PcrActors> = {
       options: [
         {
           key: 'A',
-          label: 'G–C pairs form 3 hydrogen bonds (vs. 2 for A–T), raising the melting temperature',
+          label: 'G–C pairs have 3 hydrogen bonds where A–T pairs have 2, so they melt at a higher temperature',
           color: '#0ea5e9',
         },
         {
           key: 'B',
-          label: 'G–C pairs use metallic bonds that never melt at any temperature',
+          label: 'G–C pairs are joined by covalent bonds between the bases, which need more heat to break',
           color: '#64748b',
-          whyWrong: 'All base pairs use hydrogen bonds; G–C simply has 3 H-bonds instead of 2.',
+          whyWrong: 'Base pairs are held by hydrogen bonds and stacking, not covalent bonds.',
         },
         {
           key: 'C',
-          label: 'Higher G–C content destroys Taq polymerase before heating starts',
+          label: 'Taq works more slowly on G–C rich templates, so the strands stay joined for longer',
           color: '#f59e0b',
-          whyWrong: 'GC% changes duplex stability, not Taq enzyme stability prior to cycling.',
+          whyWrong: 'Strand separation at this step is caused by heat. The polymerase is not involved yet.',
         },
         {
           key: 'D',
-          label: 'G–C pairs eliminate the sugar-phosphate backbone so heat escapes',
+          label: 'G–C pairs are bulkier, so the sample takes longer to reach the block temperature',
           color: '#8b5cf6',
-          whyWrong: 'Every DNA nucleotide shares the exact same sugar-phosphate backbone.',
+          whyWrong: 'Heating rate is unaffected. What differs is the stability of the duplex.',
         },
       ],
       answerKey: 'A',
@@ -161,6 +162,7 @@ const ep2: ChapterEpisode<PcrActors> = {
     await c.caption('Experiment: Try BOTH too cold (<45°C) and too hot (>68°C) to see both annealing failure modes before locking in!', 1, 4);
 
     await c.experiment({
+      instruction: 'Primers must stick, but only in the right place. Can you find a temperature that satisfies both?',
       sliders: [
         {
           id: 'temp',
@@ -221,21 +223,21 @@ const ep2: ChapterEpisode<PcrActors> = {
         },
         {
           key: 'L',
-          label: 'Lower the annealing temperature to 35°C so primers stick even harder',
+          label: 'Lower the annealing temperature so the primers bind the target more completely',
           color: '#64748b',
-          whyWrong: 'Cooling further increases nonspecific binding to off-target sites, creating even more junk bands.',
+          whyWrong: 'A lower temperature tolerates mismatches and adds bands.',
         },
         {
           key: 'S',
-          label: 'Skip denaturation completely so DNA stays double-stranded',
+          label: 'Shorten the denaturation step so the template has less chance to open at off-target sites',
           color: '#ef4444',
-          whyWrong: 'Without denaturation, primers cannot access either template strand at all.',
+          whyWrong: 'Extra bands come from primers binding loosely during annealing.',
         },
         {
           key: 'D',
-          label: 'Remove the reverse primer so only one strand binds',
+          label: 'Add more of both primers so the correct sites are filled before the wrong ones',
           color: '#6366f1',
-          whyWrong: 'Removing one primer drops exponential amplification to linear copying rather than fixing specificity.',
+          whyWrong: 'Excess primer usually increases off-target binding.',
         },
       ],
       answerKey: 'R',
@@ -274,6 +276,7 @@ const ep3: ChapterEpisode<PcrActors> = {
     await c.caption('Experiment: Test cold stalling (<60°C) and overheating (>86°C) before locking in Taq’s peak synthesis zone.', 1, 4);
 
     await c.experiment({
+      instruction: 'The polymerase has a favourite temperature. Can you find it, and see what happens either side?',
       sliders: [
         {
           id: 'temp',
@@ -337,26 +340,26 @@ const ep3: ChapterEpisode<PcrActors> = {
       options: [
         {
           key: 'D',
-          label: 'The first 95°C denaturation step permanently unfolds human polymerase, halting amplification',
+          label: 'The first 95°C step permanently unfolds the human enzyme, so no further copies are made',
           color: '#ef4444',
         },
         {
           key: 'F',
-          label: 'Human polymerase copies 3× faster because it evolved in mammals',
+          label: 'It works but more slowly, so a longer extension step at 72°C would recover the full yield',
           color: '#64748b',
-          whyWrong: 'Human enzymes irreversibly denature well below 95°C.',
+          whyWrong: 'It is destroyed at 95°C, not merely slowed.',
         },
         {
           key: 'G',
-          label: 'It still works identically because hydrogen bonds protect enzymes',
+          label: 'It survives the heating because the DNA bound to it protects its folded shape',
           color: '#f59e0b',
-          whyWrong: 'Heat breaks the weak hydrogen bonds holding human polymerase’s 3D active site together.',
+          whyWrong: 'Bound DNA does not protect it from denaturing temperatures.',
         },
         {
           key: 'R',
-          label: 'It produces RNA copies instead of DNA copies',
+          label: 'It cannot extend DNA primers, because human cells only ever start copies from RNA primers',
           color: '#6366f1',
-          whyWrong: 'DNA polymerase synthesizes DNA; the failure here is thermal protein denaturation.',
+          whyWrong: 'Human polymerases can extend a DNA 3′ end. Heat is the problem.',
         },
       ],
       answerKey: 'D',
@@ -419,6 +422,7 @@ const ep4: ChapterEpisode<PcrActors> = {
     await c.caption('Experiment: Suppose a fluorescence detector needs at least 1,000,000 copies (10⁶) to trigger a positive test. Find the minimum cycle range!', 1, 4);
 
     await c.experiment({
+      instruction: 'How many cycles does it take to turn a few copies into millions? Predict the count at 10 cycles before you look.',
       sliders: [
         {
           id: 'cycles',
@@ -464,30 +468,30 @@ const ep4: ChapterEpisode<PcrActors> = {
       options: [
         {
           key: 'A',
-          label: 'Patient A — roughly 1,024× (2¹⁰) more starting viral templates needed 10 fewer doublings',
+          label: 'Patient A, with about 1,000× more starting template, because each extra cycle doubles the DNA',
           color: '#0ea5e9',
         },
         {
           key: 'B',
-          label: 'Patient B — a higher cycle number always means higher viral load',
+          label: 'Patient B, because needing more cycles means more copies were built from the sample',
           color: '#64748b',
-          whyWrong: 'Needing MORE cycles to reach threshold means the sample started with far FEWER copies.',
+          whyWrong: 'A later signal means there were fewer copies at the start.',
         },
         {
           key: 'E',
-          label: 'Both started with the exact same amount; cycle count is random',
+          label: 'Patient A, with about 20× more template, since each of the 10 cycles doubles it',
           color: '#f59e0b',
-          whyWrong: 'Cycle threshold (Ct) is inversely logarithmic with starting template concentration.',
+          whyWrong: 'Doublings multiply: 2¹⁰, not 2 × 10.',
         },
         {
           key: 'T',
-          label: 'Patient A had only 10× more virus because 28 − 18 = 10',
+          label: 'Patient A, with about 10× more template, one for each cycle of head start',
           color: '#8b5cf6',
-          whyWrong: 'Each cycle doubles copies (×2), so 10 cycles equals 2¹⁰ = 1,024×, not 10×!',
+          whyWrong: 'Each cycle doubles, so 10 cycles is a factor of 2¹⁰.',
         },
       ],
       answerKey: 'A',
-      explanation: 'Every 1-cycle difference represents a 2× change in starting DNA, so a 10-cycle lower Ct indicates ~1,024× higher initial viral load.',
+      explanation: 'Every 1-cycle difference represents a 2× change in starting DNA, so a 10-cycle lower Ct indicates ~1,024× higher initial viral load. 10 cycles is 2¹⁰ = 1,024×.',
       closingFact: 'You completed the flagship PCR Lab — explore the sandbox below or continue to your next milestone!',
     });
 

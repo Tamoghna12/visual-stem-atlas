@@ -34,7 +34,7 @@ const ep1: ChapterEpisode<PhysicsActors> = {
 
     await c.experiment({
       title: 'Test S-Wave vs P-Wave Transmission',
-      instruction: 'Drop shear rigidity to 0 (liquid outer core) to watch transverse S-waves get blocked, then restore a solid medium transmitting both.',
+      instruction: 'Which kind of seismic wave can cross a liquid? Use that to work out what Earth\'s outer core must be.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Solid Transmission',
       sliders: [
@@ -72,26 +72,26 @@ const ep1: ChapterEpisode<PhysicsActors> = {
       options: [
         {
           key: 'S',
-          label: 'Liquids resist compression (P-waves) but lack shear rigidity to restore sideways S-wave motion',
+          label: 'Liquids cannot resist shearing, so sideways S-waves cannot travel through them',
           color: '#6366f1',
         },
         {
           key: 'L',
-          label: 'S-waves are made of light and get blocked by dark rock',
+          label: 'Flow in the liquid core scrambles the S-wave’s direction until it averages to zero',
           color: '#64748b',
-          whyWrong: 'Both P- and S-waves are mechanical vibrations of Earth, not electromagnetic light.',
+          whyWrong: 'The flow is far too slow to matter.',
         },
         {
           key: 'T',
-          label: 'Earth’s outer core has zero atoms to carry sideways waves',
+          label: 'The outer core is so dense that it absorbs sideways waves completely',
           color: '#f59e0b',
-          whyWrong: 'The outer core is dense liquid iron-nickel — packed with atoms, just without shear stiffness.',
+          whyWrong: 'The solid inner core is denser still and can carry S-waves.',
         },
         {
           key: 'P',
-          label: 'P-waves carry matter permanently from the fault to the far side of Earth',
+          label: 'S-waves slow so much in the liquid that they arrive too late to be recorded',
           color: '#14b8a6',
-          whyWrong: 'Waves transfer energy, not permanent bulk transport of matter across the planet.',
+          whyWrong: 'They cannot travel through a liquid at all.',
         },
       ],
       answerKey: 'S',
@@ -139,6 +139,7 @@ const ep2: ChapterEpisode<PhysicsActors> = {
     await c.caption('Experiment: Tune both Amplitude and Frequency to build a high-energy, short-wavelength pulse.', 0, 3);
 
     await c.experiment({
+      instruction: 'Which control changes how strong the wave is, and which changes how often it arrives?',
       sliders: [
         {
           id: 'amp',
@@ -281,6 +282,7 @@ const ep3: ChapterEpisode<PhysicsActors> = {
     );
 
     await c.experiment({
+      instruction: 'Can you add a second wave and get silence?',
       sliders: [
         {
           id: 'phase',
@@ -328,10 +330,10 @@ const ep3: ChapterEpisode<PhysicsActors> = {
       scenario: 'Active Noise-Canceling Headphones Debug',
       prompt: 'An engineer’s headphone firmware has a tiny processing delay that accidentally outputs the anti-wave at Δφ = 0° instead of 180° for 500 Hz engine hum. What does the passenger hear?',
       options: [
-        { key: 'L', label: 'The engine hum gets noticeably LOUDER (constructive interference doubles amplitude)', color: '#ef4444' },
-        { key: 'S', label: 'Total silence because any two waves cancel', color: '#64748b', whyWrong: 'Waves only cancel near 180° out of phase; 0° reinforces the noise.' },
+        { key: 'L', label: 'The hum gets LOUDER, because the two waves now add together', color: '#ef4444' },
+        { key: 'S', label: 'Total silence, because an anti-wave cancels the original whatever small delay it has', color: '#64748b', whyWrong: 'With a phase difference of zero the waves reinforce everywhere.' },
         { key: 'P', label: 'The pitch shifts upward to 1,000 Hz', color: '#f59e0b', whyWrong: 'Superposition of identical frequencies keeps the same 500 Hz frequency.' },
-        { key: 'N', label: 'No change at all because sound waves ignore each other', color: '#14b8a6', whyWrong: 'Sound waves linearly superpose in air at the eardrum.' },
+        { key: 'N', label: 'No change, because the delayed wave only overlaps the hum for part of each cycle', color: '#14b8a6', whyWrong: 'The two waves overlap continuously.' },
       ],
       answerKey: 'L',
       explanation: 'That is why ANC microphones and DSP chips must respond in microseconds — phase error turns silence into amplification!',
@@ -362,6 +364,7 @@ const ep4: ChapterEpisode<PhysicsActors> = {
     await c.wait(2.1);
 
     await c.experiment({
+      instruction: 'How does the light\'s path change as the second material gets optically denser?',
       sliders: [
         {
           id: 'n2',
@@ -407,13 +410,13 @@ const ep4: ChapterEpisode<PhysicsActors> = {
       scenario: 'Fiber-Optic Cable Design',
       prompt: 'Light inside a glass fiber core (n = 1.50) hits the outer cladding boundary at a shallow angle. To trap light via total internal reflection, what must the cladding index n_clad be?',
       options: [
-        { key: 'L', label: 'Lower than the core (e.g. n_clad ≈ 1.46) so light bends away from normal and reflects back inside', color: '#ef4444' },
+        { key: 'L', label: 'Lower than the core, so light can be totally reflected back', color: '#ef4444' },
         { key: 'H', label: 'Higher than the core (e.g. n_clad ≈ 2.40) so light bends into the cladding', color: '#64748b', whyWrong: 'A higher-index cladding pulls rays OUT of the core instead of trapping them.' },
         { key: 'E', label: 'Identical to the core (n_clad = 1.50)', color: '#f59e0b', whyWrong: 'Matching indices eliminates the optical boundary so light leaks straight out.' },
-        { key: 'Z', label: 'Zero (n_clad = 0)', color: '#6366f1', whyWrong: 'Refractive index n = c/v cannot be less than 1.0 in standard dielectric materials.' },
+        { key: 'Z', label: 'Any value, since total internal reflection depends only on how shallow the angle is', color: '#6366f1', whyWrong: 'It also requires the outer index to be lower than the core’s.' },
       ],
       answerKey: 'L',
-      explanation: 'Total internal reflection only occurs when light tries to enter a FASTER (lower-n) medium past the critical angle.',
+      explanation: 'Total internal reflection only occurs when light tries to enter a FASTER (lower-n) medium past the critical angle. A typical value is 1.46 against a core of 1.50.',
       closingFact: 'The same Snell’s Law traps sparkle inside diamonds and carries internet traffic under oceans.',
     });
 

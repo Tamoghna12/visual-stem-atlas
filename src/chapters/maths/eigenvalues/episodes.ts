@@ -47,6 +47,7 @@ const ep1: ChapterEpisode<EigenActors> = {
     );
 
     await c.experiment({
+      instruction: 'Most arrows get knocked off their line. Can you find one that stays on it?',
       sliders: [
         {
           id: 'theta',
@@ -100,26 +101,26 @@ const ep1: ChapterEpisode<EigenActors> = {
       options: [
         {
           key: 'M',
-          label: 'The building’s natural vibration modes (sway shapes that oscillate cleanly along fixed axes without twisting)',
+          label: 'The building’s natural sway shapes, which move along fixed axes',
           color: '#10b981',
         },
         {
           key: 'W',
-          label: 'The total weight of concrete in kilograms',
+          label: 'The frequencies at which the building sways, one for each floor',
           color: '#64748b',
-          whyWrong: 'Weight is a single scalar mass, not directional invariant modes of a matrix.',
+          whyWrong: 'Frequencies come from eigenvalues. Eigenvectors are the shapes.',
         },
         {
           key: 'Z',
-          label: 'Directions where wind cannot push the building',
+          label: 'The points on the frame that feel no stress during an earthquake',
           color: '#f59e0b',
-          whyWrong: 'Wind pushes along any direction; eigenvectors tell engineers the resonant sway modes to damp.',
+          whyWrong: 'Eigenvectors describe the shape of the whole structure.',
         },
         {
           key: 'C',
-          label: 'Random coordinates that change every second',
+          label: 'The directions in which the building is stiffest and therefore never moves',
           color: '#ef4444',
-          whyWrong: 'Eigenvectors are intrinsic, fixed principal directions of the physical structure.',
+          whyWrong: 'Eigenvectors are mode shapes, and every mode can move.',
         },
       ],
       answerKey: 'M',
@@ -154,6 +155,7 @@ const ep2: ChapterEpisode<EigenActors> = {
     await c.caption('Experiment: Sweep away from the 45° stretched axis (λ₁ = 2.0) to catch the unstretched second eigen-axis (λ₂ = 1.0).', 0, 3);
 
     await c.experiment({
+      instruction: 'When an arrow stays on its line, how much does it stretch?',
       sliders: [
         {
           id: 'theta2',
@@ -203,26 +205,26 @@ const ep2: ChapterEpisode<EigenActors> = {
       options: [
         {
           key: 'V',
-          label: 'Almost all variance lies along eigenvector v₁, so projecting onto v₁ compresses 2D data to 1D with minimal loss',
+          label: 'Almost all variance lies along v₁, so v₂ can be dropped with little loss',
           color: '#10b981',
         },
         {
           key: 'C',
-          label: 'The data forms a perfectly uniform circle with no dominant direction',
+          label: 'The cloud is circular, because the two eigenvectors are at right angles',
           color: '#64748b',
-          whyWrong: 'A uniform circle has equal eigenvalues (λ₁ ≈ λ₂).',
+          whyWrong: 'A circular cloud needs two equal eigenvalues.',
         },
         {
           key: 'D',
-          label: 'The second axis v₂ carries 98% of the information',
+          label: 'v₂ matters most, since a small eigenvalue marks the most reliable direction',
           color: '#f59e0b',
-          whyWrong: 'Eigenvalue magnitude equals variance along that principal axis; 9.4 ≫ 0.2.',
+          whyWrong: 'v₂ carries only about 2% of the variance.',
         },
         {
           key: 'N',
-          label: 'The dataset has zero correlation between variables',
+          label: 'The first variable has variance 9.4 and the second 0.2, so the second can be dropped',
           color: '#ef4444',
-          whyWrong: 'Strong eigenvalue imbalance indicates strong alignment along the tilted principal axis.',
+          whyWrong: 'Eigenvalues belong to principal directions, which are usually mixtures of variables.',
         },
       ],
       answerKey: 'V',
@@ -256,6 +258,7 @@ const ep3: ChapterEpisode<EigenActors> = {
     await c.caption('Experiment: Step Power n from 1 up to 5 and watch how repeated multiplication collapses all 12 vectors toward the 45° dominant axis.', 0, 3);
 
     await c.experiment({
+      instruction: 'Apply the same matrix again and again. Which direction takes over?',
       sliders: [
         {
           id: 'powern',
@@ -304,30 +307,30 @@ const ep3: ChapterEpisode<EigenActors> = {
       options: [
         {
           key: 'P',
-          label: 'Power iteration: repeatedly multiplying a starting guess by A automatically converges onto the dominant eigenvector',
+          label: 'Multiply a starting guess by A repeatedly until it stops changing',
           color: '#6366f1',
         },
         {
           key: 'R',
-          label: 'It picks pages alphabetically because matrices cannot handle more than 2 rows',
+          label: 'It counts each page’s incoming links, which gives the same ordering',
           color: '#64748b',
-          whyWrong: 'Sparse matrix-vector products scale to billions of web pages.',
+          whyWrong: 'Counting links ignores the rank of the pages doing the linking.',
         },
         {
           key: 'Z',
-          label: 'It sets all off-diagonal entries to zero',
+          label: 'It solves det(A − λI) = 0 for a random sample of pages and scales the result up',
           color: '#f59e0b',
-          whyWrong: 'Off-diagonal entries represent links between different pages — zeroing them destroys the web graph!',
+          whyWrong: 'It uses repeated multiplication on the whole matrix.',
         },
         {
           key: 'I',
-          label: 'It inverts the matrix 100 times in a row',
+          label: 'It inverts the matrix once on a large cluster and reads the ranks from the result',
           color: '#ef4444',
-          whyWrong: 'Matrix inversion is cubic O(N³) and infeasible at web scale; power iteration uses fast sparse multiplication.',
+          whyWrong: 'Inverting a matrix that size is not practical.',
         },
       ],
       answerKey: 'P',
-      explanation: 'Power iteration turns finding an impossible billion-degree polynomial root into simple repeated matrix multiplications!',
+      explanation: 'Power iteration turns finding an impossible billion-degree polynomial root into simple repeated matrix multiplications! This is power iteration, which converges on the dominant eigenvector.',
       closingFact: 'Every Markov chain’s steady-state equilibrium is its dominant λ = 1 eigenvector.',
     });
     c.offerNext('Next: Rotations & Complex λ →');
@@ -358,6 +361,7 @@ const ep4: ChapterEpisode<EigenActors> = {
     await c.caption('Experiment: Test the 90° rotation matrix [[0, −1], [1, 0]] across angles — notice that the angle gap NEVER drops below 90°!', 0, 3);
 
     await c.experiment({
+      instruction: 'Which starting directions grow, and which fade, as the matrix repeats?',
       sliders: [
         {
           id: 'rot-theta',
@@ -399,26 +403,26 @@ const ep4: ChapterEpisode<EigenActors> = {
       options: [
         {
           key: 'O',
-          label: 'It oscillates back and forth (from ±3i) while smoothly damping out to level flight (from negative real part −0.2)',
+          label: 'It oscillates (because of the ±3i) while steadily dying away (because of the −0.2)',
           color: '#ef4444',
         },
         {
           key: 'S',
-          label: 'It glides smoothly back without ever overshooting or oscillating',
+          label: 'It grows steadily, because the ±3i part makes the motion build on itself',
           color: '#64748b',
-          whyWrong: 'Pure exponential decay without oscillation only happens when eigenvalues are purely real (zero imaginary part).',
+          whyWrong: 'Growth or decay is set by the real part.',
         },
         {
           key: 'E',
-          label: 'It explodes to infinity immediately because all imaginary numbers are unstable',
+          label: 'It settles smoothly without oscillating, because the real part is negative',
           color: '#f59e0b',
-          whyWrong: 'Stability is governed by the sign of the REAL part (−0.2 < 0 decays cleanly); the imaginary part causes oscillation.',
+          whyWrong: 'The imaginary part produces oscillation.',
         },
         {
           key: 'F',
-          label: 'It freezes motionless because complex numbers don’t exist in reality',
+          label: 'It oscillates forever at a constant size, because complex eigenvalues mean pure rotation',
           color: '#6366f1',
-          whyWrong: 'Complex eigenvalues encode real physical rotations and oscillations.',
+          whyWrong: 'That happens only when the real part is zero.',
         },
       ],
       answerKey: 'O',

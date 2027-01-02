@@ -39,7 +39,7 @@ const ep1: ChapterEpisode<SamplingPValuesActors> = {
 
     await c.experiment({
       title: 'Drive the Sampling Distribution to Gaussian Convergence',
-      instruction: 'First inspect n = 2–4 (amber, noisy & skewed sample means), then increase sample size past n ≥ 20 until the foreground distribution snaps emerald and tight!',
+      instruction: 'How many cells must you average before the sample means settle into a tight bell shape?',
       requireFailureExploration: true,
       commitLabel: 'Lock Converged Sample Size',
       sliders: [
@@ -141,7 +141,7 @@ const ep2: ChapterEpisode<SamplingPValuesActors> = {
 
     await c.experiment({
       title: 'Expose Optional Stopping, Then Lock a Valid Pre-Registered Test',
-      instruction: 'First notice the tall red False-Positive tower when peeking 10+ times. Then set Peeks = 1 (pre-specified analysis) and slide |z| ≥ 2.0 so the two-sided tail area drops below p < 0.05!',
+      instruction: 'How can peeking at your data manufacture a discovery? Then make an honest one.',
       requireFailureExploration: true,
       commitLabel: 'Lock Pre-Registered Result',
       sliders: [
@@ -201,7 +201,7 @@ const ep2: ChapterEpisode<SamplingPValuesActors> = {
       options: [
         {
           key: 'INVERSE',
-          label: 'It confuses P(data | H₀) with P(H₀ | data)—a p-value never gives the probability a hypothesis is true',
+          label: 'It treats P(data | H₀) as if it were P(H₀ | data), the chance of no effect',
           color: '#10b981',
         },
         {
@@ -212,13 +212,13 @@ const ep2: ChapterEpisode<SamplingPValuesActors> = {
         },
         {
           key: 'ONE-SIDED',
-          label: 'They only forgot to divide 0.03 by 2',
+          label: 'It is fine as long as the test was two-sided and planned in advance',
           color: '#64748b',
-          whyWrong: 'Even with a one-sided test, p is still conditioned on H₀ being true, never on the data.',
+          whyWrong: 'No design turns a p-value into the probability of a hypothesis.',
         },
       ],
       answerKey: 'INVERSE',
-      explanation: 'p = 0.03 only tells you how surprising the data would be IF the drug did nothing. Computing P(drug works | data) requires Bayes’ theorem and a prior!',
+      explanation: 'p = 0.03 only tells you how surprising the data would be IF the drug did nothing. Computing P(drug works | data) requires Bayes’ theorem and a prior! A p-value never gives the probability that a hypothesis is true.',
       closingFact: 'The ASA Statement on p-Values explicitly warns that p-values do NOT measure the probability that a studied hypothesis is true.',
     });
     c.offerNext('Next: SD vs. SEM & Confidence Intervals →');
@@ -248,7 +248,7 @@ const ep3: ChapterEpisode<SamplingPValuesActors> = {
 
     await c.experiment({
       title: 'Watch SEM Shrink While Biological SD Stays Fixed',
-      instruction: 'First inspect small n ≤ 8 (wide violet SEM pillar). Then increase n ≥ 36 while keeping biological SD constant—watch the violet SEM pillar collapse while the amber SD cage stays unchanged!',
+      instruction: 'Which of these two error bars shrinks when you collect more replicates, and why does only one?',
       requireFailureExploration: true,
       commitLabel: 'Confirm SD vs. SEM Distinction',
       sliders: [
@@ -350,7 +350,7 @@ const ep4: ChapterEpisode<SamplingPValuesActors> = {
 
     await c.experiment({
       title: 'Escape the Winner’s Curse: Reach ≥ 80% Statistical Power',
-      instruction: 'First inspect n = 4 per group at medium effect d = 0.7 (Power < 20% and Winner’s Curse inflation > 2×!). Then design a properly powered study with Power ≥ 80%!',
+      instruction: 'Why do small studies that succeed tend to exaggerate? Design one with at least 80% power.',
       requireFailureExploration: true,
       commitLabel: 'Approve Study Design',
       sliders: [
@@ -410,24 +410,24 @@ const ep4: ChapterEpisode<SamplingPValuesActors> = {
       options: [
         {
           key: 'CURSE',
-          label: 'The Winner’s Curse: at n = 4, only lucky noise-inflated runs could cross p < 0.05 in the first place',
+          label: 'With only 4 mice, just the inflated estimates could pass p < 0.05',
           color: '#10b981',
         },
         {
           key: 'FRAUD',
-          label: 'The first lab must have fabricated its data',
+          label: 'The second lab’s mice must differ genetically, which hid the true effect',
           color: '#f59e0b',
-          whyWrong: 'No misconduct is needed—pure random sampling + filtering on p < 0.05 mathematically guarantees inflated estimates in underpowered studies!',
+          whyWrong: 'Possible, but selecting on significance predicts this drop without it.',
         },
         {
           key: 'LESS-ACCURATE',
-          label: 'The n = 30 replication had too many mice, diluting the true effect',
+          label: 'The n = 30 study was overpowered, which biases effect estimates toward zero',
           color: '#ef4444',
-          whyWrong: 'Larger n increases precision and gives an unbiased estimate of the true effect; it never dilutes real biology.',
+          whyWrong: 'Larger samples give less biased estimates.',
         },
       ],
       answerKey: 'CURSE',
-      explanation: 'Conditioning on statistical significance (p < 0.05) in a low-power study acts like a high-pass filter for lucky noise—that is the Winner’s Curse!',
+      explanation: 'Conditioning on statistical significance (p < 0.05) in a low-power study acts like a high-pass filter for lucky noise—that is the Winner’s Curse! This is the Winner’s Curse.',
       closingFact: 'Ioannidis and Button et al. (Nature Reviews Neuroscience) showed that low statistical power is a primary driver of the biomedical replication crisis.',
     });
     c.offerNext('Chapter Complete · Explore More Subjects →');

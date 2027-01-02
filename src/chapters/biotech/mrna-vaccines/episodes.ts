@@ -33,7 +33,7 @@ const ep1: ChapterEpisode<MrnaActors> = {
 
     await c.experiment({
       title: 'Engineer Stealth mRNA Stabilization',
-      instruction: 'Observe unmodified RNA (rapid immune alarm & exonuclease attack), then increase chemical stabilization past 85% to equip the 5′ cap, m¹Ψ bases, and poly-A tail.',
+      instruction: 'Naked, unmodified RNA does not last long. Can you get it to survive without setting off the alarm?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Stealth mRNA',
       sliders: [
@@ -83,30 +83,30 @@ const ep1: ChapterEpisode<MrnaActors> = {
       options: [
         {
           key: 'STEALTH',
-          label: 'm¹Ψ evades innate Toll-like receptor alarms (stopping translation shutdown) while still pairing cleanly with ribosomes to boost antigen yield',
+          label: 'm¹Ψ avoids the cell’s innate immune alarms, so translation carries on instead of shutting down',
           color: '#14b8a6',
         },
         {
           key: 'INTEGRATE',
-          label: 'm¹Ψ forces the mRNA to integrate permanently into chromosomal DNA so cells keep it forever',
+          label: 'm¹Ψ pairs far more strongly than U, so ribosomes translate each message many times faster',
           color: '#64748b',
-          whyWrong: 'Vaccine mRNA stays exclusively in the cytoplasm and cannot integrate into nuclear DNA; it degrades naturally within days.',
+          whyWrong: 'The main gain is avoiding innate immune sensing.',
         },
         {
           key: 'LIPID-REPLACE',
-          label: 'm¹Ψ makes mRNA oily enough to cross cell membranes without any nanoparticle carrier',
+          label: 'm¹Ψ neutralises the RNA’s negative charge, so it can cross cell membranes more easily',
           color: '#0ea5e9',
-          whyWrong: 'mRNA remains large and negatively charged even with m¹Ψ — it still needs a lipid nanoparticle shell to enter cells.',
+          whyWrong: 'The charge is on the phosphates. Delivery still needs lipid nanoparticles.',
         },
         {
           key: 'NO-RIBOSOME',
-          label: 'm¹Ψ lets the mRNA fold directly into antibodies without needing ribosomes',
+          label: 'm¹Ψ lets the cell copy the mRNA back into DNA, giving a longer-lasting source of antigen',
           color: '#f59e0b',
-          whyWrong: 'mRNA is only an instruction blueprint; host ribosomes must translate it into antigen protein, which then trains B cells to make antibodies.',
+          whyWrong: 'It is not converted into DNA. Ribosomes translate it directly.',
         },
       ],
       answerKey: 'STEALTH',
-      explanation: 'Mammalian native RNAs carry chemical modifications that tell innate receptors “this is self.” Adding m¹Ψ mimics natural stealth so ribosomes keep translating at high output.',
+      explanation: 'Mammalian native RNAs carry chemical modifications that tell innate receptors “this is self.” Adding m¹Ψ mimics natural stealth so ribosomes keep translating at high output. The main alarms are Toll-like receptors; ribosomes still read the message.',
       closingFact: 'Now let’s solve the second great hurdle: getting that negatively charged strand across the oily cell membrane.',
     });
     c.offerNext('Next: The Lipid Nanoparticle Shell →');
@@ -137,7 +137,7 @@ const ep2: ChapterEpisode<MrnaActors> = {
 
     await c.experiment({
       title: 'Encapsulate mRNA Inside an ~80 nm LNP',
-      instruction: 'Observe exposed mRNA (vulnerable to blood RNases), then seal the 4-lipid shell past 90% to protect the cargo for delivery.',
+      instruction: 'Blood is full of enzymes that shred RNA. How complete must the shell be before the cargo is safe?',
       requireFailureExploration: true,
       commitLabel: 'Seal Protective LNP',
       sliders: [
@@ -187,30 +187,30 @@ const ep2: ChapterEpisode<MrnaActors> = {
       options: [
         {
           key: 'STERIC',
-          label: 'Forms a hydrophilic steric bumper that prevents nanoparticles from clumping together and shields them from rapid clearance',
+          label: 'It forms a water-loving outer coat that keeps the particles from clumping',
           color: '#0ea5e9',
         },
         {
           key: 'COPY-RNA',
-          label: 'Acts as an RNA polymerase enzyme multiplying the mRNA inside the vial',
+          label: 'Binds the negatively charged mRNA tightly and holds it inside the particle',
           color: '#64748b',
-          whyWrong: 'PEG-lipid is a structural polymer-lipid coating with zero catalytic activity.',
+          whyWrong: 'That is the job of the ionizable lipid.',
         },
         {
           key: 'ACID-PUMP',
-          label: 'Pumps protons into the syringe to lower blood pH to 5.5',
+          label: 'Becomes positively charged in the endosome and disrupts its membrane',
           color: '#f59e0b',
-          whyWrong: 'Blood remains buffered at pH 7.4; cellular V-ATPase proton pumps inside the endosome drop the pH later.',
+          whyWrong: 'That also describes the ionizable lipid.',
         },
         {
           key: 'ANTIGEN',
-          label: 'Serves as the viral spike protein itself',
+          label: 'Targets the particle to immune cells by binding receptors on their surface',
           color: '#ef4444',
-          whyWrong: 'The viral antigen is not present in the vial — host ribosomes synthesize it only after the mRNA escapes into the cytoplasm.',
+          whyWrong: 'PEG reduces protein binding. It does not target receptors.',
         },
       ],
       answerKey: 'STERIC',
-      explanation: 'Polyethylene glycol (PEG) chains create a hydrated brush around each ~80 nm sphere, preventing aggregation in the vial and controlling particle size during microfluidic mixing.',
+      explanation: 'Polyethylene glycol (PEG) chains create a hydrated brush around each ~80 nm sphere, preventing aggregation in the vial and controlling particle size during microfluidic mixing. It also slows their clearance.',
       closingFact: 'Once in the bloodstream, PEG-lipids gradually shed so serum proteins can guide the LNP into target cells by endocytosis.',
     });
     c.offerNext('Next: pH-Triggered Endosomal Escape →');
@@ -243,7 +243,7 @@ const ep3: ChapterEpisode<MrnaActors> = {
       'Prediction: Why did chemists engineer LNP lipids with pKₐ ≈ 6.3 so they turn positively charged (+) ONLY inside acidic endosomes?',
       [
         { key: 'E', label: 'So they stay neutral and non-toxic in blood (pH 7.4), yet turn cationic (+) at pH 5.5 to pop open the endosome', color: '#f59e0b' },
-        { key: 'H', label: 'So the nanoparticle freezes solid inside the endosome and never releases mRNA', color: '#64748b' },
+        { key: 'H', label: 'So they are positive in blood and stick to cells, then turn neutral in the endosome to let go', color: '#64748b' },
       ],
       'E',
       'Brilliant! Compare neutral blood pH 7.4 against acidic endosome pH ≤ 5.7 below.',
@@ -252,7 +252,7 @@ const ep3: ChapterEpisode<MrnaActors> = {
 
     await c.experiment({
       title: 'Trigger pH-Dependent Endosomal Escape',
-      instruction: 'Observe the sealed neutral LNP at blood pH 7.4 (trapped if it stays neutral), then drop endosomal pH into the 5.0–5.7 window to protonate the lipids and release the mRNA.',
+      instruction: 'The particle must stay shut in blood and open inside a cell. What signal could tell it which is which?',
       requireFailureExploration: true,
       commitLabel: 'Release mRNA into Cytoplasm',
       sliders: [
@@ -304,30 +304,30 @@ const ep3: ChapterEpisode<MrnaActors> = {
       options: [
         {
           key: 'STAYS-NEUTRAL',
-          label: 'At endosomal pH 5.5, a pKₐ 4.0 lipid remains mostly uncharged, so it cannot disrupt the endosome membrane and gets destroyed in lysosomes',
+          label: 'It stayed uncharged at pH 5.5, so it never broke out of the endosome',
           color: '#f59e0b',
         },
         {
           key: 'NUCLEUS-BLOCK',
-          label: 'The lipid blocked the nuclear pores so mRNA could not enter the nucleus to be translated',
+          label: 'It was so strongly charged at pH 5.5 that it held the mRNA too tightly to release it',
           color: '#64748b',
-          whyWrong: 'Ribosomes live in the cytoplasm — mRNA never needs to enter the nucleus to make antigen protein.',
+          whyWrong: 'With a pKₐ of 4.0 it is barely charged at pH 5.5.',
         },
         {
           key: 'EXPLODED-BLOOD',
-          label: 'A pKₐ 4.0 lipid is positively charged at blood pH 7.4 and dissolved before reaching cells',
+          label: 'It was positively charged at blood pH 7.4, so it was cleared before reaching cells',
           color: '#ef4444',
-          whyWrong: 'Ionizable amines are protonated (+) BELOW their pKₐ and neutral ABOVE their pKₐ — so at pH 7.4 a pKₐ 4.0 lipid is completely neutral.',
+          whyWrong: 'A pKₐ of 4.0 means almost no charge at pH 7.4.',
         },
         {
           key: 'DESTROYED-RIBO',
-          label: 'Ribosomes only translate RNA when bathed in strong pH 4.0 stomach acid',
+          label: 'It released the mRNA early, while still in the blood, where RNases destroyed it',
           color: '#0ea5e9',
-          whyWrong: 'Cytoplasmic translation occurs at physiological neutral pH (~7.2); acidity is needed only inside the endosome to trigger lipid protonation.',
+          whyWrong: 'It stays neutral in blood, and the particle stays intact.',
         },
       ],
       answerKey: 'STAYS-NEUTRAL',
-      explanation: 'Optimal ionizable lipids sit in the Goldilocks pKₐ window (~6.2–6.5): neutral at blood pH 7.4 for low toxicity, yet strongly cationic (+) at endosomal pH 5.5 for escape.',
+      explanation: 'Optimal ionizable lipids sit in the Goldilocks pKₐ window (~6.2–6.5): neutral at blood pH 7.4 for low toxicity, yet strongly cationic (+) at endosomal pH 5.5 for escape. The mRNA was then destroyed in lysosomes.',
       closingFact: 'This pH-switchable chemistry is why decades of lipid engineering were just as critical as the mRNA modification itself.',
     });
     c.offerNext('Next: Training Immune Memory →');
@@ -356,7 +356,7 @@ const ep4: ChapterEpisode<MrnaActors> = {
 
     await c.experiment({
       title: 'Drive Neutralizing Antibody & Memory Priming',
-      instruction: 'Compare an unprimed immune system (low antibody coverage — pathogen escapes) against full adaptive priming (≥90%) that locks in memory B and T cells.',
+      instruction: 'Can you build enough protection that the pathogen cannot get through? See what a partial response leaves open.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Immune Memory',
       sliders: [
@@ -406,26 +406,26 @@ const ep4: ChapterEpisode<MrnaActors> = {
       options: [
         {
           key: 'MEMORY-CELLS',
-          label: 'The brief antigen presentation trains long-lived memory B and T lymphocytes that persist and rapidly deploy antibodies upon real infection',
+          label: 'The brief exposure leaves long-lived memory B and T cells behind',
           color: '#10b981',
         },
         {
           key: 'MRNA-FOREVER',
-          label: 'The vaccine mRNA actually copies itself permanently inside bone marrow for life',
+          label: 'The mRNA keeps being translated at a low level for months, repeatedly re-stimulating antibodies',
           color: '#64748b',
-          whyWrong: 'Standard mRNA vaccines are non-replicating and degrade within days; cellular immune memory, not leftover mRNA, gives lasting protection.',
+          whyWrong: 'The mRNA is broken down within days.',
         },
         {
           key: 'LNP-SHIELD',
-          label: 'Leftover lipid nanoparticles stay coated over your lungs to physically block viruses',
+          label: 'The antibodies from the first response persist at the same level, so no new cells are needed',
           color: '#0ea5e9',
-          whyWrong: 'Biodegradable lipids are cleared rapidly by the liver and cells; they do not form a physical barrier in the lungs.',
+          whyWrong: 'Antibody levels wane, and memory cells restore them.',
         },
         {
           key: 'DNA-EDIT',
-          label: 'The mRNA edits your DNA so your body permanently manufactures viral spike proteins forever',
+          label: 'The spike protein made from the vaccine stays in the body and keeps antibody levels high',
           color: '#ef4444',
-          whyWrong: 'mRNA never enters the nucleus or alters chromosomal DNA, and antigen production stops once the transient mRNA degrades.',
+          whyWrong: 'The protein is cleared. Lasting protection rests on memory cells.',
         },
       ],
       answerKey: 'MEMORY-CELLS',

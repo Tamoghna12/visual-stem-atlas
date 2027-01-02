@@ -53,7 +53,7 @@ const ep1: ChapterEpisode<EquilibriumActors> = {
       'Prediction: Once a reversible reaction reaches chemical equilibrium, what is true about the molecules inside the flask?',
       [
         { key: 'DYNAMIC', label: 'Forward and reverse reactions keep running at EQUAL speeds, so [A] and [B] stay constant', color: '#10b981' },
-        { key: 'FROZEN', label: 'All molecular collisions stop completely and [A] always equals [B] (50% / 50%)', color: '#64748b' },
+        { key: 'FROZEN', label: 'The forward reaction stops once enough product exists, while the reverse tops up reactant', color: '#64748b' },
       ],
       'DYNAMIC',
       'Exactly! Equilibrium is DYNAMIC — molecules cross back and forth nonstop, and [B] does NOT have to equal 50%!',
@@ -62,7 +62,7 @@ const ep1: ChapterEpisode<EquilibriumActors> = {
 
     await c.experiment({
       title: 'Find the Dynamic Equilibrium Composition (rate_f = rate_r)',
-      instruction: 'First inspect an imbalanced state (far too little product <30% or excess product >85%), then dial Product [B] to the crossing point where the cyan and amber rates match.',
+      instruction: 'The amounts stop changing while the molecules keep reacting. Where does that happen, and is it at 50/50?',
       requireFailureExploration: true,
       commitLabel: 'Lock Dynamic Equilibrium',
       sliders: [
@@ -115,26 +115,26 @@ const ep1: ChapterEpisode<EquilibriumActors> = {
       options: [
         {
           key: 'BOTH',
-          label: 'Distributed across BOTH N₂O₄ and NO₂ molecules — proving forward and reverse reactions are still rapidly exchanging atoms at equilibrium',
+          label: 'In both N₂O₄ and NO₂, because the forward and reverse reactions are both still running at equilibrium',
           color: '#10b981',
         },
         {
           key: 'STUCK-REACTANT',
-          label: '100% trapped inside N₂O₄ because reactions completely cease once the brown color stabilizes',
+          label: 'Mostly in N₂O₄, since added molecules cannot take part in a system already at equilibrium',
           color: '#64748b',
-          whyWrong: 'Isotopic tracer experiments proved directly that equilibrium is dynamic: bonds continuously break and reform at matching rates.',
+          whyWrong: 'Every molecule keeps converting in both directions.',
         },
         {
           key: 'ALL-PRODUCT',
-          label: '100% converted into NO₂ because equilibrium always drives reactions to 100% completion',
+          label: 'Only in N₂O₄, because the forward reaction has finished and only the reverse can still occur',
           color: '#f59e0b',
-          whyWrong: 'Reversible reactions settle at a finite ratio K = [NO₂]²/[N₂O₄] where both species coexist.',
+          whyWrong: 'Both directions keep running at equilibrium.',
         },
         {
           key: 'FIFTY-FIFTY',
-          label: 'Exactly 50.0% N₂O₄ and 50.0% NO₂ regardless of temperature',
+          label: 'In both gases, but only because the labeled molecules push the reaction forward again',
           color: '#0ea5e9',
-          whyWrong: 'Equilibrium equalizes forward and reverse RATES, not concentrations; the exact ratio depends on K(T).',
+          whyWrong: 'A trace of isotope does not shift the equilibrium.',
         },
       ],
       answerKey: 'BOTH',
@@ -170,7 +170,7 @@ const ep2: ChapterEpisode<EquilibriumActors> = {
 
     await c.experiment({
       title: 'Compress the Piston to Drive Ammonia (NH₃) Formation',
-      instruction: 'Watch 4 moles of gas (1 N₂ + 3 H₂) convert into just 2 moles of amber NH₃. First test low pressure (<60 atm), then compress the piston (>180 atm) to relieve crowding by forming amber NH₃!',
+      instruction: 'Can you make more ammonia? Find more than one way, including one that adds no reactant.',
       requireFailureExploration: true,
       commitLabel: 'Measure Shifted Yield',
       sliders: [
@@ -230,26 +230,26 @@ const ep2: ChapterEpisode<EquilibriumActors> = {
       options: [
         {
           key: 'NO-SHIFT',
-          label: 'No net shift — both sides have 2 moles of gas, so neither side relieves the pressure',
+          label: 'No net shift, because there are 2 moles of gas on each side of the reaction',
           color: '#10b981',
         },
         {
           key: 'RIGHT',
-          label: 'Strongly to the right because higher pressure always produces more product in every reaction',
+          label: 'To the right, because doubled concentrations make H₂ and I₂ collide four times as often',
           color: '#f59e0b',
-          whyWrong: 'Pressure only shifts a gas equilibrium when Δn_gas ≠ 0 (different total moles of gas on left vs. right).',
+          whyWrong: 'Collisions in the reverse direction speed up by the same factor.',
         },
         {
           key: 'LEFT',
-          label: 'Strongly to the left because HI molecules are heavier than H₂',
+          label: 'To the left, because compression favours the side whose molecules are smaller',
           color: '#ef4444',
-          whyWrong: 'Gas pressure depends on the NUMBER of moles of gas (PV = nRT), not molecular mass.',
+          whyWrong: 'Molecular size is not the criterion. Both sides have two moles of gas.',
         },
         {
           key: 'CHANGES-K',
-          label: 'The equilibrium constant K doubles immediately',
+          label: 'Neither way, but K doubles because every concentration has doubled',
           color: '#0ea5e9',
-          whyWrong: 'The equilibrium constant K ONLY changes when temperature changes — pressure never alters K.',
+          whyWrong: 'K depends only on temperature.',
         },
       ],
       answerKey: 'NO-SHIFT',
@@ -303,7 +303,7 @@ const ep3: ChapterEpisode<EquilibriumActors> = {
 
     await c.experiment({
       title: 'Navigate the Gibbs Free Energy Valley (Q vs. K = 1.0)',
-      instruction: 'Test both sides of the valley first (Q < 0.7 forward-spontaneous or Q > 1.5 reverse-spontaneous), then park the marble at the emerald bottom where Q = K = 1.0 (ΔG = 0).',
+      instruction: 'How can you tell which way a reaction will go before it moves? Find the point where it has no preference.',
       requireFailureExploration: true,
       commitLabel: 'Lock Thermodynamic Minimum',
       sliders: [
@@ -356,26 +356,26 @@ const ep3: ChapterEpisode<EquilibriumActors> = {
       options: [
         {
           key: 'FASTER-SAME-K',
-          label: 'It speeds up BOTH forward and reverse rates equally so the marble reaches Q = K much faster, but K and final yield do NOT change',
+          label: 'Both rates rise by the same factor, so equilibrium arrives sooner but K is unchanged',
           color: '#10b981',
         },
         {
           key: 'DOUBLES-K',
-          label: 'It doubles K from 1.0 to 2.0, shifting the valley floor deeper toward products',
+          label: 'K rises, because lowering the barrier makes it easier to reach the product side',
           color: '#f59e0b',
-          whyWrong: 'A catalyst lowers the activation energy hill (Eₐ) for both directions equally; it cannot alter ΔG° or the thermodynamic equilibrium constant K.',
+          whyWrong: 'A catalyst does not change the energies of reactants or products, so K is fixed.',
         },
         {
           key: 'ONLY-FORWARD',
-          label: 'It accelerates only the forward reaction while blocking the reverse reaction completely',
+          label: 'K is unchanged, but the forward rate rises more, so the final mix holds more product',
           color: '#ef4444',
-          whyWrong: 'By microscopic reversibility, lowering the transition-state barrier necessarily lowers the barrier from both sides.',
+          whyWrong: 'Both rates are raised by the same factor.',
         },
         {
           key: 'STOPS-EQ',
-          label: 'It prevents equilibrium from ever being reached by trapping Q at 0.2',
+          label: 'K is unchanged, but the final yield rises because the product forms before losses occur',
           color: '#64748b',
-          whyWrong: 'Catalysts accelerate the approach to equilibrium — they never prevent it.',
+          whyWrong: 'Yield at equilibrium is set by K alone.',
         },
       ],
       answerKey: 'FASTER-SAME-K',
@@ -411,7 +411,7 @@ const ep4: ChapterEpisode<EquilibriumActors> = {
 
     await c.experiment({
       title: 'Engineer the Haber-Bosch Reactor (Temp vs. Pressure)',
-      instruction: 'Test a failure state first: too cold (<340°C = kinetically frozen!) OR too hot (>560°C = Le Chatelier destroys NH₃ yield!). Then dial into the real industrial sweet spot (400–500°C, 160–260 atm).',
+      instruction: 'Make ammonia fast and in quantity. Why can\'t you get both by turning the temperature up?',
       requireFailureExploration: true,
       commitLabel: 'Commission Ammonia Plant',
       sliders: [
@@ -480,30 +480,30 @@ const ep4: ChapterEpisode<EquilibriumActors> = {
       options: [
         {
           key: 'CONDENSE-RECYCLE',
-          label: 'Continuously cool and condense liquid NH₃ out of the exit stream and recycle unreacted N₂ + H₂ back in — removing product constantly pulls equilibrium forward',
+          label: 'Condense the NH₃ out of the exit stream and send the unreacted gases round again',
           color: '#10b981',
         },
         {
           key: 'HEAT-1500C',
-          label: 'Crank the reactor to 1,500°C to force exothermic synthesis all the way to 100%',
+          label: 'Run much hotter, so that the reaction reaches completion within a single pass',
           color: '#ef4444',
-          whyWrong: 'Heating an exothermic reaction pushes equilibrium BACKWARD toward reactants, dropping NH₃ yield near zero.',
+          whyWrong: 'Heat lowers the yield of an exothermic reaction.',
         },
         {
           key: 'REMOVE-CATALYST',
-          label: 'Remove the iron catalyst after 5 minutes so the reverse reaction stops',
+          label: 'Add extra catalyst near the exit to push the equilibrium further toward ammonia',
           color: '#64748b',
-          whyWrong: 'Removing a catalyst slows BOTH forward and reverse rates; it does not increase equilibrium yield.',
+          whyWrong: 'Catalysts do not move an equilibrium.',
         },
         {
           key: 'ADD-ARGON',
-          label: 'Pump in inert argon gas at constant volume to push N₂ molecules together',
+          label: 'Raise the pressure so high that one pass over the catalyst converts almost everything',
           color: '#0ea5e9',
-          whyWrong: 'Adding an inert gas at constant volume does not change the partial pressures of N₂, H₂, or NH₃, so equilibrium does not shift.',
+          whyWrong: 'Single-pass conversion is modest. Recycling is what raises the total.',
         },
       ],
       answerKey: 'CONDENSE-RECYCLE',
-      explanation: 'Because NH₃ liquefies at a much higher temperature than N₂ or H₂, chilling the outlet stream removes product continuously — keeping Q < K on every pass!',
+      explanation: 'Because NH₃ liquefies at a much higher temperature than N₂ or H₂, chilling the outlet stream removes product continuously — keeping Q < K on every pass! Removing product keeps pulling the reaction forward.',
       closingFact: 'You just completed Chemistry Tier 4: Chemical Equilibrium & Le Chatelier’s Principle!',
     });
 

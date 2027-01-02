@@ -46,7 +46,7 @@ const ep1: ChapterEpisode<MlLeakageActors> = {
 
     await c.experiment({
       title: 'Eliminate Biological Data Leakage',
-      instruction: 'First inspect the red cell-level split (0 = Random Cell Split) across high donor batch effects, then switch to 1 (Donor-Grouped Split) so entire donors stay together!',
+      instruction: 'The model looks brilliant. How should you split the data to find out whether it really is?',
       requireFailureExploration: true,
       commitLabel: 'Lock Honest Donor Split',
       sliders: [
@@ -93,7 +93,7 @@ const ep1: ChapterEpisode<MlLeakageActors> = {
       scenario: 'A lab trains a deep neural network on 40,000 pathology patches cropped from 12 biopsies (6 tumor, 6 benign) and splits patches 80/20 randomly, getting 99.1% test AUC.',
       prompt: 'What is the most urgent fix before trusting this classifier on new hospital patients?',
       options: [
-        { key: 'GROUP', label: 'Use patient/biopsy-level grouped cross-validation so no biopsy appears in both train and test', color: '#10b981' },
+        { key: 'GROUP', label: 'Use grouped cross-validation so that all patches from one biopsy stay on the same side', color: '#10b981' },
         {
           key: 'LAYERS',
           label: 'Add deeper layers and dropout while keeping the same random patch split',
@@ -150,7 +150,7 @@ const ep2: ChapterEpisode<MlLeakageActors> = {
 
     await c.experiment({
       title: 'Cluster by Sequence Identity Before Splitting',
-      instruction: 'Observe the glowing red homology bridges at 90% identity, then slide the clustering cutoff down to ≤ 30–35% to isolate entire protein families cleanly!',
+      instruction: 'Near-identical proteins can sit on both sides of your split. Where must the cutoff be so whole families stay together?',
       requireFailureExploration: true,
       commitLabel: 'Lock Homology-Free Split',
       sliders: [
@@ -196,7 +196,7 @@ const ep2: ChapterEpisode<MlLeakageActors> = {
       scenario: 'A small-molecule affinity model achieves R² = 0.89 using a random split of kinase inhibitors from ChEMBL.',
       prompt: 'Which benchmark split best tests whether the model generalizes to genuinely new chemical series?',
       options: [
-        { key: 'SCAFFOLD', label: 'Bemis–Murcko scaffold split (holding out entire core chemical scaffolds)', color: '#10b981' },
+        { key: 'SCAFFOLD', label: 'Scaffold split, holding out whole core chemical structures', color: '#10b981' },
         {
           key: 'SHUFFLE',
           label: 'Re-run 10-fold random cross-validation with a different random seed',
@@ -211,7 +211,7 @@ const ep2: ChapterEpisode<MlLeakageActors> = {
         },
       ],
       answerKey: 'SCAFFOLD',
-      explanation: 'Just like 30% sequence-identity clustering protects protein ML, scaffold splits (and temporal splits) prevent memorizing tiny analog tweaks in drug discovery.',
+      explanation: 'Just like 30% sequence-identity clustering protects protein ML, scaffold splits (and temporal splits) prevent memorizing tiny analog tweaks in drug discovery. A Bemis–Murcko scaffold split does this.',
       closingFact: 'AlphaFold, ESM, and MMseqs2 benchmarks all rely on strict sequence/structure clustering so scores reflect true de novo prediction.',
     });
     c.offerNext('Next: The p >> n Overfitting Trap →');
@@ -253,7 +253,7 @@ const ep3: ChapterEpisode<MlLeakageActors> = {
 
     await c.experiment({
       title: 'Tame High-Dimensional Overfitting with Regularization',
-      instruction: 'First inspect the wrinkled red overfitting sheet (high p, λ = 0). Then dial up L1/L2 Regularization (λ) or reduce candidate features until the surface turns emerald and Test Acc climbs ≥ 75%!',
+      instruction: 'With more genes than patients a model can memorise anything. Get test accuracy to at least 75%.',
       requireFailureExploration: true,
       commitLabel: 'Lock Regularized Model',
       sliders: [
@@ -308,22 +308,22 @@ const ep3: ChapterEpisode<MlLeakageActors> = {
       scenario: 'A student runs differential-expression feature selection on ALL 30 patients first (picking the top 20 genes), then runs 5-fold CV using those 20 genes and reports 96% accuracy.',
       prompt: 'Why is that 96% CV score fatally biased?',
       options: [
-        { key: 'PEEK', label: 'Feature selection peeked at the test folds before CV—creating massive p >> n selection leakage', color: '#10b981' },
+        { key: 'PEEK', label: 'The 20 genes were selected using the test folds as well as training', color: '#10b981' },
         {
           key: 'TOO-FEW',
-          label: '20 genes is too small; they should have kept all 20,000 genes with λ = 0',
+          label: 'Keeping only 20 genes leaves too little signal to estimate accuracy reliably',
           color: '#f59e0b',
-          whyWrong: 'Keeping 20,000 unregularized genes makes overfitting even worse, not better.',
+          whyWrong: 'The problem is that the genes were chosen using all the labels.',
         },
         {
           key: 'FOLDS',
-          label: '5 folds is invalid; only 2-fold CV works for gene expression',
+          label: 'Five folds leave too few patients in each test fold for an unbiased estimate',
           color: '#ef4444',
-          whyWrong: 'Any number of folds is compromised if feature selection happens outside the CV loop.',
+          whyWrong: 'Small folds add noise, not this optimistic bias.',
         },
       ],
       answerKey: 'PEEK',
-      explanation: 'Pre-selecting features on the whole dataset leaks label information into every test fold. Always put scaling, PCA, and feature selection strictly inside nested CV pipelines!',
+      explanation: 'Pre-selecting features on the whole dataset leaks label information into every test fold. Always put scaling, PCA, and feature selection strictly inside nested CV pipelines! With far more genes than patients (p >> n), that leak is severe.',
       closingFact: 'Classic bio-ML blunder: running LASSO or t-test selection on the full cohort before splitting guarantees inflated accuracy even on Gaussian noise.',
     });
     c.offerNext('Next: Shortcut Learning & Batch Artifacts →');
@@ -365,7 +365,7 @@ const ep4: ChapterEpisode<MlLeakageActors> = {
 
     await c.experiment({
       title: 'Break the Batch Shortcut and Pass External Validation',
-      instruction: 'First trigger Batch Shift = 1 while Batch Confounding is high to watch the red shortcut collapse. Then lower Batch Confounding ≤ 0.25 so the decision plane rotates 90° onto real biology!',
+      instruction: 'Your classifier may be reading the hospital, not the disease. Expose the shortcut, then make it learn biology.',
       requireFailureExploration: true,
       commitLabel: 'Verify External Generalization',
       sliders: [
@@ -420,7 +420,7 @@ const ep4: ChapterEpisode<MlLeakageActors> = {
       scenario: 'During COVID-19, several chest X-ray classifiers hit >98% accuracy by secretly reading portable-scanner text markers and patient positioning rather than lung infiltrates.',
       prompt: 'Which validation protocol catches shortcut learning BEFORE a paper or clinical tool ships?',
       options: [
-        { key: 'EXTERNAL', label: 'External validation on an independent hospital/scanner cohort where batch–label correlation differs', color: '#10b981' },
+        { key: 'EXTERNAL', label: 'Testing on an independent hospital that uses different scanners and staining', color: '#10b981' },
         {
           key: 'BIGGER',
           label: 'Train a larger vision transformer on the exact same hospital dataset',
@@ -429,13 +429,13 @@ const ep4: ChapterEpisode<MlLeakageActors> = {
         },
         {
           key: 'TRAIN-AUG',
-          label: 'Check only that training loss reaches 0.0001 cleanly',
+          label: 'Testing on a much larger random split drawn from the same hospitals',
           color: '#ef4444',
-          whyWrong: 'Zero training loss tells you nothing about whether the model used biology or a batch artifact.',
+          whyWrong: 'That split shares the same artifact.',
         },
       ],
       answerKey: 'EXTERNAL',
-      explanation: 'External site testing (plus balanced batch design and negative controls) is the gold standard for catching shortcut learning in biomedical AI.',
+      explanation: 'External site testing (plus balanced batch design and negative controls) is the gold standard for catching shortcut learning in biomedical AI. What matters is that the link between batch and label differs there.',
       closingFact: 'Notice the direct link to Biostatistics: confounding in Simpson’s Paradox becomes shortcut learning in deep neural networks.',
     });
     c.offerNext('Wave 1 Complete · Explore the 3D Knowledge Map →');

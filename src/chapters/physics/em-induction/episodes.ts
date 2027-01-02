@@ -44,6 +44,7 @@ const ep1: ChapterEpisode<EmActors> = {
     await c.caption('Experiment: Rotate the golden loop from face-on (maximum flux) to edge-on (zero flux).', 0, 3);
 
     await c.experiment({
+      instruction: 'At what angle does the coil catch the most field, and when does it catch none?',
       sliders: [
         {
           id: 'tilt',
@@ -94,26 +95,26 @@ const ep1: ChapterEpisode<EmActors> = {
       options: [
         {
           key: 'Z',
-          label: 'The pad’s vertical B-field runs parallel to the upright coil face (θ = 90°), giving zero magnetic flux linkage',
+          label: 'The field now runs parallel to the coil face, so no flux passes through',
           color: '#f59e0b',
         },
         {
           key: 'G',
-          label: 'Gravity pulls electrons downward out of the phone battery',
+          label: 'Standing up, the field enters the coil edge-on and is squeezed, raising its resistance',
           color: '#64748b',
-          whyWrong: 'Wireless charging relies on magnetic flux linkage Φ_B = B·A·cos(θ), not gravity.',
+          whyWrong: 'The field does not change the coil’s resistance.',
         },
         {
           key: 'T',
-          label: 'Standing upright reverses alternating current into direct current',
+          label: 'Standing up, the coil sits further from the pad’s centre, so too little field reaches it',
           color: '#6366f1',
-          whyWrong: 'Orientation scales flux by cos(θ); it does not rectify AC into DC.',
+          whyWrong: 'Orientation is the problem, even right at the centre.',
         },
         {
           key: 'B',
-          label: 'Glass blocks magnetic fields when tilted vertically',
+          label: 'Standing up, the alternating field induces voltages on the two faces that cancel out',
           color: '#14b8a6',
-          whyWrong: 'Non-magnetic glass is transparent to magnetic fields at any angle.',
+          whyWrong: 'Essentially no flux passes through the coil at all.',
         },
       ],
       answerKey: 'Z',
@@ -145,6 +146,7 @@ const ep2: ChapterEpisode<EmActors> = {
     await c.caption('Experiment: Park the magnet still at the center (0 voltage!), then plunge it swiftly across the copper solenoid.', 0, 3);
 
     await c.experiment({
+      instruction: 'Can you make a voltage using only a magnet and a loop of wire? Notice when it vanishes.',
       sliders: [
         {
           id: 'mag',
@@ -190,26 +192,26 @@ const ep2: ChapterEpisode<EmActors> = {
       options: [
         {
           key: 'C',
-          label: 'Steady DC produces a constant magnetic field (dΦ_B/dt = 0), so Faraday’s Law induces zero voltage',
+          label: 'A steady current makes an unchanging magnetic field, so no voltage is induced in the second coil',
           color: '#38bdf8',
         },
         {
           key: 'W',
-          label: 'Transformers only work above 100 volts',
+          label: 'The output is 12 V, since a transformer passes DC through without changing its size',
           color: '#64748b',
-          whyWrong: 'Transformers step small AC signals too — the requirement is CHANGING current (AC), not high voltage.',
+          whyWrong: 'The two windings are not connected, and steady DC induces nothing.',
         },
         {
           key: 'R',
-          label: 'Copper wires refuse to carry direct current',
+          label: 'The transformer works, but a battery cannot supply enough current to reach 120 V',
           color: '#f59e0b',
-          whyWrong: 'Copper conducts DC easily; steady DC simply fails to induce voltage in the secondary winding.',
+          whyWrong: 'Steady current induces no output voltage at all.',
         },
         {
           key: 'M',
-          label: 'Iron cores melt instantly when touched by DC',
+          label: 'The output is 120 V for as long as the current stays on, until the core saturates',
           color: '#ef4444',
-          whyWrong: 'The physical reason secondary output drops to zero is dΦ_B/dt = 0.',
+          whyWrong: 'Voltage appears only while the current is changing.',
         },
       ],
       answerKey: 'C',
@@ -243,7 +245,7 @@ const ep3: ChapterEpisode<EmActors> = {
 
     await c.experiment({
       title: 'Test Lenz’s Law Opposition',
-      instruction: 'Hold the magnet stationary (zero flux change), then plunge it swiftly to induce an opposing Lenz magnetic pushback.',
+      instruction: 'The coil pushes back. When does it push hardest?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Opposing Pushback',
       sliders: [
@@ -290,26 +292,26 @@ const ep3: ChapterEpisode<EmActors> = {
       options: [
         {
           key: 'E',
-          label: 'Falling flux induces circular eddy currents in copper whose magnetic field pushes UP against the magnet (Lenz’s Law)',
+          label: 'Eddy currents in the copper make a field that pushes back on the magnet',
           color: '#ef4444',
         },
         {
           key: 'S',
-          label: 'Static air friction inside narrow copper pipes is 50× stronger than in plastic pipes',
+          label: 'Air trapped below the magnet cannot escape the narrow pipe and cushions its fall',
           color: '#64748b',
-          whyWrong: 'A non-magnetic steel weight of the same size drops normally down the exact same copper pipe.',
+          whyWrong: 'An unmagnetised slug of the same size falls quickly through the same pipe.',
         },
         {
           key: 'C',
-          label: 'Copper is ferromagnetic like iron and glues the magnet to the wall',
+          label: 'The falling magnet magnetises the copper, which then stays attracted to it',
           color: '#f59e0b',
-          whyWrong: 'Copper is not ferromagnetic — a stationary magnet does not stick to copper at all.',
+          whyWrong: 'Copper is not ferromagnetic.',
         },
         {
           key: 'G',
-          label: 'Gravity weakens inside metallic cylinders',
+          label: 'The metal pipe partly shields the magnet from gravity, much as a cage blocks fields',
           color: '#6366f1',
-          whyWrong: 'Metals do not shield gravity; opposing Lenz eddy currents dissipate kinetic energy as mild heat.',
+          whyWrong: 'No material shields against gravity.',
         },
       ],
       answerKey: 'E',
@@ -344,7 +346,7 @@ const ep4: ChapterEpisode<EmActors> = {
 
     await c.experiment({
       title: 'Couple E and B Fields in Vacuum',
-      instruction: 'Misalign the phase offset between oscillating E and B fields (breaking self-regeneration), then lock in 0° in-phase propagation.',
+      instruction: 'How must the electric and magnetic fields line up in time for the wave to carry itself through empty space?',
       requireFailureExploration: true,
       commitLabel: 'Lock In EM Wave',
       sliders: [
@@ -396,26 +398,26 @@ const ep4: ChapterEpisode<EmActors> = {
       options: [
         {
           key: 'S',
-          label: 'Oscillating perpendicular E and B fields continuously regenerate each other without needing any material medium',
+          label: 'Changing electric and magnetic fields keep regenerating each other, so no medium is needed',
           color: '#6366f1',
         },
         {
           key: 'A',
-          label: 'Deep space is filled with invisible air molecules that vibrate longitudinally',
+          label: 'The antenna fires photons that coast by inertia, so no oscillating fields are involved',
           color: '#64748b',
-          whyWrong: 'Sound requires a material medium and cannot cross space; EM waves are self-sustaining fields.',
+          whyWrong: 'The wave is an oscillation of the electromagnetic field.',
         },
         {
           key: 'P',
-          label: 'The spacecraft shoots tiny copper wires back toward Earth',
+          label: 'The signal rides on the thin plasma of the solar wind, which passes the vibrations along',
           color: '#f59e0b',
-          whyWrong: 'Radio waves are electromagnetic radiation traveling at c = 1/√(μ₀ε₀).',
+          whyWrong: 'Electromagnetic waves cross a true vacuum.',
         },
         {
           key: 'G',
-          label: 'Electric fields travel alone while magnetic fields stay behind on the antenna',
+          label: 'The electric field alone carries the signal, while the magnetic field stays near the antenna',
           color: '#ef4444',
-          whyWrong: 'A vacuum EM wave strictly couples both perpendicular E and B oscillations in phase.',
+          whyWrong: 'Radiation far from the antenna has both fields.',
         },
       ],
       answerKey: 'S',

@@ -53,7 +53,7 @@ const ep1: ChapterEpisode<NeuronActors> = {
       'Prediction: Because Na⁺ is packed outside and the inside is negative (−70 mV), what happens the instant voltage-gated Na⁺ channels pop open?',
       [
         { key: 'I', label: 'Na⁺ floods IN, driving membrane voltage sharply positive', color: '#f59e0b' },
-        { key: 'O', label: 'Na⁺ rushes OUT, making the neuron even more negative', color: '#64748b' },
+        { key: 'O', label: 'Na⁺ stays put, because an open channel is only a path and moving ions still needs the pump', color: '#64748b' },
       ],
       'I',
       'Right on! Both concentration and electric pull drive Na⁺ rushing inward.',
@@ -62,7 +62,7 @@ const ep1: ChapterEpisode<NeuronActors> = {
 
     await c.experiment({
       title: 'Charge the Resting Ion Battery',
-      instruction: 'Simulate ouabain poisoning (0% pump activity) to watch the resting gradient drain toward 0 mV, then restore ATP-driven Na⁺/K⁺ pumping to hold −70 mV.',
+      instruction: 'The neuron\'s battery drains without help. Can you show what is holding its voltage in place, and what happens when you take it away?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Resting Battery',
       sliders: [
@@ -113,30 +113,30 @@ const ep1: ChapterEpisode<NeuronActors> = {
       options: [
         {
           key: 'DEPLETE-GRADIENT',
-          label: 'Without ATP-driven 3 Na⁺ out / 2 K⁺ in pumping, the concentration gradients run flat like a dead battery — leaving no electrochemical push when channels open',
+          label: 'The Na⁺ and K⁺ gradients gradually run down, so channels that open have little left to drive ions through',
           color: '#14b8a6',
         },
         {
           key: 'NO-CHANNEL',
-          label: 'The Na⁺/K⁺ pump is the exact same protein that fires the +35 mV depolarization spike',
+          label: 'Voltage-gated Na⁺ channels need ATP from the pump to open, so they stay shut once it is blocked',
           color: '#64748b',
-          whyWrong: 'Voltage-gated Na⁺ channels create the rapid spike; the Na⁺/K⁺ pump is the slow recharger that maintains the ion gradients in the background.',
+          whyWrong: 'The channels open in response to voltage and use no ATP.',
         },
         {
           key: 'WRONG-DIR',
-          label: 'The pump normally imports 3 Na⁺ in and pushes 2 K⁺ out to keep the cell positive at rest',
+          label: 'Blocking the pump traps K⁺ outside the cell, which permanently inactivates the K⁺ channels',
           color: '#f59e0b',
-          whyWrong: 'It pumps 3 Na⁺ OUT and 2 K⁺ IN — maintaining the steep Na⁺/K⁺ gradients (while resting K⁺ leak channels drive most of the −70 mV resting potential, plus a small electrogenic pump boost).',
+          whyWrong: 'With the pump off, K⁺ gradually leaks out. The channels are not permanently inactivated.',
         },
         {
           key: 'MYELIN-MELT',
-          label: 'Ouabain immediately dissolves myelin insulation around the axon',
+          label: 'The pump powers each spike directly, so the very first action potential after blocking it fails',
           color: '#ef4444',
-          whyWrong: 'Ouabain specifically inhibits the Na⁺/K⁺-ATPase pump, collapsing the transmembrane ion battery.',
+          whyWrong: 'Spikes run on existing gradients, and many can fire before those run down.',
         },
       ],
       answerKey: 'DEPLETE-GRADIENT',
-      explanation: 'Action potentials consume stored electrochemical energy from the Na⁺ and K⁺ gradients; the ATP-powered 3-out / 2-in pump constantly recharges that battery.',
+      explanation: 'Action potentials consume stored electrochemical energy from the Na⁺ and K⁺ gradients; the ATP-powered 3-out / 2-in pump constantly recharges that battery. The pump moves 3 Na⁺ out for every 2 K⁺ in.',
       closingFact: 'Up to 40% of your brain’s resting metabolic energy goes strictly toward powering Na⁺/K⁺ pumps!',
     });
     c.offerNext('Next: Threshold & All-or-None →');
@@ -167,7 +167,7 @@ const ep2: ChapterEpisode<NeuronActors> = {
 
     await c.experiment({
       title: 'Cross the −55 mV Firing Threshold',
-      instruction: 'Test a sub-threshold nudge (Phase < 18% — stays below −55 mV and fails to fire), then drive past threshold into the +35 mV depolarization peak (40%–48%).',
+      instruction: 'Why do small nudges fizzle while a slightly bigger one explodes? Find where the behaviour flips.',
       requireFailureExploration: true,
       commitLabel: 'Lock In Action Potential Peak',
       sliders: [
@@ -222,30 +222,30 @@ const ep2: ChapterEpisode<NeuronActors> = {
       options: [
         {
           key: 'FREQ',
-          label: 'Frequency (rate) coding — stronger pressure triggers many more +35 mV spikes per second (plus recruits more neighboring fibers)',
+          label: 'Stronger pressure triggers more spikes per second, each the same height',
           color: '#f59e0b',
         },
         {
           key: 'TALLER',
-          label: 'The heavy book actually fires a single giant +350 mV spike that the electrode clipped',
+          label: 'Stronger pressure lets more Na⁺ in per spike, so each spike is taller in proportion',
           color: '#64748b',
-          whyWrong: 'Action potentials are strictly all-or-none: Na⁺ influx drives Vₘ toward E_Na (~+55 to +65 mV), peaking near +35 to +40 mV before Na⁺ inactivation and K⁺ efflux reverse the spike.',
+          whyWrong: 'Spikes are all-or-none: the same height once threshold is crossed.',
         },
         {
           key: 'SLOWER',
-          label: 'Stronger touches travel slower down the axon so the brain knows they are heavier',
+          label: 'Stronger pressure makes spikes travel faster, and the brain judges weight by their arrival time',
           color: '#0ea5e9',
-          whyWrong: 'Conduction speed depends on axon diameter and myelination, not stimulus intensity.',
+          whyWrong: 'Conduction speed depends on axon diameter and myelin, not stimulus strength.',
         },
         {
           key: 'REVERSE-POL',
-          label: 'A heavy book flips the spike upside down so potassium enters instead of sodium',
+          label: 'Stronger pressure makes each spike last longer, so the brain adds up more charge per spike',
           color: '#ef4444',
-          whyWrong: 'Every action potential in that axon uses the same Na⁺-inward depolarization mechanism.',
+          whyWrong: 'Spike duration is set by channel kinetics, not stimulus strength.',
         },
       ],
       answerKey: 'FREQ',
-      explanation: 'Digital-amplitude pulses don’t degrade over a 1-meter leg nerve — and encoding intensity as firing frequency (Hz) gives both noise immunity and huge dynamic range.',
+      explanation: 'Digital-amplitude pulses don’t degrade over a 1-meter leg nerve — and encoding intensity as firing frequency (Hz) gives both noise immunity and huge dynamic range. This is rate coding; more neighbouring fibres are also recruited.',
       closingFact: 'Pufferfish toxin (tetrodotoxin, TTX) causes instant paralysis precisely because it plugs voltage-gated Na⁺ channels so no neuron can cross threshold.',
     });
     c.offerNext('Next: Repolarization & Reset →');
@@ -276,7 +276,7 @@ const ep3: ChapterEpisode<NeuronActors> = {
 
     await c.experiment({
       title: 'Repolarize & Observe the Refractory Undershoot',
-      instruction: 'Watch the membrane stuck depolarized at 42% (cannot fire again yet), pass through the −85 mV hyperpolarization dip, and reset cleanly to −70 mV (≥94%).',
+      instruction: 'A neuron that has just fired cannot fire again at once. Can you walk it all the way back to ready?',
       requireFailureExploration: true,
       commitLabel: 'Complete Reset to −70 mV',
       sliders: [
@@ -331,26 +331,26 @@ const ep3: ChapterEpisode<NeuronActors> = {
       options: [
         {
           key: 'INACT-NA',
-          label: 'Voltage-gated Na⁺ channels in the just-fired patch behind the spike are locked in their inactivated refractory state',
+          label: 'Na⁺ channels just behind the spike are still inactivated and cannot reopen',
           color: '#6366f1',
         },
         {
           key: 'GRAV-DOWN',
-          label: 'Gravity pulls positively charged sodium ions downward toward the foot',
+          label: 'The K⁺ that just left the cell forms a barrier outside that stops current spreading backward',
           color: '#64748b',
-          whyWrong: 'Sensory action potentials sprint UPWARD from your toes to your brain against gravity at the exact same speed!',
+          whyWrong: 'K⁺ outflow repolarizes the patch, but what blocks re-firing is inactivated Na⁺ channels.',
         },
         {
           key: 'VALVES',
-          label: 'Tiny mechanical flap-valves inside the cytoplasm physically block ions from flowing backward',
+          label: 'The current from a spike can only flow forward, toward the axon terminal',
           color: '#f59e0b',
-          whyWrong: 'No physical valves exist inside the axon; directionality emerges purely from the refractory kinetics of ion channels.',
+          whyWrong: 'Passive current spreads both ways. Only the patch behind is unable to fire.',
         },
         {
           key: 'NO-NA-BEHIND',
-          label: 'All Na⁺ channels behind the spike are permanently destroyed and must be rebuilt by ribosomes',
+          label: 'The spike uses up the Na⁺ outside the patch behind it until the pumps bring more back',
           color: '#ef4444',
-          whyWrong: 'Na⁺ channels simply recover from inactivation within ~1–2 ms so the axon can fire hundreds of times per second.',
+          whyWrong: 'One spike moves a tiny fraction of the Na⁺, so concentrations barely change.',
         },
       ],
       answerKey: 'INACT-NA',
@@ -385,7 +385,7 @@ const ep4: ChapterEpisode<NeuronActors> = {
 
     await c.experiment({
       title: 'Enable Myelin Sheath for Saltatory Conduction',
-      instruction: 'Observe the slow unmyelinated top axon first (Myelin = 0, crawling alongside the red control), then wrap it in golden myelin (Myelin = 1) to launch 100 m/s node-to-node leaps.',
+      instruction: 'Two axons, the same ions, very different speeds. What does the wrapping change?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Saltatory Conduction',
       sliders: [
@@ -434,30 +434,30 @@ const ep4: ChapterEpisode<NeuronActors> = {
       options: [
         {
           key: 'LEAK-NODES',
-          label: 'Exposed internode membrane leaks current and lacks dense voltage-gated Na⁺ channels (which are concentrated at Nodes of Ranvier), causing the passive signal to decay before reaching the next node',
+          label: 'Bare membrane leaks current and has very few Na⁺ channels, so the signal fades before it reaches the next node',
           color: '#14b8a6',
         },
         {
           key: 'MYELIN-CARRIES',
-          label: 'Myelin itself is a copper-like metal wire that conducts the electrons instead of the axon',
+          label: 'Myelin normally pushes Na⁺ along the axon, so without it the ions are no longer driven forward',
           color: '#64748b',
-          whyWrong: 'Myelin is a fatty lipid INSULATOR that stops current leakage; ionic current flows inside the axon cytoplasm.',
+          whyWrong: 'Myelin is insulation, not a pump.',
         },
         {
           key: 'NO-ATP-BRAIN',
-          label: 'Stripping myelin stops the lungs from delivering oxygen to the brain',
+          label: 'Bare membrane makes the pumps run out of ATP, so the resting potential collapses before a spike arrives',
           color: '#ef4444',
-          whyWrong: 'MS slows conduction locally along demyelinated tracts due to increased membrane capacitance and current leakage.',
+          whyWrong: 'Energy use rises, but the immediate failure is leaking current.',
         },
         {
           key: 'CHANNELS-UNDER',
-          label: 'Removing myelin exposes huge clusters of hidden Na⁺ channels underneath that fire too fast',
+          label: 'The bare stretch has as many Na⁺ channels as a node, so the spike must regenerate everywhere and tires out',
           color: '#f59e0b',
-          whyWrong: 'Voltage-gated Na⁺ channels are densely clustered at the bare Nodes of Ranvier, not under the insulated internode wraps.',
+          whyWrong: 'Exposed internodes have very few Na⁺ channels. The problem is leak.',
         },
       ],
       answerKey: 'LEAK-NODES',
-      explanation: 'Saltatory conduction depends on low-leakage myelin bridges linking Na⁺-rich Nodes of Ranvier. Stripping that insulation lets charge leak away before the next node hits −55 mV.',
+      explanation: 'Saltatory conduction depends on low-leakage myelin bridges linking Na⁺-rich Nodes of Ranvier. Stripping that insulation lets charge leak away before the next node hits −55 mV. Those channels are concentrated at the Nodes of Ranvier.',
       closingFact: 'Without myelin, a human spinal nerve would need to be as thick as a garden hose (like a giant squid axon!) just to react fast enough to catch a ball.',
     });
 

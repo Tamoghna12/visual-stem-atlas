@@ -28,7 +28,7 @@ const ep1: ChapterEpisode<SurvivalCausalActors> = {
 
     await c.experiment({
       title: 'Fix Right-Censoring Bias With Kaplan–Meier Risk Sets',
-      instruction: 'First inspect Handle Censoring = 0 (naive deletion drops the drug curve crimson below true survival!). Then set Handle Censoring = 1 while Censor Rate ≥ 0.30 to restore the unbiased emerald KM curve!',
+      instruction: 'People who leave a study still told you something. Recover the true survival curve with at least 30% censored.',
       requireFailureExploration: true,
       commitLabel: 'Lock Unbiased Survival Curve',
       sliders: [
@@ -85,7 +85,7 @@ const ep1: ChapterEpisode<SurvivalCausalActors> = {
       scenario: 'A 60-day mouse tumor study ends with 8 of 20 treated mice still alive. A student deletes those 8 mice from the survival spreadsheet so every remaining row has a death date.',
       prompt: 'How does this distort the reported median survival?',
       options: [
-        { key: 'LOWER', label: 'It artificially lowers median survival by discarding the longest-surviving mice', color: '#10b981' },
+        { key: 'LOWER', label: 'It lowers median survival by dropping the longest survivors', color: '#10b981' },
         { key: 'HIGHER', label: 'It makes the drug look even better than it really is', color: '#ef4444', whyWrong: 'Deleting the 8 survivors leaves only the 12 mice that died early—making the drug look much worse!' },
         { key: 'SAME', label: 'It has zero effect on median survival', color: '#64748b', whyWrong: 'Right-censored survivors carry crucial information about staying alive past day 60.' },
       ],
@@ -120,7 +120,7 @@ const ep2: ChapterEpisode<SurvivalCausalActors> = {
 
     await c.experiment({
       title: 'Switch From Broken Linear Fit to a Logistic Sigmoid (β₁ ≥ 1.8)',
-      instruction: 'First inspect Use Logit GLM = 0 (crimson straight line shoots below 0% and above 100% probability!). Then switch Use Logit GLM = 1 and tune slope β₁ ≥ 1.8 to hug the transition sharply!',
+      instruction: 'A straight line can predict impossible probabilities. Find a model that cannot, and make it follow the transition sharply.',
       requireFailureExploration: true,
       commitLabel: 'Lock Logistic GLM',
       sliders: [
@@ -176,9 +176,9 @@ const ep2: ChapterEpisode<SurvivalCausalActors> = {
       scenario: 'A model predicts whether a patient develops sepsis (0 or 1) using age and lactate level.',
       prompt: 'Why does logistic regression guarantee valid probability predictions in (0, 1)?',
       options: [
-        { key: 'SIGMOID', label: 'The logit/sigmoid link squashes any linear score (−∞, +∞) smoothly between 0 and 1', color: '#10b981' },
-        { key: 'ROUNDING', label: 'It just deletes any patient whose predicted score is negative', color: '#64748b', whyWrong: 'Deleting points destroys valid estimation; the sigmoid transformation solves the domain naturally.' },
-        { key: 'NORMAL', label: 'It converts binary 0/1 outcomes into a Gaussian bell curve', color: '#ef4444', whyWrong: 'Logistic regression assumes a Bernoulli/binomial likelihood, never Gaussian errors.' },
+        { key: 'SIGMOID', label: 'The sigmoid link maps any linear score smoothly into 0 to 1', color: '#10b981' },
+        { key: 'ROUNDING', label: 'It clips any linear prediction below 0 up to 0, and any above 1 down to 1', color: '#64748b', whyWrong: 'It uses a smooth sigmoid, not clipping.' },
+        { key: 'NORMAL', label: 'It assumes the outcomes are normally distributed around a fitted straight line', color: '#ef4444', whyWrong: 'The outcomes are modelled as yes/no events, not normal values.' },
       ],
       answerKey: 'SIGMOID',
       explanation: 'GLMs generalize linear models cleanly: choose the right likelihood + link function (logit for binary, log for RNA-seq counts)!',
@@ -211,7 +211,7 @@ const ep3: ChapterEpisode<SurvivalCausalActors> = {
 
     await c.experiment({
       title: 'Stabilize the Empirical Bootstrap Distribution (B ≥ 500)',
-      instruction: 'First inspect B = 40 resamples (jagged, unstable amber histogram). Increase resamples B past 500 until Monte Carlo jitter vanishes and the distribution snaps emerald!',
+      instruction: 'How many resamples until running the analysis again would give you much the same answer?',
       requireFailureExploration: true,
       commitLabel: 'Lock Bootstrap CI',
       sliders: [
@@ -258,12 +258,12 @@ const ep3: ChapterEpisode<SurvivalCausalActors> = {
       scenario: 'A student runs a bootstrap on n = 15 patient samples to get a 95% CI for the median biomarker level.',
       prompt: 'How is each individual bootstrap resample generated?',
       options: [
-        { key: 'REPLACE', label: 'Draw n = 15 values WITH replacement from the observed sample (so some points repeat and others are omitted)', color: '#10b981' },
+        { key: 'REPLACE', label: 'Draw 15 values WITH replacement from the observed 15', color: '#10b981' },
         { key: 'WITHOUT', label: 'Shuffle all 15 values without replacement', color: '#ef4444', whyWrong: 'Sampling all 15 without replacement gives the exact same median every single time—zero variation!' },
         { key: 'FAKE-NORMAL', label: 'Generate 15 brand-new numbers from a normal bell curve', color: '#64748b', whyWrong: 'That would be a parametric normal simulation, not a nonparametric bootstrap.' },
       ],
       answerKey: 'REPLACE',
-      explanation: 'Sampling WITH replacement lets the empirical sample stand in for the unknown population—powering nonparametric CIs across modern biology!',
+      explanation: 'Sampling WITH replacement lets the empirical sample stand in for the unknown population—powering nonparametric CIs across modern biology! Some points repeat and others are left out.',
       closingFact: 'Bradley Efron named the bootstrap in 1979 after "pulling yourself up by your own bootstraps." (By contrast, a permutation test shuffles group labels WITHOUT replacement to build a null distribution under H₀.)',
     });
     c.offerNext('Next: Causal DAGs & Collider Bias →');
@@ -296,7 +296,7 @@ const ep4: ChapterEpisode<SurvivalCausalActors> = {
       'Prediction: Suppose both a Drug (X) AND severe Disease (Y) cause a patient to be Hospitalized (Z: X → Z ← Y). If you ONLY analyze hospitalized patients (conditioning on Z), what happens between X and Y?',
       [
         { key: 'FAKE-LINK', label: 'A fake negative correlation appears between X and Y—that is Collider Bias!', color: '#ef4444' },
-        { key: 'CLEAN', label: 'It automatically removes all bias and gives the purest causal estimate', color: '#64748b' },
+        { key: 'CLEAN', label: 'Nothing changes, because hospitalization happens after both and cannot affect them', color: '#64748b' },
       ],
       'FAKE-LINK',
       'Nailed it! Conditioning on a common effect (collider Z) opens a spurious non-causal (collider) path between X and Y!',
@@ -305,7 +305,7 @@ const ep4: ChapterEpisode<SurvivalCausalActors> = {
 
     await c.experiment({
       title: 'Close the Spurious Red Path Between X and Y',
-      instruction: 'Start in the Collider Bias trap (DAG Type = 1 [Collider], Condition on Z = 1). Remove the conditioning ring (Condition on Z = 0) to shut down the pulsing red spurious link!',
+      instruction: 'Adjusting for a variable can create a link that is not there. Can you make the false link disappear?',
       requireFailureExploration: true,
       commitLabel: 'Lock Unbiased Causal DAG',
       sliders: [
@@ -361,12 +361,12 @@ const ep4: ChapterEpisode<SurvivalCausalActors> = {
       scenario: 'A hospital database study finds that among admitted ICU patients, smokers appear to have LOWER rates of a rare genetic disease than non-smokers (even though smoking and the gene are completely independent in the general public).',
       prompt: 'What caused this paradoxical finding?',
       options: [
-        { key: 'BERKSON', label: 'Collider bias (Berkson’s paradox): both smoking and the gene independently cause ICU admission, so restricting to ICU patients creates a fake negative link', color: '#10b981' },
-        { key: 'PROTECT', label: 'Smoking biologically repairs the genetic mutation', color: '#ef4444', whyWrong: 'The negative link is purely a selection artifact from conditioning on hospitalization!' },
-        { key: 'SAMPLE', label: 'The database simply forgot to run a t-test', color: '#64748b', whyWrong: 'Running a t-test inside a collider-conditioned sample still yields a highly significant fake p-value!' },
+        { key: 'BERKSON', label: 'Restricting to ICU patients creates a false link, as both causes lead there', color: '#10b981' },
+        { key: 'PROTECT', label: 'Smoking is a confounder, and restricting to ICU patients removed its effect', color: '#ef4444', whyWrong: 'ICU admission is a collider, and restricting on it creates bias.' },
+        { key: 'SAMPLE', label: 'The ICU group is small, so the association is most likely random noise', color: '#64748b', whyWrong: 'Collider bias persists however large the sample is.' },
       ],
       answerKey: 'BERKSON',
-      explanation: 'Drawing a 3-node DAG catches Berkson’s paradox and collider bias instantly—before you waste a PhD chasing a phantom effect!',
+      explanation: 'Drawing a 3-node DAG catches Berkson’s paradox and collider bias instantly—before you waste a PhD chasing a phantom effect! This is collider bias, also called Berkson’s paradox.',
       closingFact: 'All 4 Biostatistics chapters are now complete—you have built first-principles statistical mastery for life sciences research!',
     });
     c.offerNext('Biostatistics Track Complete · Explore the 3D Map →');

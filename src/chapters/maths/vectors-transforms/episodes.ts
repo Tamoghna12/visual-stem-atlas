@@ -26,6 +26,7 @@ const ep1: ChapterEpisode<MathsActors> = {
     await c.caption('Every vector is a recipe of scaled steps along î and ĵ. Experiment with negative and positive components to aim into the upper-right target zone.', 0, 3);
 
     await c.experiment({
+      instruction: 'Can you reach any point on the plane using just these two arrows?',
       sliders: [
         {
           id: 'vx',
@@ -122,7 +123,7 @@ const ep2: ChapterEpisode<MathsActors> = {
 
     await c.experiment({
       title: 'Hit Target (4, 9) via Basis Scaling',
-      instruction: 'With T(î)=(2,1) and T(ĵ)=(−1,3), try mis-scaling weights (a, b) first, then dial in v = a·î + b·ĵ so T(v) lands on (4, 9).',
+      instruction: 'T sends î to (2, 1) and ĵ to (−1, 3). Which input does T send to (4, 9)?',
       requireFailureExploration: true,
       commitLabel: 'Lock In Linear Combination',
       sliders: [
@@ -177,8 +178,8 @@ const ep2: ChapterEpisode<MathsActors> = {
       options: [
         { key: 'A', label: '(4, 9) — computed as 3·(2, 1) + 2·(−1, 3)', color: '#14b8a6', mono: true },
         { key: 'B', label: '(5, 4) — computed by adding coordinates directly', color: '#64748b', mono: true, whyWrong: 'Multiply each component of v by its corresponding transformed basis arrow: 3·T(î) + 2·T(ĵ).' },
-        { key: 'C', label: '(6, 6) — multiplying x by 2 and y by 3 only', color: '#f59e0b', mono: true, whyWrong: 'Ignoring the off-diagonal terms (−1 and 1) omits the shear/rotation effect.' },
-        { key: 'D', label: '(0, 0) — every vector collapses to the origin', color: '#ef4444', mono: true, whyWrong: 'Only the zero vector is guaranteed to stay at (0, 0).' },
+        { key: 'C', label: '(4, 6) — adding the two images once each to (3, 2)', color: '#f59e0b', mono: true, whyWrong: 'Each image has to be scaled by its coordinate before adding.' },
+        { key: 'D', label: '(8, 3) — using (2, 1) and (−1, 3) as the rows of the matrix', color: '#ef4444', mono: true, whyWrong: 'The images of î and ĵ are the columns, not the rows.' },
       ],
       answerKey: 'A',
       explanation: 'Linearity means T(3î + 2ĵ) = 3T(î) + 2T(ĵ) = (6−2, 3+6) = (4, 9) — why GPUs transform millions of vertices with 4 numbers!',
@@ -211,6 +212,7 @@ const ep3: ChapterEpisode<MathsActors> = {
     await c.caption('Experiment: Combine horizontal shear (moving ĵ sideways) with rigid rotation to match a tilted camera transform.', 0, 3);
 
     await c.experiment({
+      instruction: 'What can shearing do to a shape that rotating cannot?',
       sliders: [
         { id: 'shear', label: 'Shear (ĵx)', min: 0, max: 1.2, step: 0.05, value: 0, onChange: () => {} },
         { id: 'rot', label: 'Rotate (θ)', min: 0, max: 90, step: 5, value: 0, unit: '°', onChange: () => {} },
@@ -250,26 +252,26 @@ const ep3: ChapterEpisode<MathsActors> = {
       options: [
         {
           key: 'N',
-          label: 'Matrix multiplication is non-commutative (R·S ≠ S·R) because order changes which axis gets sheared',
+          label: 'Order matters: shearing and then rotating gives a different result from rotating and then shearing',
           color: '#ef4444',
         },
         {
           key: 'E',
-          label: 'They always produce the exact same final matrix in every dimension',
+          label: 'Both orders give the same areas, so the grids are the same and only labelled differently',
           color: '#64748b',
-          whyWrong: 'Only special pairs (like two 2D rotations around the same origin) commute; shear and rotation do not.',
+          whyWrong: 'Equal determinants do not mean equal matrices.',
         },
         {
           key: 'R',
-          label: 'Floating-point rounding errors inside the computer cause the difference',
+          label: 'Rotation changes lengths, so the shear that follows acts on a stretched grid',
           color: '#f59e0b',
-          whyWrong: 'Non-commutativity is an exact mathematical property of linear operators.',
+          whyWrong: 'Rotation preserves lengths.',
         },
         {
           key: 'Z',
-          label: 'Rotation deletes the second column of the shear matrix',
+          label: 'They differ only for large shears; for small ones the order makes no difference',
           color: '#6366f1',
-          whyWrong: 'Rotation is invertible (det = 1) and preserves full rank.',
+          whyWrong: 'The two products differ for any nonzero shear.',
         },
       ],
       answerKey: 'N',
@@ -301,7 +303,7 @@ const ep4: ChapterEpisode<MathsActors> = {
       'Prediction: What happens to the shaded 2D unit square if basis vector ĵ lands flat on the same line as î?',
       [
         { key: 'Z', label: 'Area collapses flat to 0 (non-invertible)', color: '#14b8a6' },
-        { key: 'D', label: 'Area doubles to 2', color: '#f59e0b' },
+        { key: 'D', label: 'Area stays 1, since moving a vector does not change the length of either one', color: '#f59e0b' },
       ],
       'Z',
       'Test positive area, negative mirror flip (ĵy < 0), and exact collapse (det ≈ 0)!',
@@ -311,6 +313,7 @@ const ep4: ChapterEpisode<MathsActors> = {
     let jx = 0.2;
     let jy = 0.9;
     await c.experiment({
+      instruction: 'Can you flip the square inside out, or squash it flat? What number tells you which you did?',
       sliders: [
         { id: 'jx', label: 'ĵx', min: -0.6, max: 1.2, step: 0.05, value: 0.2, onChange: () => {} },
         { id: 'jy', label: 'ĵy', min: -0.8, max: 1.2, step: 0.05, value: 0.9, onChange: () => {} },
@@ -353,30 +356,30 @@ const ep4: ChapterEpisode<MathsActors> = {
       options: [
         {
           key: 'L',
-          label: 'Collinear columns collapse a dimension flat (det = 0), so infinitely many inputs map to the same output and no unique inverse exists',
+          label: 'Collinear columns make det = 0, flattening a dimension, so there is no unique inverse',
           color: '#f59e0b',
         },
         {
           key: 'B',
-          label: 'Fahrenheit numbers are larger than Celsius numbers',
+          label: 'The fit works, but the coefficients come out large because the features are correlated',
           color: '#64748b',
-          whyWrong: 'Scaling alone is invertible; linear dependence between columns causes det = 0.',
+          whyWrong: 'With perfect collinearity there is no unique solution at all.',
         },
         {
           key: 'N',
-          label: 'Negative temperatures make the determinant negative, which cannot be inverted',
+          label: 'The fit fails because the two features use different units and cannot be combined',
           color: '#ef4444',
-          whyWrong: 'Negative determinants (mirror flips) ARE invertible — only det = 0 loses invertibility.',
+          whyWrong: 'Units do not matter here. Linear dependence does.',
         },
         {
           key: 'R',
-          label: 'Matrices can only invert pure rotations',
+          label: 'A model with an intercept can take only one measured feature of the same kind',
           color: '#14b8a6',
-          whyWrong: 'Any matrix with det(M) ≠ 0 is invertible, including shears and stretches.',
+          whyWrong: 'Two independent features are perfectly fine.',
         },
       ],
       answerKey: 'L',
-      explanation: 'Multicollinearity drops matrix rank so det = 0 — solved in ML by removing duplicate features or adding Ridge regularization (+λI).',
+      explanation: 'Multicollinearity drops matrix rank so det = 0 — solved in ML by removing duplicate features or adding Ridge regularization (+λI). Many inputs map to the same output.',
       closingFact: 'You completed Maths Tier 1: Vectors & Linear Transforms.',
     });
 

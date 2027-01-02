@@ -47,7 +47,7 @@ const ep1: ChapterEpisode<BioinfoActors> = {
 
     await c.experiment({
       title: 'Clean a Noisy BAM Alignment Pool',
-      instruction: 'Start with unfiltered alignments (MAPQ = 0, Secondary/Supplementary included — tall red noise bar!). Turn on Strict Flag Filtering (-f 2 -F 256 -F 2048) and raise MAPQ ≥ 30 until the red noise drops below 2%.',
+      instruction: 'Not every aligned read deserves your trust. Get the noise below 2%.',
       requireFailureExploration: true,
       commitLabel: 'Lock Clean BAM Filter',
       sliders: [
@@ -101,7 +101,7 @@ const ep1: ChapterEpisode<BioinfoActors> = {
       scenario: 'You see a read in your BAM file with SAM flag 147 (0x93 = 1 + 2 + 16 + 128) and CIGAR 50M5I45M.',
       prompt: 'What does this record tell you?',
       options: [
-        { key: 'R2-INS', label: 'Properly paired R2 mapped to the reverse strand with a 5 bp insertion in the read', color: '#10b981' },
+        { key: 'R2-INS', label: 'Properly paired R2, reverse strand, with a 5 bp insertion', color: '#10b981' },
         {
           key: 'R1-DEL',
           label: 'Single-end R1 with a 5 bp deletion in the read',
@@ -159,7 +159,7 @@ const ep2: ChapterEpisode<BioinfoActors> = {
 
     await c.experiment({
       title: 'Fix a Broken Hi-C Filtering Pipeline',
-      instruction: 'Observe 0% intact pairs when Region (-L) runs first! Flip Filter Order to 1 (-f 2 BEFORE -L), then tune Hi-C MAPQ into the sweet spot (10–35) to preserve contacts without keeping Q0 noise.',
+      instruction: 'The same two filters give nothing or everything depending on their order. Why? Keep the real contacts.',
       requireFailureExploration: true,
       commitLabel: 'Lock Valid Hi-C Pipeline',
       sliders: [
@@ -221,22 +221,22 @@ const ep2: ChapterEpisode<BioinfoActors> = {
       scenario: 'After filtering a paired-end BAM file, you extract FASTQs and discover R1.fq has 1,420,500 reads while R2.fq has 1,419,880 reads.',
       prompt: 'What caused the mismatched R1/R2 counts and how do you fix it?',
       options: [
-        { key: 'PROPER', label: 'A read-level filter broke pairs; re-extract requiring proper pairs (e.g., `samtools fastx --i1-flags 2`)', color: '#10b981' },
+        { key: 'PROPER', label: 'A filter broke the pairs, so re-extract only reads with their mates', color: '#10b981' },
         {
           key: 'SWAP',
-          label: 'Delete the last 620 lines of R1.fq manually with head/tail',
+          label: 'Sort both files by read length so that the mates line up again',
           color: '#ef4444',
-          whyWrong: 'Deleting from the end shifts every mate out of order and corrupts all downstream alignments!',
+          whyWrong: 'Mates are matched by name and order, not length.',
         },
         {
           key: 'NORMAL',
-          label: 'Ignore it — paired-end aligners expect different R1 and R2 line counts',
+          label: 'Trimming dropped poor reads, which is expected, so align the files as they are',
           color: '#f59e0b',
-          whyWrong: 'Aligners crash or mis-pair reads whenever R1 and R2 files lose synchronized mate ordering.',
+          whyWrong: 'Aligners need mates in matching order.',
         },
       ],
       answerKey: 'PROPER',
-      explanation: 'Always filter at the pair level and enforce synchronized extraction (`samtools fastx -1 R1.fq.gz -2 R2.fq.gz --i1-flags 2`).',
+      explanation: 'Always filter at the pair level and enforce synchronized extraction (`samtools fastx -1 R1.fq.gz -2 R2.fq.gz --i1-flags 2`). For example, require proper pairs with `samtools fastx --i1-flags 2`.',
       closingFact: 'Checking `samtools flagstat` before and after every step catches broken pairs in seconds; in `samtools 1.13+`, pass `-P` (`--pairs`) alongside `-L` for pair-aware region extraction.',
     });
     c.offerNext('Next: Sequencing Tech, Coverage & N50 →');
@@ -279,7 +279,7 @@ const ep3: ChapterEpisode<BioinfoActors> = {
 
     await c.experiment({
       title: 'Break the Repeat Barrier for High-N50 Assembly',
-      instruction: 'Try raising Illumina depth first — watch N50 stay trapped near ~7 kb! Then switch Technology to 1 (PacBio HiFi 20 kb) and dial Depth to 30–50× to fuse long emerald contigs.',
+      instruction: 'Can you assemble long contiguous stretches? Find out whether more reads or longer reads does it.',
       requireFailureExploration: true,
       commitLabel: 'Lock Assembly Spec',
       sliders: [
@@ -334,7 +334,7 @@ const ep3: ChapterEpisode<BioinfoActors> = {
       scenario: 'Assembly A has N50 = 40 Mb and L50 = 12 contigs. Assembly B has N50 = 4 Mb and L50 = 180 contigs for the same 3 Gb genome.',
       prompt: 'Which statement accurately interprets N50 and L50?',
       options: [
-        { key: 'N50-DEF', label: 'Half of Assembly A’s total length sits in just 12 contigs of length ≥ 40 Mb — far more contiguous than B', color: '#10b981' },
+        { key: 'N50-DEF', label: 'Half of A’s total length is in 12 contigs of at least 40 Mb', color: '#10b981' },
         {
           key: 'AVG',
           label: 'N50 is the simple arithmetic mean length of all contigs',
@@ -349,7 +349,7 @@ const ep3: ChapterEpisode<BioinfoActors> = {
         },
       ],
       answerKey: 'N50-DEF',
-      explanation: 'N50 captures contiguity (higher = longer pieces) while L50 counts how many contigs are needed to reach 50% (lower = fewer pieces).',
+      explanation: 'N50 captures contiguity (higher = longer pieces) while L50 counts how many contigs are needed to reach 50% (lower = fewer pieces). So A is far more contiguous than B.',
       closingFact: 'Pair N50/NG50 with BUSCO completeness and Merqury QV scores (plus Hi-C scaffolding) for full assembly QC.',
     });
     c.offerNext('Next: 0- vs. 1-Based Coordinates & AGP →');
@@ -392,7 +392,7 @@ const ep4: ChapterEpisode<BioinfoActors> = {
 
     await c.experiment({
       title: 'Fix Off-by-One BED & AGP Validation Errors',
-      instruction: 'Both rulers start misaligned (red)! Set BED Start = 1000 to match SAM [1001, 2000] exactly, and set AGP Component End = 5000 so obj_len == comp_len (Δ = 0 bp).',
+      instruction: 'Both rulers are off by one. Make the BED and AGP coordinates describe the same bases as the originals.',
       requireFailureExploration: true,
       commitLabel: 'Validate Coordinates & AGP',
       sliders: [
@@ -446,7 +446,7 @@ const ep4: ChapterEpisode<BioinfoActors> = {
       scenario: 'An AGP row reads: `chr1  5001  5100  2  U  100  scaffold  yes  proximity_ligation` right after contig_1 ends at 5000.',
       prompt: 'What does this line describe and is its length valid?',
       options: [
-        { key: 'VALID-GAP', label: 'A valid 100 bp unknown-length scaffold gap (U, default 100 bp) linking contig_1 across a proximity-ligation join (5100 − 5001 + 1 = 100)', color: '#10b981' },
+        { key: 'VALID-GAP', label: 'A 100 bp gap of unknown length between two joined contigs', color: '#10b981' },
         {
           key: 'OFF-BY-ONE',
           label: 'Invalid — it should be 99 bp because 5100 − 5001 = 99',
@@ -455,13 +455,13 @@ const ep4: ChapterEpisode<BioinfoActors> = {
         },
         {
           key: 'CONTIG',
-          label: 'A 100 bp reversed DNA contig sequence',
+          label: 'A 100 bp contig placed on the scaffold in an unknown orientation',
           color: '#f59e0b',
-          whyWrong: 'Type U indicates a gap of unknown length (conventionally 100 bp); type N indicates a gap of known/specified length; W indicates a WGS contig.',
+          whyWrong: 'A line of type U describes a gap.',
         },
       ],
       answerKey: 'VALID-GAP',
-      explanation: 'In NCBI AGP v2.1, type U encodes a gap of unknown length (conventionally `gap_length = 100` bp), while type N encodes a gap of known length — both matching the 1-based closed span `5100 − 5001 + 1 = 100`.',
+      explanation: 'In NCBI AGP v2.1, type U encodes a gap of unknown length (conventionally `gap_length = 100` bp), while type N encodes a gap of known length — both matching the 1-based closed span `5100 − 5001 + 1 = 100`. The line is valid: 5100 − 5001 + 1 = 100.',
       closingFact: 'Test your own AGP files and SAM flags offline in the new Bioinformatics QC Calculator (#/tools?tool=bioinfo)!',
     });
     c.offerNext('Finish · Open the Bioinformatics QC Calculator →');
