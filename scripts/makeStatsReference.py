@@ -9,6 +9,8 @@ SETS = {
     'tied': [[1,2,2,3,3,3], [2,3,4,4,5]],
     'small': [[2.0,2.9,3.1], [4.2,5.0,6.3], [4.0,4.8,7.9]],
 }
+PAIRED = [[10,12,9,14,11,13], [11.1,14.5,8.6,17,12.8,16.3]]
+SETS['paired'] = PAIRED
 f = lambda x: float(x)
 
 def welch_anova(groups):
@@ -63,10 +65,11 @@ for name, groups in SETS.items():
     if len(a) == len(b):
         r = stats.ttest_rel(a, b)
         e['pairedT'] = {'t': f(r.statistic), 'df': f(r.df), 'p': f(r.pvalue)}
-        d = np.array(a) - np.array(b)
-        if len(set(np.abs(d))) == len(d) and np.all(d != 0):
-            x = stats.wilcoxon(a, b, method='exact')
-            e['wilcoxon'] = {'W': f(x.statistic), 'p': f(x.pvalue)}
+        # Rounded so that differences like 6.2-4.1 and 7.1-5.0 count as tied.
+        d = np.round(np.array(b) - np.array(a), 9)
+        tied = len(set(np.abs(d))) < len(d)
+        x = stats.wilcoxon(d, method='approx', correction=True) if tied else stats.wilcoxon(d, method='exact')
+        e['wilcoxon'] = {'W': f(x.statistic), 'p': f(x.pvalue)}
     if len(groups) > 2:
         an = stats.f_oneway(*groups)
         allv = np.concatenate(groups); gm = allv.mean()
