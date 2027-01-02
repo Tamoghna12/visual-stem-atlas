@@ -8,7 +8,7 @@
 .gd [data-out] { display: flex; flex-direction: column; gap: 18px; }
 .gd-intro { color: var(--ink-muted); }
 .gd-examples, .gd-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.gd-examples button { text-align: left; white-space: normal; }
+.gd-examples button { text-align: left; }
 .gd-q { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0 0 16px; min-width: 0; font-weight: 600; }
 .gd-q legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
 .gd-q label, .gd-check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; cursor: pointer; }
@@ -35,3 +35,4 @@
 .gd summary { cursor: pointer; font-weight: 700; }
 .gd-map th, .gd-map td { text-align: left; padding: 5px 12px 5px 0; vertical-align: top; }
 .gd-map th { font-weight: 400; }
+.gd button { max-width: 100%; white-space: normal; }
