@@ -1,6 +1,14 @@
 export interface Group { name: string; values: number[] }
 export interface Interval { low: number; high: number }
-export interface Comparison { a: string; b: string; diff: number; ci: Interval | null; p: number }
+export interface Comparison {
+  a: string;
+  b: string;
+  diff: number;
+  ci: Interval | null;
+  p: number;
+  /** Rank tests only: +1 if b tends to be higher, -1 if lower. The median difference can disagree. */
+  direction?: number;
+}
 
 export type TestId = 'welch' | 'paired-t' | 'mann-whitney' | 'wilcoxon'
   | 'anova-tukey' | 'anova-dunnett' | 'welch-anova' | 'kruskal';

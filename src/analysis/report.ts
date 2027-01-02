@@ -31,7 +31,16 @@ const METHOD: Record<TestResult['test'], string> = {
 
 const RANKED = new Set<TestResult['test']>(['mann-whitney', 'wilcoxon', 'kruskal']);
 
-export function summarise(r: TestResult, groups: Group[], opts: { logged: boolean; yLabel: string }): Summary {
+export interface SummaryOptions {
+  logged: boolean;
+  yLabel: string;
+  /** Rows left out for lack of a partner. */
+  dropped?: number;
+  /** Whether any value was the mean of technical replicates. */
+  averaged?: boolean;
+}
+
+export function summarise(r: TestResult, groups: Group[], opts: SummaryOptions): Summary {
   const many = groups.length > 2;
   const paired = r.test === 'paired-t' || r.test === 'wilcoxon';
   const show = (v: number) => (opts.logged ? `${num(Math.exp(v))} times` : num(v));
@@ -42,10 +51,14 @@ export function summarise(r: TestResult, groups: Group[], opts: { logged: boolea
   };
 
   const clear = r.comparisons.filter((c) => c.p < 0.05);
-  const say = (c: Comparison) => (c.diff > 0 ? `${c.b} was higher than ${c.a}` : `${c.b} was lower than ${c.a}`);
+  const say = (c: Comparison) => {
+    const sign = c.direction ?? Math.sign(c.diff);
+    if (sign === 0) return `${c.a} and ${c.b} differ`;
+    return `${c.b} ${c.direction === undefined ? 'was' : 'tended to be'} ${sign > 0 ? 'higher' : 'lower'} than ${c.a}`;
+  };
   let headline: string;
   if (!many) {
-    headline = r.p < 0.05 && r.comparisons[0].diff !== 0
+    headline = r.p < 0.05
       ? `${say(r.comparisons[0])} (${formatP(r.p)}).`
       : `This experiment did not show a clear difference between ${groups[0].name} and ${groups[1].name} (${formatP(r.p)}).`;
   } else if (clear.length) {
@@ -79,7 +92,9 @@ export function summarise(r: TestResult, groups: Group[], opts: { logged: boolea
     : ns.every((x) => x === ns[0]) ? `n = ${ns[0]} per group` : `n = ${groups.map((g) => `${g.values.length} (${g.name})`).join(', ')}`;
   const methods = `${opts.yLabel} was compared between ${groups.map((g) => g.name).join(', ')} using ${METHOD[r.test]}`
     + `${opts.logged ? ' on log-transformed values, and differences are reported as fold changes' : ''}`
-    + ` (${n}; each value is one independent experiment). Differences were considered statistically significant at p < 0.05. `
+    + `${r.test === 'anova-dunnett' ? `; the control (${r.comparisons[0].a}) was the reference` : ''}`
+    + ` (${n}; each value is one independent experiment${opts.averaged ? ', with technical replicates averaged first' : ''}).`
+    + `${opts.dropped ? ` ${opts.dropped} incomplete row${opts.dropped > 1 ? 's were' : ' was'} excluded.` : ''} Differences were considered statistically significant at p < 0.05. `
     + 'Analysis was done with the Visual STEM Atlas guided analysis tool.';
 
   const table = [

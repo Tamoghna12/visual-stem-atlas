@@ -53,14 +53,16 @@ function nodes(lo: number, hi: number, panels: number): [number, number][] {
   return out;
 }
 
-const Z = nodes(-8, 8, 8).map(([z, w]) => [z, w * normalPdf(z)] as [number, number]);
+/** [z, weight, CDF at z], computed once. */
+const Z = nodes(-8, 8, 6).map(([z, w]) => [z, w * normalPdf(z), normalCdfExact(z)] as [number, number, number]);
 
 /** Nodes and weights for s = pooled SD / true SD, which is sqrt(chi-square(df) / df). */
 function pooledSd(df: number): [number, number][] {
   if (df > 20000) return [[1, 1]];
   const spread = 8 / Math.sqrt(df);
   const logConst = (df / 2) * Math.log(df) - logGamma(df / 2) - (df / 2 - 1) * Math.LN2;
-  return nodes(Math.max(0, 1 - spread), 1 + Math.max(spread, 2), 10)
+  // The range must narrow with the peak, or large samples are badly under-resolved.
+  return nodes(Math.max(0, 1 - spread), 1 + spread, 10)
     .map(([s, w]) => [s, w * Math.exp(logConst + (df - 1) * Math.log(s) - (df * s * s) / 2)]);
 }
 
@@ -69,7 +71,7 @@ export function studentizedRangeCdf(q: number, k: number, df: number): number {
   let total = 0;
   for (const [s, ws] of pooledSd(df)) {
     let inner = 0;
-    for (const [z, wz] of Z) inner += wz * (normalCdfExact(z) - normalCdfExact(z - q * s)) ** (k - 1);
+    for (const [z, wz, atZ] of Z) inner += wz * (atZ - normalCdfExact(z - q * s)) ** (k - 1);
     total += ws * k * inner;
   }
   return Math.min(1, total);
@@ -95,20 +97,49 @@ export function dunnettCdf(c: number, ns: number[], controlN: number, df: number
   return Math.min(1, total);
 }
 
+/** Solves cdf(x) = p by false position with the Illinois correction: far fewer calls than halving. */
 function invert(cdf: (x: number) => number, p: number): number {
   let lo = 0;
+  let flo = -p;
   let hi = 4;
-  while (cdf(hi) < p && hi < 1e4) hi *= 2;
-  for (let i = 0; i < 40 && hi - lo > 1e-7; i++) {
-    const mid = (lo + hi) / 2;
-    if (cdf(mid) < p) lo = mid;
-    else hi = mid;
+  let fhi = cdf(hi) - p;
+  while (fhi < 0 && hi < 1e4) {
+    hi *= 2;
+    fhi = cdf(hi) - p;
   }
-  return (lo + hi) / 2;
+  let x = hi;
+  let side = 0;
+  for (let i = 0; i < 60; i++) {
+    x = (lo * fhi - hi * flo) / (fhi - flo);
+    const fx = cdf(x) - p;
+    if (Math.abs(fx) < 1e-7) break;
+    if (fx < 0) {
+      lo = x;
+      flo = fx;
+      if (side < 0) fhi /= 2;
+      side = -1;
+    } else {
+      hi = x;
+      fhi = fx;
+      if (side > 0) flo /= 2;
+      side = 1;
+    }
+  }
+  return x;
+}
+
+const solved = new Map<string, number>();
+/** The screen recomputes on every edit, and the same critical value is needed again and again. */
+function remembered(key: string, solve: () => number): number {
+  const known = solved.get(key);
+  if (known !== undefined) return known;
+  const value = solve();
+  solved.set(key, value);
+  return value;
 }
 
 export const studentizedRangeQuantile = (p: number, k: number, df: number): number =>
-  invert((q) => studentizedRangeCdf(q, k, df), p);
+  remembered(`q ${p} ${k} ${df}`, () => invert((q) => studentizedRangeCdf(q, k, df), p));
 
 export const dunnettQuantile = (p: number, ns: number[], controlN: number, df: number): number =>
-  invert((c) => dunnettCdf(c, ns, controlN, df), p);
+  remembered(`d ${p} ${ns} ${controlN} ${df}`, () => invert((c) => dunnettCdf(c, ns, controlN, df), p));

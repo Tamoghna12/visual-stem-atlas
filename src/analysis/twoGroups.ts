@@ -28,6 +28,13 @@ export function ranks(values: number[]): number[] {
   return out;
 }
 
+/** True when values differ by no more than floating-point noise. */
+export function flat(values: number[]): boolean {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  return hi - lo <= 1e-12 * Math.max(Math.abs(lo), Math.abs(hi));
+}
+
 /** Sum of t^3 - t over sets of tied values. */
 export function tieTerm(values: number[]): number {
   const counts = new Map<number, number>();
@@ -55,7 +62,7 @@ export function welchT(a: Group, b: Group): Outcome {
   const vx = variance(x) / x.length;
   const vy = variance(y) / y.length;
   const se = Math.sqrt(vx + vy);
-  if (se === 0) return fail('The values inside each group are identical, so there is no spread to test against.');
+  if (flat(x) && flat(y)) return fail('The values inside each group are identical, so there is no spread to test against.');
   const df = (vx + vy) ** 2 / (vx ** 2 / (x.length - 1) + vy ** 2 / (y.length - 1));
   const diff = mean(y) - mean(x);
   const t = -diff / se; // SciPy's sign: first group minus second
@@ -155,7 +162,8 @@ export function mannWhitney(a: Group, b: Group): Outcome {
       statistic: { symbol: 'U', value: U, df: [] },
       p,
       effect: { name: 'Typical shift (Hodges-Lehmann)', value, ci },
-      comparisons: [{ a: a.name, b: b.name, diff: value, ci, p }],
+      // u1 counts how often a value in `a` beats one in `b`.
+      comparisons: [{ a: a.name, b: b.name, diff: value, direction: Math.sign((n1 * n2) / 2 - u1), ci, p }],
       notes,
     },
   };
@@ -179,7 +187,7 @@ function gaussianBinomial(m: number, n: number): number[] {
 export function wilcoxonSignedRank(a: Group, b: Group): Outcome {
   if (a.values.length !== b.values.length) return fail('Every value needs a partner in the other group.');
   if (a.values.length < 2) return fail('At least two pairs are needed.');
-  const all = a.values.map((v, i) => key(b.values[i] - v));
+  const all = a.values.map((v, i) => (flat([v, b.values[i]]) ? 0 : key(b.values[i] - v)));
   const d = all.filter((v) => v !== 0);
   if (d.length === 0) return fail('Every pair shows no change, so there is nothing to rank.');
   const n = d.length;
@@ -217,7 +225,7 @@ export function wilcoxonSignedRank(a: Group, b: Group): Outcome {
       statistic: { symbol: 'W', value: W, df: [] },
       p,
       effect: { name: 'Typical change (Hodges-Lehmann)', value, ci },
-      comparisons: [{ a: a.name, b: b.name, diff: value, ci, p }],
+      comparisons: [{ a: a.name, b: b.name, diff: value, direction: Math.sign(plus - (n * (n + 1)) / 4), ci, p }],
       notes,
     },
   };

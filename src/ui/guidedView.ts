@@ -22,6 +22,10 @@ interface State {
   control: number;
   override: TestId | null;
   logged: boolean;
+  /** Loaded practice data, replaced entirely by the next paste. */
+  example: boolean;
+  /** Columns taken away by lowering the group count, so raising it brings them back. */
+  spare: { name: string; cells: string[] }[];
 }
 
 const blank = (): State => ({
@@ -32,6 +36,8 @@ const blank = (): State => ({
   control: 0,
   override: null,
   logged: false,
+  example: false,
+  spare: [],
 });
 
 const ASSUMES: Record<TestId, string> = {
@@ -64,7 +70,7 @@ function restore(): State {
       && s.answers?.groups === s.names.length
       && s.rows.every((r) => Array.isArray(r) && r.length === s.names.length && r.every((c) => typeof c === 'string'))
       && (s.override === null || s.override in TEST_NAMES);
-    return ok ? s : blank();
+    return ok ? { ...s, example: s.example === true, spare: Array.isArray(s.spare) ? s.spare : [] } : blank();
   } catch {
     return blank();
   }
@@ -81,6 +87,7 @@ export class GuidedView {
   private state = restore();
   private summary: Summary | null = null;
   private svg = '';
+  private notice = '';
 
   constructor(private root: HTMLElement) {
     this.render();
@@ -137,14 +144,12 @@ export class GuidedView {
           ${a.groups > 2 ? this.radios('comparison', 'Which comparisons do you care about?', a.comparison, [
             ['all-pairs', 'Every group with every other'], ['vs-control', 'Each group with the control'],
           ]) : ''}
-          ${a.groups > 2 && a.comparison === 'vs-control' ? `<label class="gd-q">Which is the control?
-            <select data-field="control">${s.names.map((n, i) =>
-              `<option value="${i}"${i === s.control ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
         </section>
 
         <section aria-labelledby="gdData">
           <h2 id="gdData">Your data</h2>
           <p>Type, or copy from Excel and paste into the first cell. One row per independent experiment${a.matched ? ', and one subject per row' : ''}. If you read the same sample several times, put the readings in one cell like <code>4.1; 4.3; 3.9</code> and they are averaged.</p>
+          ${this.notice ? `<p class="gd-warn" role="alert">${esc(this.notice)}</p>` : ''}
           <div class="gd-scroll"><table>
             <thead><tr>${s.names.map((n, i) =>
               `<th><input type="text" data-name="${i}" aria-label="Name of group ${i + 1}" value="${esc(n)}"/></th>`).join('')}</tr></thead>
@@ -181,6 +186,7 @@ export class GuidedView {
     const s = this.state;
     const a = s.answers;
     const cell = el.dataset.cell;
+    this.notice = '';
     if (cell) {
       const [r, i] = cell.split(',').map(Number);
       s.rows[r][i] = el.value;
@@ -197,7 +203,11 @@ export class GuidedView {
     } else if (el.dataset.field === 'control') {
       s.control = Number(el.value);
     } else {
-      if (el.dataset.field === 'groups') this.resize(Number(el.value));
+      if (el.dataset.field === 'groups') {
+        // An emptied box is someone about to type, not a request for two groups.
+        if (el.value.trim()) this.resize(Number(el.value));
+        else return void (el.value = String(a.groups));
+      }
       else if (el.name === 'outcome') a.outcome = el.value as Answers['outcome'];
       else if (el.name === 'ranks') a.ranksPreferred = el.value === 'yes';
       else if (el.name === 'factors') a.factors = Number(el.value) as 1 | 2;
@@ -226,38 +236,53 @@ export class GuidedView {
   private resize(wanted: number): void {
     const n = Math.min(MAX_GROUPS, Math.max(2, Math.round(wanted) || 2));
     const s = this.state;
+    while (s.names.length > n) {
+      s.spare.push({ name: s.names.pop()!, cells: s.rows.map((r) => r.pop()!) });
+    }
+    while (s.names.length < n) {
+      const back = s.spare.pop();
+      const i = s.names.length;
+      s.names.push(back?.name ?? `Group ${i + 1}`);
+      s.rows.forEach((r, k) => r.push(back?.cells[k] ?? ''));
+    }
     s.answers.groups = n;
-    s.names = Array.from({ length: n }, (_, i) => s.names[i] ?? `Group ${i + 1}`);
-    s.rows = s.rows.map((r) => Array.from({ length: n }, (_, i) => r[i] ?? ''));
     if (s.control >= n) s.control = 0;
   }
 
   private onPaste(e: ClipboardEvent): void {
     const cell = (e.target as HTMLElement).dataset?.cell;
-    const text = e.clipboardData?.getData('text') ?? '';
-    if (!cell || !/[\t\n]/.test(text.trim())) return;
+    const text = (e.clipboardData?.getData('text') ?? '').replace(/[\r\n]+$/, '');
+    if (!cell || !/[\t\r\n]/.test(text)) return;
     e.preventDefault();
     const [row, col] = cell.split(',').map(Number);
     const pasted = parsePaste(text);
+    const width = col + pasted.columns.length;
+    const height = row + (pasted.columns[0]?.length ?? 0);
+    if (width > MAX_GROUPS || height > MAX_ROWS) {
+      this.notice = `Nothing was pasted. The table holds ${MAX_GROUPS} groups and ${MAX_ROWS} rows, and this needs ${width} and ${height}.`;
+      return this.commit(true);
+    }
+    this.notice = '';
+    // Practice data and its answers must not carry over into your own experiment.
+    if (this.state.example) this.state = blank();
     const s = this.state;
-    const width = Math.min(MAX_GROUPS, col + pasted.columns.length);
     if (width > s.names.length) {
       this.resize(width);
       s.override = null;
     }
     pasted.headers.forEach((h, i) => {
-      if (col + i < s.names.length && !/^Group \d+$/.test(h)) s.names[col + i] = h;
+      if (!/^Group \d+$/.test(h)) s.names[col + i] = h;
     });
-    const height = Math.min(MAX_ROWS, row + (pasted.columns[0]?.length ?? 0));
     while (s.rows.length < height) s.rows.push(s.names.map(() => ''));
     pasted.columns.forEach((column, i) => {
-      if (col + i >= s.names.length) return;
-      column.forEach((value, r) => {
-        if (row + r >= MAX_ROWS) return;
-        const bad = pasted.problems.find((p) => p.row === r + 1 && p.column === i + 1);
-        s.rows[row + r][col + i] = bad ? bad.text : value === null ? '' : String(value);
-      });
+      // Whatever was below the paste belongs to the old data.
+      for (let r = row; r < s.rows.length; r++) {
+        const bad = pasted.problems.find((p) => p.row === r - row + 1 && p.column === i + 1);
+        const value = column[r - row];
+        s.rows[r][col + i] = bad ? bad.text : value === null || value === undefined ? '' : String(value);
+      }
     });
+    while (s.rows.length > MIN_ROWS && s.rows[s.rows.length - 1].every((c) => c === '')) s.rows.pop();
     this.commit(true);
   }
 
@@ -267,11 +292,12 @@ export class GuidedView {
     if (d.example) {
       const ex = EXAMPLES.find((x) => x.id === d.example)!;
       this.state = {
-        ...blank(), yLabel: ex.yLabel, answers: { ...ex.answers }, names: [...ex.names], rows: ex.rows.map((r) => [...r]),
+        ...blank(), example: true, yLabel: ex.yLabel, answers: { ...ex.answers }, names: [...ex.names], rows: ex.rows.map((r) => [...r]),
       };
       this.commit(true);
     } else if (d.clear !== undefined) {
       this.state = blank();
+      this.notice = '';
       try {
         localStorage.removeItem(KEY);
       } catch {
@@ -314,16 +340,18 @@ export class GuidedView {
     img.src = url;
   }
 
-  private read(): { groups: Group[]; dropped: number[]; bad: string[] } {
+  private read(): { groups: Group[]; dropped: number[]; bad: string[]; averaged: boolean } {
     const s = this.state;
     const bad: string[] = [];
+    let averaged = false;
     const columns: (number | null)[][] = s.names.map(() => []);
     s.rows.forEach((row, r) => row.forEach((text, i) => {
       const values = readCell(text);
       if (values === null) bad.push(`Row ${r + 1}, ${s.names[i]}: “${text}” is not a number I can read.`);
+      if (values && values.length > 1) averaged = true;
       columns[i].push(values?.length ? averageReplicates([values])[0] : null);
     }));
-    return { ...toGroups(s.names, columns, s.answers.matched === true), bad };
+    return { ...toGroups(s.names, columns, s.answers.matched === true), bad, averaged };
   }
 
   private renderOutput(): void {
@@ -336,7 +364,7 @@ export class GuidedView {
     const a = s.answers;
     this.summary = null;
     this.svg = '';
-    const { groups, dropped, bad } = this.read();
+    const { groups, dropped, bad, averaged } = this.read();
     const say = (items: string[]) => items.map((t) => `<p>${esc(t)}</p>`).join('');
     if (bad.length) return `<section class="gd-stop"><h2>Fix these cells first</h2>${say(bad.slice(0, 8))}</section>`;
 
@@ -348,7 +376,8 @@ export class GuidedView {
     const tested = logged?.ok ? logged.groups : groups;
 
     if (looked) {
-      const canLog = !a.matched || logTransform(groups).ok;
+      // Stays on screen while ticked, so it can always be unticked.
+      const canLog = s.logged || !a.matched || logTransform(groups).ok;
       html += `<section><h2>Look first</h2>
         <div class="gd-figure">${figureSvg(groups, null, { yLabel, paired: a.matched === true, logScale: !!logged?.ok })}</div>
         ${say(looked.notes)}
@@ -379,6 +408,9 @@ export class GuidedView {
       <label class="gd-q">Use a different test
         <select data-field="override"><option value="">Suggested: ${TEST_NAMES[choice.test]}</option>${options.filter((o) => o !== choice.test).map((o) =>
           `<option value="${o}"${o === s.override ? ' selected' : ''}>${TEST_NAMES[o]}</option>`).join('')}</select></label>
+      ${id === 'anova-dunnett' ? `<label class="gd-q">Which group is the control?
+        <select data-field="control">${s.names.map((n, i) =>
+          `<option value="${i}"${i === s.control ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
     </section>`;
 
     if (!ready) return `${html}<section><h2>Result</h2><p>Enter at least two values in every group, and give each group a different name.</p></section>`;
@@ -386,7 +418,7 @@ export class GuidedView {
     const outcome = runTest(id, tested, s.control);
     if (!outcome.ok) return `${html}<section class="gd-stop"><h2>No result</h2><p>${esc(outcome.reason)}</p></section>`;
 
-    const summary = summarise(outcome.result, groups, { logged: !!logged?.ok, yLabel });
+    const summary = summarise(outcome.result, groups, { logged: !!logged?.ok, yLabel, dropped: dropped.length, averaged });
     this.summary = summary;
     this.svg = figureSvg(groups, outcome.result, { yLabel, paired: a.matched === true, logScale: !!logged?.ok });
     return `${html}<section data-result><h2>Result</h2>

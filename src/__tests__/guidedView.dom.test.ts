@@ -157,4 +157,71 @@ describe('guided analysis screen', () => {
     $<HTMLButtonElement>('[data-guide]').click();
     expect(text()).toContain('Your experiment');
   });
+
+  const cell = (r: number, c: number) => $<HTMLInputElement>(`[data-cell="${r},${c}"]`).value;
+  const pasteAt = (at: string, value: string) => {
+    const e = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'clipboardData', { value: { getData: () => value } });
+    $(`[data-cell="${at}"]`).dispatchEvent(e);
+  };
+
+  it('replaces practice data completely when you paste your own', () => {
+    $('[data-example="viability"]').click();
+    paste('ctrl\tdrug\n1\t2\n2\t4\n3\t5');
+    expect(cell(3, 0)).toBe('');
+    expect($<HTMLInputElement>('[data-field="yLabel"]').value).toBe('');
+    expect(root.querySelector('[data-result]')).toBeNull();
+  });
+
+  it('clears the old values below a pasted column', () => {
+    answer();
+    paste(A_B);
+    paste('a\tb\n1\t2\n2\t4\n3\t5');
+    expect(cell(3, 0)).toBe('');
+    expect(cell(4, 1)).toBe('');
+  });
+
+  it('keeps a blank first cell in its row', () => {
+    pasteAt('0,1', '\n61\n50');
+    expect(cell(0, 1)).toBe('');
+    expect(cell(1, 1)).toBe('61');
+  });
+
+  it('refuses a paste that is too big instead of cutting it', () => {
+    paste(Array.from({ length: 600 }, (_, i) => `${i}\t${i}`).join('\n'));
+    expect(text()).toContain('Nothing was pasted');
+    expect(cell(0, 0)).toBe('');
+  });
+
+  it('keeps a column when the group count goes down and up again', () => {
+    set('[data-field="groups"]', '3');
+    set('[data-cell="0,2"]', '7');
+    set('[data-field="groups"]', '');
+    expect(cell(0, 2)).toBe('7');
+    set('[data-field="groups"]', '2');
+    set('[data-field="groups"]', '3');
+    expect(cell(0, 2)).toBe('7');
+  });
+
+  it('lets the log scale be unticked when the data stop allowing it', () => {
+    $('[data-example="viability"]').click();
+    const box = () => $<HTMLInputElement>('[data-field="logged"]');
+    box().checked = true;
+    box().dispatchEvent(new Event('change', { bubbles: true }));
+    set('[data-cell="0,0"]', '0');
+    expect(box()).not.toBeNull();
+    box().checked = false;
+    box().dispatchEvent(new Event('change', { bubbles: true }));
+    expect(result()).toContain('p');
+    expect(root.querySelector('[data-result]')).not.toBeNull();
+  });
+
+  it('shows which group is the control whenever Dunnett is used', () => {
+    $('[data-example="tumour"]').click();
+    choose('comparison', 'all-pairs');
+    set('select[data-field="override"]', 'anova-dunnett');
+    expect(root.querySelector('select[data-field="control"]')).not.toBeNull();
+    set('select[data-field="control"]', '2');
+    expect(result()).toContain('control (High dose)');
+  });
 });

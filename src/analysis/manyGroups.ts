@@ -2,7 +2,7 @@ import { chiSquarePValue, fCdf } from '../calculators/statsEngine';
 import {
   dunnettCdf, dunnettQuantile, normalCdfExact, studentizedRangeCdf, studentizedRangeQuantile,
 } from './distributions';
-import { mean, median, ranks, tieTerm, variance } from './twoGroups';
+import { flat, mean, median, ranks, tieTerm, variance } from './twoGroups';
 import type { Comparison, Group, Outcome } from './types';
 
 const fail = (reason: string): Outcome => ({ ok: false, reason });
@@ -28,7 +28,7 @@ export function anova(groups: Group[], followUp: 'tukey' | 'dunnett', control = 
   const grand = groups.reduce((s, g) => s + g.values.reduce((a, b) => a + b, 0), 0) / N;
   const between = groups.reduce((s, g) => s + g.values.length * (mean(g.values) - grand) ** 2, 0);
   const within = groups.reduce((s, g) => s + (g.values.length - 1) * variance(g.values), 0);
-  if (within === 0) return fail(NO_SPREAD);
+  if (groups.every((g) => flat(g.values))) return fail(NO_SPREAD);
   const df1 = k - 1;
   const df2 = N - k;
   const mse = within / df2;
@@ -83,7 +83,7 @@ export function welchAnova(groups: Group[]): Outcome {
   if (why) return fail(why);
   const k = groups.length;
   const v = groups.map((g) => variance(g.values));
-  if (v.some((x) => x === 0)) {
+  if (groups.some((g) => flat(g.values))) {
     return fail('One group has no spread at all, so Welch’s ANOVA cannot weigh it. Check those values were entered correctly.');
   }
   const n = groups.map((g) => g.values.length);
@@ -161,7 +161,8 @@ export function kruskalWallis(groups: Group[]): Outcome {
       effect: { name: 'Epsilon squared (share of the rank variation explained)', value: H / (N - 1), ci: null },
       comparisons: raw.map(({ i, j, p }) => ({
         a: groups[i].name, b: groups[j].name,
-        diff: median(groups[j].values) - median(groups[i].values), ci: null, p,
+        diff: median(groups[j].values) - median(groups[i].values),
+        direction: Math.sign(meanRank[j] - meanRank[i]), ci: null, p,
       })),
       notes: ['Differences between groups are shown as differences in medians.'],
     },

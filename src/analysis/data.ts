@@ -5,7 +5,9 @@ export interface Pasted { headers: string[]; columns: (number | null)[][]; probl
 
 /** Reads a number as people type it: decimal point or comma, thousands separators, Unicode minus. */
 export function parseNumber(cell: string): number | null {
-  let s = cell.replace(/[\s\u00a0\u202f]/g, '').replace(/\u2212/g, '-');
+  let s = cell.trim().replace(/\u2212/g, '-');
+  // Only a non-breaking or narrow space groups thousands. An ordinary space may separate two numbers.
+  if (/^[+-]?\d{1,3}([\u00a0\u202f]\d{3})+([.,]\d+)?$/.test(s)) s = s.replace(/[\u00a0\u202f]/g, '');
   if (/^[+-]?\d{1,3}(,\d{3})+\.\d+$/.test(s)) s = s.replace(/,/g, '');
   else if (/^[+-]?[1-9]\d{0,2},\d{3}$/.test(s)) return null; // thousand or decimal? ask, do not guess
   else if (/^[+-]?\d+,\d+$/.test(s)) s = s.replace(',', '.');
@@ -17,16 +19,19 @@ export function parseNumber(cell: string): number | null {
 export function parsePaste(text: string): Pasted {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
-  while (lines.length && !lines[0].trim()) lines.shift();
+  // A blank first line is a blank first cell, so it stays.
   if (!lines.length) return { headers: [], columns: [], problems: [] };
-  // One number with a comma on every line is a column of decimal commas, not two columns.
-  const decimalColumn = lines.every((l) => /^\s*([+-]?\d+,\d+)?\s*$/.test(l));
-  const delim = lines.some((l) => l.includes('\t')) || decimalColumn
+  // A single column whose commas are decimal or thousands marks: no line is split on them.
+  const noComma = (l: string) => !l.includes(',');
+  const singleColumn = lines.every((l) => noComma(l) || /^\s*[+-]?\d+,\d+\s*$/.test(l))
+    || lines.every((l) => noComma(l) || /^\s*[+-]?\d{1,3}(,\d{3})+\.\d+\s*$/.test(l));
+  const delim = lines.some((l) => l.includes('\t')) || singleColumn
     ? '\t' : lines.some((l) => l.includes(';')) ? ';' : ',';
   const rows = lines.map((l) => l.split(delim).map((c) => c.trim().replace(/^"(.*)"$/, '$1')));
   const width = Math.max(...rows.map((r) => r.length));
   // A badly written number is still data, not a column name.
-  const headed = rows[0].some((c) => parseNumber(c) === null && /[^\d\s.,+\u2212-]/.test(c));
+  const headed = rows[0].some((c) =>
+    parseNumber(c) === null && /[^\d\s.,+\u2212-]/.test(c) && !/^(na|n\/a|nd|nan)$/i.test(c));
   const body = headed ? rows.slice(1) : rows;
   const headers = Array.from({ length: width }, (_, i) => (headed && rows[0][i]) || `Group ${i + 1}`);
   const problems: PasteProblem[] = [];
