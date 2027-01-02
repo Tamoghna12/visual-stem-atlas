@@ -6,6 +6,7 @@ import { OPEN_QUESTIONS } from '../registry/openQuestions';
 import { buildSandboxDeepLink } from '../harness/deepLinks';
 import { EPISODE_EQUATIONS } from '../registry/equations';
 import { SUBJECT_MAP } from '../registry/subjects';
+import { GraphOverlay } from '../kit/graphOverlay';
 
 import { escapeHtml as esc } from '../core/html';
 
@@ -154,6 +155,7 @@ export class SandboxHudController {
       ${ep ? `<div class="sbx-ep-head"><strong>Ep ${ep.number} · ${esc(ep.title)}</strong><span>${esc(ep.subtitle)}</span></div>` : ''}
 
       <div id="sbxSlidersBox" class="sbx-sliders"></div>
+      <div id="sbxGraph" class="sbx-graph" hidden></div>
       <div id="sbxDiagBox" class="exp-diag off"></div>
 
       ${
@@ -185,6 +187,13 @@ export class SandboxHudController {
     // Wire all sliders + live evaluate() diagnostics
     const slidersBox = this.card.querySelector('#sbxSlidersBox')!;
     const diagBox = this.card.querySelector<HTMLElement>('#sbxDiagBox')!;
+    const graphBox = this.card.querySelector<HTMLElement>('#sbxGraph')!;
+    const graph = new GraphOverlay(graphBox);
+    // The probe keeps writing into `probed.graph` whenever a slider calls showGraph/hideGraph.
+    const updateGraph = () => {
+      graphBox.hidden = !probed?.graph;
+      if (probed?.graph) graph.render(probed.graph);
+    };
     const updateDiag = () => {
       if (!probed?.evaluate) {
         diagBox.classList.add('off');
@@ -216,10 +225,12 @@ export class SandboxHudController {
         out.textContent = fmt(val);
         s.onChange(val);
         updateDiag();
+        updateGraph();
       });
       slidersBox.appendChild(row);
     }
     updateDiag();
+    updateGraph();
 
     this.card.querySelector('#sbxGuidedBtn')?.addEventListener('click', () => {
       this.onOpenGuided?.(chapter.id, this.activeEpIdx);
