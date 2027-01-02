@@ -35,7 +35,7 @@ export class EmStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'EmStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#eef3f9' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // ─── Mode 1: Tilted Wire Loop in Uniform B-Field ────────────────
     const fieldMat = new THREE.MeshStandardMaterial({ color: '#0ea5e9', roughness: 0.3 });

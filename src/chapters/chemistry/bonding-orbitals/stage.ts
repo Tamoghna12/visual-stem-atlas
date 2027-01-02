@@ -60,7 +60,7 @@ export class ChemistryStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'ChemistryStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#f4f2ec' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     this.atomLeft = makeNucleusCluster('#f59e0b', 0.24);
     this.atomRight = makeNucleusCluster('#14b8a6', 0.28);

@@ -34,7 +34,7 @@ export class EnzymeStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'EnzymeStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#fbf7ef' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // Sculpted Enzyme active-site cleft (two hinged protein lobes)
     const enzMat = new THREE.MeshPhysicalMaterial({

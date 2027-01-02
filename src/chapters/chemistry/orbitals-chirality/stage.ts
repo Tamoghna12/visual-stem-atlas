@@ -37,7 +37,7 @@ export class OrbitalsStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'OrbitalsStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#fbf8f2' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // ─── Mode 1: Sigma Bonding vs. Antibonding MO ───────────────────
     const nucGeo = new THREE.SphereGeometry(0.11, 20, 20);

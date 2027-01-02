@@ -39,7 +39,7 @@ export class EigenStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'EigenStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#f5f7fa' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // Subtle reference grid on XZ plane (math x -> X, math y -> -Z)
     const grid = new THREE.GridHelper(3.4, 10, '#cbd5e1', '#e2e8f0');

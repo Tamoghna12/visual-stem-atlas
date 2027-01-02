@@ -26,7 +26,7 @@ export class WavesStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'WavesStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#f2f3f9' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // Equilibrium axis rail
     const axis = new THREE.Mesh(

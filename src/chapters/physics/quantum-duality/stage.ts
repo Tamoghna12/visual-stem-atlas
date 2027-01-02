@@ -42,7 +42,7 @@ export class QuantumStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'QuantumStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#eef3f9' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // Optical bench base rail
     const rail = new THREE.Mesh(

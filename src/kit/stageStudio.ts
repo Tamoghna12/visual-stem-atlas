@@ -5,9 +5,40 @@ const envCache = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
 const sharedEnvTextures = new WeakSet<THREE.Texture>();
 
 export interface StudioOptions {
-  background?: string;
   fogDensity?: number;
-  ringRadii?: number[];
+}
+
+const STAGE_BG_CENTRE = '#14304a';
+export const STAGE_BG_EDGE = '#081220';
+
+/** Radial navy backdrop, built from raw pixels so it also works without a 2D canvas. */
+function makeBackdrop(): THREE.DataTexture {
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const inner = rgb(STAGE_BG_CENTRE);
+  const outer = rgb(STAGE_BG_EDGE);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const t = Math.min(1, Math.hypot(x / (size - 1) - 0.5, y / (size - 1) - 0.55) / 0.65);
+      const k = t * t * (3 - 2 * t);
+      data.set([0, 1, 2].map((c) => Math.round(inner[c] + (outer[c] - inner[c]) * k)), (y * size + x) * 4);
+      data[(y * size + x) * 4 + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+let backdrop: THREE.DataTexture | undefined;
+
+/** Tint the light behind the model with the current subject's colour. */
+export function setStageAccent(scene: THREE.Scene, color: string): void {
+  (scene.getObjectByName('SubjectRim') as THREE.DirectionalLight | undefined)?.color.set(color);
 }
 
 export function ensureStudioEnvironment(
@@ -25,14 +56,14 @@ export function ensureStudioEnvironment(
   }
   scene.environment = envTex;
 
-  const bg = opts.background ?? '#ebf2f5';
-  scene.background = new THREE.Color(bg);
-  scene.fog = new THREE.FogExp2(bg, opts.fogDensity ?? 0.055);
+  // One texture for the whole session: labs come and go, the backdrop stays.
+  scene.background = backdrop ??= makeBackdrop();
+  scene.fog = new THREE.FogExp2('#0e2136', opts.fogDensity ?? 0.05);
 
   const studioGroup = new THREE.Group();
   studioGroup.name = 'StudioLightsAndFloor';
 
-  const hemi = new THREE.HemisphereLight('#ffffff', '#cfe0e8', 1.15);
+  const hemi = new THREE.HemisphereLight('#e8f4ff', '#1b3550', 1.0);
   studioGroup.add(hemi);
 
   const keyLight = new THREE.DirectionalLight('#fffaf0', 1.85);
@@ -48,31 +79,19 @@ export function ensureStudioEnvironment(
   keyLight.shadow.bias = -0.0004;
   studioGroup.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight('#a5f3fc', 0.9);
+  const rimLight = new THREE.DirectionalLight('#38bdf8', 1.6);
+  rimLight.name = 'SubjectRim';
   rimLight.position.set(-5.0, 2.5, -3.5);
   studioGroup.add(rimLight);
 
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(14, 64),
-    new THREE.ShadowMaterial({ opacity: 0.11 }),
+    new THREE.ShadowMaterial({ opacity: 0.35 }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.82;
   floor.receiveShadow = true;
   studioGroup.add(floor);
-
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: '#94aebc',
-    transparent: true,
-    opacity: 0.22,
-    side: THREE.DoubleSide,
-  });
-  for (const r of opts.ringRadii ?? [1.4, 2.6, 3.9]) {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.012, 96), ringMat);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -0.815;
-    studioGroup.add(ring);
-  }
 
   return studioGroup;
 }

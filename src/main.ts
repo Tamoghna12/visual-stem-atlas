@@ -12,6 +12,7 @@ import { probeEpisodeLab } from './core/sandboxProbe';
 import { OPEN_QUESTIONS, opensFreePlay } from './registry/openQuestions';
 import { APP_VERSION } from './registry/routeManifest';
 import { CHAPTER_SOURCES } from './registry/sources';
+import { STAGE_BG_EDGE, setStageAccent } from './kit/stageStudio';
 import { SUBJECTS } from './registry/subjects';
 import type { ConstellationStage } from './map/constellationStage';
 import { MapHudController } from './map/mapView';
@@ -87,7 +88,7 @@ class PlatformApp {
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       this.renderer.setSize(initW, initH, false);
       // Routes with no mounted model have no scene.background; without this the canvas clears to black.
-      this.renderer.setClearColor('#ebf2f5');
+      this.renderer.setClearColor(STAGE_BG_EDGE);
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -732,6 +733,7 @@ class PlatformApp {
     this.activeChapter = mod;
     if (this.renderer) {
       this.mountedChapter = mod.mount(this.scene, this.renderer);
+      setStageAccent(this.scene, SUBJECTS.find((sub) => sub.id === mod.subject)?.color ?? '#38bdf8');
     }
     this.hud.setChapter(mod);
     this.landing.setChapter(mod, this.mountedChapter?.landingControl);

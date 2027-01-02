@@ -41,7 +41,7 @@ export class NeuronStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'NeuronStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#eef7f5' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // ─── Mode 1: Lipid Bilayer + Channels ───────────────────────────
     const bilayerMat = new THREE.MeshPhysicalMaterial({

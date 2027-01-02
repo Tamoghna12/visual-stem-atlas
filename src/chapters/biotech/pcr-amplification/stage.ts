@@ -45,7 +45,7 @@ export class PcrStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'PcrStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#eef5f8' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // Sculpted Thermal Cycler Peltier Well & Glowing Ring
     this.thermalWell = new THREE.Mesh(

@@ -36,7 +36,7 @@ export class EpigeneticsStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'EpigeneticsStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#eef7f5' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // ─── Mode 1: Chromatin & Histone Acetylation ────────────────────
     const histoneMat = new THREE.MeshPhysicalMaterial({

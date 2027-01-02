@@ -30,7 +30,7 @@ export class MrnaStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'MrnaStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#eef5f8' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // ─── Lipid Nanoparticle Hemispheres ─────────────────────────────
     const shellMat = new THREE.MeshPhysicalMaterial({

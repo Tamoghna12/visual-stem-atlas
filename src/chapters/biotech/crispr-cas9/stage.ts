@@ -64,7 +64,7 @@ export class CrisprStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'CrisprStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#eef5f8' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     this.dnaGroup.position.y = 0.12;
     this.root.add(this.dnaGroup);

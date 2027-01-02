@@ -33,7 +33,7 @@ export class FourierStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'FourierStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#f5f7fa' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // ─── Mode 1: Polar Winding Machine ──────────────────────────────
     const refRing = new THREE.Line(

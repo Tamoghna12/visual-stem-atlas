@@ -23,7 +23,7 @@ export class MathsStage {
 
   constructor(parent: THREE.Object3D, scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     this.root.name = 'MathsStage';
-    this.root.add(ensureStudioEnvironment(scene, renderer, { background: '#f6f3f2' }));
+    this.root.add(ensureStudioEnvironment(scene, renderer));
 
     // Static reference unit grid behind transformed space
     this.refGrid = new THREE.GridHelper(3.2, 8, '#cbd5e1', '#e2e8f0');
