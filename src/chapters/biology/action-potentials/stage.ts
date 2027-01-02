@@ -95,8 +95,8 @@ export class NeuronStage {
   /** Sodium is packed outside (above), potassium inside (below), with a few of each across. */
   private buildIons(narrow: boolean): void {
     const geometry = new THREE.SphereGeometry(0.033, 12, 10);
-    const sodium = new THREE.MeshPhysicalMaterial({ color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.25, roughness: 0.35 });
-    const potassium = new THREE.MeshPhysicalMaterial({ color: '#818cf8', emissive: '#4f46e5', emissiveIntensity: 0.25, roughness: 0.35 });
+    const sodium = new THREE.MeshPhysicalMaterial({ color: '#d8950f', emissive: '#a85d04', emissiveIntensity: 0.25, roughness: 0.35 });
+    const potassium = new THREE.MeshPhysicalMaterial({ color: '#6a74e0', emissive: '#3730a3', emissiveIntensity: 0.25, roughness: 0.35 });
     const many = narrow ? 18 : 30;
     const few = narrow ? 4 : 6;
     let seed = 0;
